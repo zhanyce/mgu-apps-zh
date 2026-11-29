@@ -1,7 +1,7 @@
 {
   "id": "live_adjustments",
-  "version": "0.9.1003",
-  "upstreamVersion": "0.9.16",
+  "version": "0.9.1004",
+  "upstreamVersion": "0.9.18",
   "title": "发动机配置",
   "description": "查看并调整兼容发动机标定提供的参数。",
   "translations": {

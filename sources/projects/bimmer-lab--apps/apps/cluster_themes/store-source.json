@@ -1,7 +1,7 @@
 {
   "id": "cluster_themes",
-  "version": "0.19.10",
-  "upstreamVersion": "0.19.10",
+  "version": "0.19.11",
+  "upstreamVersion": "0.19.11",
   "title": "仪表主题",
   "description": "选择仪表布局、配色和换挡提示样式。",
   "translations": {

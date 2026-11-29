@@ -1,7 +1,7 @@
 {
   "id": "ambient_config",
-  "version": "2.8.2",
-  "upstreamVersion": "2.8.2",
+  "version": "2.8.4",
+  "upstreamVersion": "2.8.4",
   "title": "氛围灯设置",
   "description": "按驾驶模式选择车内氛围灯颜色和效果。",
   "translations": {
