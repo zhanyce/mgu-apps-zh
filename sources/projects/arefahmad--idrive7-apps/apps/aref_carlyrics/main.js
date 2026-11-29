@@ -34,6 +34,7 @@ const LyricsLib = require('./lyrics');
 const ART = require('./artwork');
 const http = require('./http');
 const TR = require('./translate');
+const WD = require('./words');
 const HW = require('./kit/homewidget');
 
 const VERSION = '0.8.1';
@@ -41,10 +42,11 @@ const HOMEPAGE = 'https://github.com/arefahmad/idrive7-apps';
 const W = 1600, H = 520;
 const IFACES = [
     { iface: 'de.bmw.infotainment.a4a.carplay.CarPlayManager', instances: ['CarPlayManagerInst1'] },
-    { iface: 'de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', instances: [] },
-    // found by Car Explorer on a G22: what the HMI's own media screens show, and the dynamic (streaming) player
-    { iface: 'de.bmw.infotainment.hmi.hmimediastate.HmiMediaState', instances: [] },
-    { iface: 'de.bmw.infotainment.entertainment.dynamicmediaplayer.DynamicMediaPlayer', instances: [] },
+    // only what the song, its time and play / pause come in: CarPlay and the two Bluetooth phones, and the HMI's own
+    // media screen as the fallback (all ~8 sources x 31 fields kept vsomeipd busy)
+    { iface: 'de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', instances: ['CarPlayMedia', 'ExternalDeviceBtA', 'ExternalDeviceBtB'], only: true,
+        fields: ['currentItemMetadata', 'currentItemTime', 'currentItemId', 'playerState', 'playbackSpeed'] },
+    { iface: 'de.bmw.infotainment.hmi.hmimediastate.HmiMediaState', instances: ['HMI_CID'], only: true, fields: ['mainMenuMetadata', 'playerMetadata', 'trackProgress'] },
 ];
 // pixel picture ids (record.setImage): two sets, so the last song's pictures stay while the new ones fade in over them
 const SLOTS = [{ art: 41, bg: 42, bg2: 43, blob: 44 }, { art: 61, bg: 62, bg2: 63, blob: 64 }];   // blobs: 4 ids from blob
@@ -121,6 +123,8 @@ mgu.run({
             const lyrics = new LyricsLib.Lyrics(request, log, 'CarLyrics/' + VERSION + ' (iDrive 7 head-unit app; ' + HOMEPAGE + ')', path.join(ctx.dataDir, 'lyrics'));   // kept on disk: offline next time
             const artwork = new ART.Artwork(request, log, undefined, { dir: path.join(ctx.dataDir, 'covers') });   // covers kept on disk: replays show at once
             // songs not in English: the homelab translates them live, lines arriving as they're written (stage/translate.js)
+            // a song the homelab's pack hasn't heard: its real timing asked for as it plays (stage/words.js)
+            const words = new WD.Words((m, h, p, hd, b) => net.request(m, h, p, hd, b), log, ctx.dataDir, path.join(ctx.dataDir, 'lyrics'), LyricsLib.Lyrics.diskKey);
             const translator = new TR.Translator((m, h, p, hd, b) => net.request(m, h, p, hd, b), log, ctx.dataDir, path.join(ctx.dataDir, 'lyrics'), LyricsLib.Lyrics.diskKey);
             const np = new NP.NowPlaying(ctx.signals, log, IFACES);
             // Inter (OFL), the open look-alike of Apple's SF Pro: data/fonts/, baked by tools/bake_fonts.py
@@ -152,12 +156,13 @@ mgu.run({
                     // song's or comes with this song's first time update (below)
                     const last = cur ? cur.duration : 0;
                     cur = { key: key, title: t.title, artist: t.artist, album: t.album, duration: t.duration && t.duration !== last ? t.duration : 0, playing: true, since: Date.now(), lastLen: last };
+                    if (cur.duration) log.info('track length: "' + cur.title + '" by "' + cur.artist + '" = ' + cur.duration + ' ms');
                     clk = null; startAt = Date.now();
                     log.info('track: "' + t.title + '" by "' + t.artist + '" on "' + (t.album || '') + '" (' + Math.round((t.duration || 0) / 1000) + ' s) from ' + t.from);
                 }
                 if (t.duration && t.duration !== cur.duration) {
                     const fresh = t.duration !== cur.lastLen || (t.position != null && t.position < 20000 && (t.positionAt || Date.now()) > cur.since);
-                    if (fresh) cur.duration = t.duration;
+                    if (fresh) { cur.duration = t.duration; log.info('track length: "' + cur.title + '" by "' + cur.artist + '" = ' + t.duration + ' ms'); }   // (the homelab's pack uses it)
                 }
                 if (t.album) cur.album = t.album;
                 if (t.cover) cur.cover = t.cover;
@@ -665,6 +670,7 @@ mgu.run({
                     if (Q.glass) glassChrome(cv, Q, a, P, now); else { coverColumn(cv, Q, a, P, now); moreButton(cv, A); }
                     const lyr = lyricsNow();
                     if (settings.get('translation') !== 'off') translator.want(cur, lyr, net.online());
+                    words.want(cur, lyr, net.online());
                     // new lyrics (or a message in their place): they fade in
                     const lk = lyr.state === 'loading' || lyr.state === 'none' ? lyr.state + '|' + cur.title + '|' + cur.artist : lyr;   // (a new 'loading' object each frame)
                     if (lk !== lyrShown) { lyrShown = lk; lyrAt = now; busy(now + LYR_IN_MS); glide = { i: -2, from: 0, to: 0, at: 0, prev: -1 }; }   // new lyrics: no glide from the last song's place

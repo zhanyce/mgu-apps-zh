@@ -1,7 +1,7 @@
 {
   "id": "doom",
-  "version": "1.7.2203",
-  "upstreamVersion": "1.7.27",
+  "version": "1.7.2204",
+  "upstreamVersion": "1.7.29",
   "title": "Freedoom",
   "description": "使用 iDrive 旋钮操控游戏，支持存档。",
   "translations": {
