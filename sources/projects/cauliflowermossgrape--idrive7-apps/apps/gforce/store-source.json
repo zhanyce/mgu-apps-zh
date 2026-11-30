@@ -1,7 +1,7 @@
 {
   "id": "gforce",
-  "version": "1.7.3",
-  "upstreamVersion": "1.7.3",
+  "version": "1.7.4",
+  "upstreamVersion": "1.7.4",
   "title": "加速度仪",
   "description": "显示纵向和横向加速度，记录峰值。",
   "translations": {

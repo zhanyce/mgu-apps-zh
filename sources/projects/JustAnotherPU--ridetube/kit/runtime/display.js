@@ -789,6 +789,15 @@ class Display {
                     reaches: r.extraUsed,
                 };
                 out = this._compose();
+            } else if (this.place.full && this.own() && this.screen.chrome !== false) {
+                // no header over it (RideTube's video player): kept all the same, so the touchpad's pointer shows over it
+                // and moves without waiting for the app's next frame (_repaint)
+                this.app = {
+                    name, softImage, w: r.w, h: r.h, textScale: r.textScale, words: new Uint32Array(r.words()),
+                    atlases: new Set(r.atlases), ramps: new Set(r.ramps), layersUsed: new Set(r.layersUsed || []), images: new Set(r.images || []), tabs: null,
+                    reaches: r.extraUsed, bare: true,
+                };
+                out = this._compose();
             } else { this.app = null; this._reach(r.extraUsed); }
             this._send(name, out, softImage, false);
             if (this.place.full && r.chrome) this._claimTabs(this.chromeRec.tabRects, null);
@@ -836,9 +845,9 @@ class Display {
         a.atlases.forEach((x) => o.atlases.add(x)); a.ramps.forEach((x) => o.ramps.add(x));
         if (a.images) a.images.forEach((x) => o.images.add(x));
         if (a.layersUsed.size) { o.layersUsed = o.layersUsed || new Set(); a.layersUsed.forEach((x) => o.layersUsed.add(x)); }
-        o.chrome = { tabs: a.tabs };
+        o.chrome = a.bare ? null : { tabs: a.tabs };
         this._reach(a.reaches);             // (before _drawChrome: its focus marks follow the page)
-        this._drawChrome(o);
+        if (a.bare) { o.xf(1, 0, 0).noclip(); this._drawPtr(o); o.xf(); } else this._drawChrome(o);
         return o;
     }
 
@@ -849,7 +858,7 @@ class Display {
         const oy = this.place.oy;
         try { this._send(this.app.name, this._compose(), this.app.softImage, true); } catch (e) { this.log.warn('display: repaint ' + e); }
         // the page moved (a sheet closed over a centred page): its claims and tabs follow it
-        if (this.place.oy !== oy && this.chromeRec) this._claimTabs(this.chromeRec.tabRects, null);
+        if (this.place.oy !== oy && this.chromeRec && !this.app.bare) this._claimTabs(this.chromeRec.tabRects, null);
     }
 
     /** Remember the last frame: resent as keepalive, or drawn in software when the GPU goes. */
@@ -958,15 +967,18 @@ class Display {
             c.clip(sx, 0, W - sx, HMI.status.h).clear(0).noclip();
             if (hx > 0) c.clip(0, 0, hx, HMI.colEnd - pl.y).clear(0).noclip();
         }
-        // the touchpad's pointer: a white dot in a soft halo
-        if (this.ptrShown()) {
-            const p = this.ptr;
-            c.circle(p.x, p.y, 22, G.withAlpha('#ffffff', 0.18));
-            c.circle(p.x, p.y, 11, G.withAlpha('#000000', 0.45));
-            c.circle(p.x, p.y, 8, '#ffffff');
-        }
+        this._drawPtr(c);
         drawCredit(c, W - 18, fill ? 17 : FULL.headH + 17);
         r.xf(1, 0, 0).append(c).xf();
+    }
+
+    /** the touchpad's pointer: a white dot in a soft halo (c in the surface's px) */
+    _drawPtr(c) {
+        if (!this.ptrShown()) return;
+        const p = this.ptr;
+        c.circle(p.x, p.y, 22, G.withAlpha('#ffffff', 0.18));
+        c.circle(p.x, p.y, 11, G.withAlpha('#000000', 0.45));
+        c.circle(p.x, p.y, 8, '#ffffff');
     }
 
     /** A bar button's text changed (ui.text): its width, and so the bar's layout, follow. */

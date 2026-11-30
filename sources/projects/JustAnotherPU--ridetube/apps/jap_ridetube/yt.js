@@ -8,6 +8,7 @@
  *                         send_logs{app}: the service's recent log, redacted, to the developer
  *                         hello{app,lang,region?}: on connect, after the rest; the service's caps come back
  *                         health (cap health), related{id} (cap related)
+ *                         comments{id} (cap comments), summary{id} (cap summary), gemini_key{key:null}: the Gemini key removed
  *                         library, download{id,meta,quality}, remove{id}, auto_download{max} (cap download)
  *          Daemon -> app: (a played video is deleted from the car once stopped; a download stays until removed and
  *                         plays with no network)
@@ -26,6 +27,9 @@
  *                         hello's clock "2026-10-13", then clock{clock|null}: the head unit's clock is wrong and the
  *                         service skips the certificate dates (main.js warns the driver); an older service: never
  *                         health{key,ok,text} per check, then health{done:true}; related{id,items|error}
+ *                         comments{id,items:[{a,t,l,r,w}],count|error}; summary{id,text,from|error:nokey|noask|badkey|quota|failed|offline}
+ *                         ask{id,title,note,foot,chips|error:signin|noask|offline}; ask_answer{id,i,blocks,chips|error:stale|failed|...}
+ *                         gemini{set}: whether the service holds a Gemini key (after hello, and when it changes)
  *                         library{items:[{id,title,channel,duration_s,ready,pct?,error?,auto?}]}: the downloads, newest
  *                         first, on every change; auto_download{max}; error{msg,offline:true}: a play failed with no network
  *                         a tile may carry short:true (a Short: shown only with the Show Shorts setting)
@@ -40,6 +44,7 @@ const SOCKET = '/run/jap-ridetube-d/ctl.sock';
 const MAX_LINE = 1 << 20;            // a 320x180 thumb is 307 kB of base64; anything far past that is not ours
 const FEEDS = ['home', 'subs', 'wl', 'hist'];          // hist: History (cap hist)
 const FEED_MAX = 100;                // a feed's flat list (its pictures: as many as drawn, main.js's pool)
+const MOMENTS_AFTER_MS = 30000;      // the Ask moments of a video with no chapters: asked once it has played this long
 const SHELVES = 8, SHELF_MAX = 12;   // a feed's shelves, the videos in each
 const SIZES = ['160x90', '320x180']; // the thumb sizes the daemon sends
 const PL_RE = /^[\w-]{2,64}$/, VID_RE = /^[\w-]{11}$/;   // a playlist id (PL..., LL, OLAK5uy_...), a video id
@@ -136,6 +141,14 @@ class Model {
         this.logs = null;            // a log report: {state: confirm|sending|sent|error, code (sent), msg (error), t}
         this.related = null;         // watch-next (cap related): {id, items, loading, error, t}
         this.health = null;          // the health check (cap health): {items:[{key, ok, text}], loading, error, t}
+        this.notes = null;           // the player's side pane (caps comments, summary): {id, comments, summary}, each {items|text, loading, error}
+        this.gemini = false;         // the service holds a Gemini key (summary)
+        this.ask = null;             // the Ask pane (cap ask): {id, loading, error, title, note, foot, chips, turns:[{q, loading, error, blocks}]}
+        this.csort = 'top';          // the comments' order: top or new (the pane's two pills)
+        this.replies = null;         // the comment opened in the pane: {id, c (its id), loading, error, items}
+        this.avatars = {};           // a comment's picture URL -> { w, h, buf } (64x64 RGBA), for the comments shown
+        this.avPending = new Set();
+        this.moments = null;         // {id, items: [{ms, text}]}: YouTube's Ask moments, the chapters of a video with none
         this.resumeWait = false;     // a fresh play: its first tick says whether the service resumed it
         this.resumed = null;         // {id, ms, until}: "Resumed at 12:34 · Start over" shows until then
         this.ytdlpAuto = true;       // the yt-dlp updates setting, told to the daemon on every connect
@@ -164,7 +177,7 @@ class Model {
     setConnected(on) {
         this.connected = on;
         if (on) { this.send(Object.assign({ cmd: 'hello' }, this.hi)); this.send({ cmd: 'status' }); this.send({ cmd: 'auth_status' }); this.send({ cmd: 'positions' }); this.videoOn = null; this._video(); } else {
-            this.caps = []; this.clock = null; this.library = [];
+            this.caps = []; this.clock = null; this.library = []; this.notes = null; this.ask = null; this.replies = null; this.avPending.clear(); this.moments = null;
             this.searching = false; this.state = 'idle'; this.pending.clear();
             this.auth = { state: 'unknown', code: null, url: null, msg: null };
             Object.keys(this.feeds).forEach((w) => { this.feeds[w].loading = false; });
@@ -200,7 +213,10 @@ class Model {
             // a fresh ytdec starts with video on: tell it again where we are
             if (this.state === 'playing' && was !== 'playing' && was !== 'paused') { this.videoOn = null; this._video(); }
         } else if (m.ev === 'auth') {
+            const wasAuth = this.auth.state;
             this.auth = { state: String(m.state || 'signed_out'), code: m.code ? String(m.code) : null, url: typeof m.url === 'string' ? m.url : null, msg: m.msg ? String(m.msg) : null };
+            if (this.notes && this.notes.summary && !this.notes.summary.loading) this.notes.summary = null;   // (YouTube's Ask is the account's: asked again)
+            if (this.auth.state !== wasAuth) this.ask = null;   // (another account, or none: its Ask goes; said again unchanged: kept)
             if (this.auth.state !== 'signed_in') { this.feeds = {}; this.chans = null; this.chan = null; this.pls = null; this.plist = null; this._prune(); }   // signed out: nobody's feed left on screen
         } else if (m.ev === 'channels') {
             if (!this.chans) return;
@@ -262,6 +278,7 @@ class Model {
         } else if (m.ev === 'extras') {
             this.extras = { id: String(m.id), chapters: (Array.isArray(m.chapters) ? m.chapters : []).filter((c) => Array.isArray(c) && c[0] >= 0),
                 segments: (Array.isArray(m.segments) ? m.segments : []).filter((c) => Array.isArray(c) && c[1] > c[0]) };
+            this._askChapters();
         } else if (m.ev === 'logs_sent' || m.ev === 'logs_error') {
             if (!this.logs || this.logs.state !== 'sending') return;
             this.logs = m.ev === 'logs_sent' && /^[A-Za-z0-9]{4,16}$/.test(String(m.id)) ? { state: 'sent', code: String(m.id) }
@@ -281,6 +298,7 @@ class Model {
             if (typeof m.elapsed === 'number') this.elapsed = m.elapsed;
             if (typeof m.total === 'number') this.total = m.total;
             this._resumeTick(Date.now());
+            if (this.state === 'playing' && this.elapsed >= MOMENTS_AFTER_MS) this.loadMoments();   // (not a late tick of the last video)
         } else if (m.ev === 'proxy') {
             if (this.onStoreProxy) this.onStoreProxy(m.store === true);   // whether the Store has a proxy (the switch follows it)
         } else if (m.ev === 'ytdlp') {
@@ -316,7 +334,8 @@ class Model {
         if (this.chan) f.push(this.chan);
         if (this.plist) f.push(this.plist);
         if (this.related) f.push(this.related);
-        return this.results.concat(this.resume, this.library, ...f.map((x) => x.items || []), ...f.map((x) => [].concat(...(x.shelves || []).map((s) => s.items))));
+        const askVids = this.ask ? [].concat(...this.ask.turns.map((t) => [].concat(...t.blocks.map((b) => b.videos || [])))) : [];   // (the Ask pane's video cards)
+        return this.results.concat(this.resume, this.library, askVids, ...f.map((x) => x.items || []), ...f.map((x) => [].concat(...(x.shelves || []).map((s) => s.items))));
     }
     /** the videos whose pictures the playlist tiles show */
     _plThumbs() { return ((this.pls && this.pls.items) || []).map((p) => p.thumb).filter(Boolean); }
@@ -381,9 +400,10 @@ class Model {
         return false;
     }
     /** seek by delta ms, clamped into the video */
-    skip(delta) {
+    skip(delta) { return this.seekTo(this.elapsed + delta); }
+    /** seek to ms (an Ask answer's moment), clamped into the video */
+    seekTo(ms) {
         if (this.state !== 'playing' && this.state !== 'paused') return false;
-        let ms = this.elapsed + delta;
         if (this.total > 0) ms = Math.min(ms, Math.max(0, this.total - 1000));
         ms = Math.max(0, Math.round(ms));
         this.elapsed = ms;
@@ -520,6 +540,149 @@ class Model {
         if (m.error) r.error = String(m.error); else { r.error = null; r.items = valid(m.items, FEED_MAX); this._prune(); }
         if (this.onRelated) this.onRelated(r);                                    // (main.js: a wheel tap waiting for it)
     }
+    /** the side pane's comments (what: 'comments') or Gemini summary ('summary') of id, asked once per id */
+    loadNotes(id, what, force) {
+        if (!this.can(what) || !isVid(id)) return false;
+        if (!this.notes || this.notes.id !== id) { this.notes = { id, comments: null, summary: null }; this.replies = null; this.avatars = {}; this.avPending.clear(); }
+        if (this.notes[what] && !force) return false;          // (an error stays until a tap asks again)
+        this.notes[what] = { loading: true, error: null, items: [], text: '' };
+        this._changed();
+        if (this.send(what === 'comments' ? { cmd: what, id, sort: this.csort } : { cmd: what, id })) return true;
+        this.notes[what] = { loading: false, error: 'offline', items: [], text: '' };
+        return false;
+    }
+    _note(what, m) {
+        const n = this.notes;
+        if (!n || m.id !== n.id || !n[what]) return null;                       // another video's late answer
+        n[what].loading = false;
+        n[what].error = m.error ? String(m.error) : null;
+        return n[what];
+    }
+    ev_comments(m) {
+        if (m.sort && m.sort !== this.csort) return;                            // the other order's late answer
+        const c = this._note('comments', m);
+        if (!c || c.error) return;
+        c.count = String(m.count || '').slice(0, 12);
+        c.items = commentList(m.items, 40);
+    }
+    /** the comments in the other order (top or new): asked again, the opened comment closed */
+    sortComments(sort) {
+        if (sort !== 'top' && sort !== 'new') return false;
+        if (sort === this.csort) return false;
+        this.csort = sort; this.replies = null;
+        return this.notes ? this.loadNotes(this.notes.id, 'comments', true) : false;
+    }
+    /** comment c (an id the comments gave) opened with its first replies, or closed when it was the one open */
+    openReplies(c) {
+        const n = this.notes;
+        if (!n || !n.comments || !c || !n.comments.items.some((x) => x.i === c && x.r && x.r !== '0')) return false;
+        const was = this.replies;
+        if (was && was.id === n.id && was.c === c && (!was.error || was.error === 'none')) { this.replies = null; this._changed(); return true; }   // (a failed one: asked again)
+        const r = this.replies = { id: n.id, c, loading: true, error: null, items: [] };
+        this._changed();
+        if (this.send({ cmd: 'replies', id: n.id, c, sort: this.csort })) return true;
+        r.loading = false; r.error = 'offline';
+        return false;
+    }
+    ev_replies(m) {
+        const r = this.replies;
+        if (!r || m.id !== r.id || m.c !== r.c) return;                         // another comment's late answer
+        r.loading = false;
+        r.error = m.error ? String(m.error) : null;
+        if (!r.error) r.items = commentList(m.items, 20);
+    }
+    /** the picture of a comment shown (URL u, its `p`): asked once, until it comes or the comments change */
+    wantAvatar(u) {
+        if (!u || this.avatars[u] || this.avPending.has(u) || !this.connected || !this._avShown(u)) return false;
+        if (!this.send({ cmd: 'avatar', u })) return false;
+        this.avPending.add(u);
+        return true;
+    }
+    _avShown(u) {
+        const cm = this.notes && this.notes.comments, rs = this.replies;
+        return [].concat(cm ? cm.items : [], rs ? rs.items : []).some((x) => x.p === u);
+    }
+    ev_avatar(m) {
+        if (typeof m.u !== 'string' || typeof m.rgba !== 'string' || !this.avPending.has(m.u)) return;
+        this.avPending.delete(m.u);
+        const buf = Buffer.from(m.rgba, 'base64');
+        if (m.w !== 64 || m.h !== 64 || buf.length !== 64 * 64 * 4 || !this._avShown(m.u)) return;
+        this.avatars[m.u] = { w: 64, h: 64, buf };
+    }
+    /** the playing video's Ask moments (cap ask, signed in), asked once per video when its extras say it has no chapters */
+    loadMoments() {
+        const id = this.id, x = this.extras;
+        if (!this.can('ask') || this.auth.state !== 'signed_in' || !isVid(id) || (this.moments && this.moments.id === id)) return false;
+        if (!x || x.id !== id || x.chapters.length) return false;   // (no extras yet, e.g. an app restarted mid-play: unknown)
+        this.moments = { id, items: [] };
+        return this.send({ cmd: 'moments', id });
+    }
+    ev_moments(m) {
+        const mo = this.moments;
+        if (!mo || m.id !== mo.id || m.error) return;
+        mo.items = (Array.isArray(m.items) ? m.items : []).filter((k) => k && typeof k.ms === 'number' && k.ms >= 0 && typeof k.text === 'string').slice(0, 30)
+            .map((k) => ({ ms: k.ms, text: k.text.slice(0, 100) })).sort((a, b) => a.ms - b.ms);
+        this._askChapters();
+    }
+    // a video with no chapters of its own: its Ask moments are its chapters (the bar's marks, the chapter shown)
+    _askChapters() {
+        const mo = this.moments;
+        if (!mo || !mo.items.length || mo.id !== this.id) return;
+        if (!this.extras || this.extras.id !== mo.id) this.extras = { id: mo.id, chapters: [], segments: [] };
+        if (!this.extras.chapters.length) { this.extras.chapters = mo.items.map((k) => [k.ms, k.text]); this.extras.ask = true; }   // (ask: highlights, not a partition: no Next to them)
+    }
+    ev_summary(m) {
+        const c = this._note('summary', m);
+        if (c && !c.error) c.text = typeof m.text === 'string' ? m.text : '';
+    }
+    ev_gemini(m) {
+        this.gemini = m.set === true;
+        if (this.notes) this.notes.summary = null;   // asked again with the new key (an ask under way was the old key's)
+    }
+    /** the Ask pane of id (cap ask): YouTube's suggested questions on the account; once per id unless force */
+    loadAsk(id, force) {
+        if (!this.can('ask') || !isVid(id) || (this.ask && this.ask.id === id && !force)) return false;
+        const a = this.ask = { id, loading: true, error: null, title: '', note: '', foot: [], chips: [], turns: [] };
+        this._changed();
+        if (this.send({ cmd: 'ask', id })) return true;
+        a.loading = false; a.error = 'offline';
+        return false;
+    }
+    /** ask suggested question i: a turn {q, blocks} under the last; its follow-ups replace the chips. One at a time */
+    askChip(i) {
+        const a = this.ask, q = a && a.chips[i];
+        if (!q || a.loading || a.turns.some((t) => t.loading)) return false;
+        const t = { q, loading: true, error: null, blocks: [], chips: a.chips };
+        a.turns.push(t); a.chips = [];
+        this._changed();
+        if (this.send({ cmd: 'ask_chip', id: a.id, i })) return true;
+        t.loading = false; t.error = 'offline';
+        return false;
+    }
+    ev_ask(m) {
+        const a = this.ask;
+        if (!a || m.id !== a.id) return;                                         // another video's late answer
+        a.loading = false;
+        if (m.error) { a.error = String(m.error); return; }
+        const str = (x, n) => String(x || '').slice(0, n);
+        a.title = str(m.title, 120); a.note = str(m.note, 200);
+        a.foot = (Array.isArray(m.foot) ? m.foot : []).slice(0, 2).map((x) => str(x, 40));
+        a.chips = (Array.isArray(m.chips) ? m.chips : []).filter((x) => typeof x === 'string').slice(0, 8);
+    }
+    ev_ask_answer(m) {
+        const a = this.ask, t = a && m.id === a.id ? a.turns[a.turns.length - 1] : null;
+        if (!t || !t.loading) return;
+        if (m.error === 'stale') { const turns = a.turns.slice(0, -1); this.loadAsk(a.id, true); if (this.ask) this.ask.turns = turns; return; }   // (the service lost its chips: asked again)
+        t.loading = false;
+        if (m.error) { t.error = String(m.error); a.chips = t.chips; return; }   // (its question can be asked again)
+        t.blocks = (Array.isArray(m.blocks) ? m.blocks : []).slice(0, 40).map((b) => (b && Array.isArray(b.videos) ? { videos: valid(b.videos, 10) }
+            : b && typeof b.text === 'string' ? Object.assign({ text: b.text }, typeof b.ms === 'number' && b.ms >= 0 ? { ms: b.ms, ts: String(b.ts || '') } : {}) : null)).filter(Boolean);
+        a.chips = (Array.isArray(m.chips) ? m.chips : []).filter((x) => typeof x === 'string').slice(0, 8);
+    }
+    /** a summary can be asked: YouTube's Ask on the account, or the user's Gemini key */
+    sumReady() { return this.gemini || this.auth.state === 'signed_in'; }
+    /** the Remove key button: the service forgets the Gemini key */
+    removeGeminiKey() { return this.can('summary') && this.send({ cmd: 'gemini_key', key: null }); }
     /** run the service's health check (rows replace the last run's as they come); never two at once */
     runHealth() {
         if (!this.can('health') || (this.health && this.health.loading)) return false;
@@ -582,6 +745,11 @@ function fold(t) {
 }
 // at most n videos and n Shorts (short:true): Shorts never push videos out, so with Show Shorts off (main.js) a
 // Shorts-heavy list still shows its n videos
+// a service's comments (or a comment's replies): {a, t, l, r, w, i (its id), p (its author's picture URL)}, strings
+function commentList(items, n) {
+    return (Array.isArray(items) ? items : []).slice(0, n).filter((x) => x && typeof x.t === 'string')
+        .map((x) => ({ a: String(x.a || ''), t: x.t, l: String(x.l || ''), r: String(x.r || ''), w: String(x.w || ''), i: String(x.i || ''), p: /^https:\/\//.test(String(x.p || '')) ? String(x.p) : '' }));
+}
 function valid(items, n) {
     let v = 0, s = 0;
     n = n || 100;

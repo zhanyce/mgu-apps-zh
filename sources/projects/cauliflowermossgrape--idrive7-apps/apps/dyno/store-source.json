@@ -1,7 +1,7 @@
 {
   "id": "dyno",
-  "version": "1.6.304",
-  "upstreamVersion": "1.6.10",
+  "version": "1.6.305",
+  "upstreamVersion": "1.6.11",
   "title": "虚拟马力机",
   "description": "根据行驶数据估算功率和扭矩，绘制输出曲线。",
   "translations": {

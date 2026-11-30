@@ -22,6 +22,14 @@ const NOTES = {
         'More videos play: VP9 is used when YouTube offers it',
         'Pausing in the first minute now stops the sound too',
     ],
+    '0.7': [
+        'Comments in the player: the top comments and their replies, Top or Newest',
+        'Ask: YouTube\'s Gemini answers questions about the video, with moments to jump to',
+        'A video with no chapters gets chapters from Ask',
+        'Repeat plays the video again and again',
+        'The cluster and head-up display show what plays next',
+        'In the player, the touchpad shows its pointer and two fingers scroll Comments and Ask',
+    ],
 };
 const TITLE = 'What\'s new in RideTube {version}';
 
