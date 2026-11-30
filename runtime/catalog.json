@@ -113,7 +113,7 @@
       "id": "jap-ridetube-d",
       "kind": "tool",
       "title": "RideTube 后台",
-      "version": "0.5.7",
+      "version": "0.5.9",
       "mguHmi": [
         "ID7"
       ],
@@ -126,10 +126,10 @@
       },
       "description": "为 RideTube 提供视频服务。",
       "artifact": {
-        "name": "jap-ridetube-d@0.5.7.tgz",
-        "size": 8901348,
-        "sha256": "67d126522f972ae5c0f3dd9fcc8d69b2efdd93913d83fd9da4440a7ea62ab728",
-        "url": "https://github.com/JustAnotherPU/ridetube/releases/download/catalog/jap-ridetube-d@0.5.7.tgz"
+        "name": "jap-ridetube-d@0.5.9.tgz",
+        "size": 8915444,
+        "sha256": "c5dcf4cf115ab8badc94b0ed1022787d2067846b13b0def854aae4917f118418",
+        "url": "https://github.com/JustAnotherPU/ridetube/releases/download/catalog/jap-ridetube-d@0.5.9.tgz"
       }
     },
     {

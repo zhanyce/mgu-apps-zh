@@ -22,7 +22,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
 
 ### Cockpit+ 全屏仪表地图
 
-主源提供 Cockpit+ 驾驶舱增强和全屏地图配套组件。安装时还需要原项目发布的专用渲染器 `cluster-render 2.9.6` 和地图组件 `waze-on-cluster 2.9.2`。专用运行组件源适用于准备安装 Cockpit+ 的车辆。
+主源提供 Cockpit+ 驾驶舱增强和全屏地图配套组件。安装时还需要原项目发布的专用渲染器 `cluster-render 2.9.8` 和地图组件 `waze-on-cluster 2.9.4`。专用运行组件源适用于准备安装 Cockpit+ 的车辆。
 
 ```text
 https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/catalog.json

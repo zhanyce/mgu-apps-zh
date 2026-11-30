@@ -1,9 +1,9 @@
 {
   "repo": "eroobeeroo/idrive7-cluster-info",
-  "commit": "f9ca76cd4e59b5cdc3b7e9b6dcbec0220c13f8b7",
-  "files": 149,
-  "size": 1939611,
-  "sha256": "7a6668941bc6c82566a058183bd9cca86408c1644a7488520ab52a876fd98826",
+  "commit": "93d7edec952e1f42e6dff1ba1623fffd592edd0e",
+  "files": 224,
+  "size": 12145954,
+  "sha256": "111fc5228c3bd96da01f8dd8ada4da1e76e3869a27e16e3a235efd2a09da5ccd",
   "excludedSDK": 0,
   "adaptedOn": "2026-11-28",
   "changes": "Added --store-version to the build script to publish the Chinese packages at their catalog versions, and included upstream licenses and notices in each package.",

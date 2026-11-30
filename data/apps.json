@@ -1627,16 +1627,16 @@
       "ID7"
     ],
     "requires": {
-      "cluster-render": "2.9.6",
-      "waze-on-cluster": "2.9.2",
+      "cluster-render": "2.9.8",
+      "waze-on-cluster": "2.9.4",
       "cockpit-fullview": "1.0.0"
     },
     "uninstallable": true,
     "category": "出行",
     "project": "https://github.com/Hyperionism/idrive7-cockpit-plus",
-    "source": "https://github.com/Hyperionism/idrive7-cockpit-plus/tree/0ba2af68b4fe4c4825b2db2f69dab174cc617209",
-    "version": "0.9.15",
-    "upstreamVersion": "0.9.15",
+    "source": "https://github.com/Hyperionism/idrive7-cockpit-plus/tree/10653aa60c2f0a1cd639a3fe7a08943f9dc11640",
+    "version": "0.9.21",
+    "upstreamVersion": "0.9.21",
     "license": "GPL-3.0-only",
     "sourceOnly": true
   },
@@ -1651,14 +1651,14 @@
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "cluster-render": "0.4.2"
+      "cluster-render": "0.8.0"
     },
     "uninstallable": true,
     "category": "座舱",
     "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
-    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/f9ca76cd4e59b5cdc3b7e9b6dcbec0220c13f8b7",
-    "version": "0.30.0",
-    "upstreamVersion": "0.30.0",
+    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/93d7edec952e1f42e6dff1ba1623fffd592edd0e",
+    "version": "0.31.0",
+    "upstreamVersion": "0.31.0",
     "license": "PolyForm-Noncommercial-1.0.0",
     "sourceOnly": true
   },
@@ -1673,14 +1673,14 @@
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "cluster-render": "0.4.2"
+      "cluster-render": "0.8.0"
     },
     "uninstallable": true,
     "category": "座舱",
     "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
-    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/f9ca76cd4e59b5cdc3b7e9b6dcbec0220c13f8b7",
-    "version": "0.11.0",
-    "upstreamVersion": "0.11.0",
+    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/93d7edec952e1f42e6dff1ba1623fffd592edd0e",
+    "version": "0.12.0",
+    "upstreamVersion": "0.12.0",
     "license": "PolyForm-Noncommercial-1.0.0",
     "sourceOnly": true
   },
@@ -1699,9 +1699,9 @@
     "uninstallable": true,
     "category": "座舱",
     "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
-    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/f9ca76cd4e59b5cdc3b7e9b6dcbec0220c13f8b7",
-    "version": "1.6.8",
-    "upstreamVersion": "1.6.8",
+    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/93d7edec952e1f42e6dff1ba1623fffd592edd0e",
+    "version": "1.6.9",
+    "upstreamVersion": "1.6.9",
     "license": "PolyForm-Noncommercial-1.0.0",
     "sourceOnly": true
   }
