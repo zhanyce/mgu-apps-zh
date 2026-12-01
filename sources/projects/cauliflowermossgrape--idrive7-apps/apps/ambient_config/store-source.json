@@ -1,7 +1,7 @@
 {
   "id": "ambient_config",
-  "version": "2.8.5",
-  "upstreamVersion": "2.8.5",
+  "version": "2.8.7",
+  "upstreamVersion": "2.8.7",
   "title": "氛围灯设置",
   "description": "按驾驶模式选择车内氛围灯颜色和效果。",
   "translations": {
@@ -15,7 +15,10 @@
     "1 min": "1 分钟",
     "10 min": "10 分钟",
     "5 min": "5 分钟",
-    "Ambient config": "氛围灯设置"
+    "Ambient config": "氛围灯设置",
+    "Footwell lights always the car's (keeps the white reading light)": "始终由车辆控制脚窝灯（保留白色照明）",
+    "Footwell lights white with a door open (the car's own entry light)": "开门时脚窝灯亮白光（原车迎宾灯）",
+    "Headlights dark": "前照灯已关闭"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }

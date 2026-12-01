@@ -1,7 +1,7 @@
 {
   "id": "car_vitals",
-  "version": "2.28.3",
-  "upstreamVersion": "2.28.3",
+  "version": "2.28.4",
+  "upstreamVersion": "2.28.4",
   "title": "车辆仪表",
   "description": "查看发动机、进气、燃油和底盘的实时读数。",
   "translations": {
@@ -13,7 +13,8 @@
     "Fuel tank size": "油箱容量",
     "None (E0)": "无（E0）",
     "Target ethanol": "目标乙醇比例",
-    "M Vitals": "车辆仪表"
+    "M Vitals": "车辆仪表",
+    "Pump fuel": "加油机燃油"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }

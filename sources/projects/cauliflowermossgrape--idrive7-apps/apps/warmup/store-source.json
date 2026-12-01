@@ -1,7 +1,7 @@
 {
   "id": "warmup",
-  "version": "1.12.6",
-  "upstreamVersion": "1.12.6",
+  "version": "1.12.8",
+  "upstreamVersion": "1.12.8",
   "title": "暖机助手",
   "description": "根据机油和冷却液温度估算暖机时间。",
   "translations": {
@@ -23,7 +23,12 @@
     "The average of the 10 before it": "之前 10 次行程的平均值",
     "The drive before": "上一次行程",
     "Turbo cool-down after hard driving": "高负荷行驶后的涡轮冷却提醒",
-    "Warm-Up": "暖机助手"
+    "Warm-Up": "暖机助手",
+    "Sideways": "横向",
+    "Km per drive": "每次行驶里程",
+    "After a hard drive": "激烈驾驶后",
+    "Ready in about": "预计就绪时间",
+    "Also check": "同时检查"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }

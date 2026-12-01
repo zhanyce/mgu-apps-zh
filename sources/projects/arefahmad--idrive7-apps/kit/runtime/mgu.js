@@ -98,6 +98,21 @@ class Settings {
         this.listeners = [];
         for (const s of this.schema) this.values[s.key] = s.default;
         try { Object.assign(this.values, JSON.parse(fs.readFileSync(this.file, 'utf8'))); } catch (e) {}
+        // the settings back after a reinstall: an install gets a new app folder with empty data (the Store's repair
+        // after a crash, an update: Aref's choices kept going back to the defaults). The owner's homelab keeps the
+        // last saved copy and puts it here as settings.restore.json; it's taken when this folder's own settings were
+        // never saved here (_dir: the app folder that saved them)
+        this.here = path.basename(path.dirname(DATA_DIR));
+        try {
+            const rf = path.join(DATA_DIR, 'settings.restore.json');
+            const back = JSON.parse(fs.readFileSync(rf, 'utf8'));
+            if (back && typeof back === 'object' && this.values._dir !== this.here && back._dir !== this.here) {
+                Object.assign(this.values, back);
+                this.values._dir = this.here;
+                fs.writeFileSync(this.file, JSON.stringify(this.values, null, 1));
+                log.info('settings: put back from the last saved copy (' + (back._dir || 'an earlier install') + ')');
+            }
+        } catch (e) { /* no copy */ }
         // one-time move of saved settings to the new default theme (M Tricolour); later choices are kept
         const th = this.item('theme');
         if (th && fs.existsSync(this.file) && this.values._themeV !== 2) {
@@ -122,6 +137,7 @@ class Settings {
     get(key) { return this.values[key]; }
     set(key, value) {
         this.values[key] = value;
+        this.values._dir = this.here;          // saved by this install (settings.restore.json isn't taken over it)
         try { fs.writeFileSync(this.file, JSON.stringify(this.values, null, 1)); } catch (e) { log.warn('settings save: ' + e); }
         this.listeners.forEach((fn) => { try { fn(key, value); } catch (e) { log.error(e); } });
     }
@@ -549,7 +565,8 @@ function wireSettings(ctx) {
     const ascii = (x) => String(x).replace(/[\u00b7\u2022]/g, ',').replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[^\x20-\x7e]/g, '');
     const summary = (keys) => ascii(keys.map((k) => { const s = schema.find((x) => x.key === k); if (!s) return null;
         return s.type === 'bool' ? (settings.get(k) ? s.short || s.label.split(/[(:]/)[0].trim() : null) : settings.display(k); }).filter(Boolean).join(', '));
-    const refreshPages = () => Promise.all(pages.map((pg) => ui.cells('SETPAGE_' + String(pg[0]).toUpperCase(), 0, { Text1stRow: ascii(pg[1]), Text2ndRow: summary(pg[2]) })));
+    // (the page rows are fixed labels now: nothing is written to them; build.py)
+    const refreshPages = () => Promise.resolve();
     pages.forEach((pg) => ui.onClick('SETPAGE_' + String(pg[0]).toUpperCase(), () => refresh().then(() => ui.open('SETTINGS_' + String(pg[0]).toUpperCase()))));
     const refresh = () => Promise.all([refreshPages()].concat(schema.map((s) => {
         const comp = 'SET_' + s.key.toUpperCase();
@@ -701,6 +718,9 @@ async function runInner(impl) {
             const tick = async () => {
                 timer = null;
                 if (!on || running) return;
+                // covered by an HMI pop-up (the reverse camera, a call): nothing is drawn. The GPU path is off then, so
+                // each frame was a software picture and a PNG for nobody, on a busy head unit (the stutter in reverse)
+                if (ui.hasFocus && !ui.hasFocus(stateName)) { timer = setTimeout(tick, 300); return; }
                 running = true;
                 const t0 = Date.now();
                 try { await fn(); } catch (e) { log.error('loop ' + stateName, e); }

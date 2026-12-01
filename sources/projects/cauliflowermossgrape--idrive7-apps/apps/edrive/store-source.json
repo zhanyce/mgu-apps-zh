@@ -1,11 +1,13 @@
 {
   "id": "edrive",
-  "version": "2.11.12",
-  "upstreamVersion": "2.11.12",
+  "version": "2.11.14",
+  "upstreamVersion": "2.11.14",
   "title": "eDrive 仪表",
   "description": "查看电驱系统、动力电池和能量流数据。",
   "translations": {
-    "eDrive": "eDrive 仪表"
+    "eDrive": "eDrive 仪表",
+    "Voltage  (V)": "电压（V）",
+    "Engine on": "发动机运行中"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }

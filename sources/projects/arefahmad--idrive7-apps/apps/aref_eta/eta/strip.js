@@ -29,13 +29,15 @@ const ISL = require('./island');
 // BMW's pop-up slots (cluster-render's README / conf, robertnisipeanu/idrive-apps): the cluster's 0x201 / 0x202 and the
 // HUD's 0x321 (calls, status pop-ups such as heated steering: content 0x1000600) and 0x322 (media and list pop-ups,
 // 0x1000251; pushed to the cluster as 0x1000351 in 0x202). Route guidance in them never counts: the service's own list.
-const POPUP_SLOTS = ['201', '202', '321', '322'];
+const POPUP_SLOTS = ['200', '201', '202', '321', '322'];
+// 0x200 (content 0x1000500): BMW's toggle pop-ups (heated steering and the like) show there 0.5-4 s (Nov 30); it can
+// also stay up longer, which POPUP_MAX_MS caps
 const GUIDANCE = ['1000200', '1000201', '1000210', '1000211', '1000300', '1000301', '1000310', '1000311', '1000312', '1000313', '1000314', '1000360'];
 // Another app's cluster (a theme): ETA Bar comes back only after a status read shows it gone, and CLEAR_MS later.
 // A drive mode change is the earliest warning: in a mode where another app drew before, ETA Bar steps aside at once;
 // in a mode it hasn't seen yet (once any app has drawn), it waits MODE_GRACE_MS for the renderer to tell.
 const CLEAR_MS = 1500, MODE_GRACE_MS = 2500, FAST_MS = 4000, FAST_POLL_MS = 250, STATUS_STALE_MS = 10000;
-const POPUP_POLL_MS = 700, POPUP_HOLD_MS = 1300, POPUP_MAX_MS = 60000;   // a safety net: something up longer isn't a pop-up
+const POPUP_POLL_MS = 700, POPUP_HOLD_MS = 1300, POPUP_MAX_MS = 60000, TOGGLE_HOLD_MS = 3000;   // a safety net: something up longer isn't a pop-up
 const DESIGN = require('./design');
 const SLOT = require('./slot');
 const IW = LOOK.IW, IH = LOOK.IH;         // the image; the rect on the cluster scales it (bilinear)
@@ -291,7 +293,8 @@ class Strip {
         if (s2 !== this.slotSig) { this.slotSig = s2; this.note('slots: ' + (s2 || 'none of BMW\'s')); }
         if (pop) {
             if (!(now < (this.hideUntil || 0))) this.note('BMW pop-up in slot ' + pop + ': the ETA steps aside');
-            this.hideFor(POPUP_HOLD_MS);
+            // a toggle pop-up (0x200: heated steering and such) is in the slot ~0.5 s but on the cluster ~3 s
+            this.hideFor(/^0x200 /.test(pop) ? TOGGLE_HOLD_MS : POPUP_HOLD_MS);
         }
     }
 

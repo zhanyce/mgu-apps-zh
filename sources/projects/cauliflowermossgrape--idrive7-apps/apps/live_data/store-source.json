@@ -1,7 +1,7 @@
 {
   "id": "live_data",
-  "version": "1.2.5",
-  "upstreamVersion": "1.2.5",
+  "version": "1.2.6",
+  "upstreamVersion": "1.2.6",
   "title": "实时数据",
   "description": "从车辆信号中选择需要观察的数据。",
   "translations": {
@@ -18,7 +18,10 @@
     "Signal Hunter: window length": "信号筛选：时间窗口长度",
     "Window": "车窗",
     "Wiper": "雨刷",
-    "Live Data": "实时数据"
+    "Live Data": "实时数据",
+    "Saved here": "已保存此处",
+    "Changes": "变化次数",
+    "At this moment": "此刻"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }

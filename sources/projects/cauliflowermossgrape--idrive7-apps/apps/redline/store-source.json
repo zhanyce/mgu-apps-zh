@@ -1,7 +1,7 @@
 {
   "id": "redline",
-  "version": "2.1.5",
-  "upstreamVersion": "2.1.5",
+  "version": "2.1.7",
+  "upstreamVersion": "2.1.7",
   "title": "换挡提示",
   "description": "显示当前转速和挡位，在设定转速提示换挡。",
   "translations": {
@@ -12,7 +12,15 @@
     "Centre": "中间",
     "Default": "默认",
     "None": "无",
-    "Redline": "换挡提示"
+    "Redline": "换挡提示",
+    "Spot on": "正好",
+    "Shows": "仪表显示",
+    "Move": "调整",
+    "RPM per km/h": "每 km/h 对应转速",
+    "Reaction": "反应时间",
+    "Car": "车辆",
+    "RPM drop at each change": "各次换挡时的转速降幅",
+    "Newest": "最近一次"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }

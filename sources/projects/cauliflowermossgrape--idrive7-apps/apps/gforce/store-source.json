@@ -1,7 +1,7 @@
 {
   "id": "gforce",
-  "version": "1.7.4",
-  "upstreamVersion": "1.7.4",
+  "version": "1.7.5",
+  "upstreamVersion": "1.7.5",
   "title": "加速度仪",
   "description": "显示纵向和横向加速度，记录峰值。",
   "translations": {
@@ -15,7 +15,9 @@
     "Save at full power": "达到满功率时保存",
     "Save on a hard stop": "急刹时保存",
     "Save the last minute": "保存最近一分钟",
-    "G-Force": "加速度仪"
+    "G-Force": "加速度仪",
+    "Saved for this": "已保存此事件",
+    "Saving now": "正在保存"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }

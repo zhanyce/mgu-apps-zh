@@ -139,6 +139,9 @@ mgu.run({
             let catalog = { error: 'not read yet', hits: [] };
             let toast = null;
             const say = (text, ms) => { toast = { text: text, at: Date.now(), until: Date.now() + (ms || 3000) }; };
+            // the volume: BMW's own bar doesn't show over the full-screen page, so a pill of our own (volumeChanged, below)
+            const vol = { last: null, show: null };
+            const VOL_MAX = 60, VOL_HOLD_MS = 1800;
 
             /* ---------- the track, and the clock that follows the car's time in it ---------- */
             let cur = null;           // { key, title, artist, album, duration, playing }
@@ -231,6 +234,20 @@ mgu.run({
                 backdrop(cv, back.a, now, back.P, fullH, x0);
                 cv.fade(base);
             }
+            /**
+             * While the cover loads: a calm tile in the song's own colours, darkened, with a soft light sweeping across it
+             * (no initials: they read as a glitch between songs); the cover fades in over it when it's ready.
+             */
+            function loadingArt(cv, x, y, s, r, P, now) {
+                cv.card(x, y, s, s, r, [[0, G.withAlpha(P.art1, 0.55)], [1, G.withAlpha(P.art2, 0.55)]]);
+                cv.roundRect(x, y, s, s, r, G.withAlpha('#000000', 0.25));
+                const ph = ((now % 1800) / 1800) * 1.6 - 0.3, bx = x + ph * s, bw = s * 0.45;
+                cv.clip(x, y, s, s);
+                cv.gradientRect(bx - bw / 2, y, bw, s, [[0, G.withAlpha(WHITE, 0)], [0.5, G.withAlpha(WHITE, 0.10)], [1, G.withAlpha(WHITE, 0)]]);
+                cv.noclip();
+                busy(now + 60);           // (the sweep moves: frames keep coming while it shows)
+            }
+
             /** the last song's cover under the new one while they crossfade; returns the level to put back (or null) */
             function coverFadeFrom(cv, now, draw) {
                 const f = backFade(now);
@@ -282,7 +299,7 @@ mgu.run({
                 glassRect(cv, cx, cy, s + tw + 52, s + 16, (s + 16) / 2);
                 const cf = coverFadeFrom(cv, now, (pa, pP) => { if (pa) cv.image(ids(pa).art, cx + 8, cy + 8, s, s); else cv.card(cx + 8, cy + 8, s, s, 12, [[0, pP.art1], [1, pP.art2]]); });
                 if (a) cv.image(ids(a).art, cx + 8, cy + 8, s, s);
-                else cv.card(cx + 8, cy + 8, s, s, 12, [[0, P.art1], [1, P.art2]]);
+                else loadingArt(cv, cx + 8, cy + 8, s, 12, P, now);
                 if (cf !== null) cv.fade(cf);
                 cv.text(fit(cv, cur.title, 28, 620, B), cx + s + 26, cy + 44, 28, WHITE, B);
                 cv.text(fit(cv, cur.artist || '', 22, 620, M), cx + s + 26, cy + 74, 22, G.withAlpha(WHITE, 0.66), M);
@@ -425,9 +442,7 @@ mgu.run({
                 const cf = coverFadeFrom(cv, now, (pa, pP) => { if (pa) cv.image(ids(pa).art, x, y, s, s); else cv.card(x, y, s, s, r, [[0, pP.art1], [1, pP.art2]]); });
                 if (a) cv.image(ids(a).art, x, y, s, s);
                 else {
-                    cv.card(x, y, s, s, r, [[0, P.art1], [1, P.art2]]);
-                    const ini = LyricsLib.fold(cur.title).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-                    cv.text(ini, x + s / 2, y + s / 2 + s * 0.13, Math.round(s * 0.36), G.withAlpha(WHITE, 0.92), { font: F_BOLD, align: 'center', literal: true });
+                    loadingArt(cv, x, y, s, r, P, now);
                 }
                 if (cf !== null) cv.fade(cf);
                 const B = { font: F_BOLD, literal: true }, M = { font: F_MED, literal: true };
@@ -470,9 +485,10 @@ mgu.run({
                     // under the line, as Apple Music: its pronunciation and / or its English (Settings > Translation)
                     const subs = [];
                     if (rows.length && (mode === 'ro' || mode === 'both') && l.ro) wrap(cv, l.ro, SUB.size, w, 2, sopt).forEach((r) => subs.push(r));
+                    const nRo = subs.length;          // the pronunciation rows come first (they follow the singing)
                     if (rows.length && (mode === 'en' || mode === 'both') && l.tr) wrap(cv, l.tr, SUB.size, w, 3, sopt).forEach((r) => subs.push(r));
                     if (subs.length) h += SUB.pad + subs.length * SUB.lh;
-                    blocks.push({ rows: rows, subs: subs, top: y, h: h, line: l });
+                    blocks.push({ rows: rows, subs: subs, nRo: nRo, top: y, h: h, line: l });
                     y += h + LYR.gap;
                 });
                 laid = { lines: lines, w: w, blocks: blocks, size: LYR.size, mode: mode, trv: translator.ver };
@@ -485,8 +501,19 @@ mgu.run({
                 const S = subSize(), o = { font: F_MED, literal: true }, y0 = y + b.rows.length * LYR.lh + S.pad;
                 // just arrived (live translation): it fades in
                 if (b.line && b.line.trAt) { const k = easeOut((Date.now() - b.line.trAt) / SUB_IN_MS); a *= k; if (k < 1) busy(Date.now() + 50); }
+                // the line being sung: its pronunciation lights left to right with the singing (the line itself may go right
+                // to left); the English under it stays as it is
+                const live = wordFrac.line && wordFrac.line === b.line && settings.get('word_highlight') !== false;
+                const roW = live ? b.subs.slice(0, b.nRo || 0).map((r) => cv.textWidth(r, S.size, o)) : [];
+                let left = live ? wordFrac.f * roW.reduce((q, v) => q + v, 0) : 0;
                 b.subs.forEach((r, k) => {
                     const by = y0 + k * S.lh + Math.round(S.size * 0.8);
+                    if (live && k < (b.nRo || 0)) {
+                        cv.alpha(a * 0.72 * WORD_DIM); cv.text(r, x, by, S.size, WHITE, o); cv.alpha(1);
+                        if (left > 0) sweep(cv, r, x, by, S.size, o, roW[k], Math.min(roW[k] + S.size, left), a * 0.72 * (1 - WORD_DIM), false, sweepClip);
+                        left -= roW[k];
+                        return;
+                    }
                     cv.alpha(a * 0.72); cv.text(r, x, by, S.size, WHITE, o); cv.alpha(1);
                 });
             }
@@ -506,6 +533,7 @@ mgu.run({
                 const top = Q.top || Q.A.y, bottom = Q.bottom || Q.A.bottom, anchor = top + Math.round((bottom - top) * (Q.glass ? 0.22 : 0.3));
                 const fadeIn = easeOut((now - (glide.fat || glide.at)) / FADE_MS);
                 cv.clip(Q.LX - 20, top, W - (Q.LX - 20), bottom - top);
+                sweepClip = [Q.LX - 20, top, W - (Q.LX - 20), bottom - top];
                 const first = Math.max(0, i - 3);
                 for (let j = first; j < B.length; j++) {
                     const b = B[j], y = anchor + b.top - scrollOf(glide, Math.max(0, j - i), now);
@@ -531,7 +559,34 @@ mgu.run({
              * word being sung lit left to right. LRCLIB times lines, not words, so each word's moment is estimated from the
              * line's start and its length (about 13 letters a second, ending before the next line starts).
              */
-            const WORD_DIM = 0.42, CHAR_MS = 75, LINE_MIN_MS = 500;
+            // Apple Music's word light, from a frame-by-frame look at its lyrics (Nov 30): the unsung letters at about half
+            // white, the sung ones full white, and between them a smooth gradient about a letter wide, no steps
+            const WORD_DIM = 0.5, CHAR_MS = 75, LINE_MIN_MS = 500, FEATHER = 20;
+            let wordFrac = { line: null, f: 0 };    // how far through the line being sung (0-1), for its pronunciation line
+            let sweepClip = null;                    // the lyrics' clip (drawSynced), put back after each sweep slice
+            /**
+             * text lit from one side up to edge px (rtl: from the right), with a smooth gradient FEATHER slices wide
+             * (smoothstep), over the same text already drawn dim; clip: the lyrics' own clip to restore.
+             */
+            function sweep(cv, str, x, by, size, o, width, edge, lit, rtl, clip) {
+                const F = Math.max(12, Math.round(size * 0.6)), solid = Math.max(0, edge - F / 2);
+                const restore = () => { cv.noclip(); if (clip) cv.clip(clip[0], clip[1], clip[2], clip[3]); };
+                // slices meet on whole pixels (no overlap, no gap): overlapping slices drew faint bright seams
+                const edge2 = (from) => Math.round(rtl ? x + width - from : x + from);
+                const band = (f0, f1, al) => {
+                    const p0 = edge2(f0), p1 = edge2(f1), lo = Math.min(p0, p1), w = Math.abs(p1 - p0);
+                    if (w < 1 || al <= 0) return;
+                    cv.clip(lo, by - size, w, size * 1.5); cv.alpha(al); cv.text(str, x, by, size, WHITE, o); cv.alpha(1); restore();
+                };
+                if (solid > 0) band(0, solid, lit);
+                for (let q = 0; q < FEATHER; q++) {
+                    const s0 = solid + q * F / FEATHER;
+                    if (s0 >= width) break;
+                    const u = (q + 0.5) / FEATHER;
+                    band(s0, Math.min(width + 1, s0 + F / FEATHER), lit * (1 - u * u * (3 - 2 * u)));
+                }
+            }
+            const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
             let wordLay = { key: null, rows: null };
             function sungWords(cv, b, lines, i, p, x0, y, a, clip) {
                 const o = { font: F_BOLD, literal: true }, size = LYR.size;
@@ -541,12 +596,18 @@ mgu.run({
                     let c = 0;
                     const sp = cv.textWidth(' ', size, o);
                     wordLay = { key: key, chars: 0, rows: b.rows.map((row) => {
+                        // a right-to-left row (Arabic, Hebrew): its first word at the right end, as the whole row is drawn,
+                        // and each word lights from its right edge (it was laid out left to right: the line read backwards)
+                        const rtl = RTL.test(row);
                         let x = 0;
-                        return row.split(' ').filter(Boolean).map((w) => {
-                            const ww = cv.textWidth(w, size, o), out = { w: w, x: x, width: ww, c0: c, c1: c + w.length };
+                        const ws = row.split(' ').filter(Boolean).map((w) => {
+                            const ww = cv.textWidth(w, size, o), out = { w: w, x: x, width: ww, c0: c, c1: c + w.length, rtl: rtl };
                             x += ww + sp; c += w.length + 1;
                             return out;
                         });
+                        const rowW = Math.max(0, x - sp);
+                        if (rtl) ws.forEach((wd) => { wd.x = rowW - wd.x - wd.width; });
+                        return ws;
                     }) };
                     wordLay.chars = c;
                 }
@@ -568,18 +629,14 @@ mgu.run({
                         }
                     }
                 }
+                wordFrac = { line: lines[i], f: Math.max(0, Math.min(1, done / Math.max(1, wordLay.chars))) };
                 wordLay.rows.forEach((row, k) => {
                     const by = y + k * LYR.lh + Math.round(size * 0.8);
                     row.forEach((wd) => {
                         const f = Math.max(0, Math.min(1, (done - wd.c0) / Math.max(1, wd.c1 - wd.c0)));
                         if (f >= 1) { cv.alpha(a); cv.text(wd.w, x0 + wd.x, by, size, WHITE, o); cv.alpha(1); return; }
                         cv.alpha(a * WORD_DIM); cv.text(wd.w, x0 + wd.x, by, size, WHITE, o); cv.alpha(1);
-                        if (f > 0) {
-                            // the lit part of the word being sung, wiping left to right, inside the lyrics' own clip
-                            cv.clip(x0 + wd.x, by - size, wd.width * f, size * 1.4);
-                            cv.alpha(a * (1 - WORD_DIM)); cv.text(wd.w, x0 + wd.x, by, size, WHITE, o); cv.alpha(1);
-                            cv.noclip(); cv.clip(clip[0], clip[1], clip[2], clip[3]);
-                        }
+                        if (f > 0) sweep(cv, wd.w, x0 + wd.x, by, size, o, wd.width, wd.width * f, a * (1 - WORD_DIM), wd.rtl, clip);
                     });
                 });
             }
@@ -666,7 +723,10 @@ mgu.run({
                 } else {
                     LYR.size = LYR_SIZES[settings.get('lyrics_size')] || 50; LYR.lh = Math.round(LYR.size * 1.2); LYR.gap = Math.round(LYR.size * 0.48);
                     const P = nameColours(cur.title + cur.artist), a = artFor(), Q = sideOn() ? geo(A) : geoGlass(A);
-                    setBack(a, P, now); backdropX(cv, now, fullH); if (cv.bgEdge) cv.bgEdge(() => backdropX(cv, now, fullH, -300)); sideBand(a, P); hmiBg(a, P);
+                    // a new song's cover still loading: the last blurred background stays (up to 4 s) and crossfades straight to the
+                    // new one, instead of a flash of the song's own colours in between
+                    if (a || !back.a || now - (cur.since || 0) > 4000) setBack(a, P, now);
+                    backdropX(cv, now, fullH); if (cv.bgEdge) cv.bgEdge(() => backdropX(cv, now, fullH, -300)); sideBand(a, P); hmiBg(a, P);
                     if (Q.glass) glassChrome(cv, Q, a, P, now); else { coverColumn(cv, Q, a, P, now); moreButton(cv, A); }
                     const lyr = lyricsNow();
                     if (settings.get('translation') !== 'off') translator.want(cur, lyr, net.online());
@@ -694,8 +754,24 @@ mgu.run({
                     cv.text(s, W / 2, ty + 32, 22, WHITE, Object.assign({ align: 'center' }, TO));
                     cv.fade(tb);
                 }
+                if (vol.show && Date.now() < vol.show.until + 300) drawVolume(cv, A, vol.show);
                 await ui.image('MAIN_GFX', cv);
             }));
+            /** The volume pill: top centre, glass like the page's, a speaker, the level as a bar and its number. */
+            function drawVolume(cv, A, v) {
+                const t = Date.now(), b = cv.fade();
+                cv.fade(b * Math.min(easeOut((t - v.at) / 200), easeOut((v.until + 300 - t) / 300)));
+                const w = 380, h = 58, x = Math.round(A.x + (A.w - w) / 2), y = A.y + 20, M = { font: F_MED, literal: true };
+                glassRect(cv, x, y, w, h, h / 2);
+                // the speaker: a small box and its cone
+                cv.roundRect(x + 26, y + 23, 8, 12, 2, WHITE);
+                cv.convex([[x + 32, y + 23], [x + 42, y + 15], [x + 42, y + 43], [x + 32, y + 35]], WHITE);
+                const bx = x + 60, bw = w - 60 - 66, by = y + h / 2 - 4, f = Math.max(0, Math.min(1, v.n / VOL_MAX));
+                cv.roundRect(bx, by, bw, 8, 4, G.withAlpha(WHITE, 0.25));
+                if (f > 0) cv.roundRect(bx, by, Math.max(8, bw * f), 8, 4, WHITE);
+                cv.text(String(v.n), x + w - 26, y + 38, 24, WHITE, Object.assign({ align: 'right' }, M));
+                cv.fade(b);
+            }
 
             /* ---------- home-screen widget: the song and the line playing ---------- */
             HW.start(ctx, () => {
@@ -807,7 +883,11 @@ mgu.run({
                 try {
                     const vp = await ctx.signals.proxy('org.genivi.am.commandinterface.CommandControl', '1');
                     await ctx.signals.on(vp, 'volumeChanged', guard('volume', (v) => {
-                        log.info('volume: ' + JSON.stringify(v) + (cur ? ' (' + (cur.playing ? 'playing' : 'paused') + ')' : ''));
+                        const n = Number(v && v.volume);
+                        if (!isFinite(n) || (v && v.sinkID !== undefined && v.sinkID !== 1)) return;
+                        // only a real change shows (pausing sends the same level again); the first value is just kept
+                        if (vol.last !== null && n !== vol.last) { vol.show = { n: n, at: vol.show && Date.now() - vol.show.until < 0 ? vol.show.at : Date.now(), until: Date.now() + VOL_HOLD_MS }; busy(Date.now() + VOL_HOLD_MS + 400); }
+                        vol.last = n;
                     }), log);
                     log.info('volume: watching');
                 } catch (e) { log.info('volume: not available (' + e.message + ')'); }

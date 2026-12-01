@@ -1,7 +1,7 @@
 {
   "id": "service",
-  "version": "1.7.4",
-  "upstreamVersion": "1.7.4",
+  "version": "1.7.5",
+  "upstreamVersion": "1.7.5",
   "title": "保养信息",
   "description": "查看车辆的保养项目和到期状态。",
   "translations": {
@@ -39,7 +39,15 @@
     "Wheel sets": "轮组",
     "Wheels": "车轮",
     "Winter tyres tread": "冬季胎花纹深度",
-    "Service": "保养信息"
+    "Service": "保养信息",
+    "This wake, last 10 minutes": "本次唤醒的最近 10 分钟",
+    "Engine start": "发动机启动",
+    "Refuel seen": "已检测到加油",
+    "Per station": "按加油站统计",
+    "Next milestone": "下一保养节点",
+    "Your own": "自定义项目",
+    "Next swap": "下次换胎",
+    "Tread depth": "胎纹深度"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }
