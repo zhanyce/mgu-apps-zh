@@ -1,7 +1,7 @@
 {
   "id": "true_time_cn",
-  "version": "1.0.3",
-  "upstreamVersion": "1.0.0",
+  "version": "1.1.0",
+  "upstreamVersion": "1.1.0",
   "title": "加减速计时",
   "description": "使用 DSC 加速度信号补偿坡度影响。",
   "translations": {

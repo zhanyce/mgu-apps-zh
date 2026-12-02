@@ -1,7 +1,7 @@
 {
   "id": "edrive",
-  "version": "2.11.14",
-  "upstreamVersion": "2.11.14",
+  "version": "2.11.16",
+  "upstreamVersion": "2.11.16",
   "title": "eDrive 仪表",
   "description": "查看电驱系统、动力电池和能量流数据。",
   "translations": {

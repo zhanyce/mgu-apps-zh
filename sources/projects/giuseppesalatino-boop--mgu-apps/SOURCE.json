@@ -1,8 +1,9 @@
 {
   "repo": "giuseppesalatino-boop/mgu-apps",
-  "commit": "e67c834f763bdf6486a66d26e7592d31ab7b0492",
-  "files": 496,
-  "size": 6765491,
-  "sha256": "5cbe624baa69f3da2edf32f160a1abaf70af90e879f06f9662b74ab125ff89b0",
-  "excludedSDK": 0
+  "commit": "35c61cd031e78d7dc7b09caf12f858d46f458b56",
+  "files": 504,
+  "size": 7122973,
+  "sha256": "4e6a816994ddc099ce55f9b82dccf3d4d33bdea056a293150abe930451c97f5b",
+  "excludedSDK": 0,
+  "changes": "Preserved the catalog app’s manual launch mode."
 }

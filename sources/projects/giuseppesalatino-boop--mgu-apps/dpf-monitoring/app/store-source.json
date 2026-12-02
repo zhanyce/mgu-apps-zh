@@ -1,7 +1,7 @@
 {
   "id": "dpf_id7_cn",
-  "version": "1.1.103",
-  "upstreamVersion": "1.1.1",
+  "version": "1.2.0",
+  "upstreamVersion": "1.2.0",
   "title": "DPF 仪表",
   "description": "查看柴油颗粒捕集器再生状态和相关发动机读数。",
   "translations": {
@@ -16,7 +16,23 @@
     "Red": "红色",
     "Regeneration starts at": "开始再生的积碳量",
     "iDrive (title and buttons by the HMI)": "跟随 iDrive（标题和按钮由车机显示）",
-    "DPF Monitoring": "DPF 仪表"
+    "DPF Monitoring": "DPF 仪表",
+    "Background monitoring": "后台监测",
+    "Background: read every": "后台读取间隔",
+    "Enable cluster notifications (requires Cluster Render)": "启用仪表通知（需要 Cluster Render）",
+    "Forcing regen is not recommended": "不建议强制再生",
+    "Instrument cluster (requires Cluster Render)": "仪表（需要 Cluster Render）",
+    "Monitor DPF in background": "在后台监测 DPF",
+    "Notification display mode": "通知显示方式",
+    "Notification duration": "通知显示时长",
+    "Persistent notification bar": "常驻通知栏",
+    "Regeneration completed": "再生已完成",
+    "Regeneration in progress": "正在再生",
+    "Regeneration requested": "已请求再生",
+    "Show test notification (ON / OFF)": "显示测试通知（开 / 关）",
+    "Temporary bar + persistent icon": "临时通知栏和常驻图标",
+    "Temporary notification only": "仅临时通知",
+    "TEST": "测试"
   },
   "kit": "sources/projects/giuseppesalatino-boop--mgu-apps/vendor/idrive7-apps"
 }

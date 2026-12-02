@@ -1,7 +1,7 @@
 {
   "id": "boostline_cn",
-  "version": "1.0.103",
-  "upstreamVersion": "1.0.1",
+  "version": "1.1.0",
+  "upstreamVersion": "1.1.0",
   "title": "增压仪表",
   "description": "查看 ECU 的增压和发动机实时参数。",
   "translations": {
@@ -36,7 +36,9 @@
     "Sport display: 100% power": "运动仪表满量程功率",
     "Sport display: 100% torque": "运动仪表满量程扭矩",
     "Start capture": "开始记录",
-    "Tricolour": "三色"
+    "Tricolour": "三色",
+    "Auto (engine type)": "自动（按发动机类型）",
+    "Dyno: graph up to": "测功图转速上限"
   },
   "kit": "sources/projects/giuseppesalatino-boop--mgu-apps/vendor/idrive7-apps"
 }

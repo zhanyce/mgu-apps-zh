@@ -246,8 +246,13 @@ mgu.run({
             setInterval(onRoute, 1000);
             // another app's cluster coming or going: everything of ours follows at once, not on its next tick
             strip.onYield = () => { onRoute(); slotTick(); designTick(); };
+            // Maps on cluster to the HUD while another app's cluster theme is up, back after (maphud.js)
+            const mapHud = new (require('./maphud').MapHud)(ctx, strip.cfg, () => strip.save(), note2);
+            strip.wantsStatus = () => mapHud.enabled() || !!strip.cfg.mapHudPrev;
+            const mapTick = () => mapHud.tick(!!strip.foreignOn && Date.now() - (strip.foreignReadAt || 0) < 10000, strip.mode, strip.cfg.themeModes);
+            setInterval(guard('maphud', mapTick), 1000);
             // the drive mode: the first hint that a cluster theme is about to come or go (strip.modeChanged)
-            setInterval(guard('mode', () => { const m = car.data().driveMode; if (m !== strip.mode) strip.modeChanged(m); }), 200);
+            setInterval(guard('mode', () => { const m = car.data().driveMode; if (m !== strip.mode) { strip.modeChanged(m); mapTick(); } }), 200);
             const placed = () => say('Moved. Showing a preview on the cluster for 30 seconds.');
             // the button says what it will do, so an accidental press is easy to see and undo
             const toggleLabel = () => { try { ui.text('BTN_TOGGLE', strip.cfg.on ? 'Turn ETA off' : 'Turn ETA on'); } catch (e) { /* */ } };
