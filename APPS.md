@@ -15,7 +15,7 @@
 | [绿灯提醒](https://github.com/alexp50/bmw-apps) | 根据前视摄像头识别的信号灯状态提示起步。 | `0.2.504` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/green_light_alert/) |
 | [M-Copilot](https://github.com/hexlay/idrive7-custom-apps) | 在行车界面查看驾驶提示与车辆状态。 | `2.0.0` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/m_copilot/) |
 | [泊车距离](https://github.com/alexp50/bmw-apps) | 显示泊车雷达距离、转向轨迹和车身姿态。 | `0.1.804` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/parking_clearance/) |
-| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.1.9` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
+| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.1.10` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
 | [行程电脑](https://github.com/alexp50/bmw-apps) | 汇总行程、油耗和燃油费用，显示海拔与续航。 | `1.0.6` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/road_trip_computer/) |
 | [加减速计时](https://github.com/giuseppesalatino-boop/mgu-apps) | 使用 DSC 加速度信号补偿坡度影响。 | `1.1.0` | [车机从源码构建](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/) |
 | [暖机助手](https://github.com/cauliflowermossgrape/idrive7-apps) | 根据机油和冷却液温度估算暖机时间。 | `1.12.10` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/warmup/) |

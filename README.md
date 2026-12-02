@@ -50,6 +50,8 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 
 更新应用时固定到原项目的完整 Git 提交，维护中文界面用词，并核对它需要的运行组件。应用使用独立的三段版本号。更新源码或译文时提高相应版本，再更新目录和检查清单。
 
+同步 Redline 时，将上游改动与 `main.js`、`shiftpages.js` 中的整句翻译合并，并核对 `store-source.json` 中的数字占位符。
+
 ```sh
 python3 tools/build.py index
 python3 tools/build.py check
