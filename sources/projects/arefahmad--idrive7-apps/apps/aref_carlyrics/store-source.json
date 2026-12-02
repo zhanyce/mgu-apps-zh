@@ -1,6 +1,6 @@
 {
   "id": "aref_carlyrics",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "upstreamVersion": "0.18.1",
   "title": "车载歌词",
   "description": "根据当前播放的曲目获取并显示歌词。",
@@ -30,7 +30,18 @@
     "Middle": "居中",
     "Narrow": "窄",
     "Show the line being sung on the HUD (see-through)": "在 HUD 上透明显示正在播放的歌词",
-    "Wide": "宽"
+    "Wide": "宽",
+    "Screen": "屏幕",
+    "On the HUD": "在 HUD 上显示",
+    "Background": "后台",
+    "Play a song on your phone": "请在手机上播放歌曲",
+    "Apple Music over CarPlay, or any app over Bluetooth. The lyrics show up here.": "可通过 CarPlay 播放 Apple Music，或通过蓝牙播放其他应用。歌词将在此显示。"
   },
-  "kit": "sources/projects/arefahmad--idrive7-apps"
+  "kit": "sources/projects/arefahmad--idrive7-apps",
+  "displayTemplates": {
+    "Page {0} of {1} (More)": "第 {0}／{1} 页（更多）",
+    "Page {0} of {1} (turns every 6 s)": "第 {0}／{1} 页（每 6 秒切换）",
+    "Page {0} of {1}   {2}": "第 {0}／{1} 页 · {2}",
+    "Page {0} of {1}": "第 {0}／{1} 页"
+  }
 }

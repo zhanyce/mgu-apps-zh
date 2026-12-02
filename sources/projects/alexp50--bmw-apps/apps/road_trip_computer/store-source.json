@@ -1,6 +1,6 @@
 {
   "id": "road_trip_computer",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "upstreamVersion": "1.0.0",
   "title": "行程电脑",
   "description": "汇总行程、油耗和燃油费用，显示海拔与续航。",
@@ -210,8 +210,21 @@
     "9.7 /litre": "每升 9.7",
     "9.8 /litre": "每升 9.8",
     "9.9 /litre": "每升 9.9",
-    "Road Trip Computer": "行程电脑"
+    "Road Trip Computer": "行程电脑",
+    "calibrating": "正在校准",
+    "waiting for fuel data": "等待燃油数据",
+    "KNOB": "旋钮",
+    "Road Trip": "行程",
+    "KEEP": "保留",
+    "N or P": "N 或 P 挡",
+    "standing": "静止"
   },
   "kit": "sources/projects/alexp50--bmw-apps",
-  "widgetBuilder": "sources/projects/NamelsMissing--mgu-apps/tools/build_gif_home.py"
+  "widgetBuilder": "sources/projects/NamelsMissing--mgu-apps/tools/build_gif_home.py",
+  "displayTemplates": {
+    "This trip  ·  since {0}": "本次行程 · 始于 {0}",
+    "fuel estimated from {0}": "燃油消耗根据 {0} 估算",
+    "{0} of {1} 项有数值": "{1} 项中有 {0} 项返回读数",
+    "{0} of {1} 项已读取": "已读取 {0}／{1} 项"
+  }
 }

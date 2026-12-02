@@ -39,8 +39,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Connecting...",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0000",
+                "type": "StringId"
               }
             }
           ]
@@ -61,8 +61,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Touch screen",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0001",
+                "type": "StringId"
               }
             }
           ]
@@ -83,8 +83,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Theme",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0002",
+                "type": "StringId"
               }
             }
           ]
@@ -105,8 +105,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Theme",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0003",
+                "type": "StringId"
               }
             }
           ]
@@ -127,8 +127,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Theme",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0004",
+                "type": "StringId"
               }
             }
           ]
@@ -149,8 +149,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Theme",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0005",
+                "type": "StringId"
               }
             }
           ]
@@ -171,8 +171,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Theme",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0006",
+                "type": "StringId"
               }
             }
           ]
@@ -193,8 +193,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Theme",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0007",
+                "type": "StringId"
               }
             }
           ]
@@ -215,8 +215,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Theme",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0008",
+                "type": "StringId"
               }
             }
           ]
@@ -237,8 +237,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Theme",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0009",
+                "type": "StringId"
               }
             }
           ]
@@ -259,8 +259,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Sport or Comfort: by the drive mode",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0010",
+                "type": "StringId"
               }
             }
           ]
@@ -281,8 +281,8 @@
           "rows": [
             {
               "Text": {
-                "value": "The car's strip under the theme: shown",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0011",
+                "type": "StringId"
               }
             }
           ]
@@ -303,8 +303,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Cluster themes: off",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0012",
+                "type": "StringId"
               }
             }
           ]
@@ -349,8 +349,8 @@
           "rows": [
             {
               "Text": {
-                "value": "The touch screen is up. List (top right) or Back shows the list.",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0013",
+                "type": "StringId"
               }
             }
           ]

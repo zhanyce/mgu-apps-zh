@@ -1,6 +1,6 @@
 {
   "id": "ambient_studio_full",
-  "version": "0.1.504",
+  "version": "0.1.505",
   "upstreamVersion": "0.1.5",
   "title": "氛围灯工作室",
   "description": "在全屏界面编辑驾驶模式配色和灯光提醒。",
@@ -8,7 +8,40 @@
     "Activate": "启用",
     "Next action": "下一项操作",
     "Overview": "概览",
-    "Ambient Studio": "氛围灯工作室"
+    "Ambient Studio": "氛围灯工作室",
+    "Drive mode: waiting": "等待驾驶模式",
+    "Factory colour slot: unknown": "原车配色档位：未知",
+    "AUTOMATIC COLOURS": "自动配色",
+    "Not learned": "尚未学习",
+    "CURRENT FACTORY SLOT": "当前原车配色档位",
+    "Waiting": "等待中",
+    "HAZARDS": "双闪",
+    "Hazards": "双闪",
+    "Signal: not learned / unknown": "信号：未学习或未知",
+    "Signal: ON": "信号：开启",
+    "Signal: OFF": "信号：关闭",
+    "OFF learned   ON learned": "已学习关闭与开启信号",
+    "OFF learned   ON missing": "已学习关闭信号，缺少开启信号",
+    "OFF missing   ON learned": "缺少关闭信号，已学习开启信号",
+    "OFF missing   ON missing": "关闭与开启信号均未学习",
+    "DOOR OPEN + ENGINE RUNNING": "车门开启且发动机运行",
+    "Door: OPEN": "车门：开启",
+    "Door: closed / unknown": "车门：关闭或未知",
+    "Door signal not configured": "车门信号尚未配置",
+    "Engine: off": "发动机：已停止",
+    "Alerts switch between alert and normal colours about every 1.5 seconds.": "警示颜色和常规颜色约每 1.5 秒切换一次。",
+    "Door provider: live": "车门信号来源：实时数据",
+    "Door provider: not configured": "车门信号来源：尚未配置",
+    "AUTO ON": "自动配色已开启",
+    "AUTO OFF": "自动配色已关闭",
+    "Palette": "配色",
+    "Alerts": "警示",
+    "Door open with engine running": "发动机运行时车门开启"
   },
-  "kit": "sources/projects/alexp50--bmw-apps"
+  "kit": "sources/projects/alexp50--bmw-apps",
+  "displayTemplates": {
+    "Factory slot {0}": "原车配色档位 {0}",
+    "Slot {0}": "档位 {0}",
+    "Last colour request: {0}": "上次配色请求：{0}"
+  }
 }

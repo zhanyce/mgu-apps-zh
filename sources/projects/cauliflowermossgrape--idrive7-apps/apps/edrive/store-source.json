@@ -1,13 +1,30 @@
 {
   "id": "edrive",
-  "version": "2.11.16",
+  "version": "2.11.17",
   "upstreamVersion": "2.11.16",
   "title": "eDrive 仪表",
   "description": "查看电驱系统、动力电池和能量流数据。",
   "translations": {
     "eDrive": "eDrive 仪表",
     "Voltage  (V)": "电压（V）",
-    "Engine on": "发动机运行中"
+    "Engine on": "发动机运行中",
+    "1 days": "1 天",
+    "7 days": "7 天",
+    "30 days": "30 天",
+    "starting...": "正在启动…"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
+  "displayTemplates": {
+    "Engine on  ·  battery helps -{0} % per 10 mi": "发动机运行 · 电池辅助每 10 英里消耗 {0}%",
+    "Engine on  ·  battery helps -{0} % per 10 km": "发动机运行 · 电池辅助每 10 公里消耗 {0}%",
+    "ENGINE ON  ·  battery helps -{0} % per 10 mi": "发动机运行 · 电池辅助每 10 英里消耗 {0}%",
+    "ENGINE ON  ·  battery helps -{0} % per 10 km": "发动机运行 · 电池辅助每 10 公里消耗 {0}%",
+    "{0} %  ·  now": "当前 {0}%",
+    "Scanning  {0} %  ({1} / {2})  -  stay on this page, car in READY": "正在扫描 {0}%（{1}／{2}），请停留在本页并保持车辆就绪。",
+    "SCANNING  {0} %  ({1} / {2})  -  stay on this page, car in READY": "正在扫描 {0}%（{1}／{2}），请停留在本页并保持车辆就绪。",
+    "Done {0}  ·  {1} answer (unit not answering)  ·  Reset = new baseline": "已完成 {0} · {1} 个响应（有控制单元未响应）· 重置可建立新基准",
+    "Done {0}  ·  {1} answer  ·  Reset = new baseline": "已完成 {0} · {1} 个响应 · 重置可建立新基准",
+    "DONE {0}  ·  {1} answer (unit not answering)  ·  Reset = new baseline": "已完成 {0} · {1} 个响应（有控制单元未响应）· 重置可建立新基准",
+    "DONE {0}  ·  {1} answer  ·  Reset = new baseline": "已完成 {0} · {1} 个响应 · 重置可建立新基准"
+  }
 }

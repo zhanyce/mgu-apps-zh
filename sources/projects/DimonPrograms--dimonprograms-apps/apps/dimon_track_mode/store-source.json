@@ -1,13 +1,36 @@
 {
   "id": "dimon_track_mode",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "upstreamVersion": "1.0.0",
   "title": "赛道计圈",
   "description": "在封闭赛道记录圈速、分段成绩和实时差值。",
   "translations": {
     "Lap": "圈次",
     "Start first lap on movement": "车辆驶动时开始第一圈",
-    "Track Mode": "赛道计圈"
+    "Track Mode": "赛道计圈",
+    "Laps": "圈速",
+    "Current lap": "当前圈",
+    "PRESS LAP FOR NEXT RUN": "按「计圈」开始下一圈",
+    "PRESS LAP TO START": "按「计圈」开始",
+    "Sector —": "分段 —",
+    "Sector": "分段",
+    "Yes, reset": "确认重置",
+    "Sectors": "分段成绩",
+    "Sector splits show here as you press Sector.": "按下「分段」后，此处显示分段成绩。",
+    "Yes, clear all": "确认清除全部",
+    "Clear laps": "清除圈速",
+    "SECTORS": "分段成绩",
+    "No laps yet — press Lap at the line to start, and again each time round.": "暂无圈速。经过起跑线时按「计圈」开始，每次通过时再按一次。",
+    "Last lap": "上一圈",
+    "Best lap": "最快圈",
+    "Optimal": "理论最快圈",
+    "best sectors": "最快三段"
   },
-  "kit": "sources/projects/DimonPrograms--dimonprograms-apps"
+  "kit": "sources/projects/DimonPrograms--dimonprograms-apps",
+  "displayTemplates": {
+    "LAP {0}": "第 {0} 圈",
+    "Sector {0} · {1} s": "第 {0} 段 · {1} 秒",
+    "max {0} · avg {1} {2}": "最高 {0} · 平均 {1} {2}",
+    "Theoretical best from best sectors:  {0}": "各段最佳成绩相加：{0}"
+  }
 }

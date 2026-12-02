@@ -144,7 +144,7 @@
   "KOMBI4 bezel corner fade": "仪表表圈边缘弧形淡出遮罩",
   "Bezel fade width": "表圈边缘渐变透明度宽度",
   "Standard 52 px (default)": "标准 52 px (贴合原厂发光环，默认)",
-  "Compact 36 px (wider map)": "紧凑 36 px (地图铺满度更高)",
+  "Compact 36 px (wider map)": "紧凑 36 px (地图更满)",
   "Soft 84 px (wider fade)": "柔和 84 px (过渡更宽更柔和)",
   "Standard 96 px (default)": "标准 96 px (默认)",
   "Compact 68 px (wider map)": "紧凑 68 px (地图更宽)",
@@ -155,7 +155,6 @@
   "Compact 56 px (wider map)": "紧凑 56 px (地图更宽)",
   "Soft 104 px (wider fade)": "柔和 104 px (过渡更宽)",
   "Standard 54 px (default)": "标准 54 px (默认)",
-  "Compact 36 px (wider map)": "紧凑 36 px (地图更满)",
   "Soft 80 px (wider fade)": "柔和 80 px (过渡更宽)",
   "Standard 168 px (default)": "标准 168 px (默认)",
   "Compact 110 px (wider map)": "紧凑 110 px (地图更满)",
@@ -196,7 +195,6 @@
   "Demo PHEV (530e)": "演示：插混行驶 (530e)",
   "Demo PHEV Charging": "演示：插混充电",
   "Demo ICE (B48 / B58)": "演示：燃油行驶 (B48 / B58)",
-
   "No Active Preview": "无模拟报警",
   "No Media Playing": "未播放媒体",
   "Press BC for Trip Info": "按 BC 键查看行程",
@@ -337,7 +335,7 @@
   "Center iOS turn card": "居中 iOS 转向提示卡",
   "5AU top lane bar": "5AU 顶部车道引导条",
   "Bottom ETA capsule": "底部预计到达 ETA 胶囊",
-  "Digital speed overlay": "无框数字车速显示",
+  "Digital speed overlay": "重绘数字车速显示",
   "Cluster outer readouts": "仪表外圈车况读数 (整体)",
   "HUD telemetry & nav": "抬头显示 HUD (整体)",
   "Move step size": "每次移动步长",
@@ -371,7 +369,6 @@
   "Turn card size": "转向卡尺寸大小",
   "Turn card text X offset": "转向卡文字独立水平偏移",
   "ETA capsule size": "ETA 胶囊尺寸大小",
-  "Digital speed overlay": "重绘数字车速显示",
   "Auto (FullView & Center Map)": "自动 (全屏融合与居中地图显示)",
   "Speed font style": "数字车速字体风格",
   "Sport italic (default)": "运动前倾斜体 (默认)",
@@ -398,5 +395,7 @@
   "+5 units": "+5 码",
   "+6 units": "+6 码",
   "-1 unit": "-1 码",
-  "-2 units": "-2 码"
+  "-2 units": "-2 码",
+  "Recording probe": "正在记录数据",
+  "Probe saved to": "数据已保存至"
 }

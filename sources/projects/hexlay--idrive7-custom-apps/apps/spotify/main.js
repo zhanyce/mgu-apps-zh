@@ -14,6 +14,7 @@
 const mgu = require('./kit/mgu');
 const { withAlpha } = require('./kit/canvas');
 const G = require('./kit/gauges');
+const { t: localize } = require('./kit/i18n');
 const { SpotifyClient, DEMO_PLAYLISTS } = require('./api');
 const { CloudPairManager } = require('./cloud_pair');
 const { AlbumArtManager, ART_IMG_ID, ART_GROUND_ID, ART_QUEUE_ID } = require('./art');
@@ -57,9 +58,9 @@ function fmtTotalRuntime(tracks) {
     for (let i = 0; i < tracks.length; i++) totalMs += (tracks[i] && tracks[i].durationMs) || 0;
     if (totalMs <= 0) return '';
     const mins = Math.max(1, Math.round(totalMs / 60000));
-    if (mins < 60) return mins + ' min';
+    if (mins < 60) return localize(mins + ' min');
     const hrs = Math.floor(mins / 60), rem = mins % 60;
-    return rem ? hrs + ' hr ' + rem + ' min' : hrs + ' hr';
+    return localize(rem ? hrs + ' hr ' + rem + ' min' : hrs + ' hr');
 }
 
 /** A thin scrollbar (kit scene.js): a tap on its upper or lower half scrolls up or down. */
@@ -279,13 +280,21 @@ function drawDeviceIcon(cv, cx, cy, type, col) {
 /** str cut (with "..") to fit maxW pixels at this size: room decides, not a character count. */
 function fitText(cv, str, maxW, size, opts) {
     str = String(str || '');
-    if (!cv.textWidth || cv.textWidth(str, size, opts) <= maxW) return str;
+    if (!opts || !opts.literal) str = localize(str);
+    const measure = Object.assign({}, opts, { literal: true });
+    if (!cv.textWidth || cv.textWidth(str, size, measure) <= maxW) return str;
     let lo = 0, hi = str.length;
     while (lo < hi) {
         const mid = (lo + hi + 1) >> 1;
-        if (cv.textWidth(str.slice(0, mid).replace(/\s+$/, '') + '..', size, opts) <= maxW) lo = mid; else hi = mid - 1;
+        if (cv.textWidth(str.slice(0, mid).replace(/\s+$/, '') + '..', size, measure) <= maxW) lo = mid; else hi = mid - 1;
     }
     return str.slice(0, lo).replace(/\s+$/, '') + '..';
+}
+
+// 歌名、艺人、专辑和设备名称按 Spotify 提供的文字显示。
+function drawMetadata(cv, value, x, y, size, maxWidth, color, font) {
+    const opts = { font, literal: true };
+    cv.text(fitText(cv, value, maxWidth, size, opts), x, y, size, color, opts);
 }
 
 mgu.run({
@@ -504,8 +513,8 @@ mgu.run({
             const textX = miniX + miniSz + 18, textW = Math.max(120, timeR - timeW - 22 - textX);
             const tSize = Math.min(sz(cv, 15), 22), mSize = Math.min(sz(cv, 12), 18);
             if (curTrk) {
-                cv.text(fitText(cv, curTrk.title, textW, tSize, { font: 'bold' }), textX, cy - 4, tSize, t.text, { font: 'bold' });
-                cv.text(fitText(cv, curTrk.artist + (curTrk.album ? '  ·  ' + curTrk.album : ''), textW, mSize), textX, cy + mSize + 4, mSize, t.dim);
+                drawMetadata(cv, curTrk.title, textX, cy - 4, tSize, textW, t.text, 'bold');
+                drawMetadata(cv, curTrk.artist + (curTrk.album ? '  ·  ' + curTrk.album : ''), textX, cy + mSize + 4, mSize, textW, t.dim);
                 cv.text(timeText, timeR, cy + timeSize * 0.36, timeSize, t.dim, { align: 'right', font: 'num' });
             } else {
                 cv.text('Nothing playing', textX, cy - 4, tSize, t.dim, { font: 'bold' });
@@ -631,9 +640,9 @@ mgu.run({
             const lineGap = Math.max(4, Math.round((h - tSz - aSz) * 0.18));
             const titleY = cy - Math.round(lineGap * 0.5) - 1;
             const metaY = cy + aSz + Math.round(lineGap * 0.5);
-            cv.text(fitText(cv, trk.title, textW, tSz, { font: 'bold' }), tx, titleY, tSz, o.playing ? '#ffffff' : t.text, { font: 'bold' });
+            drawMetadata(cv, trk.title, tx, titleY, tSz, textW, o.playing ? '#ffffff' : t.text, 'bold');
             const metaText = trk.artist + (trk.album ? '  ·  ' + trk.album : '');
-            cv.text(fitText(cv, metaText, textW, aSz), tx, metaY, aSz, o.playing ? '#aeb8c8' : t.dim);
+            drawMetadata(cv, metaText, tx, metaY, aSz, textW, o.playing ? '#aeb8c8' : t.dim);
         }
 
         /** A list that is empty, or still loading: a headline (a spinner before it while loading), a line, a button. */
@@ -708,7 +717,7 @@ mgu.run({
 
             // ----- Left Sidebar: Your playlists -----
             G.panelExact(cv, t, leftX, 44, leftW + 8, m.panelH, 'Your playlists');
-            cv.text((selectedPlaylistIdx + 1) + ' of ' + playlists.length, leftX + leftW, 44 + 32, Math.min(sz(cv, 11.5), 16), t.dim, { align: 'right' });
+            cv.text('Playlist ' + (selectedPlaylistIdx + 1) + ' of ' + playlists.length, leftX + leftW, 44 + 32, Math.min(sz(cv, 11.5), 16), t.dim, { align: 'right' });
             drawScrollbar(cv, t, leftX + leftW + 10, m.listTop, listH, playlists.length, VISIBLE_PL, playlistScroll, () => {
                 playlistScroll = Math.max(0, playlistScroll - 1);
                 selectedPlaylistIdx = Math.max(0, selectedPlaylistIdx - 1);
@@ -742,7 +751,8 @@ mgu.run({
                 const textW = leftX + leftW - textX - (isPlPlaying ? 44 : 14);
                 const nSize = Math.min(sz(cv, 13.5), 19), dSize = Math.min(sz(cv, 11), 15.5);
                 const nY = py + Math.round(plH * 0.44), dY = nY + dSize + 7;
-                cv.text(fitText(cv, pl.name, textW, nSize, { font: 'bold' }), textX, nY, nSize, isSel ? '#ffffff' : t.text, { font: 'bold' });
+                const name = pl.uri === 'spotify:playlist:demo_liked' ? localize(pl.name) : pl.name;
+                drawMetadata(cv, name, textX, nY, nSize, textW, isSel ? '#ffffff' : t.text, 'bold');
                 const sub = (pl.trackCount || 0) + ' songs' + (isPlPlaying ? (spotify.isPlaying ? '  ·  Playing' : '  ·  Paused') : '');
                 cv.text(fitText(cv, sub, textW, dSize), textX, dY, dSize, isPlPlaying ? S.acc(t) : t.dim);
                 if (isPlPlaying) drawMiniEqualizer(cv, leftX + leftW - 22, py + plH / 2, S.acc(t), spotify.isPlaying, spectrumSeed);
@@ -804,9 +814,12 @@ mgu.run({
             const hTitleSz = Math.min(sz(cv, 18.5), 26);
             const hDescSz = Math.min(sz(cv, 11), 15.5);
             const runtime = fmtTotalRuntime(curTracks);
-            const metaLine = trackTotal + ' songs' + (runtime ? '  ·  ' + runtime : '') + (curPl.description ? '  ·  ' + curPl.description : '');
-            cv.text(fitText(cv, curPl.name, hTw, hTitleSz, { font: 'bold' }), hTx, heroY + Math.round(heroH * 0.44), hTitleSz, t.text, { font: 'bold' });
-            cv.text(fitText(cv, metaLine, hTw, hDescSz), hTx, heroY + Math.round(heroH * 0.74), hDescSz, t.dim);
+            const demoLiked = curPl.uri === 'spotify:playlist:demo_liked';
+            const name = demoLiked ? localize(curPl.name) : curPl.name;
+            const description = demoLiked ? localize(curPl.description) : curPl.description;
+            const metaLine = localize(trackTotal + ' songs') + (runtime ? '  ·  ' + runtime : '') + (description ? '  ·  ' + description : '');
+            drawMetadata(cv, name, hTx, heroY + Math.round(heroH * 0.44), hTitleSz, hTw, t.text, 'bold');
+            drawMetadata(cv, metaLine, hTx, heroY + Math.round(heroH * 0.74), hDescSz, hTw, t.dim);
 
             // ----- Right Pane: Modern 2-Line Track List -----
             if (!curTracks.length) {
@@ -1059,15 +1072,15 @@ mgu.run({
                 cv.text(fitText(cv, devLabel, mw - 20, lab), mx + 18, 90, lab, t.dim);
             }
             const titleY = 90 + 12 + tSize * 0.94, artistY = titleY + aSize + 12, albumY = artistY + alSize + 10;
-            cv.text(fitText(cv, curTrk.title, mw, tSize, { font: 'bold' }), mx, titleY, tSize, t.text, { font: 'bold' });
-            cv.text(fitText(cv, curTrk.artist, mw, aSize), mx, artistY, aSize, t.text);
+            drawMetadata(cv, curTrk.title, mx, titleY, tSize, mw, t.text, 'bold');
+            drawMetadata(cv, curTrk.artist, mx, artistY, aSize, mw, t.text);
             const ctxUri = spotify.contextUri || '';
             let from = '';
-            if (/:collection$/.test(ctxUri)) from = 'Liked Songs';
-            else if (/:playlist:/.test(ctxUri)) { const pl = (spotify.playlists || []).find((p) => p.uri === ctxUri); from = pl ? pl.name : 'a playlist'; }
+            if (/:collection$/.test(ctxUri)) from = localize('Liked Songs');
+            else if (/:playlist:/.test(ctxUri)) { const pl = (spotify.playlists || []).find((p) => p.uri === ctxUri); from = pl ? pl.name : localize('a playlist'); }
             else if (/:artist:/.test(ctxUri)) from = curTrk.artist;
-            const albumLine = [curTrk.album, from && from !== curTrk.album ? 'from ' + from : ''].filter(Boolean).join('  ·  ');
-            if (albumLine) cv.text(fitText(cv, albumLine, mw, alSize), mx, albumY, alSize, t.dim);
+            const albumLine = [curTrk.album, from && from !== curTrk.album ? localize('From') + ' ' + from : ''].filter(Boolean).join('  ·  ');
+            if (albumLine) drawMetadata(cv, albumLine, mx, albumY, alSize, mw, t.dim);
 
             // controls sizing first (adaptive to mw so Repeat and Heart never overlap even on 8.8" panels)
             const playR = Math.min(sz(cv, 26), Math.floor(mw * 0.082));
@@ -1161,10 +1174,10 @@ mgu.run({
                 const inMs = Math.max(0, dur - spotify.progressMs);
                 const infoMaxW = 1564 - sx;
                 if (busyOn('start', 'q:' + nx.id)) drawSpinner(cv, sx + s - 14, sy + s + 20 + nt * 0.6, sz(cv, 7), selC);
-                cv.text(fitText(cv, nx.title, infoMaxW - 24, nt, { font: 'bold' }), sx, sy + s + 22 + nt, nt, t.text, { font: 'bold' });
+                drawMetadata(cv, nx.title, sx, sy + s + 22 + nt, nt, infoMaxW - 24, t.text, 'bold');
                 const moreTxt = upcoming.length > 4 ? '+' + (upcoming.length - 4) + ' more' : '';
                 const moreW = moreTxt ? cv.textWidth(moreTxt, na) + 16 : 0;
-                cv.text(fitText(cv, nx.artist + '  ·  in ' + fmtTime(inMs), Math.max(120, infoMaxW - moreW), na), sx, sy + s + 30 + nt + na, na, t.dim);
+                drawMetadata(cv, nx.artist + '  ·  ' + localize('in ' + fmtTime(inMs)), sx, sy + s + 30 + nt + na, na, Math.max(120, infoMaxW - moreW), t.dim);
                 if (moreTxt) cv.text(moreTxt, 1564, sy + s + 30 + nt + na, na, t.dim, { align: 'right' });
             }
         }
@@ -1194,17 +1207,17 @@ mgu.run({
                 const plan = prof && prof.product ? prof.product.charAt(0).toUpperCase() + prof.product.slice(1) : '';
                 const nPl = (spotify.playlists || []).length, nLiked = spotify.likedTotal || (spotify.likedSongs || []).length;
                 const rows = [
-                    ['Account', prof ? prof.name : 'Signed in'],
+                    ['Account', prof ? prof.name : localize('Signed in')],
                     ['Plan', plan || '--'],
-                    ['Playing on', spotify.activeDevice || 'No device: open Spotify on your phone'],
-                    ['Library', nPl + ' playlist' + (nPl === 1 ? '' : 's') + ' · ' + nLiked + ' liked song' + (nLiked === 1 ? '' : 's')],
+                    ['Playing on', spotify.activeDevice || localize('No device: open Spotify on your phone')],
+                    ['Library', localize(nPl + ' playlist' + (nPl === 1 ? '' : 's')) + ' · ' + localize(nLiked + ' liked song' + (nLiked === 1 ? '' : 's'))],
                 ];
                 // size rows + button to stay strictly above the bottom dock even on 8.8" standard layout
                 const bh = Math.min(sz(cv, 28), 42), hintSz = Math.min(sz(cv, 11), 16);
                 const availRows = Math.max(96, panelBottom - (y + 4) - bh - hintSz - 36);
                 const rh = Math.min(sz(cv, 26), Math.floor(availRows / rows.length));
                 const rs = Math.min(sz(cv, 12.5), Math.round(rh * 0.48));
-                rows.forEach((r, i) => S.pair(cv, t, lx, y + 4 + i * rh, lw, rh, r[0], fitText(cv, r[1], lw - 160, rs), { size: rs, dot: i === 2 && spotify.activeDevice ? (spotify.isPlaying ? acc : t.dim) : null }));
+                rows.forEach((r, i) => S.pair(cv, t, lx, y + 4 + i * rh, lw, rh, r[0], fitText(cv, r[1], lw - 160, rs, { literal: true }), { size: rs, dot: i === 2 && spotify.activeDevice ? (spotify.isPlaying ? acc : t.dim) : null }));
                 const by = Math.min(panelBottom - bh - hintSz - 16, y + 4 + rows.length * rh + 16);
                 S.button(cv, t, lx, by, 'Show phone QR', () => { showPhoneQr = true; render().catch(() => {}); }, { h: bh, size: Math.min(sz(cv, 12), 18), key: 'btn_phone_qr' });
                 cv.text(fitText(cv, 'Disconnect or switch account on your phone.', lw, hintSz), lx, by + bh + hintSz + 10, hintSz, t.dim);
@@ -1259,7 +1272,7 @@ mgu.run({
                     drawDeviceIcon(cv, rx + 40, mid, dev.type, isCur ? acc : '#aeb4bd');
                     const textX = rx + 82, bw = sz(cv, 104), bx = rx + rw - 12 - bw;
                     const vol = typeof dev.volume === 'number' ? '  ·  volume ' + dev.volume + ' %' : '';
-                    cv.text(fitText(cv, dev.name, bx - 20 - textX, nSize, { font: 'bold' }), textX, mid - 3, nSize, t.text, { font: 'bold' });
+                    drawMetadata(cv, dev.name, textX, mid - 3, nSize, bx - 20 - textX, t.text, 'bold');
                     cv.text(fitText(cv, (isCur ? (spotify.isPlaying ? 'Playing here' : 'Paused here') : dev.type) + vol, bx - 20 - textX, sSize), textX, mid + sSize + 5, sSize, isCur ? acc : t.dim);
                     if (isCur) {
                         S.led(cv, bx + bw - cv.textWidth('Active', sSize) - 16, mid, acc, !!cv.place);

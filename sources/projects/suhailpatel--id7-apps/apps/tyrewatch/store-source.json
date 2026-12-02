@@ -1,6 +1,6 @@
 {
   "id": "tyrewatch",
-  "version": "0.1.503",
+  "version": "0.1.504",
   "upstreamVersion": "0.1.5",
   "title": "胎压仪表",
   "description": "对照四轮胎压、胎温和目标压力。",
@@ -9,7 +9,37 @@
     "Newer": "较新的记录",
     "Next wheel": "下一个车轮",
     "Older": "较早的记录",
-    "TyreWatch": "胎压仪表"
+    "TyreWatch": "胎压仪表",
+    "Cool history": "冷胎历史",
+    "Target comparison unavailable": "暂无目标胎压可比较",
+    "FALLING": "下降",
+    "Live readings · 30s expiry": "实时胎压 · 30 秒后过期",
+    "Cool readings will appear here.": "冷胎读数将显示在此处。",
+    "Pressure trend": "胎压趋势",
+    "Waiting for comparable readings": "等待可比较的读数",
+    "Falling pressure trend": "胎压呈下降趋势",
+    "Cool readings only": "仅使用冷胎读数",
+    "Front left": "左前",
+    "Front right": "右前",
+    "Rear left": "左后",
+    "Rear right": "右后",
+    "PRESSURE": "胎压",
+    "CAR TARGET": "原车目标胎压",
+    "At least 3 hours since observed movement,": "距上次检测到车辆移动至少 3 小时，",
+    "stationary and within 5 °C of outside air.": "车辆静止且轮胎温度与外温相差不超过 5 °C 时记录。",
+    "Trend compares temperatures within 3 °C.": "趋势仅比较温差不超过 3 °C 的记录。",
+    "This does not diagnose a leak.": "趋势仅供参考，漏气需另行检查。",
+    "Front left · cool snapshots": "左前轮 · 冷胎记录",
+    "Front right · cool snapshots": "右前轮 · 冷胎记录",
+    "Rear left · cool snapshots": "左后轮 · 冷胎记录",
+    "Rear right · cool snapshots": "右后轮 · 冷胎记录"
   },
-  "kit": "sources/projects/suhailpatel--id7-apps"
+  "kit": "sources/projects/suhailpatel--id7-apps",
+  "displayTemplates": {
+    "Car target  {0}": "原车目标胎压 {0}",
+    "{0} vs target": "与目标相差 {0}",
+    "{0} · cool snapshots": "{0} · 冷胎记录",
+    "{0} snapshots · up to 90 days": "{0} 条记录 · 最长保留 90 天",
+    "{0} days · {1} comparable readings": "{0} 天 · {1} 条可比较读数"
+  }
 }

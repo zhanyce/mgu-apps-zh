@@ -1,6 +1,6 @@
 {
   "id": "gforce",
-  "version": "1.7.6",
+  "version": "1.7.7",
   "upstreamVersion": "1.7.6",
   "title": "加速度仪",
   "description": "显示纵向和横向加速度，记录峰值。",
@@ -17,7 +17,20 @@
     "Save the last minute": "保存最近一分钟",
     "G-Force": "加速度仪",
     "Saved for this": "已保存此事件",
-    "Saving now": "正在保存"
+    "Saving now": "正在保存",
+    "SAVING": "正在保存",
+    "Length": "时长",
+    "Braking": "制动"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
+  "displayTemplates": {
+    "Top {0} mph  ·  {1} rpm  ·  {2} min": "最高 {0} mph · {1} rpm · {2} 分钟",
+    "Top {0} km/h  ·  {1} rpm  ·  {2} min": "最高 {0} km/h · {1} rpm · {2} 分钟",
+    "{0} of {1}: Next recording (menu) picks another. Replay plays it back.": "第 {0}／{1} 条。菜单中可切换录制或回放。",
+    "0 s: when Sport was chosen. Calm stretches kept once a second, the busy moments in full ({0} of {1} rows)": "0 秒为选择运动模式的时刻。平稳时每秒留一条，高负荷时保留全部数据（{0}／{1} 条）。",
+    "hard stop saves here ({0} g)": "达到此减速度时保存急刹记录（{0} g）",
+    "now {0} g": "当前 {0} g",
+    "now {0} kW": "当前 {0} kW",
+    "85 % of {0} kW, for a second": "达到 {0} kW 的 85% 并持续 1 秒"
+  }
 }

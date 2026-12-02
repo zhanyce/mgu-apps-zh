@@ -1,13 +1,26 @@
 {
   "id": "f44_traffic_diag",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "upstreamVersion": "0.1.0",
   "title": "F44 交通标志诊断",
   "description": "检查本车交通标志和信号灯识别接口。",
   "translations": {
     "Actualiser": "刷新",
     "Suivant": "下一项",
-    "Diagnostic panneaux F44": "F44 交通标志诊断"
+    "Diagnostic panneaux F44": "F44 交通标志诊断",
+    "Diagnostic panneaux et feux": "标志与信号灯诊断",
+    "Catalogue uniquement : ne confirme pas la reception des donnees.": "仅显示信号目录，实际数据是否可接收仍需验证。",
+    "Catalogue inaccessible ou invalide :": "无法读取目录或目录无效：",
+    "Aucun signal candidat trouve dans le catalogue.": "目录中未找到候选信号。",
+    "Lecture : oui   Notification : oui": "可读取 · 有通知",
+    "Lecture : oui   Notification : non": "可读取 · 无通知",
+    "Lecture : non   Notification : oui": "不可读取 · 有通知",
+    "Lecture : non   Notification : non": "不可读取 · 无通知",
+    "Suivant : autre candidat. Actualiser : relire le catalogue.": "选择「下一项」查看其他候选信号，选择「刷新」重新读取目录。"
   },
-  "kit": "sources/projects/benspa900--mon-vitals-idrive7"
+  "kit": "sources/projects/benspa900--mon-vitals-idrive7",
+  "displayTemplates": {
+    "Page {0} / {1} - photographier chaque page": "第 {0}／{1} 页，可逐页拍照记录"
+  },
+  "translateLiteral": true
 }

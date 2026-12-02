@@ -1,12 +1,36 @@
 {
   "id": "xdrive_studio",
-  "version": "0.1.504",
+  "version": "0.1.505",
   "upstreamVersion": "0.1.5",
   "title": "xDrive 仪表",
   "description": "观察扭矩分配、车轮滑差和分动箱状态。",
   "translations": {
     "Refresh transfer case": "刷新分动箱数据",
-    "xDrive Studio": "xDrive 仪表"
+    "xDrive Studio": "xDrive 仪表",
+    "Torque split": "扭矩分配",
+    "Wheel slip": "车轮滑移",
+    "Dynamics": "行驶动态",
+    "Data status": "数据状态",
+    "Live torque distribution": "实时扭矩分配",
+    "Front axle": "前轴",
+    "Rear axle": "后轴",
+    "Driveline": "传动系统",
+    "Wheel-speed balance": "四轮轮速对比",
+    "Each wheel is shown as deviation from the four-wheel average. This avoids assuming an unverified raw scaling.": "各轮显示相对四轮平均值的偏差，无需预设原始数据的换算比例。",
+    "Difference": "差值",
+    "Relative speed": "相对轮速",
+    "Large differences can also come from steering geometry, tyre-size differences or wheel lift—not only wheelspin.": "转向、轮胎尺寸差异、车轮离地或打滑均可能造成较大的轮速差。",
+    "Vehicle motion": "车辆运动",
+    "xDrive context": "xDrive 状态",
+    "Read only: vehicle signals plus UDS 22 DB32 from the transfer case. No coding, actuator or drivetrain command.": "通过车辆信号和 UDS 22 DB32 读取分动箱信息。此页仅显示数据。",
+    "WAITING": "等待中",
+    "Mode": "模式",
+    "Source": "来源",
+    "BMW torque-distribution signal": "BMW 扭矩分配信号",
+    "Torque source": "扭矩来源",
+    "LMV transfer-case DID DB32": "LMV 分动箱 DID DB32",
+    "Four wheel-speed signals": "四个车轮的轮速信号",
+    "Mode / qualifier": "模式／限定值"
   },
   "kit": "sources/projects/alexp50--bmw-apps"
 }

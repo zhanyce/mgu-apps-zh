@@ -1,11 +1,17 @@
 {
   "id": "xiaobai_sys_monitor",
-  "version": "1.0.807",
+  "version": "1.0.808",
   "upstreamVersion": "1.0.9",
   "title": "系统监视器",
   "description": "显示 CPU、内存、温度和进程信息。",
   "translations": {
-    "System Monitor": "系统监视器"
+    "System Monitor": "系统监视器",
+    "Up time": "运行时间"
   },
-  "kit": "sources/projects/hexlay--idrive7-system-monitor"
+  "kit": "sources/projects/hexlay--idrive7-system-monitor",
+  "displayTemplates": {
+    "{0} GB of {1} GB": "已用 {0} GB／共 {1} GB",
+    "{0} processes  ·  {1} cores  ·  up {2}": "{0} 个进程 · {1} 个核心 · 已运行 {2}",
+    "{0} GB of {1} GB..": "已用 {0}／{1} GB"
+  }
 }

@@ -1,12 +1,42 @@
 {
   "id": "aref_carwatch",
-  "version": "0.1.307",
+  "version": "0.1.308",
   "upstreamVersion": "0.1.4",
   "title": "行车监测",
   "description": "记录行程、故障和发动机失火事件。",
   "translations": {
-    "Car Watch": "行车监测"
+    "Car Watch": "行车监测",
+    "Dragy time for this run": "本次 Dragy 成绩",
+    "Set the time with the buttons below, then Save. Enter it the same way every run (with or without rollout).": "用下方按钮设定用时，再点「保存」。每次记录请统一使用含或不含起步豁免的成绩。",
+    "Drive Log starts with the car and records each drive by itself.": "行程记录随车辆启动，自动记录每次驾驶。",
+    "No Dragy times yet": "暂无 Dragy 成绩",
+    "Turn on Compare with Dragy in Settings": "在设置中开启「与 Dragy 对比」",
+    "A run is waiting for its Dragy time: Enter Dragy time": "有一次测试待补录，选择「输入 Dragy 测量时间」",
+    "No misfires logged yet": "暂无失火记录",
+    "Misfire Watch": "失火监测",
+    "Misfires this drive": "本次行程失火次数",
+    "misfires": "失火次数"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
-  "startType": "autostart"
+  "startType": "autostart",
+  "translateLiteral": true,
+  "displayTemplates": {
+    "Page {0} of {1} (More)": "第 {0}／{1} 页（更多）",
+    "Page {0} of {1} (turns every 6 s)": "第 {0}／{1} 页（每 6 秒切换）",
+    "Page {0} of {1}   {2}": "第 {0}／{1} 页 · {2}",
+    "Page {0} of {1}": "第 {0}／{1} 页",
+    "From the old apps: {0}": "来自旧版应用：{0}",
+    "Run at {0}   ·   Drive Log timed it at {1} (car speed)": "测试时间 {0} · 行程记录（按车速）用时 {1}",
+    "Dragy minus car: {0} s": "Dragy 与车辆计时之差：{0} 秒",
+    "All-time best 0-60: {0} (Dragy-adjusted {1})": "0–60 英里/小时最佳成绩：{0}（Dragy 修正后：{1}）",
+    "All-time best 0-60: {0} (car speed, not GPS)": "0–60 英里/小时最佳成绩：{0}（按车辆车速计时）",
+    "Offset {0} s, typically within {1} s ({2} runs)": "偏差 {0} 秒，通常在 {1} 秒内（{2} 次）",
+    "{0} of {1} runs with a Dragy time": "{1} 次测试中有 {0} 次记录了 Dragy 成绩",
+    "{0} misfires this drive, most on cylinder {1}": "本次行程失火 {0} 次，第 {1} 缸最多",
+    "Saved {0} misfires to {1}": "已将 {0} 次失火记录保存至 {1}",
+    "CYL {0}": "第 {0} 缸",
+    "DME avg {0}": "DME 平均值 {0}",
+    "{0} all time": "累计 {0} 次",
+    "Waiting for the engine  ·  {0} readings over {1} drives  ·  DME avg: the engine unit's own average of the last 10 drives": "等待发动机数据 · {1} 次行程共 {0} 条读数 · DME 平均值为控制单元统计的最近 10 次行程均值"
+  }
 }

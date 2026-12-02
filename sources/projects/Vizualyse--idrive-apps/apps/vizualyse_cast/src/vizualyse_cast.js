@@ -34,6 +34,7 @@ const fs = require('fs');
 const path = require('path');
 const OnlineApp = require('oap-sdk/src/core/OnlineApp.js');
 const logging = require('oap-sdk/src/logging/logging');
+const hmiText = require('./hmi-text');
 const { CastControl } = require('./cast_control.js');
 const { qrPng } = require('./qr_png.js');
 const { TouchMode } = require('./touch_mode.js');
@@ -81,6 +82,7 @@ class CastApp extends OnlineApp {
         this._actionById = {};
         this._lastPress = {};
         this._written = {};
+        this._textWrites = {};
         this._visible = false;
         this._sawForeground = false;
         this._shutdownPromise = null;
@@ -271,11 +273,15 @@ class CastApp extends OnlineApp {
 
     /* ---- rendering ---- */
     _write(name, text) {
-        const t = oneRow(text);
+        const t = oneRow(name === N.link ? text : hmiText.text(text));
         if (this._written[name] !== t) {
             this._written[name] = t;
-            Promise.resolve(this._components[name].setValue(0, 'Text', t, 'Text'))
-                .catch((err) => logger.warn(name + ' render failed: ' + (err && err.message)));
+            const pending = this._textWrites[name] || Promise.resolve();
+            this._textWrites[name] = pending.then(() => hmiText.write(this._components[name], name, t))
+                .catch((err) => {
+                    if (this._written[name] === t) delete this._written[name];
+                    logger.warn(name + ' render failed: ' + (err && err.message));
+                });
         }
     }
 

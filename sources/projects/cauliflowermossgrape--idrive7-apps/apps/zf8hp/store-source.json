@@ -1,11 +1,16 @@
 {
   "id": "zf8hp",
-  "version": "1.5.807",
+  "version": "1.5.808",
   "upstreamVersion": "1.5.17",
   "title": "ZF 8HP 变速箱",
   "description": "查看兼容 8HP 变速箱的数据与可用设置。",
   "translations": {
-    "Transmission Config": "ZF 8HP 变速箱"
+    "Transmission Config": "ZF 8HP 变速箱",
+    "Chip 1": "记录 1",
+    "Chip 2": "记录 2"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
+  "displayTemplates": {
+    "Per-shift map summary / {0} of {1}": "各挡换挡自适应图概览／{0}，共 {1} 项"
+  }
 }

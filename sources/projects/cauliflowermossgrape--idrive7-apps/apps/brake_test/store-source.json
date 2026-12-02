@@ -1,12 +1,18 @@
 {
   "id": "brake_test",
-  "version": "1.5.2107",
+  "version": "1.5.2108",
   "upstreamVersion": "1.5.32",
   "title": "制动测试",
   "description": "记录制动距离、峰值减速度和连续制动表现。",
   "translations": {
     "Brake Test": "制动测试",
-    "Stops corrected to a flat road": "制动结果已按平路修正"
+    "Stops corrected to a flat road": "制动结果已按平路修正",
+    "Slope: stand still": "坡度：请停车测量",
+    "No slope: shown as measured": "坡度不可用，显示实测值",
+    "All stops (flat road)": "全部制动记录（平路）"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
+  "displayTemplates": {
+    "Flat road (slope {0} %)": "平路（坡度 {0}%）"
+  }
 }

@@ -39,8 +39,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Connecting...",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0000",
+                "type": "StringId"
               }
             }
           ]
@@ -122,8 +122,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Show on the screen",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0001",
+                "type": "StringId"
               }
             }
           ]
@@ -144,8 +144,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Stop the game",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0002",
+                "type": "StringId"
               }
             }
           ]
@@ -166,8 +166,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Play",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0003",
+                "type": "StringId"
               }
             }
           ]
@@ -188,8 +188,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Play",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0004",
+                "type": "StringId"
               }
             }
           ]
@@ -210,8 +210,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Play",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0005",
+                "type": "StringId"
               }
             }
           ]
@@ -232,8 +232,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Play",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0006",
+                "type": "StringId"
               }
             }
           ]
@@ -254,8 +254,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Picture: 1280x720",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0007",
+                "type": "StringId"
               }
             }
           ]
@@ -276,8 +276,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Steam: on",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0008",
+                "type": "StringId"
               }
             }
           ]
@@ -298,8 +298,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Upscaling: off",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0009",
+                "type": "StringId"
               }
             }
           ]
@@ -364,8 +364,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Touch screen",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0010",
+                "type": "StringId"
               }
             }
           ]
@@ -410,8 +410,8 @@
           "rows": [
             {
               "Text": {
-                "value": "The touch screen or the game is up. List (top right) or Back shows the list.",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0011",
+                "type": "StringId"
               }
             }
           ]

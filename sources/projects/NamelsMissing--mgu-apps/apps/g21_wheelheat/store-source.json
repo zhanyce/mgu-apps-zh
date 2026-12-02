@@ -1,6 +1,6 @@
 {
   "id": "g21_wheelheat",
-  "version": "0.5.404",
+  "version": "0.5.405",
   "upstreamVersion": "0.5.6",
   "title": "G21 加热控制",
   "description": "查看方向盘与座椅加热状态，配置兼容设备。",
@@ -28,8 +28,40 @@
     "Steering wheel heating": "方向盘加热",
     "Test next ignition ON (skip parking time once)": "测试下次点火（仅此次跳过熄火时长检查）",
     "G21 Heating Comfort": "G21 加热控制",
-    "Evaluate AutoHeat now": "立即检查自动加热条件"
+    "Evaluate AutoHeat now": "立即检查自动加热条件",
+    "AUTO SCHEDULED": "已安排自动加热",
+    "AUTO NOT READY": "自动加热未就绪",
+    "Automatic heating": "自动加热",
+    "Heating overview": "加热概览",
+    "AutoHeat start conditions": "自动加热启动条件",
+    "AutoHeat status": "自动加热状态",
+    "Actual read-back (read-only)": "车辆反馈（只读）",
+    "Live console / this vehicle session": "本次行程实时记录",
+    "observed OFF -> ON": "检测到由关闭切换到开启",
+    "Driver seat": "驾驶席",
+    "Passenger seat": "副驾驶席",
+    "LOG": "日志",
+    "AUTOMATION OFF": "自动加热已关闭",
+    "Waiting for control unit": "等待控制单元",
+    "Remaining scheduled time (STOP button cancels)": "剩余计划时间（按「停止」取消）",
+    "BDC 0x40 / seat modules / IHKA   Service 22   Unavailable is not OFF": "BDC 0x40、座椅控制和 IHKA · 通过服务 22 读取 · 不可用表示状态未知",
+    "RE-DETECT ECUs": "重新检测控制单元",
+    "IHKA: not used": "IHKA：未使用",
+    "ALL": "全部",
+    "NEWER": "较新",
+    "LATEST": "最新",
+    "Steering wheel: configured": "方向盘：已配置",
+    "Driver seat: skipped (not detected yet)": "驾驶席：尚未检测到，已跳过",
+    "Control units: NOT DETECTED": "未检测到控制单元"
   },
   "kit": "sources/projects/NamelsMissing--mgu-apps",
-  "startType": "autostart"
+  "startType": "autostart",
+  "displayTemplates": {
+    "persisted vehicle OFF {0}": "已记录车辆关闭 {0}",
+    "MGU boot gap {0}": "MGU 启动间隔 {0}",
+    "AUTOSTART gap {0}": "自动启动间隔 {0}",
+    "SWIPE UP/DOWN or use OLDER/NEWER | {0} lines | {1}": "上下滑动或按较早／较新 · {0} 行 · {1}",
+    "Outdoor unavailable    Start at or below {0} °C": "车外温度不可用 · 启动温度上限 {0} °C",
+    "Outside sensor: unavailable   |   start threshold {0} °C": "车外温度传感器不可用 · 启动温度上限 {0} °C"
+  }
 }

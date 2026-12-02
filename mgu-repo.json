@@ -2546,18 +2546,20 @@
       "uninstallable": true,
       "kind": "app",
       "path": "sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_layouts",
-      "manifest": "app.json",
+      "manifest": "store-source.json",
       "build": {
+        "python": "tools/build_source_app.py",
         "args": [
-          "--language",
-          "zh-CN",
-          "--store-version",
-          "{id}"
+          "{dir}",
+          "{id}",
+          "{version}"
         ],
-        "output": "sources/projects/eroobeeroo--idrive7-cluster-info/dist/{id}@{version}.tgz",
-        "python": "sources/projects/eroobeeroo--idrive7-cluster-info/kit/tools/build.py",
         "shared": [
-          "sources/projects/eroobeeroo--idrive7-cluster-info/kit"
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/eroobeeroo--idrive7-cluster-info/kit",
+          "sources/projects/eroobeeroo--idrive7-cluster-info/LICENSE",
+          "sources/projects/eroobeeroo--idrive7-cluster-info/NOTICE.zh-CN.md"
         ],
         "sdk": "sources/projects/eroobeeroo--idrive7-cluster-info/oap-sdk"
       }
@@ -2578,18 +2580,20 @@
       "uninstallable": true,
       "kind": "app",
       "path": "sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_centre",
-      "manifest": "app.json",
+      "manifest": "store-source.json",
       "build": {
+        "python": "tools/build_source_app.py",
         "args": [
-          "--language",
-          "zh-CN",
-          "--store-version",
-          "{id}"
+          "{dir}",
+          "{id}",
+          "{version}"
         ],
-        "output": "sources/projects/eroobeeroo--idrive7-cluster-info/dist/{id}@{version}.tgz",
-        "python": "sources/projects/eroobeeroo--idrive7-cluster-info/kit/tools/build.py",
         "shared": [
-          "sources/projects/eroobeeroo--idrive7-cluster-info/kit"
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/eroobeeroo--idrive7-cluster-info/kit",
+          "sources/projects/eroobeeroo--idrive7-cluster-info/LICENSE",
+          "sources/projects/eroobeeroo--idrive7-cluster-info/NOTICE.zh-CN.md"
         ],
         "sdk": "sources/projects/eroobeeroo--idrive7-cluster-info/oap-sdk"
       }
@@ -2609,18 +2613,20 @@
       "uninstallable": true,
       "kind": "app",
       "path": "sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_info",
-      "manifest": "app.json",
+      "manifest": "store-source.json",
       "build": {
+        "python": "tools/build_source_app.py",
         "args": [
-          "--language",
-          "zh-CN",
-          "--store-version",
-          "{id}"
+          "{dir}",
+          "{id}",
+          "{version}"
         ],
-        "output": "sources/projects/eroobeeroo--idrive7-cluster-info/dist/{id}@{version}.tgz",
-        "python": "sources/projects/eroobeeroo--idrive7-cluster-info/kit/tools/build.py",
         "shared": [
-          "sources/projects/eroobeeroo--idrive7-cluster-info/kit"
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/eroobeeroo--idrive7-cluster-info/kit",
+          "sources/projects/eroobeeroo--idrive7-cluster-info/LICENSE",
+          "sources/projects/eroobeeroo--idrive7-cluster-info/NOTICE.zh-CN.md"
         ],
         "sdk": "sources/projects/eroobeeroo--idrive7-cluster-info/oap-sdk"
       }

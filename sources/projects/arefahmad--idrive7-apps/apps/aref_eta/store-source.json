@@ -1,6 +1,6 @@
 {
   "id": "aref_eta",
-  "version": "1.32.0",
+  "version": "1.32.1",
   "upstreamVersion": "1.32.0",
   "title": "预计到达时间",
   "description": "在车机组件查看 Apple Maps 的预计到达时间。",
@@ -16,8 +16,28 @@
     "Biggest (85 %)": "最大（85%）",
     "HUD map size while a cluster theme is up": "显示仪表主题时的 HUD 地图大小",
     "Move Maps on cluster to the HUD while a cluster theme is up (back after)": "显示仪表主题时将地图移到 HUD，退出主题后恢复",
-    "Show the ETA on the HUD while a cluster theme is up": "显示仪表主题时在 HUD 上显示预计到达时间"
+    "Show the ETA on the HUD while a cluster theme is up": "显示仪表主题时在 HUD 上显示预计到达时间",
+    "Turn ETA on": "开启预计到达提示",
+    "Sample": "示例",
+    "Install the Cluster renderer tool from the Store": "请在商店安装仪表渲染器",
+    "Cluster renderer not installed (Store)": "仪表渲染器未安装（见商店）",
+    "COMFORT": "舒适",
+    "arrival": "到达",
+    "Preset": "预设",
+    "Bottom strip": "底栏",
+    "Look": "外观",
+    "Black": "黑色",
+    "Layout": "布局",
+    "One row": "单行",
+    "Change the look in Settings. Move it with Up, Down, Left and Right.": "在设置中更改外观，用方向按钮移动位置。"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
-  "startType": "autostart"
+  "startType": "autostart",
+  "translateLiteral": true,
+  "displayTemplates": {
+    "Page {0} of {1} (More)": "第 {0}／{1} 页（更多）",
+    "Page {0} of {1} (turns every 6 s)": "第 {0}／{1} 页（每 6 秒切换）",
+    "Page {0} of {1}   {2}": "第 {0}／{1} 页 · {2}",
+    "Page {0} of {1}": "第 {0}／{1} 页"
+  }
 }

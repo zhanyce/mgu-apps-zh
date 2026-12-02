@@ -14,7 +14,19 @@ from pathlib import Path
 from build import clean_script, encode, pack, read_json, remove_promotion_rows, unpack, update_json
 
 
-def localize_kit(kit, source, edits):
+def validate_templates(templates):
+    if not isinstance(templates, dict):
+        raise ValueError("界面动态译文需要使用对象")
+    slots = re.compile(r"\{([0-9]+)\}")
+    for key, label in templates.items():
+        names = slots.findall(key)
+        if (not isinstance(label, str) or not names or len(set(names)) != len(names)
+                or sorted(names) != sorted(slots.findall(label)) or key.strip() != key
+                or not re.search(r"[A-Za-z]", slots.sub("", key)) or re.search(r"\}\{", key)):
+            raise ValueError(f"界面动态译文的占位符无效：{key}")
+
+
+def localize_kit(kit, source, edits, templates, translate_literal):
     runtime = kit / "kit/runtime"
     locales = runtime / "locales"
     locales.mkdir(exist_ok=True)
@@ -33,6 +45,25 @@ def localize_kit(kit, source, edits):
     credit = kit / "kit/localization/credit.zh-CN.json"
     credit.parent.mkdir(exist_ok=True)
     credit.write_bytes(encode(dict(settingsTitle="", settingsLink="", corner="", comment=[])))
+    if templates or translate_literal:
+        validate_templates(templates)
+        shutil.copyfile(source / "display-templates.js", runtime / "display-templates.js")
+        (runtime / "display-templates.json").write_bytes(encode(templates))
+        with (runtime / "i18n.js").open("a", encoding="utf-8") as script:
+            script.write("\nrequire('./display-templates').configure(module.exports, "
+                         "require('./display-templates.json')"
+                         + (", require('./display-literal.json')" if translate_literal else "") + ");\n")
+    if translate_literal:
+        (runtime / "display-literal.json").write_bytes(encode(edits))
+        for name in ("canvas.js", "record.js"):
+            file = runtime / name
+            code = file.read_text(encoding="utf-8")
+            old = "opts.literal ? String(str) : t(str)"
+            imported = "const { t } = require('./i18n');"
+            if code.count(old) != 2 or code.count(imported) != 1:
+                raise ValueError(f"{kit.name} 的 {name} 文字绘制实现已更新，需要复核中文译文")
+            code = code.replace(imported, "const { t, tLiteral } = require('./i18n');")
+            file.write_text(code.replace(old, "opts.literal ? tLiteral(str) : t(str)"), encoding="utf-8")
 
 
 def build_kit(recipe, store_dir, app_id, preview, output=None):
@@ -46,8 +77,12 @@ def build_kit(recipe, store_dir, app_id, preview, output=None):
     if spec["version"] != recipe["upstreamVersion"]:
         raise ValueError(f"{app_id} 的上游版本与清单不符")
     spec["id"] = app_id
+    edits = recipe.get("translations", {})
+    widget = spec.get("startWidget")
+    if widget and widget.get("name") in edits:
+        widget["name"] = edits[widget["name"]]
     spec_file.write_bytes(encode(spec))
-    localize_kit(root, Path("sources/zh"), recipe.get("translations", {}))
+    localize_kit(root, Path("sources/zh"), edits, recipe.get("displayTemplates", {}), recipe.get("translateLiteral", False))
     command = [sys.executable, "kit/tools/build.py", "--language", "zh-CN"]
     if preview:
         command.append("--preview-only")

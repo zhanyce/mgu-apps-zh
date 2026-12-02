@@ -1,11 +1,19 @@
 {
   "id": "dimon_battery",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "upstreamVersion": "1.0.0",
   "title": "12 V 电池",
   "description": "查看低压电池的电压、电流、温度与荷电状态。",
   "translations": {
-    "Battery & Electrical": "12 V 电池"
+    "Battery & Electrical": "12 V 电池",
+    "AT REST": "静置",
+    "Reading only · no writes to any control unit": "只读监测",
+    "State of health": "电池健康度",
+    "health not reported": "未报告健康度",
+    "A charge estimate from resting voltage; SOC and SOH come from the IBS.": "静置电压可估算电量。SOC 和 SOH 由智能电池传感器（IBS）提供。",
+    "AGING": "老化",
+    "WEAK": "偏弱",
+    "No warnings": "暂无警告"
   },
   "kit": "sources/projects/DimonPrograms--dimonprograms-apps"
 }
