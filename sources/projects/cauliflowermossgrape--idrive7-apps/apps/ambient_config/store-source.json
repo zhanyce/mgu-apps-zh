@@ -1,6 +1,6 @@
 {
   "id": "ambient_config",
-  "version": "2.8.8",
+  "version": "2.8.9",
   "upstreamVersion": "2.8.7",
   "title": "氛围灯设置",
   "description": "按驾驶模式选择车内氛围灯颜色和效果。",
@@ -18,7 +18,29 @@
     "Ambient config": "氛围灯设置",
     "Footwell lights always the car's (keeps the white reading light)": "始终由车辆控制脚窝灯（保留白色照明）",
     "Footwell lights white with a door open (the car's own entry light)": "开门时脚窝灯亮白光（原车迎宾灯）",
-    "Headlights dark": "前照灯已关闭"
+    "Headlights dark": "前照灯已关闭",
+    "On in the car: one colour on all lights": "车辆当前设置：所有灯光同色",
+    "Looking for the headlights' lamp control...": "正在查找前灯控制信号…",
+    "Lever start: On": "拨杆触发：开启",
+    "Lever start: Off": "拨杆触发：关闭",
+    "Police: flashes a burst · flash · order (tap to change)": "警示灯：连闪次数、单次闪烁、顺序（点击更改）",
+    "Flash length (tap to change)": "闪烁时长（点击更改）",
+    "Ambient animation paused while this tab is open.": "当前页面开启时暂停氛围灯动画。",
+    "Ambient light updates paused while this tab is open.": "当前页面开启时暂停更新氛围灯。",
+    "They carry on when you leave the Strobe tab.": "离开频闪页后自动恢复。",
+    "Effect": "效果",
+    "Dash and door lines": "仪表台和车门灯带",
+    "Footwells, door pockets and handles": "脚部空间、门板储物槽和把手"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
+  "displayTemplates": {
+    "Colour for {0}": "{0}的配色",
+    "{0} will look": "{0}的预览效果",
+    "Changing {0}'s look": "正在调整{0}的外观",
+    "It shows whenever {0} is on.": "{0}启用时显示。",
+    "Animation for {0}": "{0}的动画",
+    "Lamps: {0} · high beam not learned yet": "灯光：{0} · 尚未学习远光灯状态",
+    "Lamps: {0}": "灯光：{0}",
+    "Effect: {0}": "效果：{0}"
+  }
 }

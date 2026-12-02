@@ -4,6 +4,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from build import ROOT, VERSION, read_json, require_build_url, validate
+from build_source_app import validate_templates
 
 
 def repo_path(name, root=ROOT):
@@ -54,6 +55,7 @@ def check_app(entry, folder):
         raise ValueError(f"{app_id} 的车机 SDK 路径无效")
     if spec["upstreamVersion"] != read_json(folder / "app.json")["version"]:
         raise ValueError(f"{app_id} 的原项目版本与构建配置不符")
+    validate_templates(spec.get("displayTemplates", {}))
     if "browserBuilder" in spec:
         repo_path(spec["browserBuilder"])
     else:

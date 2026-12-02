@@ -94,5 +94,12 @@ module.exports = {
     "Master password": "主密码",
     "Confirm master password": "确认主密码",
     "Find on page": "在网页中查找",
-    "Enter username": "输入用户名"
+    "Enter username": "输入用户名",
+    "Downloads": "下载",
+    "The permission request was cancelled": "权限请求已取消",
+    "Browser": "浏览器",
+    "H.264: Ja   VP9: Ja": "H.264：支持 · VP9：支持",
+    "H.264: Ja   VP9: Nein": "H.264：支持 · VP9：不支持",
+    "H.264: Nein   VP9: Ja": "H.264：不支持 · VP9：支持",
+    "H.264: Nein   VP9: Nein": "H.264：不支持 · VP9：不支持"
 };

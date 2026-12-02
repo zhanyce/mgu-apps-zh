@@ -1,6 +1,6 @@
 {
   "id": "telemetry_studio",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "upstreamVersion": "0.2.0",
   "title": "车辆遥测",
   "description": "按系统查看动力、热管理、空调和底盘数据。",
@@ -8,7 +8,19 @@
     "Overview": "概览",
     "Comfort / electrical": "舒适配置／电气",
     "Powertrain": "动力总成",
-    "Telemetry Studio": "车辆遥测"
+    "Telemetry Studio": "车辆遥测",
+    "Drive state": "行驶状态",
+    "BMW climate provider": "BMW 空调数据源",
+    "mode --": "模式 --",
+    "Front left seat": "左前座",
+    "Front right seat": "右前座",
+    "Rear left seat": "左后座",
+    "Rear right seat": "右后座",
+    "heat --  /  vent --": "加热 --／通风 --",
+    "live state": "实时状态"
   },
-  "kit": "sources/projects/alexp50--bmw-apps"
+  "kit": "sources/projects/alexp50--bmw-apps",
+  "displayTemplates": {
+    "Cyl {0}": "第 {0} 缸"
+  }
 }

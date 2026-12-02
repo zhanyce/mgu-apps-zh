@@ -1,6 +1,6 @@
 {
   "id": "car_vitals",
-  "version": "2.28.5",
+  "version": "2.28.6",
   "upstreamVersion": "2.28.5",
   "title": "车辆仪表",
   "description": "查看发动机、进气、燃油和底盘的实时读数。",
@@ -16,5 +16,8 @@
     "M Vitals": "车辆仪表",
     "Pump fuel": "加油机燃油"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
+  "displayTemplates": {
+    "Cyl {0}": "第 {0} 缸"
+  }
 }

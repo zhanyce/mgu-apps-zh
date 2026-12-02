@@ -1,6 +1,6 @@
 {
   "id": "adam_vitals",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "upstreamVersion": "0.2.0",
   "title": "动力仪表",
   "description": "同时查看油温、变速箱温度、增压与挡位。",
@@ -24,7 +24,35 @@
     "Coolant is warm at": "冷却液暖机目标温度",
     "Boost from": "增压压力来源",
     "Boost target vs actual": "目标与实际增压压力",
-    "Engine Vitals": "动力仪表"
+    "Engine Vitals": "动力仪表",
+    "Fuel & ign.": "燃油与点火",
+    "COOLANT HOT - EASE OFF": "冷却液过热，请减轻负荷",
+    "TRANS HOT - EASE OFF": "变速箱过热，请减轻负荷",
+    "TURBO COOLED": "涡轮冷却完成",
+    "NO TEMPERATURES": "暂无温度数据",
+    "TRANS": "变速箱",
+    "not counted": "未计入",
+    "Engine not warm yet - Hide shows the vitals": "发动机尚未暖机，选择「隐藏」可查看车辆读数",
+    "READY IN": "距离就绪",
+    "Turbo cool-down guidance is off (Settings)": "涡轮冷却提示已关闭（见设置）",
+    "no hard use lately": "近期无高负荷驾驶",
+    "Estimate from recent load (rpm, power, boost), not a turbo temperature sensor": "根据近期转速、功率和增压压力估算，涡轮温度传感器未参与计算",
+    "collecting (one point every 5 s)": "采集中（每 5 秒一个数据点）",
+    "Oil --": "机油 --",
+    "Transmission": "变速箱",
+    "Transmission (EGS)": "变速箱（EGS）",
+    "NO COOL-DOWN NEEDED": "无需冷却",
+    "Last 10 min": "最近 10 分钟"
   },
-  "kit": "sources/projects/pinguinooo--idrive7-apps"
+  "kit": "sources/projects/pinguinooo--idrive7-apps",
+  "displayTemplates": {
+    "COOL-DOWN {0} s": "冷却剩余 {0} 秒",
+    "WARMING ~{0} min": "暖机约需 {0} 分钟",
+    "needs {0} s after hard use": "高负荷驾驶后需冷却 {0} 秒",
+    "Hard use: over {0} rpm, {1} {2} or {3} {4} boost": "高负荷：超过 {0} rpm、功率 {1} {2} 或增压压力 {3} {4}",
+    "Counts down under {0} rpm and {1} {2}, engine running": "发动机运行且转速低于 {0} rpm、功率低于 {1} {2} 时开始倒计时",
+    "over {0} {1} = hard": "超过 {0} {1} 为高负荷",
+    "Cyl {0}": "第 {0} 缸",
+    "Oil {0}": "机油 {0}"
+  }
 }

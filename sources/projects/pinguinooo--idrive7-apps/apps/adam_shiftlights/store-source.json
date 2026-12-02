@@ -1,6 +1,6 @@
 {
   "id": "adam_shiftlights",
-  "version": "0.4.504",
+  "version": "0.4.505",
   "upstreamVersion": "0.4.5",
   "title": "换挡灯",
   "description": "按驾驶模式和发动机温度设置换挡提醒。",
@@ -108,8 +108,38 @@
     "90 px right": "向右 90 px",
     "95 px left": "向左 95 px",
     "95 px right": "向右 95 px",
-    "Shift Lights": "换挡灯"
+    "Shift Lights": "换挡灯",
+    "60 px down": "向下 60 px",
+    "Centre": "居中",
+    "Default": "默认",
+    "Same as the HUD": "与 HUD 相同",
+    "Home": "主页",
+    "Look": "外观",
+    "Panels": "面板",
+    "Safety": "安全",
+    "About": "关于",
+    "Check": "检查",
+    "Behavior": "行为",
+    "Cluster": "仪表",
+    "Remove safely": "安全卸载",
+    "Kill switch": "紧急停用",
+    "Refresh": "刷新",
+    "Showing in the centre area (experimental)": "正在仪表中央显示（实验功能）",
+    "On, not showing: the cluster wins": "已启用，仪表优先，目前未显示",
+    "On, not showing: the HUD wins": "已启用，HUD 优先，目前未显示",
+    "All off": "全部关闭",
+    "Reset HUD to defaults": "恢复 HUD 默认设置",
+    "Only in Sport+ is on: Comfort and Sport never light.": "仅在运动+模式点亮。舒适和运动模式下保持熄灭。",
+    "80 px left (default)": "向左 80 px（默认）",
+    "60 px down (default)": "向下 60 px（默认）",
+    "Same as the HUD (default)": "与 HUD 相同（默认）"
   },
   "kit": "sources/projects/pinguinooo--idrive7-apps",
-  "startType": "autostart"
+  "startType": "autostart",
+  "displayTemplates": {
+    "Turn {0} on": "开启 {0}",
+    "Shift must be {0}+ rpm over first light.": "换挡提示转速必须比首灯转速至少高 {0} rpm。",
+    "Cold oil lowers the limit: {0} rpm at {1} F or less, full {2} from {3} F.": "冷机油会降低转速上限。油温不高于 {1} °F 时限为 {0} rpm，从 {3} °F 起恢复至 {2} rpm。",
+    "{0}: these don't fit, using the defaults.": "{0}：设置不匹配，已使用默认值。"
+  }
 }

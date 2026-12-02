@@ -1,6 +1,6 @@
 {
   "id": "cluster_nav_card",
-  "version": "0.9.205",
+  "version": "0.9.206",
   "upstreamVersion": "0.9.2",
   "title": "仪表导航卡片",
   "description": "在兼容仪表上查看下一转向、车道和距离。",
@@ -42,7 +42,27 @@
     "Traffic side": "行驶方向",
     "Under the cluster's model badge": "仪表车型徽标下方",
     "United Kingdom (M blue, A green)": "英国（M 蓝色，A 绿色）",
-    "TJM Nav Card": "仪表导航卡片"
+    "TJM Nav Card": "仪表导航卡片",
+    "Cluster Nav Card": "仪表导航卡片",
+    "No route now. From the car:": "当前无路线，车辆信号：",
+    "No route now": "当前无路线",
+    "no fresh guidance": "暂无最新导航指引",
+    "Guidance": "导航引导",
+    "Map in the cluster": "仪表地图",
+    "no Waze on cluster status": "未收到 Waze 仪表地图状态",
+    "Cluster renderer": "仪表渲染器",
+    "not needed yet": "暂未使用",
+    "waiting for the navigation": "等待导航",
+    "default": "默认",
+    "Guidance connecting,  CarPlayManager connecting,  ProjectedModeGuiding connecting": "正在连接 Guidance、CarPlayManager 和 ProjectedModeGuiding"
   },
-  "kit": "sources/projects/tjmodsss--tjm-apps"
+  "kit": "sources/projects/tjmodsss--tjm-apps",
+  "displayTemplates": {
+    "waiting for {0}": "等待 {0}",
+    "Navigation: navigation not reachable: {0}": "无法连接导航：{0}",
+    "Navigation: {0}": "导航：{0}",
+    "right-hand ({0})   ·   a roundabout's own from the navigation comes first": "右侧通行（{0}）· 优先使用导航提供的环岛方向",
+    "left-hand ({0})   ·   a roundabout's own from the navigation comes first": "左侧通行（{0}）· 优先使用导航提供的环岛方向",
+    "Guidance not reachable ({0}),  CarPlayManager not reachable ({1}),  ProjectedModeGuiding not reachable ({2})": "无法连接 Guidance（{0}）、CarPlayManager（{1}）和 ProjectedModeGuiding（{2}）"
+  }
 }

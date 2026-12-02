@@ -12,6 +12,7 @@
  */
 const mgu = require('./kit/mgu');
 const G = require('./kit/gauges');
+const { t: localize } = require('./kit/i18n');
 const C = require('./card');
 const { startSource } = require('./source');
 const { startOverlay } = require('./overlay');
@@ -76,11 +77,11 @@ mgu.run({
             const ov = overlay.status(), src = source.status();
             const rows = [
                 ['Guidance', src.source === 'demo' ? 'Demo drive (Settings > Demo route)'
-                    : src.fileActive ? 'Guidance file: ' + src.file : 'Navigation: ' + src.car],
+                    : src.fileActive ? 'Guidance file: ' + src.file : 'Navigation: ' + localize(src.car)],
                 ['Map in the cluster', ov.map + (settings.get('show') === 'off' ? '   ·   card switched off in Settings' : '')],
                 ['Cluster renderer', ov.renderer + (ov.shown ? '   ·   the card is on the cluster' : '')],
                 ['Event log', source.logStatus() || 'only with the car\'s guidance (demo off)'],
-                ['Traffic side', (() => { const ts = source.trafficSide(); return ts ? (ts.side === 'LEFT' ? 'left-hand' : 'right-hand') + ' (' + ts.from + ')   ·   a roundabout\'s own from the navigation comes first' : 'with the car\'s guidance only'; })()],
+                ['Traffic side', (() => { const ts = source.trafficSide(); return ts ? (ts.side === 'LEFT' ? 'left-hand' : 'right-hand') + ' (' + localize(ts.from) + ')   ·   a roundabout\'s own from the navigation comes first' : 'with the car\'s guidance only'; })()],
             ];
             const y0 = oy + C.BASE_H * k + 44;
             rows.forEach(([a, b], i) => {

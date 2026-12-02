@@ -39,8 +39,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Connecting...",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0000",
+                "type": "StringId"
               }
             }
           ]
@@ -100,8 +100,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Scan with the phone whose hotspot the car is on",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0001",
+                "type": "StringId"
               }
             }
           ]
@@ -122,8 +122,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Stop",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0002",
+                "type": "StringId"
               }
             }
           ]
@@ -144,8 +144,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Play last on the cluster map",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0003",
+                "type": "StringId"
               }
             }
           ]
@@ -166,8 +166,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Play last on the HUD",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0004",
+                "type": "StringId"
               }
             }
           ]
@@ -188,8 +188,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Play last on this screen",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0005",
+                "type": "StringId"
               }
             }
           ]
@@ -210,8 +210,8 @@
           "rows": [
             {
               "Text": {
-                "value": "QR code on the cluster: off",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0006",
+                "type": "StringId"
               }
             }
           ]
@@ -232,8 +232,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Cast to cluster: on",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0007",
+                "type": "StringId"
               }
             }
           ]
@@ -254,8 +254,8 @@
           "rows": [
             {
               "Text": {
-                "value": "CarPlay map on the cluster",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0008",
+                "type": "StringId"
               }
             }
           ]
@@ -276,8 +276,8 @@
           "rows": [
             {
               "Text": {
-                "value": "CarPlay map on the HUD",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0009",
+                "type": "StringId"
               }
             }
           ]
@@ -298,8 +298,8 @@
           "rows": [
             {
               "Text": {
-                "value": "CarPlay second screen: off",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0010",
+                "type": "StringId"
               }
             }
           ]
@@ -320,8 +320,8 @@
           "rows": [
             {
               "Text": {
-                "value": "CarPlay directions card: on",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0011",
+                "type": "StringId"
               }
             }
           ]
@@ -364,8 +364,8 @@
           "rows": [
             {
               "Text": {
-                "value": "CarPlay: centre the map: on",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0012",
+                "type": "StringId"
               }
             }
           ]
@@ -386,8 +386,8 @@
           "rows": [
             {
               "Text": {
-                "value": "CarPlay HUD alternate mode: off",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0013",
+                "type": "StringId"
               }
             }
           ]
@@ -408,8 +408,8 @@
           "rows": [
             {
               "Text": {
-                "value": "CarPlay time / distance card: on",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0014",
+                "type": "StringId"
               }
             }
           ]
@@ -430,8 +430,8 @@
           "rows": [
             {
               "Text": {
-                "value": "CarPlay map: zoom in",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0015",
+                "type": "StringId"
               }
             }
           ]
@@ -452,8 +452,8 @@
           "rows": [
             {
               "Text": {
-                "value": "CarPlay map: zoom out",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0016",
+                "type": "StringId"
               }
             }
           ]
@@ -474,8 +474,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Touch screen",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0017",
+                "type": "StringId"
               }
             }
           ]
@@ -520,8 +520,8 @@
           "rows": [
             {
               "Text": {
-                "value": "The touch screen is up. List (top right) or Back shows the list.",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0018",
+                "type": "StringId"
               }
             }
           ]

@@ -1,6 +1,6 @@
 {
   "id": "speed_limit",
-  "version": "1.0.1004",
+  "version": "1.0.1005",
   "upstreamVersion": "1.0.12",
   "title": "格鲁吉亚限速提示",
   "description": "使用格鲁吉亚地区的数据提示道路限速。",
@@ -64,7 +64,19 @@
     "Size": "大小",
     "Position": "位置",
     "map": "地图",
-    "default for this road": "此道路默认值"
+    "default for this road": "此道路默认值",
+    "Large": "大",
+    "Small": "小",
+    "Small: more text per code, hold the phone steady.": "小号每个码包含更多文字，扫描时请稳住手机。",
+    "Large: easiest to scan, more pages.": "大号更容易扫描，页数会更多。",
+    "Too hard to scan? Try Size: Large.": "扫描困难时可将尺寸设为大。"
   },
-  "kit": "sources/projects/hexlay--idrive7-custom-apps"
+  "kit": "sources/projects/hexlay--idrive7-custom-apps",
+  "displayTemplates": {
+    "HUD sign: {0}": "HUD 限速标志：{0}",
+    "Cluster sign: {0}": "仪表限速标志：{0}",
+    "Press again to clear all {0}": "再次按下清除全部 {0} 项",
+    "Log: code {0} of {1}": "日志：第 {0}／{1} 个二维码",
+    "Code {0} of {1}   (size: {2})": "第 {0}／{1} 个二维码（尺寸：{2}）"
+  }
 }

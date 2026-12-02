@@ -636,10 +636,10 @@ mgu.run({
             setTwoRow('DIAG_BRAKE_ECU', dscTitle, dscLine);
 
             if (t.probeRemainingSec > 0) {
-                ui.text('BTN_PROBE_BRAKE', 'Recording Probe (' + t.probeRemainingSec + 's)...');
+                ui.text('BTN_PROBE_BRAKE', tr('Recording probe') + ' (' + t.probeRemainingSec + ' s)');
             } else if (lastProbeActive) {
                 lastProbeActive = false;
-                ui.text('BTN_PROBE_BRAKE', 'Saved ' + asciiOnly(t.probeSavedPath || '/tmp/cluster-metrics-probe.log'));
+                ui.text('BTN_PROBE_BRAKE', tr('Probe saved to') + ' ' + asciiOnly(t.probeSavedPath || '/tmp/cluster-metrics-probe.log'));
             }
 
             const tripDiag = (typeof t.tripDistKm === 'number' && isFinite(t.tripDistKm))

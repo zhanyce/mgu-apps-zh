@@ -1,6 +1,6 @@
 {
   "id": "benspa_vitals",
-  "version": "0.9.605",
+  "version": "0.9.606",
   "upstreamVersion": "0.9.6",
   "title": "Mon Vitals",
   "description": "集中显示发动机温度、增压与底盘数据。",
@@ -35,7 +35,28 @@
     "Unite de vitesse": "车速单位",
     "Zone rouge": "红线区",
     "Boost target vs actual": "目标与实际增压压力",
-    "Mon Vitals": "Mon Vitals"
+    "Mon Vitals": "Mon Vitals",
+    "CONSOMMATION": "油耗",
+    "INSTANT.": "瞬时",
+    "MOY.": "平均",
+    "TRAIT BLEU CLAIR : MOYENNE": "浅蓝线：平均值",
+    "TRAIT CLAIR : MAX RECENT": "浅色线：近期最高值",
+    "RAPPORT EST.": "估算挡位",
+    "RAPPORT": "挡位",
+    "tr/min": "rpm",
+    "Rev Limit": "转速上限",
+    "HUILE --": "机油 --",
+    "HUILE MOTEUR": "发动机机油",
+    "HUILE BOITE": "变速箱油",
+    "REFROIDISSEMENT": "冷却液",
+    "PUISSANCE CALC.": "估算功率",
+    "COUPLE": "扭矩",
+    "TURBO": "增压压力",
+    "ACCELERATEUR": "油门",
+    "CHARGE MOTEUR": "发动机负荷"
   },
-  "kit": "sources/projects/benspa900--mon-vitals-idrive7"
+  "kit": "sources/projects/benspa900--mon-vitals-idrive7",
+  "displayTemplates": {
+    "Cyl {0}": "第 {0} 缸"
+  }
 }

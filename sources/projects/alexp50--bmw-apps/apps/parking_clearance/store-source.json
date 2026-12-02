@@ -1,6 +1,6 @@
 {
   "id": "parking_clearance",
-  "version": "0.1.804",
+  "version": "0.1.805",
   "upstreamVersion": "0.1.8",
   "title": "泊车距离",
   "description": "显示泊车雷达距离、转向轨迹和车身姿态。",
@@ -10,7 +10,43 @@
     "G12 vehicle length": "G12 车长",
     "G12 wheelbase": "G12 轴距",
     "Red distance": "红色警示距离",
-    "Parking & Clearance": "泊车距离"
+    "Parking & Clearance": "泊车距离",
+    "Park view": "泊车视图",
+    "Stance": "悬架姿态",
+    "Spaces": "车位",
+    "deg L": "向左 °",
+    "deg R": "向右 °",
+    "DISTANCE DATA LIVE": "距离数据实时更新",
+    "DISTANCE DATA WAITING": "等待距离数据",
+    "Suspension stance": "悬架姿态",
+    "Live VDP sensor-relative values. These are not ground-clearance measurements.": "当前显示 VDP 传感器的相对读数，实际离地间隙需独立测量。",
+    "mm relative": "相对值（mm）",
+    "No valid space reported": "未检测到有效车位",
+    "length": "长度",
+    "Detected parking spaces": "检测到的车位",
+    "Reported by PMA while the parking-space scan is active.": "扫描车位时由泊车辅助系统（PMA）报告。",
+    "G12 LCI: 526.0 x 190.2 cm | wheelbase 321.0 cm. Always verify visually.": "G12 LCI：长 526.0 cm、宽 190.2 cm，轴距 321.0 cm。请目视确认。",
+    "Data status": "数据状态",
+    "Read only: PMA 0x2C and VDP 0x76, UDS service 0x22 only.": "通过 UDS 0x22 读取 PMA（0x2C）和 VDP（0x76）。",
+    "READ ONLY": "只读",
+    "FRONT NEAREST": "前方最近距离",
+    "LEFT NEAREST": "左侧最近距离",
+    "REAR NEAREST": "后方最近距离",
+    "RIGHT NEAREST": "右侧最近距离",
+    "LEFT SIDE": "左侧",
+    "RIGHT SIDE": "右侧",
+    "PMA parking sensors": "PMA 泊车传感器",
+    "Vehicle signals": "车辆信号",
+    "Steering path": "转向轨迹",
+    "Last diagnostic note": "上次诊断备注"
   },
-  "kit": "sources/projects/alexp50--bmw-apps"
+  "kit": "sources/projects/alexp50--bmw-apps",
+  "displayTemplates": {
+    "Level {0}   Left/right delta {1}   Front/rear delta {2}": "高度 {0} · 左右差 {1} · 前后差 {2}",
+    "{0} cm deep": "深 {0} cm",
+    "{0} cm vs car  /  entry angle {1} deg": "与车身尺寸相差 {0} cm／入位角度 {1}°",
+    "{0} degrees": "{0}°",
+    "receiving / {0} s ago": "正在接收，{0} 秒前更新",
+    "Level Standard   Left/right delta {0} mm   Front/rear delta {1} mm": "标准高度 · 左右差 {0} mm · 前后差 {1} mm"
+  }
 }

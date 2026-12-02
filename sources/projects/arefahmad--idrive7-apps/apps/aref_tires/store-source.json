@@ -1,6 +1,6 @@
 {
   "id": "aref_tires",
-  "version": "0.2.107",
+  "version": "0.2.108",
   "upstreamVersion": "0.2.2",
   "title": "轮胎设置",
   "description": "查看已识别轮胎和目标压力，配置变更受驻车条件限制。",
@@ -17,7 +17,42 @@
     "Summer / Winter": "夏季胎／冬季胎",
     "Tire list": "轮胎列表",
     "Use this tire": "选用此轮胎",
-    "Tire Setup": "轮胎设置"
+    "Tire Setup": "轮胎设置",
+    "Tire detection failed": "轮胎识别失败",
+    "The car went through the whole check and gave up: the tires don't match what it can learn. Pick your tire from the list instead (season first), then Reset.": "车辆已完成检查，未识别出匹配的轮胎。请先选择轮胎季节类型，再从列表选择规格并点击「重置」。",
+    "Keep driving. The car is checking the sensors against its tire list.": "车辆正在根据轮胎列表检查传感器，请继续行驶。",
+    "Changes: allowed (parked, DSC on, press twice). Target pressures come from the tire you pick and Load, then Reset learns them.": "允许修改（驻车、DSC 开启时，按两次确认）。目标胎压取决于所选轮胎和载荷。点击「重置」开始学习。",
+    "Changes: off (Settings). Target pressures come from the tire you pick and Load, then Reset learns them.": "修改已关闭（见设置）。目标胎压取决于所选轮胎和载荷。点击「重置」开始学习。",
+    "The car's tire list": "车辆轮胎列表",
+    "Press Get list: the car sends its list one tire at a time.": "点击「获取列表」，车辆将逐条发送轮胎规格。",
+    "No list yet": "尚未取得列表",
+    "What the app sent": "已发送的内容",
+    "Press DSC on here, or the DSC button on the console. A new start of the car also turns it on.": "可在此点击「开启 DSC」，也可按中控台上的 DSC 按钮。重新启动车辆也会开启 DSC。",
+    "Waiting for the tire monitor": "正在等待胎压监测系统",
+    "Turn the car on. The values come in within a few seconds.": "请启动车辆，数值将在几秒内显示。",
+    "Front left": "左前",
+    "Front right": "右前",
+    "Rear left": "左后",
+    "Rear right": "右后",
+    "Target not set": "未设置目标胎压",
+    "Car thinks fitted (front)": "车辆识别的前轮规格",
+    "Car thinks fitted (rear)": "车辆识别的后轮规格",
+    "Sensors say fitted": "传感器识别的规格",
+    "not shared by this car": "车辆未提供",
+    "Tire picked": "所选轮胎",
+    "Last reset": "上次重置",
+    "Reset result": "重置结果",
+    "Season / load": "季节／载荷",
+    "unknown": "未知",
+    "Parked": "已驻车",
+    "Every write, the DSC state before and after, and what the car answered. Saved to tires.log.": "记录每次写入、前后的 DSC 状态以及车辆响应，并保存到 tires.log。"
   },
-  "kit": "sources/projects/arefahmad--idrive7-apps"
+  "kit": "sources/projects/arefahmad--idrive7-apps",
+  "translateLiteral": true,
+  "displayTemplates": {
+    "Detecting tires: {0}%": "正在识别轮胎：{0}%",
+    "{0} tires the car knows. Find the one on your sidewall (size, then the speed letter), choose it with Previous / Next, then Use this tire.": "车辆有 {0} 条轮胎规格。核对胎壁标注的尺寸和速度级别，用「上一项／下一项」选中，再点「使用此轮胎」。",
+    "DSC went from {0} to {1} after a write": "写入后 DSC 从 {0} 变为 {1}",
+    "Target {0}": "目标胎压 {0}"
+  }
 }

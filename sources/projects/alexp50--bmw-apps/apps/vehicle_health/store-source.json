@@ -1,13 +1,46 @@
 {
   "id": "vehicle_health",
-  "version": "0.1.904",
+  "version": "0.1.905",
   "upstreamVersion": "0.1.9",
   "title": "车辆健康",
   "description": "汇总轮胎、油液、保养和故障状态。",
   "translations": {
     "Scan current faults": "扫描当前故障",
     "Scan current faults when opened": "打开时扫描当前故障",
-    "Vehicle Health Center": "车辆健康"
+    "Vehicle Health Center": "车辆健康",
+    "Summary": "概览",
+    "Overall status": "整体状态",
+    "CHECK NOW": "需要检查",
+    "ATTENTION": "需要留意",
+    "ALL GOOD": "状态正常",
+    "No issue detected in the data currently available.": "当前可用的数据未发现异常。",
+    "Pressure": "压力",
+    "waiting for pressure and target": "等待实测和目标胎压",
+    "Condition Based Service": "车况保养（CBS）",
+    "Item": "项目",
+    "Waiting for the instrument cluster service list": "等待仪表的保养项目列表",
+    "The list is read from the same CBS provider used by iDrive.": "项目来自 iDrive 使用的 CBS 数据源。",
+    "Read-only diagnostic status": "诊断状态（只读）",
+    "CHECK": "检查",
+    "car-reported charge condition": "车辆上报的充电状态",
+    "SOON": "即将到期",
+    "none reported": "暂无报告",
+    "DPF ash": "DPF 灰分",
+    "g · does not burn away": "g · 再生时不会燃烧",
+    "DPF CBS remaining": "DPF 的 CBS 剩余里程",
+    "Data source": "数据来源",
+    "SOME/IP vehicle providers + UDS 19/22 reads": "车辆 SOME/IP 数据及 UDS 19／22 读取",
+    "Writes": "写入指令",
+    "None — no clear, reset, coding or actuator commands": "无，仅查看数据"
   },
-  "kit": "sources/projects/alexp50--bmw-apps"
+  "kit": "sources/projects/alexp50--bmw-apps",
+  "displayTemplates": {
+    "{0} tyre {1} bar": "{0}轮胎 {1} bar",
+    "{0} tyre no data": "{0}轮胎暂无数据",
+    "Oil {0} °C": "机油 {0} °C",
+    "{0} pending/stored fault": "{0} 个待确认或已存储故障",
+    "{0} pending/stored faults": "{0} 个待确认或已存储故障",
+    "{0} critical  ·  {1} attention": "{0} 项严重 · {1} 项需留意",
+    "{0} km CBS remaining": "CBS 剩余 {0} km"
+  }
 }

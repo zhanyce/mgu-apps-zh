@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
 const G = require('./kit/gauges');
+const { t: localize } = require('./kit/i18n');
 const Car = require('./kit/car');
 const { startOverlay, drawBadge, badgeRect, mapRect } = require('./overlay');
 const { startProviders, DIR } = require('./providers');
@@ -230,12 +231,16 @@ mgu.run({
             const provs = providers.list(), pnames = Object.keys(provs).map((k) => provs[k]);
             const lines = [
                 ['Shown', settings.display('show') + (settings.get('show') === 'off' ? '' : ', ' + settings.display('place').toLowerCase())
-                    + '   ·   Waze map: ' + (ov ? ov.map : '--') + '   ·   Cluster renderer: ' + (overlayError ? 'error: ' + overlayError : ov ? ov.renderer : 'not started')],
-                ['Apps providing', (pnames.length ? pnames.join(', ') : 'none') + (pw ? '   ·   power ' + pw.text + ' kW' : '') + '   (folder ' + DIR + ')'],
-                ['Values', chosen().map((k) => { const v = valueNow(k); return VALUES[k].label + ' ' + (v ? (G.isNum(v.c) ? temp(v.c) : v.text) + ' from ' + v.src : 'no reading'); }).join('   ·   ') || 'none chosen'],
-                ['Turn signals', st('turn signals') + (live.indicator !== 'off' ? ' (now ' + live.indicator + ')' : '')
-                    + '   ·   Day / night: ' + (live.night === null ? st('day / night') + ', none received' : live.night ? 'night' : 'day')
-                    + '   ·   Driver profile: ' + (live.profile || (st('driver profile') === 'subscribed' ? 'none read yet' : st('driver profile')))],
+                    + '   ·   Waze map: ' + localize(ov ? ov.map : '--') + '   ·   Cluster renderer: ' + localize(overlayError ? 'error: ' + overlayError : ov ? ov.renderer : 'not started')],
+                ['Apps providing', (pnames.length ? pnames.join(', ') : localize('none')) + (pw ? '   ·   power ' + pw.text + ' kW' : '') + '   (folder ' + DIR + ')'],
+                ['Values', chosen().map((k) => {
+                    const v = valueNow(k);
+                    const value = v ? localize((G.isNum(v.c) ? temp(v.c) : v.text) + ' from ' + v.src) : localize('no reading');
+                    return localize(VALUES[k].label) + ' ' + value;
+                }).join('   ·   ') || 'none chosen'],
+                ['Turn signals', localize(localize(st('turn signals')) + (live.indicator !== 'off' ? ' (now ' + localize(live.indicator) + ')' : ''))
+                    + '   ·   Day / night: ' + (live.night === null ? localize(localize(st('day / night')) + ', none received') : localize(live.night ? 'night' : 'day'))
+                    + '   ·   Driver profile: ' + (live.profile || localize(st('driver profile') === 'subscribed' ? 'none read yet' : st('driver profile')))],
             ];
             lines.forEach(([k, v], i) => {
                 cv.text(k, 48, 300 + i * 40, 20, t.dim, { font: 'bold' });

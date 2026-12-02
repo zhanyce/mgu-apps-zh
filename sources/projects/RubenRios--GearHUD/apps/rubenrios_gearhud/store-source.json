@@ -1,6 +1,6 @@
 {
   "id": "rubenrios_gearhud",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "upstreamVersion": "1.0.0",
   "title": "HUD 挡位显示",
   "description": "在仪表和抬头显示中区分常规、运动及手动挡位。",
@@ -61,7 +61,37 @@
     "Tamaño en el HUD": "HUD 显示大小",
     "Verde": "绿色",
     "Ámbar": "琥珀色",
-    "GearHUD": "HUD 挡位显示"
+    "GearHUD": "HUD 挡位显示",
+    "En P, R y N": "在 P、R、N 挡",
+    "Sin mover": "保持原位",
+    "Igual que de día": "与白天相同",
+    "Sin marcha": "暂无挡位",
+    "Todavía sin marcha": "尚未取得挡位",
+    "Vista previa del HUD, de noche": "HUD 夜间预览",
+    "Vista previa del HUD": "HUD 预览",
+    "Vista previa del HUD (ejemplo), de noche": "HUD 夜间预览（示例）",
+    "Vista previa del HUD (ejemplo)": "HUD 预览（示例）",
+    "CALIBRANDO": "正在校准",
+    "estimando: hace falta circular": "正在估算，需等车辆行驶",
+    "sin datos de marcha": "暂无挡位数据",
+    "Mostrar: en ningún sitio (solo registra)": "显示：关闭（仅记录）",
+    "Mostrar: HUD": "显示：HUD",
+    "Mostrar: cuadro": "显示：仪表",
+    "Mostrar: HUD y cuadro": "显示：HUD 和仪表",
+    "Datos de demo: solo en esta pantalla, nunca en el HUD ni en el cuadro": "演示数据仅显示在当前屏幕",
+    "HUD: apagado": "HUD：关闭",
+    "Cuadro: apagado": "仪表：关闭",
+    "Coche: sin estado": "车辆：暂无状态",
+    "Coche: estado desconocido": "车辆：状态未知",
+    "Coche: listo": "车辆：已就绪"
   },
-  "kit": "sources/projects/RubenRios--GearHUD"
+  "kit": "sources/projects/RubenRios--GearHUD",
+  "displayTemplates": {
+    "Coche: estado {0}": "车辆状态：{0}",
+    "{0}  ×{1}  nunca": "{0} · {1} 次 · 从未收到",
+    "{0}  ×{1}  hace {2} s": "{0} · {1} 次 · {2} 秒前",
+    "No están en este coche: {0}": "此车不提供以下信号：{0}",
+    "Las dos señales de marcha discrepan: {0}": "两路挡位信号不一致：{0}"
+  },
+  "translateLiteral": true
 }

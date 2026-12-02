@@ -1635,7 +1635,7 @@
     "category": "出行",
     "project": "https://github.com/Hyperionism/idrive7-cockpit-plus",
     "source": "https://github.com/Hyperionism/idrive7-cockpit-plus/tree/10653aa60c2f0a1cd639a3fe7a08943f9dc11640",
-    "version": "0.9.21",
+    "version": "0.9.22",
     "upstreamVersion": "0.9.21",
     "license": "GPL-3.0-only",
     "sourceOnly": true
@@ -1657,7 +1657,7 @@
     "category": "座舱",
     "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
     "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/316ad6c033916d0d3dc4fe9f14791a22fce9192a",
-    "version": "0.31.1",
+    "version": "0.31.2",
     "upstreamVersion": "0.31.1",
     "license": "PolyForm-Noncommercial-1.0.0",
     "sourceOnly": true
@@ -1679,7 +1679,7 @@
     "category": "座舱",
     "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
     "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/316ad6c033916d0d3dc4fe9f14791a22fce9192a",
-    "version": "0.12.1",
+    "version": "0.12.2",
     "upstreamVersion": "0.12.1",
     "license": "PolyForm-Noncommercial-1.0.0",
     "sourceOnly": true
@@ -1700,7 +1700,7 @@
     "category": "座舱",
     "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
     "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/f3942272c9dcc790bda5eeec170bc10177e66e9d",
-    "version": "1.6.11",
+    "version": "1.6.12",
     "upstreamVersion": "1.6.11",
     "license": "PolyForm-Noncommercial-1.0.0",
     "sourceOnly": true

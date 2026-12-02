@@ -1,13 +1,31 @@
 {
   "id": "adas_feature_probe",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "upstreamVersion": "0.1.0",
   "title": "驾驶辅助状态",
   "description": "读取驾驶辅助功能的可用状态与控制单元反馈。",
   "translations": {
     "Enable selected": "启用所选功能",
     "Select feature": "选择功能",
-    "ADAS Feature Probe": "驾驶辅助状态"
+    "ADAS Feature Probe": "驾驶辅助状态",
+    "Acoustic warning": "声音警告",
+    "Front-collision sound; deactivation may last one ignition cycle.": "前方碰撞声音警告，关闭可能只在本次点火周期生效。",
+    "Driveaway prevention": "起步防碰撞",
+    "Warns and brakes for cross traffic when moving off.": "起步时遇到横向来车会发出警告并制动。",
+    "Close Passing Assistant": "近距会车辅助",
+    "Lateral close-passing warning and brake support.": "提示侧方车辆距离过近，并提供制动辅助。",
+    "BMW live decision chain": "BMW 实时判定过程",
+    "Function": "功能",
+    "Availability": "可用状态",
+    "ECU state": "控制单元状态",
+    "BMW field": "BMW 字段",
+    "OPERABLE means BMW accepts the setting. NOT AVAILABLE or NOT ACTIVATABLE requires coding/provider investigation; this app does not bypass it.": "可操作表示 BMW 接受设置。不可用或无法激活时，需要检查车辆编码或信号来源。本应用按车辆状态显示。",
+    "SETTINGS WAITING": "等待车辆设置",
+    "FAS WAITING": "等待 FAS 信号",
+    "Live probe": "实时状态",
+    "Raw decision chain": "原始判定数据",
+    "WAITING": "等待中",
+    "ECU WAITING": "等待控制单元"
   },
   "kit": "sources/projects/alexp50--bmw-apps"
 }

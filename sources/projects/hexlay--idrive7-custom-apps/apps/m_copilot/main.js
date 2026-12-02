@@ -24,6 +24,7 @@ const mgu = require('./kit/mgu');
 const { withAlpha } = require('./kit/canvas');
 const G = require('./kit/gauges');
 const S = require('./kit/scene');
+const { t: localize } = require('./kit/i18n');
 const { AiBridge } = require('./ai');
 const { CloudPairManager } = require('./cloud_pair');
 const qrcodegen = require('./kit/qrcodegen');
@@ -881,7 +882,8 @@ mgu.run({
                 const tx = qx + qs + 34, tw = lx + lw - tx - 20, ts = Math.min(sz(cv, 15.5), 22), codeSz = Math.min(sz(cv, 21), 28);
                 cv.text(fitText(cv, 'Scan with your phone', tw, ts, { font: 'bold' }), tx, qy + ts, ts, t.text, { font: 'bold' });
                 ['Choose Gemini (free), Claude,', 'OpenAI, Groq or OpenRouter.'].forEach((l, i) => {
-                    cv.text(fitText(cv, l, tw, ds), tx, qy + ts + 14 + (i + 1) * ds * 1.4, ds, t.dim);
+                    const text = fitText(cv, localize(l), tw, ds, { literal: true });
+                    cv.text(text, tx, qy + ts + 14 + (i + 1) * ds * 1.4, ds, t.dim, { literal: true });
                 });
                 const cy2 = qy + ts + 14 + 3.4 * ds * 1.4;
                 cv.text('Pairing code', tx, cy2, ds, t.dim);
@@ -907,12 +909,13 @@ mgu.run({
             } else {
                 const p = vehicle.profile || {};
                 const lines = Vehicle.profileLines(p).filter((l) => !/^Country|^Model \(owner\)/.test(l));
-                const rows = [['Model', p.model || 'not set']].concat(lines.map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), l.slice(i + 2)]; }));
-                rows.push(['Country', p.country || 'not set'], ['Answer language', LANG_NAMES[p.lang] || 'English'], ['AI model', ai.config.model || 'default']);
+                const missing = localize('not set'), defaultModel = localize('default');
+                const rows = [['Model', p.model || missing]].concat(lines.map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), l.slice(i + 2)]; }));
+                rows.push(['Country', p.country || missing], ['Answer language', localize(LANG_NAMES[p.lang] || 'English')], ['AI model', ai.config.model || defaultModel]);
                 const room = bottom - 110 - (paired ? Math.min(sz(cv, 30), 42) + 26 : 16);
                 const rRh = Math.min(rh, Math.max(24, Math.floor(room / Math.min(rows.length, 9))));
                 rows.slice(0, Math.max(1, Math.floor(room / rRh))).forEach(([k, v], i) => {
-                    S.pair(cv, t, rx, 110 + i * rRh, rw, rRh, k, fitText(cv, v, rw - 260, rs), { size: Math.min(rs, Math.round(rRh * 0.5)), color: /not set|default/.test(v) ? t.dim : t.text });
+                    S.pair(cv, t, rx, 110 + i * rRh, rw, rRh, k, fitText(cv, v, rw - 260, rs, { literal: true }), { size: Math.min(rs, Math.round(rRh * 0.5)), color: v === missing || v === defaultModel ? t.dim : t.text });
                 });
             }
             if (paired) {

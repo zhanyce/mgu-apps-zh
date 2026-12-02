@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "vizualyse_cast",
-  "version": "0.4.103",
+  "version": "0.4.104",
   "tree": "vizualyse_cast@0.4.1",
   "modules": [
     "src/vizualyse_cast.js",
@@ -9,7 +9,8 @@
     "src/touch_mode.js",
     "src/vehicle_speed.js",
     "src/qr_png.js",
-    "src/qrcode.js"
+    "src/qrcode.js",
+    "src/hmi-text.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",

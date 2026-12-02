@@ -1,6 +1,6 @@
 {
   "id": "aref_carcare",
-  "version": "0.2.308",
+  "version": "0.2.309",
   "upstreamVersion": "0.2.4",
   "title": "养护记录",
   "description": "记录车辆养护项目和周期，在首页查看提醒。",
@@ -9,7 +9,33 @@
     "24 months": "24 个月",
     "36 months": "36 个月",
     "6 months": "6 个月",
-    "Car Care": "养护记录"
+    "Car Care": "养护记录",
+    "Engine oil": "发动机机油",
+    "Spark plugs": "火花塞",
+    "Ignition coils": "点火线圈",
+    "Diff fluid (front and rear)": "前后差速器油",
+    "Transfer case fluid": "分动箱油",
+    "Transmission fluid": "变速箱油",
+    "Brake fluid": "制动液",
+    "Cabin air filter": "空调滤芯",
+    "Engine air filter": "发动机空气滤芯",
+    "Not recorded yet": "尚未记录",
+    "Set when it was done with the buttons below, then Save.": "用下方按钮设置保养时间，再点击「保存」。"
   },
-  "kit": "sources/projects/arefahmad--idrive7-apps"
+  "kit": "sources/projects/arefahmad--idrive7-apps",
+  "translateLiteral": true,
+  "displayTemplates": {
+    "Odometer {0} (last seen)   ·   BMW's own service reminders are not touched": "里程 {0}（上次读数） · 保养记录独立于原车提醒",
+    "Odometer {0} (waiting for the car)   ·   BMW's own service reminders are not touched": "里程 {0}（等待车辆） · 保养记录独立于原车提醒",
+    "Odometer {0}   ·   BMW's own service reminders are not touched": "里程 {0} · 保养记录独立于原车提醒",
+    "every {0} mi or {1} months": "每 {0} 英里或每 {1} 个月",
+    "every {0} km or {1} months": "每 {0} 公里或每 {1} 个月",
+    "every {0} mi": "每 {0} 英里",
+    "every {0} km": "每 {0} 公里",
+    "every {0} months": "每 {0} 个月",
+    "{0}: done earlier": "{0}：补录保养",
+    "{0} months ago": "{0} 个月前",
+    "{0} month ago": "{0} 个月前",
+    "last {0}": "上次 {0}"
+  }
 }

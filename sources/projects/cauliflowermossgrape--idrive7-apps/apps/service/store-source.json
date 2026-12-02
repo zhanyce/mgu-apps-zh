@@ -1,6 +1,6 @@
 {
   "id": "service",
-  "version": "1.7.6",
+  "version": "1.7.7",
   "upstreamVersion": "1.7.6",
   "title": "保养信息",
   "description": "查看车辆的保养项目和到期状态。",
@@ -47,7 +47,27 @@
     "Next milestone": "下一保养节点",
     "Your own": "自定义项目",
     "Next swap": "下次换胎",
-    "Tread depth": "胎纹深度"
+    "Tread depth": "胎纹深度",
+    "12 months": "12 个月",
+    "24 months": "24 个月",
+    "36 months": "36 个月",
+    "Not measured": "未测量",
+    "Read CBS": "读取 CBS",
+    "Your own, due": "自定义项目已到期",
+    "Your own, soon": "自定义项目即将到期",
+    "Your own, OK": "自定义项目正常",
+    "Diagnostics - read-only CBS": "诊断：只读 CBS",
+    "Wear normal": "磨损正常",
+    "Counts as about": "折算约为",
+    "Extra wear": "额外磨损",
+    "Driven on them": "已行驶"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
+  "displayTemplates": {
+    "CBS details {0}/4": "CBS 详情 {0}/4",
+    "Hotter than {0} °C before the filter: keep driving": "滤芯前温度高于 {0} °C 时请继续行驶",
+    "done today at {0} km": "今天已完成，里程 {0} km",
+    "Wear +{0}%": "磨损增加 {0}%",
+    "Not enough driving recorded since the last service yet ({0} of {1} km).": "上次保养后记录的行驶里程仍不足（{0}／{1} km）。"
+  }
 }

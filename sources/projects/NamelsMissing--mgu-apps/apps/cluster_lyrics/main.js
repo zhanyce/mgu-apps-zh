@@ -12,6 +12,7 @@
 const mgu = require('./kit/mgu');
 const Car = require('./kit/car');
 const G = require('./kit/gauges');
+const { t: localize } = require('./kit/i18n');
 const { setImage } = require('./kit/record');
 const font = require('./lyric_font.js');
 const lrc = require('./lrc.js');
@@ -218,7 +219,7 @@ mgu.run({
                     });
                     cv.image(IMG_LYRICS, 60, 190, BOX_W, BOX_H);
                 } else {
-                    cv.text('Lyrics: ' + (LYRICS_TEXT[engine.lyricsState] || engine.lyricsState), 800, 292, 26, t.dim,
+                    cv.text('Lyrics: ' + localize(LYRICS_TEXT[engine.lyricsState] || engine.lyricsState), 800, 292, 26, t.dim,
                         { align: 'center', literal: true });
                 }
             }
@@ -229,27 +230,27 @@ mgu.run({
                 !k.ready ? 'cluster-render not connected' : !k.supported ? 'map window not supported' :
                 shown ? 'shown in the map window' : 'requested - map window ' + (k.map.state || '?') +
                     (k.map.holder ? ' (held by ' + k.map.holder + ')' : '');
-            cv.text('KOMBI: ' + kombiText, 48, 430, 21, shown ? '#2fd27a' : t.dim, { literal: true });
+            cv.text('KOMBI: ' + localize(kombiText), 48, 430, 21, shown ? '#2fd27a' : t.dim, { literal: true });
             cv.text('Mode: ' + settings.display('kombiMode') + '  |  Delay: ' + settings.display('offsetMs') +
-                '  |  Internet: ' + http.status(), 48, 464, 19, t.dim, { literal: true });
+                '  |  Internet: ' + localize(http.status()), 48, 464, 19, t.dim, { literal: true });
             if (notice) cv.text(notice.slice(0, 110), 48, 498, 19, t.warn, { literal: true });
         }
         function renderSetup(cv, t) {
             header(cv, t, spotify.signedIn() ? 'SIGNED IN' : 'SETUP');
             const net = http.status(), k = kombi.status();
             const ok = '#2fd27a';
-            cv.text('1  Internet (MGU Store uplink): ' + net, 48, 96, 23, net === 'ROUTED' ? ok : t.warn, { literal: true });
+            cv.text('1  Internet (MGU Store uplink): ' + localize(net), 48, 96, 23, net === 'ROUTED' ? ok : t.warn, { literal: true });
             cv.text('Connect the car to your phone hotspot in MGU Store > Settings > Wi-Fi. Reinstall this app after the uplink.',
                 80, 126, 18, t.dim, { literal: true });
             const sign = spotify.state === 'ready' ? 'signed in' : spotify.state === 'reauth' ? 'sign-in expired - repeat step 2' : 'not signed in';
-            cv.text('2  Spotify: ' + sign, 48, 172, 23, spotify.state === 'ready' ? ok : t.warn, { literal: true });
+            cv.text('2  Spotify: ' + localize(sign), 48, 172, 23, spotify.state === 'ready' ? ok : t.warn, { literal: true });
             cv.text('On a PC run:  python3 tools/spotify_login.py <your client id>   (needs Spotify Premium and your own app', 80, 202, 18, t.dim, { literal: true });
             cv.text('at developer.spotify.com with redirect URI http://127.0.0.1:8898/callback).', 80, 226, 18, t.dim, { literal: true });
             cv.text('Copy ' + IMPORT_NAME + ' to a USB stick, plug it in and press "Import from USB".', 80, 250, 18, t.dim, { literal: true });
             cv.text('3  Lyrics source: LRCLIB (lrclib.net) - synchronised lyrics exist for many, not all songs.', 48, 296, 23, t.text, { literal: true });
             const cluster = !settings.get('kombiOn') ? 'switched off (button "KOMBI lyrics")' : !k.ready ? 'cluster-render not connected' :
                 !k.supported ? 'map window ' + JSON.stringify(k.mapSize) + ' not supported' : 'renderer ready, map window ' + (k.map.state || 'idle');
-            cv.text('4  Instrument cluster: ' + cluster, 48, 342, 23, settings.get('kombiOn') && k.supported ? ok : t.text, { literal: true });
+            cv.text('4  Instrument cluster: ' + localize(cluster), 48, 342, 23, settings.get('kombiOn') && k.supported ? ok : t.text, { literal: true });
             cv.text('Default is "Only at a standstill". "Also while driving" is your decision: reading text takes your eyes off the road.',
                 80, 372, 18, t.dim, { literal: true });
             if (spotify.lastError || http.lastError) cv.text('Last error: ' + String(spotify.lastError || http.lastError).slice(0, 100), 48, 430, 20, t.warn, { literal: true });
@@ -258,12 +259,12 @@ mgu.run({
         function renderLog(cv, t) {
             header(cv, t, 'LOG');
             const k = kombi.status();
-            cv.text('Renderer: ' + (k.ready ? 'connected ' + k.backend : 'offline') + '  |  map: ' + (k.map.state || '-') +
+            cv.text('Renderer: ' + localize(k.ready ? 'connected ' + k.backend : 'offline') + '  |  map: ' + localize(k.map.state || '-') +
                 (k.map.holder ? ' holder=' + k.map.holder : '') + '  |  uploaded: ' + k.uploadedKb + ' KB' +
                 (k.lastRefused ? '  |  refused: ' + k.lastRefused.slice(0, 40) : ''), 48, 84, 19, t.dim, { literal: true });
-            cv.text('Autostart next boot: ' + (boot.autostartEnabled() ? 'On' : 'Off') +
-                '  |  This session: ' + (boot.active() ? 'On' : 'Off') +
-                '  |  Start reason: ' + ascii(background.startReason).slice(0, 28),
+            cv.text('Autostart next boot: ' + localize(boot.autostartEnabled() ? 'On' : 'Off') +
+                '  |  This session: ' + localize(boot.active() ? 'On' : 'Off') +
+                '  |  Start reason: ' + localize(ascii(background.startReason).slice(0, 28)),
                 48, 114, 18, t.dim, { literal: true });
             const lines = events.slice(-12);
             if (!lines.length) cv.text('No events yet.', 48, 160, 21, t.dim, { literal: true });

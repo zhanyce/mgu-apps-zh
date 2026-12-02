@@ -1,6 +1,6 @@
 {
   "id": "idv7lol",
-  "version": "0.2.2703",
+  "version": "0.2.2704",
   "upstreamVersion": "0.2.29",
   "title": "idv7lol 仪表",
   "description": "预览和切换自定义仪表，可从 U 盘导入主题。",
@@ -31,7 +31,17 @@
     "Palette: yellow": "配色：黄色",
     "Supercar Track": "超跑赛道",
     "Automatic": "自动",
-    "idv7lol": "idv7lol 仪表"
+    "idv7lol": "idv7lol 仪表",
+    "no value from the car yet": "尚未收到车辆读数",
+    "COMFORT": "舒适",
+    "SPORT": "运动",
+    "SPORT_PLUS": "运动+"
   },
-  "kit": "sources/projects/ALMSTRA--idv7lol"
+  "kit": "sources/projects/ALMSTRA--idv7lol",
+  "displayTemplates": {
+    "{0} layers  ·  {1} of {2}  ·  Palette: {3}": "{0} 个图层 · 第 {1}／{2} 个 · 配色：{3}",
+    "DEMO  ·  {0} km/h  ·  {1} rpm  ·  gear {2}  ·  oil {3}°  ·  coolant {4}°": "演示 · {0} km/h · {1} rpm · 挡位 {2} · 机油 {3}° · 冷却液 {4}°",
+    "live  ·  {0} km/h  ·  {1} rpm  ·  gear {2}  ·  oil {3}°  ·  coolant {4}°": "实时 · {0} km/h · {1} rpm · 挡位 {2} · 机油 {3}° · 冷却液 {4}°",
+    "not live  ·  {0} km/h  ·  {1} rpm  ·  gear {2}  ·  oil {3}°  ·  coolant {4}°": "暂无实时数据 · {0} km/h · {1} rpm · 挡位 {2} · 机油 {3}° · 冷却液 {4}°"
+  }
 }

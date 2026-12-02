@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "vizualyse_steam",
-  "version": "0.2.103",
+  "version": "0.2.104",
   "tree": "vizualyse_steam@0.2.1",
   "modules": [
     "src/vizualyse_steam.js",
@@ -9,7 +9,8 @@
     "src/touch_mode.js",
     "src/vehicle_speed.js",
     "src/qr_png.js",
-    "src/qrcode.js"
+    "src/qrcode.js",
+    "src/hmi-text.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",

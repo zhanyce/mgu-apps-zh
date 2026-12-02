@@ -1,11 +1,24 @@
 {
   "id": "live_adjustments",
-  "version": "0.9.1007",
+  "version": "0.9.1008",
   "upstreamVersion": "0.9.21",
   "title": "发动机配置",
   "description": "查看并调整兼容发动机标定提供的参数。",
   "translations": {
-    "Engine Config": "发动机配置"
+    "Engine Config": "发动机配置",
+    "not read by this app": "本应用未读取",
+    "Ignition on": "点火已开启",
+    "Engine running or READY": "发动机运行或车辆就绪",
+    "xDrive on not offered on this variant": "当前车型未提供开启 xDrive 的选项",
+    "Read only · wheel slip compared between the wheels, above 5 km/h": "只读 · 车速超过 5 km/h 时比较各轮滑移",
+    "Read only · wheel slip compared between the wheels, above 5 km/h · front axle torque with the xDrive tab's setting": "只读 · 车速超过 5 km/h 时比较各轮滑移，并显示 xDrive 设置下的前轴扭矩",
+    "Choose a 4-digit PIN": "设置 4 位 PIN",
+    "Enter the new PIN again": "再次输入新 PIN",
+    "Enter the PIN to turn the lock off": "输入 PIN 解锁",
+    "Engine Map is locked": "发动机程序已锁定"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
+  "displayTemplates": {
+    "Close paused above {0} rpm · the car has the flap": "转速超过 {0} rpm，暂停关闭。排气阀由车辆控制。"
+  }
 }

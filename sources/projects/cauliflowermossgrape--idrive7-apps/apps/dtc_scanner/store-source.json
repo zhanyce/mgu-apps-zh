@@ -1,6 +1,6 @@
 {
   "id": "dtc_scanner",
-  "version": "2.15.7",
+  "version": "2.15.8",
   "upstreamVersion": "2.15.6",
   "title": "故障码",
   "description": "读取控制单元故障记录和车辆检查信息，可执行清除操作。",
@@ -9,7 +9,18 @@
     "Plausibility checks": "数据合理性检查",
     "Fault Scanner": "故障码",
     "Average": "平均值",
-    "Quiet for": "未再出现时长"
+    "Quiet for": "未再出现时长",
+    "slowest": "最慢",
+    "Waiting": "等待中",
+    "Odd": "异常"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
+  "displayTemplates": {
+    "The unit does not give snapshots (NRC {0})": "控制单元未提供故障快照（NRC {0}）",
+    "Not given (NRC {0})": "未提供（NRC {0}）",
+    "{0} odd, {1} late": "{0} 项异常，{1} 项延迟",
+    "Oil {0} C is {1} C below the coolant after {2} min with the coolant warm": "冷却液升温后 {2} 分钟，机油为 {0} °C，比冷却液低 {1} °C",
+    "Found ({0}, newest first)": "共找到 {0} 项（最新在前）",
+    "{0}x wait": "{0} 次等待"
+  }
 }

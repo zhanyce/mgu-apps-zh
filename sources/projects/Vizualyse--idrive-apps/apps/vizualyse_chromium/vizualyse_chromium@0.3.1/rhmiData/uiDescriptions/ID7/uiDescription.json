@@ -39,8 +39,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Connecting...",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0000",
+                "type": "StringId"
               }
             }
           ]
@@ -122,8 +122,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Show on the screen",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0001",
+                "type": "StringId"
               }
             }
           ]
@@ -144,8 +144,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Browser: on",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0002",
+                "type": "StringId"
               }
             }
           ]
@@ -166,8 +166,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Home page",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0003",
+                "type": "StringId"
               }
             }
           ]
@@ -188,8 +188,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Reload",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0004",
+                "type": "StringId"
               }
             }
           ]
@@ -210,8 +210,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Back",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0005",
+                "type": "StringId"
               }
             }
           ]
@@ -232,8 +232,8 @@
           "rows": [
             {
               "Text": {
-                "value": "GPU mode: off (WebGL on the CPU)",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0006",
+                "type": "StringId"
               }
             }
           ]
@@ -254,8 +254,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Resolution: full",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0007",
+                "type": "StringId"
               }
             }
           ]
@@ -276,8 +276,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Game mode: off",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0008",
+                "type": "StringId"
               }
             }
           ]
@@ -298,8 +298,8 @@
           "rows": [
             {
               "Text": {
-                "value": "Touch screen",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0009",
+                "type": "StringId"
               }
             }
           ]
@@ -388,8 +388,8 @@
           "rows": [
             {
               "Text": {
-                "value": "The touch screen or the browser is up. List (top right) or Back shows the list.",
-                "type": "Text"
+                "value": "SID_VIZ_LABEL_0010",
+                "type": "StringId"
               }
             }
           ]
