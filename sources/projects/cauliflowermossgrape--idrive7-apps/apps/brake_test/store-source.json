@@ -1,11 +1,12 @@
 {
   "id": "brake_test",
-  "version": "1.5.2106",
-  "upstreamVersion": "1.5.30",
+  "version": "1.5.2107",
+  "upstreamVersion": "1.5.32",
   "title": "制动测试",
   "description": "记录制动距离、峰值减速度和连续制动表现。",
   "translations": {
-    "Brake Test": "制动测试"
+    "Brake Test": "制动测试",
+    "Stops corrected to a flat road": "制动结果已按平路修正"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }

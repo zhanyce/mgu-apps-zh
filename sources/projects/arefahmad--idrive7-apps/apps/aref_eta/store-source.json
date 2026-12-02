@@ -1,7 +1,7 @@
 {
   "id": "aref_eta",
-  "version": "1.29.2",
-  "upstreamVersion": "1.29.2",
+  "version": "1.32.0",
+  "upstreamVersion": "1.32.0",
   "title": "预计到达时间",
   "description": "在车机组件查看 Apple Maps 的预计到达时间。",
   "translations": {
@@ -9,7 +9,14 @@
     "Music: crop the explicit badge corner (cover and backdrop)": "音乐：裁掉封面和背景上的露骨内容标记",
     "Show the whole picture": "显示完整图片",
     "Step aside while another app draws on the cluster (a cluster theme)": "其他应用在仪表绘制时暂停显示",
-    "ETA Bar": "预计到达时间"
+    "ETA Bar": "预计到达时间",
+    "As set in Maps on cluster": "沿用仪表地图的设置",
+    "Big (78 %)": "大（78%）",
+    "Bigger (70 %)": "较大（70%）",
+    "Biggest (85 %)": "最大（85%）",
+    "HUD map size while a cluster theme is up": "显示仪表主题时的 HUD 地图大小",
+    "Move Maps on cluster to the HUD while a cluster theme is up (back after)": "显示仪表主题时将地图移到 HUD，退出主题后恢复",
+    "Show the ETA on the HUD while a cluster theme is up": "显示仪表主题时在 HUD 上显示预计到达时间"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
   "startType": "autostart"

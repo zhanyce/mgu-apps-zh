@@ -1,7 +1,7 @@
 {
   "id": "aref_carlyrics",
-  "version": "0.16.3",
-  "upstreamVersion": "0.16.3",
+  "version": "0.18.1",
+  "upstreamVersion": "0.18.1",
   "title": "车载歌词",
   "description": "根据当前播放的曲目获取并显示歌词。",
   "translations": {
@@ -20,7 +20,17 @@
     "Text size": "字号",
     "Timing": "时间同步",
     "Translation (songs not in English)": "歌词翻译（非英语歌曲）",
-    "Very fast": "很快"
+    "Very fast": "很快",
+    "HUD: lines shown": "HUD 歌词行数",
+    "HUD: position": "HUD 歌词位置",
+    "HUD: text size": "HUD 歌词字号",
+    "HUD: width": "HUD 歌词宽度",
+    "Higher": "偏上",
+    "Lower": "偏下",
+    "Middle": "居中",
+    "Narrow": "窄",
+    "Show the line being sung on the HUD (see-through)": "在 HUD 上透明显示正在播放的歌词",
+    "Wide": "宽"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps"
 }

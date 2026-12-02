@@ -1,7 +1,7 @@
 {
   "id": "car_vitals",
-  "version": "2.28.4",
-  "upstreamVersion": "2.28.4",
+  "version": "2.28.5",
+  "upstreamVersion": "2.28.5",
   "title": "车辆仪表",
   "description": "查看发动机、进气、燃油和底盘的实时读数。",
   "translations": {

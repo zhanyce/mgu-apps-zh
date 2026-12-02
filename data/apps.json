@@ -1699,9 +1699,9 @@
     "uninstallable": true,
     "category": "座舱",
     "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
-    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/316ad6c033916d0d3dc4fe9f14791a22fce9192a",
-    "version": "1.6.10",
-    "upstreamVersion": "1.6.10",
+    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/f3942272c9dcc790bda5eeec170bc10177e66e9d",
+    "version": "1.6.11",
+    "upstreamVersion": "1.6.11",
     "license": "PolyForm-Noncommercial-1.0.0",
     "sourceOnly": true
   }

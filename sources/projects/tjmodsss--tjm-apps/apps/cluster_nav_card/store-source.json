@@ -1,6 +1,6 @@
 {
   "id": "cluster_nav_card",
-  "version": "0.9.204",
+  "version": "0.9.205",
   "upstreamVersion": "0.9.2",
   "title": "仪表导航卡片",
   "description": "在兼容仪表上查看下一转向、车道和距离。",

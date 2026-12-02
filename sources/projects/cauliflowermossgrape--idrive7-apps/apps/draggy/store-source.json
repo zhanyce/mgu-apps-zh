@@ -1,11 +1,12 @@
 {
   "id": "draggy",
-  "version": "2.7.9",
-  "upstreamVersion": "2.7.9",
+  "version": "2.7.10",
+  "upstreamVersion": "2.7.10",
   "title": "加速计时",
   "description": "记录分段加速用时和四分之一英里成绩。",
   "translations": {
-    "Drag Timer": "加速计时"
+    "Drag Timer": "加速计时",
+    "Times corrected to a flat road": "计时结果已按平路修正"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }
