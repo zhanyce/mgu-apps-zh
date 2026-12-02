@@ -53,6 +53,7 @@ const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
 const { withAlpha, ramp } = require('./kit/canvas');
+const { t: localize } = require('./kit/i18n');
 const G = require('./kit/gauges');
 const Car = require('./kit/car');
 const Engine = require('./kit/engine');
@@ -77,6 +78,7 @@ const { KickLog, torqueAt } = require('./kickdown');
 const ShiftPages = require('./shiftpages');
 const shiftDemo = require('./shiftdemo');
 const LogView = require('./logview');
+const { formatText } = require('./display-text');
 const Call = require('./call');
 const Sheet = require('./kit/sheet');
 
@@ -685,7 +687,7 @@ async function runRedline(ctx) {
             const cnt = (v) => aimed.filter((s) => s.verdict === v).length;
             const spot = cnt('SPOT ON');
             cv.text(n ? Math.round(spot / n * 100) + '%' : '--', 832, 199, 96, n ? GREEN : t.dim, { font: 'num' });
-            cv.text('Spot on  (' + n + ' graded)', 836, 235, 22, t.dim, { font: 'bold', spacing: 0.3 });
+            cv.text(formatText('Spot on  ({0} graded)', n), 836, 235, 22, t.dim, { font: 'bold', spacing: 0.3 });
             ['EARLY', 'SPOT ON', 'LATE', 'COLD REV', 'LIMITER'].forEach((v, i) => {
                 const y = 276 + Math.round(i * pitch), c = cnt(v), f = n ? c / n : 0;
                 cv.text(G.nameCase(v), 836, y + 22, 22, VCOL[v], { font: 'bold', spacing: 0.3 });
@@ -790,8 +792,8 @@ async function runRedline(ctx) {
             // under the preview: what's wrong, or what the Comfort HUD is doing
             const status = missing ? 'The HUD needs cluster-render: install Cluster renderer from the MGU Store'
                 : !on ? 'Show on HUD is off (Settings)' : playing ? 'Playing on the HUD...' : hud && hud.status() === 'HUD: on' && !still ? 'Stop the car to play it on the HUD'
-                    : comfort && cmode === 'same' ? modeName + ' uses the Sport HUD. Change anything here to give it its own.'
-                        : comfort && cmode === 'own' ? 'Changes here only affect ' + modeName + ', its size and place too.' : '';
+                    : comfort && cmode === 'same' ? formatText('{0} uses the Sport HUD. Change anything here to give it its own.', localize(modeName))
+                        : comfort && cmode === 'own' ? formatText('Changes here only affect {0}, its size and place too.', localize(modeName)) : '';
             cv.text(status, 40, 348, 15, missing || !on ? t.warn : t.dim, { font: 'bold' });
             // the layouts, small, to tap, the name under each: three rows, a column of three at a time; with more than
             // three columns' worth they scroll sideways (the arrows either side, by touch or the controller) at the
@@ -847,9 +849,9 @@ async function runRedline(ctx) {
             const over = studio.panel === 'readouts' && nOn - (o.hvBar && Hud.METER_STYLES.indexOf(o.style) >= 0 ? 1 : 0) > Hud.MAX_READOUTS;
             // PLACE: say when the size or position puts part of the tach off the windshield's window
             const off = studio.panel === 'place' ? Hud.outsideGlass(Hud.placeOf(P), o.style) : {};
-            const offText = Object.keys(off).map((k) => k + ' ' + off[k] + ' px').join(', ');
-            const hint = over ? nOn + ' on: the first ' + Hud.MAX_READOUTS + ' that have a value show'
-                : offText ? 'Partly outside the windshield (' + offText + '), as measured on one car' : STUDIO_HINT[studio.panel];
+            const offText = Object.keys(off).map((k) => localize(k + ' edge') + ' ' + off[k] + ' px').join(', ');
+            const hint = over ? formatText('{0} on: the first {1} that have a value show', nOn, Hud.MAX_READOUTS)
+                : offText ? formatText('Partly outside the windshield ({0}), as measured on one car', offText) : STUDIO_HINT[studio.panel];
             cv.text(hint, 1576, 388, 16, over || offText ? t.warn : t.dim, { align: 'right' });
             // two columns of controls: the left one's label at 40, the right one's at RX
             const RX = 840, R1 = 414, R2 = 462;
@@ -1063,7 +1065,9 @@ async function runRedline(ctx) {
             G.button(cv, t, 1576 - 20 - 120, y - 28, 120, 36, 'Reset', () => { limiter.forget(); return render(); }, { key: 'resetRedline', confirm: true, color: t.warn });
             y += 42;
             cv.text('Reaction', 836, y, 20, t.dim, { font: 'bold', spacing: 0.3 });
-            cv.text(lead ? lead.ms + ' ms early  ·  ' + (lead.auto ? 'learned from ' + lead.shifts + ' shifts' : 'set by hand') : '--', 990, y, 20, t.text, { font: 'bold' });
+            const reaction = !lead ? '--' : lead.auto ? formatText('{0} ms early  ·  learned from {1} shifts', lead.ms, lead.shifts)
+                : formatText('{0} ms early  ·  set by hand', lead.ms);
+            cv.text(reaction, 990, y, 20, t.text, { font: 'bold' });
 
             G.button(cv, t, 1576 - 20 - 120, y - 28, 120, 36, 'Reset', () => { if (hud) hud.resetLead(); return render(); }, { key: 'resetLead', confirm: true, color: t.warn });
             // what Redline has found this car to be: its engine (hybrid once it has shown a high-voltage
@@ -1166,7 +1170,8 @@ async function runRedline(ctx) {
                     }
                     logs.per = Math.max(1, lay.length);
                     // (the times as the head unit keeps them: UTC on the cars seen so far, said so)
-                    const count = rows.length ? (logs.top + 1) + '-' + (logs.top + lay.length) + ' of ' + rows.length + ', newest first' + (LogView.isUtc() ? ', times UTC' : '') : '';
+                    const count = rows.length ? formatText('{0}-{1} of {2}, newest first', logs.top + 1, logs.top + lay.length, rows.length)
+                        + (LogView.isUtc() ? localize(', times UTC') : '') : '';
                     const cw = count ? r.textWidth(count, 18, {}) + 24 : 0;
                     r.text(fitText(r, head, 20, 1512 - cw, bold), 44, T + 98, 20, warn ? t.warn : t.text, bold);
                     if (count) r.text(count, 1556, T + 98, 18, t.dim, { align: 'right' });
