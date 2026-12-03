@@ -24,6 +24,9 @@ const { Canvas } = require('./kit/canvas');
 const TARGET_W = 800, TARGET_H = 480, CENTRE_X = 455, TOP_Y = 168;   // the HUD's clear part (as the HUD app's box)
 const GLIDE_MS = 620, STAGGER_MS = 45, FADE_MS = 320, SHOW_MS = 300;
 const CHAR_MS = 75, LINE_MIN_MS = 500;
+/** when a line's last word ends: at least its letters' time, up to 3/4 of the gap to the next line (a held note) */
+const lineSpan = (chars, gap) => { const c = chars * CHAR_MS; return Math.max(Math.min(c, gap - 250), Math.min(gap * 0.75, gap - 250, c * 2.5)); };
+const holdEnd = (start, letters, next) => { const est = letters * CHAR_MS + 250; return Math.max(start + est, Math.min(next - 150, start + Math.max(est, (next - start) * 0.75))); };
 const WINDOW = 6;                       // lines the shader knows: the one before the line being sung, it, four after
 const MAX_ROWS = 3, MAX_SUBS = 3;
 const RTL = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
@@ -36,7 +39,7 @@ const FS = [
     'uniform vec4 u_box;',      // box w, h, asset w, h
     'uniform vec4 u_l[6];',     // per line: slot y in the asset, block height, top in the song, rows (0: none)
     'uniform vec4 u_g;',        // scroll from, scroll to, anchor y, index of the line being sung (-1: none)
-    'uniform vec4 u_m;',        // index of the line before it (-1), row height, light edge width, right to left (1)
+    'uniform vec4 u_ln;',        // index of the line before it (-1), row height, light edge width, right to left (1)
     'uniform vec4 u_w;',        // the sung line's row widths (3) and its row count
     'uniform vec2 u_k;',        // blur per line away (px), edge fade scale
     'uniform float u_gt;',      // ms since the line changed (the renderer plays it)
@@ -62,25 +65,25 @@ const FS = [
     '    float al = (u_g.w >= 0.0 && kk < u_g.w) ? PAST_A : NEXT_A;',
     '    float bl = min(3.6, abs(kk - max(u_g.w, 0.0)) * 1.2) * u_k.x;',
     '    if (kk == u_g.w) { al = NEXT_A + (1.0 - NEXT_A) * fi; bl = 0.0; }',
-    '    else if (kk == u_m.x) { al = 1.0 - (1.0 - PAST_A) * fi; bl = 1.2 * u_k.x * fi; }',
+    '    else if (kk == u_ln.x) { al = 1.0 - (1.0 - PAST_A) * fi; bl = 1.2 * u_k.x * fi; }',
     '    al *= clamp(min((y + L.y) / (90.0 * u_k.y), (u_box.y - y) / (140.0 * u_k.y)), 0.0, 1.0);',
     '    vec2 tp = vec2(px.x, L.x + ly);',
     '    float c = cov(tp);',
     '    if (bl > 0.35) c = (c + cov(tp + vec2(bl, 0.0)) + cov(tp - vec2(bl, 0.0)) + cov(tp + vec2(0.0, bl)) + cov(tp - vec2(0.0, bl))) / 5.0;',
     '    if (kk == u_g.w) {',
-    '      float row = floor(ly / u_m.y);',
+    '      float row = floor(ly / u_ln.y);',
     '      if (row < u_w.w) {',
     '        float rw = row < 0.5 ? u_w.x : (row < 1.5 ? u_w.y : u_w.z);',
     '        float before = row < 0.5 ? 0.0 : (row < 1.5 ? u_w.x : u_w.x + u_w.y);',
-    '        float cum = before + (u_m.w > 0.5 ? rw - px.x : px.x);',
-    '        float lit = 1.0 - smoothstep(u_sw - u_m.z * 0.5, u_sw + u_m.z * 0.5, cum);',
+    '        float cum = before + (u_ln.w > 0.5 ? rw - px.x : px.x);',
+    '        float lit = 1.0 - smoothstep(u_sw - u_ln.z * 0.5, u_sw + u_ln.z * 0.5, cum);',
     '        al *= DIM + (1.0 - DIM) * lit;',
     '      }',
     '    }',
     '    a = max(a, c * al);',
     '  }',
     // soft top and bottom edges (a line gliding out fades, it isn't cut): most of a row tall, smoothstep
-    "  float edge = smoothstep(0.0, u_m.y * 0.9, px.y) * smoothstep(u_box.y, u_box.y - u_m.y * 0.9, px.y);",
+    "  float edge = smoothstep(0.0, u_ln.y * 0.9, px.y) * smoothstep(u_box.y, u_box.y - u_ln.y * 0.9, px.y);",
     '  gl_FragColor = vec4(1.0, 1.0, 1.0, a * u_fade * edge);',
     '}',
 ].join('\n');
@@ -197,11 +200,21 @@ class HudLyrics {
         const wt = lines[i].w, pts = [];
         if (wt && wt.length === words.length) {
             words.forEach((o, k) => {
-                const end = k + 1 < wt.length ? wt[k + 1] : Math.min(next, wt[k] + o.w.length * CHAR_MS + 250);
+                let end = k + 1 < wt.length ? wt[k + 1] : holdEnd(wt[k], o.w.length, next);
+                const he = lines[i].we && lines[i].we[k];   // the heard end (held notes), as in the app
+                if (typeof he === 'number' && he > wt[k] + 60) end = k + 1 < wt.length ? Math.min(he, wt[k + 1]) : Math.max(end, Math.min(he, next - 100));
                 pts.push([wt[k], o.cum], [Math.max(wt[k] + 60, end), o.cum + o.width]);
             });
         } else {
-            words.forEach((o) => { pts.push([t0 + dur * o.c0 / Math.max(1, c), o.cum], [t0 + dur * o.c1 / Math.max(1, c), o.cum + o.width]); });
+            // as the app: the words before the last at ~75 ms a letter, the last one held
+            const last = words[words.length - 1];
+            if (last) {
+                const S = lineSpan(c, next - t0), tPre = t0 + S * last.c0 / Math.max(1, c);
+                words.forEach((o, k) => {
+                    if (k + 1 < words.length) pts.push([t0 + (tPre - t0) * o.c0 / Math.max(1, last.c0), o.cum], [t0 + (tPre - t0) * o.c1 / Math.max(1, last.c0), o.cum + o.width]);
+                    else pts.push([tPre, o.cum], [Math.max(t0 + S, holdEnd(tPre, o.w.length, next)), o.cum + o.width]);
+                });
+            }
         }
         return { pts: pts, rows: rowsW, total: start + 8 };
     }
@@ -265,7 +278,7 @@ class HudLyrics {
             const rw = this.wd ? this.wd.rows : [0, 0, 0];
             cr.uniform(fx, 'u_l', ul, { type: 'vec4' });
             cr.uniform(fx, 'u_g', [this.glide.from, this.glide.to, anchor, ci]);
-            cr.uniform(fx, 'u_m', [pi, L.lh, Math.max(12, Math.round(L.size * 0.6)), this.rtl ? 1 : 0]);
+            cr.uniform(fx, 'u_ln', [pi, L.lh, Math.max(12, Math.round(L.size * 0.6)), this.rtl ? 1 : 0]);
             cr.uniform(fx, 'u_w', [rw[0] || 0, rw[1] || 0, rw[2] || 0, cur ? cur.rows.length : 0]);
             const T = GLIDE_MS + 6 * STAGGER_MS + FADE_MS;
             cr.uniform(fx, 'u_gt', [T]);

@@ -1,7 +1,7 @@
 {
   "id": "aref_tires",
-  "version": "0.2.108",
-  "upstreamVersion": "0.2.2",
+  "version": "0.2.109",
+  "upstreamVersion": "0.2.6",
   "title": "轮胎设置",
   "description": "查看已识别轮胎和目标压力，配置变更受驻车条件限制。",
   "translations": {

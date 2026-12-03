@@ -1,7 +1,7 @@
 {
   "id": "aref_carlyrics",
-  "version": "0.18.2",
-  "upstreamVersion": "0.18.1",
+  "version": "0.23.0",
+  "upstreamVersion": "0.23.0",
   "title": "车载歌词",
   "description": "根据当前播放的曲目获取并显示歌词。",
   "translations": {
@@ -35,7 +35,8 @@
     "On the HUD": "在 HUD 上显示",
     "Background": "后台",
     "Play a song on your phone": "请在手机上播放歌曲",
-    "Apple Music over CarPlay, or any app over Bluetooth. The lyrics show up here.": "可通过 CarPlay 播放 Apple Music，或通过蓝牙播放其他应用。歌词将在此显示。"
+    "Apple Music over CarPlay, or any app over Bluetooth. The lyrics show up here.": "可通过 CarPlay 播放 Apple Music，或通过蓝牙播放其他应用。歌词将在此显示。",
+    "Show back, play / pause and forward": "显示上一首、播放／暂停和下一首"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
   "displayTemplates": {
