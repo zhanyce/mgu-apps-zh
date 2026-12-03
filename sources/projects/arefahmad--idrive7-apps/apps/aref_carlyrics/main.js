@@ -1,4 +1,5 @@
 'use strict';
+let lastPlayChange = 0;   // when the car last said play/pause changed (to see if a button press did anything)
 /**
  * Car Lyrics: synced lyrics for whatever the car is playing (Apple Music over CarPlay, Bluetooth, USB),
  * with no Spotify and no phone app. The track and the time in it come from the head unit itself
@@ -61,7 +62,11 @@ const LEAD_MS = 250;              // a line lights up this much before its time 
 const GLIDE_MS = 620;             // the lyrics glide to the next line over this long
 const STAGGER_MS = 45;            // ... each line below a little after the one above (Apple Music's ripple)
 const FADE_MS = 320;              // a line brightens (and the last one fades) over this long
-const NUDGE = 0.3;                // share of the gap to a new time from the car that the clock takes at once
+const NUDGE = 0.3;                // share of a big gap to a new time from the car that the clock takes (over SLEW_MS)
+// the car's time comes in ~0.45 s steps (Dec 2: elapsed 9473 / 9925 / 10372 / 10826): a smaller gap is that rounding,
+// not drift, so the clock takes only a little of it, and every correction is spread over SLEW_MS (an instant nudge
+// made the word light shudder a few times a second)
+const NOISE_MS = 600, NOISE_NUDGE = 0.08, SLEW_MS = 1200;
 const SNAP_MS = 1500;             // a gap bigger than this (a seek, a skip back) is jumped, not glided
 const HOLD_MS = 4000;             // the clock runs at most this far past the car's last time
 const IDLE_MS = 60000;            // off screen this long: the app goes idle (no subscriptions, no timers)
@@ -149,7 +154,9 @@ mgu.run({
             let clk = null;           // { pos, at, playing, last }: the song's time pos (ms) at at (ms epoch)
             let idle = false;         // off screen a minute: subscriptions closed (see "idle off screen" below)
             let startAt = Date.now(); // a source with no time of its own: when the song (probably) began
-            const clockAt = (now) => clk.pos + (clk.playing ? Math.min(now - clk.at, HOLD_MS) : 0);
+            const slewOf = (now) => (clk.slew ? clk.slew.amt * Math.max(0, Math.min(1, (now - clk.slew.at) / SLEW_MS)) : 0);
+            const clockAt = (now) => clk.pos + (clk.playing ? Math.min(now - clk.at, HOLD_MS) : 0) + slewOf(now);
+            const clkStats = { n: 0, gap: 0, at: Date.now() };
             const follow = () => {
                 const t = np.track();
                 if (!t) return;
@@ -159,11 +166,12 @@ mgu.run({
                     // after a 171 s song, 221 s after a 224 s one; it is 214 s): it counts once it differs from the last
                     // song's or comes with this song's first time update (below)
                     const last = cur ? cur.duration : 0;
-                    cur = { key: key, title: t.title, artist: t.artist, album: t.album, duration: t.duration && t.duration !== last ? t.duration : 0, playing: true, since: Date.now(), lastLen: last };
+                    cur = { key: key, title: t.title, artist: t.artist, album: t.album, duration: t.duration && t.duration !== last ? t.duration : 0, playing: true, since: Date.now(), lastLen: last, from: t.from };
                     if (cur.duration) log.info('track length: "' + cur.title + '" by "' + cur.artist + '" = ' + cur.duration + ' ms');
                     clk = null; startAt = Date.now();
                     log.info('track: "' + t.title + '" by "' + t.artist + '" on "' + (t.album || '') + '" (' + Math.round((t.duration || 0) / 1000) + ' s) from ' + t.from);
                 }
+                if (t.from && /MediaPlayer\//.test(t.from)) cur.from = t.from;
                 if (t.duration && t.duration !== cur.duration) {
                     const fresh = t.duration !== cur.lastLen || (t.position != null && t.position < 20000 && (t.positionAt || Date.now()) > cur.since);
                     if (fresh) { cur.duration = t.duration; log.info('track length: "' + cur.title + '" by "' + cur.artist + '" = ' + t.duration + ' ms'); }   // (the homelab's pack uses it)
@@ -171,6 +179,7 @@ mgu.run({
                 if (t.album) cur.album = t.album;
                 if (t.cover) cur.cover = t.cover;
                 const playing = t.direct ? !!t.playing : true;
+                if (cur.playing !== playing) lastPlayChange = Date.now();
                 cur.playing = playing;
                 if (t.position === null || t.position === undefined) return;
                 const at = t.positionAt || Date.now();
@@ -178,9 +187,19 @@ mgu.run({
                 if (t.position === clk.last && playing === clk.playing) return;
                 const predicted = clockAt(at), gap = t.position - predicted;
                 // a seek, a skip back, a pause or a resume: jump; else glide toward the car's time
-                if (!playing || !clk.playing || Math.abs(gap) > SNAP_MS) clk.pos = t.position;
-                else clk.pos = predicted + gap * NUDGE;
+                if (!playing || !clk.playing || Math.abs(gap) > SNAP_MS) { clk.pos = t.position; clk.slew = null; }
+                else {
+                    // fold what's already applied, then glide the share of this gap in
+                    clk.pos = predicted;
+                    clk.slew = { amt: gap * (Math.abs(gap) < NOISE_MS ? NOISE_NUDGE : NUDGE), at: at };
+                }
                 clk.at = at; clk.playing = playing; clk.last = t.position;
+                // how often the car's time comes and how far off it is (once a minute)
+                clkStats.n++; clkStats.gap += Math.abs(gap);
+                if (Date.now() - clkStats.at > 60000) {
+                    log.info('clock: ' + clkStats.n + ' time updates in ' + Math.round((Date.now() - clkStats.at) / 1000) + ' s, mean gap ' + Math.round(clkStats.gap / clkStats.n) + ' ms');
+                    clkStats.n = 0; clkStats.gap = 0; clkStats.at = Date.now();
+                }
             };
             np.onChange(guard('change', follow));
             // the song's lyrics: looked up once its real length is known (it picks LRCLIB's version), or after 3 s without one
@@ -275,7 +294,7 @@ mgu.run({
              * a slim glass progress pill at the bottom, a round ⋯ glass button top right (Settings). */
             function geoGlass(A) {
                 const top = A.y + 120, bottom = A.bottom - 64;
-                return { A: A, glass: true, LX: A.x + 48, LW: A.w - 96, top: top, bottom: bottom };
+                return { A: A, glass: true, LX: A.x + 48, LW: A.w - (controlsOn() ? 152 : 96), top: top, bottom: bottom };
             }
             function glassRect(cv, x, y, w, h, r) {
                 // Liquid Glass on a blurred backdrop: a light frosted fill, a brighter rim, a highlight along the top;
@@ -305,6 +324,8 @@ mgu.run({
                 cv.text(fit(cv, cur.title, 28, 620, B), cx + s + 26, cy + 44, 28, WHITE, B);
                 cv.text(fit(cv, cur.artist || '', 22, 620, M), cx + s + 26, cy + 74, 22, G.withAlpha(WHITE, 0.66), M);
                 moreButton(cv, A);
+                // back, play / pause, forward: a glass pill beside the (...) button, top right
+                if (controlsOn()) controls(cv, A.right - 24 - 64, A.y + 24 + 64 + 12, 64);
                 // progress: a slim glass pill with the times
                 const pos = Math.max(0, position(now) - offset()), dur = cur.duration || 0, pw = Math.min(760, A.w - 96), px = A.x + (A.w - pw) / 2, py = A.bottom - 50;
                 glassRect(cv, px, py, pw, 36, 18);
@@ -326,7 +347,7 @@ mgu.run({
                 const half = A.x + Math.round(A.w * 0.46);
                 const colH = S + 150, x0 = A.x + Math.round((half - A.x - S) / 2), y0 = A.y + Math.max(0, Math.round((A.h - colH) / 2));
                 const LX = half + 20;
-                return { A: A, S: S, x0: x0, y0: y0, LX: LX, LW: A.right - 56 - LX };
+                return { A: A, S: S, x0: x0, y0: y0, LX: LX, LW: A.right - (controlsOn() ? 112 : 56) - LX };
             }
 
             /** The blurred artwork behind everything (or the song's colours), drifting slowly while it plays. */
@@ -436,6 +457,86 @@ mgu.run({
                 cv.fillRect(x0, -OVER, W - x0, OVER, G.withAlpha('#000000', 0.3)); cv.fillRect(x0, fullH, W - x0, OVER, G.withAlpha('#000000', 0.4));
             }
 
+            /* ---------- the next song, loaded ahead: its cover and lyrics are ready when it starts ---------- */
+            let nextTrack = null;
+            const onNext = guard('next song', (v) => {
+                const t = NP.trackIn('nextItemMetadata', v);
+                if (!t || !t.title || (nextTrack && nextTrack.title === t.title && nextTrack.artist === t.artist)) return;
+                nextTrack = { title: t.title, artist: t.artist, album: t.album };
+                log.info('next song: "' + t.title + '" by "' + t.artist + '"');
+            });
+            ['CarPlayMedia', 'ExternalDeviceBtA', 'ExternalDeviceBtB'].forEach((inst) => {
+                try {
+                    Promise.resolve(ctx.signals.watch('de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', inst, { nextItemMetadata: onNext }, log, { pollMs: 20000 }))
+                        .catch((e) => log.warn('next song (' + inst + '): ' + e.message));
+                } catch (e) { log.warn('next song (' + inst + '): ' + e.message); }
+            });
+            // every few seconds while a song plays: the next one's cover (when nothing else loads) and its lyrics
+            setInterval(guard('prefetch', () => {
+                if (!nextTrack || !cur || (nextTrack.title === cur.title && nextTrack.artist === cur.artist)) return;
+                artwork.prefetch(nextTrack);
+                lyrics.get(nextTrack);
+            }), 4000);
+
+            /* ---------- back, play / pause, forward (Settings > Screen > Playback buttons) ---------- */
+            // BMW's media player takes the same presses as the steering wheel's: MediaPlayer.sendButtonEvent on the
+            // source that's playing (CarPlay's or a Bluetooth phone's), a PRESS then a RELEASE
+            const mpProxies = {};
+            async function mediaPress(btn) {
+                const m = /MediaPlayer\/(\w+)/.exec((cur && cur.from) || ''), inst = m ? m[1] : 'CarPlayMedia';
+                log.info('button ' + btn + ' pressed (' + inst + ')');
+                try {
+                    if (!mpProxies[inst]) mpProxies[inst] = await ctx.signals.proxy('de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', inst);
+                    const p = mpProxies[inst];
+                    // held 200 ms like a real key (Dec 2: PRESS and RELEASE 30 ms apart were answered OK, CarPlay did nothing)
+                    const before = { title: cur && cur.title, at: Date.now() };
+                    const r1 = await ctx.signals.call(p, 'sendButtonEvent', { button: btn, action: 'PRESS' }, 3000);
+                    await new Promise((r) => setTimeout(r, 200));
+                    await ctx.signals.call(p, 'sendButtonEvent', { button: btn, action: 'RELEASE' }, 3000);
+                    log.info('button ' + btn + ' on ' + inst + ' -> ' + JSON.stringify(r1));
+                    // did anything happen? (the song or the play state changing within 2 s)
+                    setTimeout(() => {
+                        const changed = (cur && cur.title) !== before.title || lastPlayChange > before.at;
+                        log.info('button ' + btn + ': ' + (changed ? 'took effect' : 'no effect seen in 2 s'));
+                    }, 2000);
+                } catch (e) { log.warn('button ' + btn + ' on ' + inst + ': ' + (e && e.message || e)); delete mpProxies[inst]; }
+            }
+            const ctlPressed = {};
+            const ctlLit = (k) => Date.now() - (ctlPressed[k] || 0) < 220;
+            const controlsOn = () => settings.get('controls') !== false;
+            // a solid triangle (anti-aliased by the renderer)
+            const tri = (cv, p, col) => cv.quad([p[0], p[1], p[2], p[2]], col);
+            // backward.fill / play.fill / pause.fill / forward.fill, as in Apple Music's player
+            function glyph(cv, kind, cx, cy, sz, col) {
+                if (kind === 'play') { tri(cv, [[cx - sz * 0.3, cy - sz * 0.42], [cx + sz * 0.44, cy], [cx - sz * 0.3, cy + sz * 0.42]], col); return; }
+                if (kind === 'pause') { cv.roundRect(cx - sz * 0.3, cy - sz * 0.38, sz * 0.2, sz * 0.76, sz * 0.07, col); cv.roundRect(cx + sz * 0.1, cy - sz * 0.38, sz * 0.2, sz * 0.76, sz * 0.07, col); return; }
+                const d = kind === 'next' ? 1 : -1, w = sz * 0.46, h = sz * 0.36;
+                for (let k = 0; k < 2; k++) {
+                    const tip = cx + d * (k === 0 ? w * 0.02 : w), base = tip - d * w;
+                    tri(cv, [[base, cy - h], [tip, cy], [base, cy + h]], col);
+                }
+            }
+            /**
+             * back, play / pause, forward: one Liquid Glass capsule standing under the (...) button, as wide as it (the
+             * knob moves (...), then the three, top to bottom, as they're page targets)
+             */
+            function controls(cv, x, top, d) {
+                if (!cv.own) return;
+                const h = d * 3, cx = x + d / 2;
+                glassRect(cv, x, top, d, h, d / 2);
+                const items = [['prev', 'ITEM_PREV'], [cur.playing ? 'pause' : 'play', cur.playing ? 'PAUSE' : 'PLAY'], ['next', 'ITEM_NEXT']];
+                items.forEach((it, i) => {
+                    const by = top + d * i + d / 2, sz = d * (i === 1 ? 0.5 : 0.44);
+                    if (ctlLit(it[0])) cv.circle(cx, by, d * 0.42, G.withAlpha(WHITE, 0.18));
+                    glyph(cv, it[0], cx, by, sz, WHITE);
+                    FS.button(cv, 'media-' + it[0], x, top + d * i, d, d, guard('media', () => {
+                        ctlPressed[it[0]] = Date.now(); busy(Date.now() + 300);
+                        if (it[1] === 'PAUSE' || it[1] === 'PLAY') { cur.playing = it[1] === 'PLAY'; if (clk) { clk.pos = clockAt(Date.now()); clk.slew = null; clk.at = Date.now(); clk.playing = cur.playing; } }
+                        mediaPress(it[1]);
+                    }), { r: d / 2, slop: 4 });
+                });
+            }
+
             function coverColumn(cv, Q, a, P, now) {
                 const x = Q.x0, y = Q.y0, s = Q.S, r = Math.round(s * 0.04);
                 // a soft shadow under the cover
@@ -507,6 +608,23 @@ mgu.run({
                 const live = wordFrac.line && wordFrac.line === b.line && settings.get('word_highlight') !== false;
                 const roW = live ? b.subs.slice(0, b.nRo || 0).map((r) => cv.textWidth(r, S.size, o)) : [];
                 let left = live ? wordFrac.f * roW.reduce((q, v) => q + v, 0) : 0;
+                // same number of words as the line (most songs): word for word, so it moves with the singing
+                // (Dec 2, Aref: by the share of the Arabic line's letters it sped up and stalled)
+                if (live && wordFrac.n) {
+                    const ck = b.line.k + '|' + S.size;
+                    if (!b.roLay || b.roLay.key !== ck) {
+                        const sp = cv.textWidth(' ', S.size, o), list = [];
+                        let acc = 0;
+                        b.subs.slice(0, b.nRo || 0).forEach((r, row) => {
+                            let x = 0;
+                            r.split(' ').filter(Boolean).forEach((w) => { const ww = cv.textWidth(w, S.size, o); list.push([acc + x, ww]); x += ww + sp; });
+                            acc += roW[row];
+                        });
+                        b.roLay = { key: ck, list: list };
+                    }
+                    const L2 = b.roLay.list;
+                    if (L2.length === wordFrac.n) left = wordFrac.k < 0 ? 0 : L2[wordFrac.k][0] + L2[wordFrac.k][1] * wordFrac.fk;
+                }
                 b.subs.forEach((r, k) => {
                     const by = y0 + k * S.lh + Math.round(S.size * 0.8);
                     if (live && k < (b.nRo || 0)) {
@@ -589,6 +707,14 @@ mgu.run({
             }
             const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
             let wordLay = { key: null, rows: null };
+            let edgeSm = { line: null, v: 0, t: 0 };
+            const EDGE_TAU = 45;
+            /** when a line's last word ends: at least its letters' time, up to 3/4 of the gap to the next line (held) */
+            function lineSpan(chars, gap) { const c = chars * CHAR_MS; return Math.max(Math.min(c, gap - 250), Math.min(gap * 0.75, gap - 250, c * 2.5)); }
+            function holdEnd(start, letters, next) {
+                const est = letters * CHAR_MS + 250;
+                return Math.max(start + est, Math.min(next - 150, start + Math.max(est, (next - start) * 0.75)));
+            }
             function sungWords(cv, b, lines, i, p, x0, y, a, clip) {
                 const o = { font: F_BOLD, literal: true }, size = LYR.size;
                 const key = i + '|' + size + '|' + b.rows.join('/');
@@ -613,8 +739,21 @@ mgu.run({
                     wordLay.chars = c;
                 }
                 const t0 = lines[i].t, next = lines[i + 1] ? lines[i + 1].t : t0 + 8000;
-                const dur = Math.max(LINE_MIN_MS, Math.min(next - t0 - 100, wordLay.chars * CHAR_MS + LINE_MIN_MS));
-                let done = Math.max(0, Math.min(1, (p - t0) / dur)) * wordLay.chars;
+                // no word times: the words before the last at about 75 ms a letter, the last one held like a sung note
+                // (Dec 2, Aref: Beanie's "So cold, for you": "you" is held for seconds, it lit in one)
+                let done = 0;
+                {
+                    const flat0 = [].concat.apply([], wordLay.rows), last = flat0[flat0.length - 1];
+                    if (last) {
+                        // the line sung over most of its time (Dec 2: 75 ms a letter ran far ahead in slow songs), at least
+                        // 75 ms a letter and at most 2.5x that (a long gap is often a break, not singing)
+                        const S = lineSpan(wordLay.chars, next - t0);
+                        const tPre = t0 + S * last.c0 / Math.max(1, wordLay.chars);
+                        const endL = Math.max(t0 + S, holdEnd(tPre, last.w.length, next));
+                        done = p < tPre ? Math.max(0, (p - t0) / Math.max(1, tPre - t0)) * last.c0
+                            : last.c0 + Math.max(0, Math.min(1, (p - tPre) / Math.max(60, endL - tPre))) * (last.c1 - last.c0);
+                    }
+                }
                 const wt = lines[i].w;
                 if (wt) {
                     // real word times (forced alignment): the word being sung lights across its own length
@@ -624,20 +763,56 @@ mgu.run({
                         while (k + 1 < wt.length && wt[k + 1] <= p) k++;
                         if (k < 0) done = 0;
                         else {
-                            const end = k + 1 < wt.length ? wt[k + 1] : Math.min(next, wt[k] + flat[k].w.length * CHAR_MS + 250);
+                            // the line's last word: singers hold it (Dec 2, Aref: it lit to the end while she was still
+                            // singing), so it lasts at least its letters' time and up to 3/4 of the gap to the next line
+                            let end = k + 1 < wt.length ? wt[k + 1] : holdEnd(wt[k], flat[k].w.length, next);
+                            // when the homelab heard the word end (wordEnds, Dec 2): that, so a held note lights as long
+                            // as it's held and a short word doesn't drag into the pause after it
+                            const we = lines[i].we, he = we && we[k];
+                            // (the line's last word: only longer, never shorter: Whisper caps a word at ~1 s at a line's end)
+                            if (typeof he === 'number' && he > wt[k] + 60) end = k + 1 < wt.length ? Math.min(he, wt[k + 1]) : Math.max(end, Math.min(he, next - 100));
                             const f = Math.max(0, Math.min(1, (p - wt[k]) / Math.max(60, end - wt[k])));
                             done = flat[k].c0 + f * (flat[k].c1 - flat[k].c0);
                         }
                     }
                 }
-                wordFrac = { line: lines[i], f: Math.max(0, Math.min(1, done / Math.max(1, wordLay.chars))) };
+                // the light follows that point smoothly (time constant EDGE_TAU): word times a few tens of ms apart in fast
+                // rap moved it in jerks; a new line, or the singing going back, jumps
+                {
+                    const tn = Date.now();
+                    if (edgeSm.line !== lines[i] || done < edgeSm.v - 0.5 || tn - edgeSm.t > 250) edgeSm = { line: lines[i], v: done, t: tn };
+                    else { edgeSm.v += (done - edgeSm.v) * (1 - Math.exp(-(tn - edgeSm.t) / EDGE_TAU)); edgeSm.t = tn; done = edgeSm.v; }
+                }
+                // the word being sung and how far through it (the pronunciation line follows the same word)
+                const flatW = [].concat.apply([], wordLay.rows);
+                let wk = -1;
+                while (wk + 1 < flatW.length && flatW[wk + 1].c0 <= done) wk++;
+                const wf = wk < 0 ? 0 : Math.max(0, Math.min(1, (done - flatW[wk].c0) / Math.max(1, flatW[wk].c1 - flatW[wk].c0)));
+                // a word is lighting: 60 frames a second, so it moves smoothly (30 looked steppy)
+                if (done > 0 && done < wordLay.chars - 1) busy(Date.now() + 120);
+                wordFrac = { line: lines[i], f: Math.max(0, Math.min(1, done / Math.max(1, wordLay.chars))), n: flatW.length, k: wk, fk: wf };
                 wordLay.rows.forEach((row, k) => {
                     const by = y + k * LYR.lh + Math.round(size * 0.8);
                     row.forEach((wd) => {
                         const f = Math.max(0, Math.min(1, (done - wd.c0) / Math.max(1, wd.c1 - wd.c0)));
                         if (f >= 1) { cv.alpha(a); cv.text(wd.w, x0 + wd.x, by, size, WHITE, o); cv.alpha(1); return; }
-                        cv.alpha(a * WORD_DIM); cv.text(wd.w, x0 + wd.x, by, size, WHITE, o); cv.alpha(1);
-                        if (f > 0) sweep(cv, wd.w, x0 + wd.x, by, size, o, wd.width, wd.width * f, a * (1 - WORD_DIM), wd.rtl, clip);
+                        if (f <= 0) { cv.alpha(a * WORD_DIM); cv.text(wd.w, x0 + wd.x, by, size, WHITE, o); cv.alpha(1); return; }
+                        if (wd.rtl) {
+                            // joined letters (Arabic) can't be drawn one by one: the word dims, the sung part sweeps over it
+                            cv.alpha(a * WORD_DIM); cv.text(wd.w, x0 + wd.x, by, size, WHITE, o); cv.alpha(1);
+                            sweep(cv, wd.w, x0 + wd.x, by, size, o, wd.width, wd.width * f, a * (1 - WORD_DIM), wd.rtl, clip);
+                            return;
+                        }
+                        // letter by letter (Dec 2: the word stayed grey until it was done, then jumped to white): each letter
+                        // goes from grey to white as the singing reaches it, the one being sung partway, no clip needed
+                        if (!wd.cx) { let acc = ''; wd.cx = Array.from(wd.w).map((ch) => { const x = cv.textWidth(acc, size, o); acc += ch; return [ch, x]; }); }
+                        // a soft edge about 2.5 letters wide (Dec 2: one letter wide read as steps)
+                        const n = wd.cx.length, G = 2.5, pos = f * (n + G - 1);
+                        wd.cx.forEach(([ch, cx], j) => {
+                            const lit = Math.max(0, Math.min(1, (pos - j) / G)), e = lit * lit * (3 - 2 * lit);
+                            cv.alpha(a * (WORD_DIM + (1 - WORD_DIM) * e)); cv.text(ch, x0 + wd.x + cx, by, size, WHITE, o);
+                        });
+                        cv.alpha(1);
                     });
                 });
             }
@@ -729,7 +904,7 @@ mgu.run({
                     // (0.16.x let go after 4 s and showed the song's own colours: with slow covers that was the "green screen")
                     if (a || !back.a || artState !== 'loading') setBack(a, P, now);
                     backdropX(cv, now, fullH); if (cv.bgEdge) cv.bgEdge(() => backdropX(cv, now, fullH, -300)); sideBand(a, P); hmiBg(a, P);
-                    if (Q.glass) glassChrome(cv, Q, a, P, now); else { coverColumn(cv, Q, a, P, now); moreButton(cv, A); }
+                    if (Q.glass) glassChrome(cv, Q, a, P, now); else { coverColumn(cv, Q, a, P, now); moreButton(cv, A); if (controlsOn()) controls(cv, A.right - 24 - 64, A.y + 24 + 64 + 12, 64); }
                     const lyr = lyricsNow();
                     if (settings.get('translation') !== 'off') translator.want(cur, lyr, net.online());
                     words.want(cur, lyr, net.online());

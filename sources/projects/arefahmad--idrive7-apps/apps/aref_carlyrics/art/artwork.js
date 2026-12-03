@@ -260,6 +260,23 @@ class Artwork {
         return e || { state: 'loading' };
     }
 
+    /**
+     * The next song's cover ahead of time (Dec 2, Aref: skips took long to show the cover): looked up and decoded
+     * into the cache while nothing else loads, so a skip finds it ready. The car's own file is the current song's
+     * only, so this goes by the disk, the homelab's pack and iTunes.
+     */
+    prefetch(track) {
+        if (!track || !track.title) return;
+        const k = Artwork.key(track), e = this.cache.get(k);
+        if ((e && (e.state === 'ready' || e.state === 'missing')) || this.busy.has(k) || this.busy.size > 0) return;
+        this.busy.add(k);
+        const t0 = Date.now();
+        this._load(Object.assign({}, track, { cover: null })).then((v) => {
+            if (!this.cache.has(k) || this.cache.get(k).state !== 'ready') this._put(k, v);
+            this.log.info('artwork: next song ready ahead in ' + (Date.now() - t0) + ' ms ("' + track.title + '")');
+        }, (err) => this.log.info('artwork: next song not loaded ahead: ' + (err && err.message))).then(() => this.busy.delete(k));
+    }
+
     _put(k, v) {
         if (v.state === 'ready') v.ver = ++this.ver;
         this.cache.delete(k);
@@ -273,7 +290,9 @@ class Artwork {
         const fs = require('fs'), f = this._file(Artwork.key(track)), t0 = Date.now();
         // decoded before: its pixels, no decode
         const fAlt = this._file(norm(track.title) + '|' + norm(track.artist) + '|');
-        for (const g of [f, fAlt]) {
+        // the homelab's pack first: both apps (Car Lyrics, ETA Bar) get it the same, while each app's own cache may hold an
+        // older iTunes pick (Dec 2, Aref: ETA's music widget showed other covers than Car Lyrics)
+        for (const g of [fAlt, f]) {
             const v = g && this._raw(g);
             if (v) { v.src = 'disk'; this.log.info('artwork: decoded cover' + (g === f ? '' : ' from the pack') + ' in ' + (Date.now() - t0) + ' ms'); return v; }
         }

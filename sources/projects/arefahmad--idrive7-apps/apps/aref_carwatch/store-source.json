@@ -1,7 +1,7 @@
 {
   "id": "aref_carwatch",
-  "version": "0.1.308",
-  "upstreamVersion": "0.1.4",
+  "version": "0.1.309",
+  "upstreamVersion": "0.1.8",
   "title": "行车监测",
   "description": "记录行程、故障和发动机失火事件。",
   "translations": {
