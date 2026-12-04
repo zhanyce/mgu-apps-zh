@@ -9,7 +9,7 @@
 | [换挡灯](https://github.com/pinguinooo/idrive7-apps) | 按驾驶模式和发动机温度设置换挡提醒。 | `0.4.505` | [车机从源码构建](sources/projects/pinguinooo--idrive7-apps/apps/adam_shiftlights/) |
 | [制动测试](https://github.com/cauliflowermossgrape/idrive7-apps) | 记录制动距离、峰值减速度和连续制动表现。 | `1.5.2109` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/brake_test/) |
 | [赛道计圈](https://github.com/DimonPrograms/dimonprograms-apps) | 在封闭赛道记录圈速、分段成绩和实时差值。 | `1.0.5` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/apps/dimon_track_mode/) |
-| [加速计时](https://github.com/cauliflowermossgrape/idrive7-apps) | 记录分段加速用时和四分之一英里成绩。 | `2.7.12` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/draggy/) |
+| [加速计时](https://github.com/cauliflowermossgrape/idrive7-apps) | 记录分段加速用时和四分之一英里成绩。 | `2.7.13` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/draggy/) |
 | [虚拟马力机](https://github.com/cauliflowermossgrape/idrive7-apps) | 根据行驶数据估算功率和扭矩，绘制输出曲线。 | `1.6.309` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/dyno/) |
 | [加速度仪](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示纵向和横向加速度，记录峰值。 | `1.7.8` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/gforce/) |
 | [绿灯提醒](https://github.com/alexp50/bmw-apps) | 根据前视摄像头识别的信号灯状态提示起步。 | `0.2.505` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/green_light_alert/) |
@@ -78,9 +78,9 @@
 | [养护记录](https://github.com/arefahmad/idrive7-apps) | 记录车辆养护项目和周期，在首页查看提醒。 | `0.2.310` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carcare/) |
 | [预计到达时间](https://github.com/arefahmad/idrive7-apps) | 在车机组件查看 Apple Maps 的预计到达时间。 | `1.32.6` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_eta/) |
 | [仪表导航卡片](https://github.com/tjmodsss/tjm-apps) | 在兼容仪表上查看下一转向、车道和距离。 | `0.9.206` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/apps/cluster_nav_card/) |
-| [格鲁吉亚限速提示](https://github.com/hexlay/idrive7-custom-apps) | 使用格鲁吉亚地区的数据提示道路限速。 | `1.0.1005` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/speed_limit/) |
+| [格鲁吉亚限速提示](https://github.com/hexlay/idrive7-custom-apps) | 使用格鲁吉亚地区的数据提示道路限速。 | `1.0.1006` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/speed_limit/) |
 | [加油记录](https://github.com/dzooky/bmrmodz) | 记录燃油与 AdBlue 加注量，可同步到 Spritmonitor。 | `0.1.4506` | [车机从源码构建](sources/projects/dzooky--bmrmodz/apps/spritmonitor/) |
-| [Cockpit+ 驾驶舱增强](https://github.com/Hyperionism/idrive7-cockpit-plus) | 在兼容的 ID7 仪表和 HUD 上显示全屏导航、转向提示和车辆数据。 | `0.9.22` | [车机从源码构建](sources/projects/Hyperionism--idrive7-cockpit-plus/apps/id7_cockpit_plus/) |
+| [Cockpit+ 驾驶舱增强](https://github.com/Hyperionism/idrive7-cockpit-plus) | 在兼容的 ID7 仪表和 HUD 上显示全屏导航、转向提示和车辆数据。 | `0.9.23` | [车机从源码构建](sources/projects/Hyperionism--idrive7-cockpit-plus/apps/id7_cockpit_plus/) |
 
 ## 娱乐
 
@@ -104,7 +104,7 @@
 | [车载热点](https://github.com/alexp50/bmw-apps) | 管理车机热点、网络代理和限时 ENET 转发。 | `0.1.505` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/hotspot_studio/) |
 | [资源监视器](https://github.com/JustAnotherPU/mgu-apps) | 查看处理器、交换空间、图形频率和应用内存用量。 | `1.0.607` | [车机从源码构建](sources/projects/JustAnotherPU--mgu-apps/apps/jap_sysmon/) |
 | [车机浏览器](https://github.com/pllanaio/mgu-browser) | 用 iDrive 浏览网页，管理书签和历史记录。 | `0.16.105` | [车机从源码构建](sources/projects/pllanaio--mgu-browser/apps/mgu_browser/) |
-| [MGU Store](https://github.com/robertnisipeanu/mgu-store) | 管理软件源，安装和更新车机应用与组件。 | `0.9.49` | [车机从源码构建](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/) |
+| [MGU Store](https://github.com/robertnisipeanu/mgu-store) | 管理软件源，安装和更新车机应用与组件。 | `0.9.50` | [车机从源码构建](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/) |
 | [车载网络](https://github.com/alexp50/bmw-apps) | 查看车机网络接口、车辆网络设备和 IPv4 配置。 | `0.1.305` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/vehicle_network/) |
 | [Vizualyse Chromium](https://github.com/Vizualyse/idrive-apps) | 在车机中使用 Chromium 浏览器。 | `0.3.104` | [车机从源码构建](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_chromium/) |
 | [系统监视器](https://github.com/hexlay/idrive7-system-monitor) | 显示 CPU、内存、温度和进程信息。 | `1.0.808` | [车机从源码构建](sources/projects/hexlay--idrive7-system-monitor/apps/sys_monitor/) |

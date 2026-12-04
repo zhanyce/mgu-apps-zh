@@ -1880,7 +1880,7 @@
     {
       "requires": {
         "mgu-deploy": "0.8.12",
-        "mgu-updater": "0.8.28",
+        "mgu-updater": "0.8.66",
         "mgu-render": "0.3.1"
       },
       "mguHmi": [
@@ -2504,9 +2504,9 @@
         "ID7"
       ],
       "requires": {
-        "cluster-render": "2.9.8",
-        "waze-on-cluster": "2.9.4",
-        "cockpit-fullview": "1.0.0"
+        "cluster-render": "2.9.9",
+        "waze-on-cluster": "2.9.5",
+        "cockpit-fullview": "1.1.0"
       },
       "uninstallable": true,
       "kind": "app",

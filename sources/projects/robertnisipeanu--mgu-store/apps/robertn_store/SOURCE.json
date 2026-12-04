@@ -1,8 +1,9 @@
 {
   "repo": "robertnisipeanu/mgu-store",
-  "commit": "554d8072096a860d5c20d19c71062220bc40a2a5",
-  "files": 488,
-  "size": 7828919,
-  "sha256": "f17da98cbe0f0717b3a66ed904bef093024596bfb22d2549c651cd9f7275249a",
-  "excludedSDK": 0
+  "commit": "ed56835450775e0cc5ef2dd021f33b20bd2c020e",
+  "files": 551,
+  "size": 7768036,
+  "sha256": "eb4066063ae78a5d7bdbc219fc0e49f278a5f6e8fa15e567121ba7b37a66a8c5",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.9.49"
 }

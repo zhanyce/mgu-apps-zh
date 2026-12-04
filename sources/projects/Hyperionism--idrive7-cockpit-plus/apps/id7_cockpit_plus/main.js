@@ -237,6 +237,10 @@ function createBackgroundRuntime(bg) {
                 clearTimeout(speedFastTimer);
                 speedFastTimer = null;
             }
+            if (mediaFastTimer) {
+                clearTimeout(mediaFastTimer);
+                mediaFastTimer = null;
+            }
             syncLaneAnimTimer(false);
             hub.stop();
             renderer.close();
@@ -283,12 +287,41 @@ function createBackgroundRuntime(bg) {
         }
     };
 
+    let mediaFastTimer = null;
+    const flushMediaFast = () => {
+        mediaFastTimer = null;
+        const now = Date.now();
+        try {
+            if (settings.get('enabled') === false) return;
+            if (hub.mediaTracker && typeof renderer.renderMediaFast === 'function') {
+                const snap = hub.mediaTracker.snapshot(now, Boolean(settings.get('demoMode')));
+                const handled = renderer.renderMediaFast(snap, settings.values, now);
+                if (!handled && renderer._lastMediaCtx && renderer._lastMediaCtx.panelAllowed &&
+                    renderer._lastMediaCtx.page === 'media') {
+                    return;
+                }
+            }
+        } catch (e) { log.warn('media fast: ' + (e.message || e)); }
+    };
+
+    hub.onCallStateChange = () => {
+        try { state.tick(Date.now(), false); } catch (e) { log.warn('call tick: ' + (e.message || e)); }
+    };
     hub.start();
     if (hub.mediaTracker) {
         hub.mediaTracker.onBcClick = () => {
             try { state.tick(Date.now(), false); } catch (e) { log.warn('bc tick: ' + (e.message || e)); }
         };
+        hub.mediaTracker.onMediaChange = () => {
+            if (!mediaFastTimer) {
+                mediaFastTimer = setTimeout(flushMediaFast, 25);
+                if (mediaFastTimer && typeof mediaFastTimer.unref === 'function') mediaFastTimer.unref();
+            }
+        };
     }
+    renderer.onHostStateChange = () => {
+        try { state.tick(Date.now(), false); } catch (e) { log.warn('host tick: ' + (e.message || e)); }
+    };
     renderer.connect();
     hub.syncDemand(settings.values, { diagVisible: false });
 
@@ -357,7 +390,7 @@ mgu.run({
             turn_card_text: { label: 'Turn card text offset',    xKey: 'turnCardTextOffsetX', yKey: 'turnCardNudgeY',     minX: -80,  maxX: 80,  minY: -18,  maxY: 500 },
             eta_pill:       { label: 'Bottom ETA capsule',       xKey: 'etaPillNudgeX',       yKey: 'etaPillNudgeY',      minX: -520, maxX: 520, minY: -560, maxY: 60  },
             speed_overlay:  { label: 'Digital speed overlay',    xKey: 'speedOverlayNudgeX',  yKey: 'speedOverlayNudgeY', minX: -300, maxX: 960, minY: -300, maxY: 220 },
-            gear_d:         { label: 'Gear digit (next to D)',   xKey: 'gearNudgeX',          yKey: 'gearNudgeY',         minX: 0,    maxX: 120, minY: -4,   maxY: 4   },
+            gear_d:         { label: 'Gear display',             xKey: 'gearNudgeX',          yKey: 'gearNudgeY',         minX: -300, maxX: 960, minY: -360, maxY: 220 },
             cluster_all:    { label: 'Cluster outer readouts',   xKey: 'clusterNudgeX',       yKey: 'clusterNudgeY',      minX: -12,  maxX: 12,  minY: -12,  maxY: 12  },
             hud_all:        { label: 'HUD telemetry & nav',      xKey: 'hudNudgeX',           yKey: 'hudNudgeY',          minX: -40,  maxX: 40,  minY: -40,  maxY: 40  },
         };
