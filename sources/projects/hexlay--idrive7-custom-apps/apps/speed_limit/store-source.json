@@ -1,7 +1,7 @@
 {
   "id": "speed_limit",
-  "version": "1.0.1005",
-  "upstreamVersion": "1.0.12",
+  "version": "1.0.1006",
+  "upstreamVersion": "1.0.13",
   "title": "格鲁吉亚限速提示",
   "description": "使用格鲁吉亚地区的数据提示道路限速。",
   "translations": {

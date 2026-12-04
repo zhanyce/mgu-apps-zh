@@ -1627,16 +1627,16 @@
       "ID7"
     ],
     "requires": {
-      "cluster-render": "2.9.8",
-      "waze-on-cluster": "2.9.4",
-      "cockpit-fullview": "1.0.0"
+      "cluster-render": "2.9.9",
+      "waze-on-cluster": "2.9.5",
+      "cockpit-fullview": "1.1.0"
     },
     "uninstallable": true,
     "category": "出行",
     "project": "https://github.com/Hyperionism/idrive7-cockpit-plus",
-    "source": "https://github.com/Hyperionism/idrive7-cockpit-plus/tree/10653aa60c2f0a1cd639a3fe7a08943f9dc11640",
-    "version": "0.9.22",
-    "upstreamVersion": "0.9.21",
+    "source": "https://github.com/Hyperionism/idrive7-cockpit-plus/tree/bae7cef06e6cf1e1da2260a200e90f649d028cd1",
+    "version": "0.9.23",
+    "upstreamVersion": "0.9.22",
     "license": "GPL-3.0-only",
     "sourceOnly": true
   },

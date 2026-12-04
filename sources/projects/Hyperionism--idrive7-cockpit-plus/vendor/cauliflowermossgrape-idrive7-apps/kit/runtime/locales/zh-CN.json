@@ -396,6 +396,10 @@
   "+6 units": "+6 码",
   "-1 unit": "-1 码",
   "-2 units": "-2 码",
+  "Media card ambient album backdrop": "媒体卡片的专辑封面背景",
+  "Sport (YouSheBiaoTiHei)": "运动字体（优设标题黑）",
+  "Gear display": "当前挡位显示",
+  "TRIP AVG": "行程平均能耗",
   "Recording probe": "正在记录数据",
   "Probe saved to": "数据已保存至"
 }

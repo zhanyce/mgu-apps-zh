@@ -581,6 +581,49 @@ function loadCjkVectorTtf(log) {
     return cjkTtf;
 }
 
+const SPORT_FONT_B64 = 'nZbLqiQ3DIZfJdRah1hXy/0qRS8GAgmEQDZZDfPuQb5INZyBkNl9NCr716+L++v1z/XC1hpcXw78dr0+OOD36/X1atfr7jzgvm9EBTUEfMONOEBHgxZsAkZj8eDJEWNDikkAyRfjgLHCtSvYOkXFAiNAdNEb7psbgbLO30kcUBcL9+KBO+b9fsOF1+tmt5BMqudQSwod2pYWbSCjV8DKjtnAeJwDaXqAcaA4l5zxkOYMoivXUYjYwXgLcCtmB/IlgXgUE2ZW6pRspBDWTm5pFLZMqtsxUui4K5aeOwH7+l4MN8/kOJJrOpMjBW7LDefEYSCNtuterD3T74WjVdGtWH2kGHXNBpCWDYBUeR2KtjlVbrx56pbrddtoszGp5z0czbOZBIFs/+4jWVhBx86iUenlh95e8aZaLATYZcWYFWtqZivsFRH+bBTP81AGWMustMbtuw43AibLUm5EaqC7LTw86I/B2+yYpflullxBCHedHkz+6LqfGNqwMXt12LNkVnNk/TlHUtwHyBkS9eLW/3/Tz+k7tY3pmxxbhcyAc6u0x1Z5sOqOmeJ79Bv5FN+0PKWRwiTrLlhOcwVHrU9C6Jvn6R7WSPu0ZmeBz5rV+UWu2XPS0OJnxaj95JqNXXaGvD849920sLfcEN8v5gfbiZlJjln/tWqkxqu3mgZ6bI/nJsHx6MTaHr22h+T2qDKEjJSV2yPEj/5oOQK2PZjGxd6fr8rH9bpFpvjYniTbFEpUB5b9bWub57d/Ru+0+SJx1N1lG91Amu0vFGTvJENLZunAeNLxXCyS80CKgL5z4R+4gGRg24Zxbp+6/oqCrB3a4yX0fX90176SykxziGf1vLjJktE0avPxyAgKVw8jf1Y4HESXJ923jCnw1/mUz6HjuGaniX3AnpBo4kXUxg6Yn/4RnnP/5PmoPHX0Yh4/8JaHlnJvxf/lM8a+KqP/DjE213q0dF7qCLgXdTw4iLSa2Rjc84Hs54GsKW6Sntcfm1D1gZq6kjHuVN7K8Dgcc49UScVjJX0nTslCfcfMXH6Zzdzgfr+/ffsX';
+let sportTtf = null;
+let sportTried = false;
+
+function loadSportVectorTtf() {
+    if (sportTried) return sportTtf;
+    sportTried = true;
+    try {
+        const raw = zlib.inflateRawSync(Buffer.from(SPORT_FONT_B64, 'base64')).toString('utf8');
+        const obj = JSON.parse(raw);
+        if (!obj || !obj.g) return null;
+        const map = Object.create(null);
+        const keys = Object.keys(obj.g);
+        for (let i = 0; i < keys.length; i++) {
+            const ch = keys[i];
+            const cp = ch.charCodeAt(0);
+            const entry = obj.g[ch];
+            const adv = Number(entry[0]) || 0;
+            const rawCs = Array.isArray(entry[1]) ? entry[1] : [];
+            const contours = rawCs.map((c) => c.map((p) => ({ x: p[0], y: p[1], on: Boolean(p[2]) })));
+            map[cp] = { adv, contours };
+        }
+        sportTtf = {
+            unitsPerEm: Number(obj.u) || 1000,
+            numGlyphs: keys.length,
+            ascent: Number(obj.a) || 1000,
+            descent: typeof obj.d === 'number' ? obj.d : -300,
+            cmapLookup(cp) {
+                return Object.prototype.hasOwnProperty.call(map, cp) ? cp : 0;
+            },
+            advanceUnits(gid) {
+                return map[gid] ? map[gid].adv : 0;
+            },
+            decodeContours(gid) {
+                return map[gid] ? map[gid].contours : [];
+            },
+        };
+    } catch (e) {
+        sportTtf = null;
+    }
+    return sportTtf;
+}
+
 function getOrRasterizeGlyph(ttf, fontTag, pxSize, emb, cp, skewRatio, xStretch) {
     const key = fontTag + ':' + pxSize + ':' + cp;
     const hit = glyphCache.get(key);
@@ -608,25 +651,28 @@ function getOrRasterizeGlyph(ttf, fontTag, pxSize, emb, cp, skewRatio, xStretch)
 }
 
 function getDynamicHandle(familyName, pxSize) {
+    const canonFam = (familyName === 'sport' || familyName === 'sport_italic' || familyName === 'sport_bold')
+        ? 'sport' : familyName;
     const sz = Math.max(8, Math.round(pxSize));
-    const key = familyName + ':' + sz;
+    const key = canonFam + ':' + sz;
     if (dynHandleCache[key]) return dynHandleCache[key];
 
-    const isLight = familyName === 'light';
-    const isCjk = familyName === 'cjk';
-    const ttf = isCjk ? loadCjkVectorTtf(null) : (isLight ? (bmwTtfLg || bmwTtfRg) : bmwTtfRg);
+    const isSport = canonFam === 'sport';
+    const isLight = canonFam === 'light';
+    const isCjk = canonFam === 'cjk';
+    const ttf = isSport
+        ? loadSportVectorTtf()
+        : (isCjk ? loadCjkVectorTtf(null) : (isLight ? (bmwTtfLg || bmwTtfRg) : bmwTtfRg));
     if (!ttf) return null;
 
-    const emb = familyName === 'sport_bold' ? 0.032
-        : (familyName === 'sport_italic' ? 0.026
-            : (familyName === 'bold' ? 0.011
-                : (familyName === 'num' ? 0.008 : 0)));
-    const skewRatio = familyName === 'sport_italic' ? 0.19 : 0;
-    const xStretch = (familyName === 'sport_italic') ? 0.94
-        : (familyName === 'sport_bold' ? 0.95 : 1);
+    const emb = isSport ? 0
+        : (canonFam === 'bold' ? 0.011
+            : (canonFam === 'num' ? 0.008 : 0));
+    const skewRatio = 0;
+    const xStretch = 1;
     const scale = sz / ttf.unitsPerEm;
     const handle = {
-        _vec: familyName,
+        _vec: canonFam,
         _ttf: ttf,
         _emb: emb,
         _skew: skewRatio,
@@ -638,8 +684,8 @@ function getDynamicHandle(familyName, pxSize) {
         atlasH: 0,
         alpha: EMPTY_ALPHA,
         glyphs: Object.create(null),
-        family: familyName,
-        cacheKey: 'vec_' + familyName + '_' + sz,
+        family: canonFam,
+        cacheKey: 'vec_' + canonFam + '_' + sz,
     };
     dynHandleCache[key] = handle;
     return handle;
@@ -659,13 +705,16 @@ function ensureFontsHooked(fontsMod, log) {
         if (name === 'cyrillic' || name === 'gear') {
             return origGetFn.call(fontsMod, name, size, text);
         }
+        if (name === 'sport' || name === 'sport_italic' || name === 'sport_bold') {
+            const sh = getDynamicHandle('sport', size);
+            if (sh) return sh;
+        }
         if (name === 'cjk') {
             const ch = getDynamicHandle('cjk', size);
             return ch || origGetFn.call(fontsMod, 'cjk', size, text);
         }
         if (bmwTtfRg) {
-            const fam = (name === 'bold' || name === 'num' || name === 'light' ||
-                name === 'sport_italic' || name === 'sport_bold') ? name : 'label';
+            const fam = (name === 'bold' || name === 'num' || name === 'light') ? name : 'label';
             const h = getDynamicHandle(fam, size);
             if (h) return h;
         }
@@ -675,7 +724,7 @@ function ensureFontsHooked(fontsMod, log) {
     fontsMod.resolveGlyph = function (primaryFont, cp) {
         if (!primaryFont) return null;
 
-        // 1. Dynamic 1:1 native-pixel vector font handle (BMWTARG / BMWTALG / Vector CJK)
+        // 1. Dynamic 1:1 native-pixel vector font handle (YouSheBiaoTiHei / BMWTARG / BMWTALG / Vector CJK)
         if (primaryFont._vec && primaryFont._ttf) {
             const ttf = primaryFont._ttf;
             const sz = primaryFont.size;
@@ -687,11 +736,14 @@ function ensureFontsHooked(fontsMod, log) {
             if (plain && ttf.cmapLookup(plain) !== 0) {
                 return getOrRasterizeGlyph(ttf, primaryFont._vec, sz, primaryFont._emb, plain, primaryFont._skew, primaryFont._xStretch);
             }
+            if (primaryFont._vec === 'sport' && bmwTtfRg && bmwTtfRg.cmapLookup(cp) !== 0) {
+                return getOrRasterizeGlyph(bmwTtfRg, 'num', sz, 0.008, cp, 0, 1);
+            }
             if (cp > 0x7e) {
                 const ct = loadCjkVectorTtf(log);
                 if (ct && ct.cmapLookup(cp) !== 0) {
-                    const cjkEmb = (primaryFont._vec === 'bold' || primaryFont._vec === 'sport_bold') ? 0.005 : 0;
-                    const cjkTag = (primaryFont._vec === 'bold' || primaryFont._vec === 'sport_bold') ? 'cjk_b' : 'cjk';
+                    const cjkEmb = primaryFont._vec === 'bold' ? 0.005 : 0;
+                    const cjkTag = primaryFont._vec === 'bold' ? 'cjk_b' : 'cjk';
                     return getOrRasterizeGlyph(ct, cjkTag, sz, cjkEmb, cp, 0, 1);
                 }
                 if (origResolveFn) {

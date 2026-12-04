@@ -48,10 +48,10 @@ const DEFAULT_LAYOUT = {
     },
     speed: {
         enabled: true,
-        x: 356,
-        y: 314,
-        w: 252,
-        h: 116,
+        x: 334,
+        y: 318,
+        w: 296,
+        h: 108,
         fontSize: 84,
         showUnit: true,
     },
@@ -89,6 +89,13 @@ const DEFAULT_LAYOUT = {
         y: 650,
         w: 26,
         h: 56,
+    },
+    gear_badge: {
+        enabled: true,
+        x: 460,
+        y: 472,
+        w: 76,
+        h: 40,
     },
     cabin_temp: {
         enabled: true,

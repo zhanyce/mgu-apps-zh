@@ -399,6 +399,7 @@ class MediaTracker {
         this.lastBcAt = 0;
         this.lastBcSource = '';
         this.onBcClick = typeof o.onBcClick === 'function' ? o.onBcClick : null;
+        this.onMediaChange = typeof o.onMediaChange === 'function' ? o.onMediaChange : null;
         this._kombiSelBase = null;
         this._kombiBcBase = null;
         this._kombiBcSeen = false;
@@ -410,6 +411,12 @@ class MediaTracker {
 
         this._subs = [];
         this._stopped = false;
+    }
+
+    _notifyMediaChange(reason) {
+        if (typeof this.onMediaChange === 'function') {
+            try { this.onMediaChange(reason || 'meta'); } catch (e) { /* ignore listener errors */ }
+        }
     }
 
     _cacheGet(key) {
@@ -434,6 +441,7 @@ class MediaTracker {
         if (cached) {
             this.cover = cached;
             this.coverRev++;
+            this._notifyMediaChange('cover');
             return true;
         }
         const seq = ++this._decodeSeq;
@@ -451,6 +459,7 @@ class MediaTracker {
             this.cover = thumb;
             this.coverRev++;
             this._coverUpdatedAt = Date.now();
+            this._notifyMediaChange('cover');
             return true;
         };
         if (syncDecode) return runDecode();
@@ -526,11 +535,13 @@ class MediaTracker {
         const l1 = typeof v.firstLineText === 'string' ? v.firstLineText.replace(/\0/g, '').trim() : '';
         const l2 = typeof v.secondLineText === 'string' ? v.secondLineText.replace(/\0/g, '').trim() : '';
         const l3 = typeof v.thirdLineText === 'string' ? v.thirdLineText.replace(/\0/g, '').trim() : '';
+        const prevThird = this.hmiMainThird;
         if (l3 && l3 !== l1 && l3 !== l2) {
             this.hmiMainThird = cleanMediaText(l3, 160);
         } else if (!l3) {
             this.hmiMainThird = '';
         }
+        if (this.hmiMainThird !== prevThird) this._notifyMediaChange('hmi_main');
     }
 
     feedHmiMetadata(v, nowMs) {
@@ -566,6 +577,9 @@ class MediaTracker {
             this._scheduleCoverRefetch();
         } else if (!this.trackSinceMs) {
             this.trackSinceMs = now;
+        }
+        if (prevKey !== nextKey) {
+            this._notifyMediaChange('hmi_meta');
         }
     }
 
@@ -674,6 +688,9 @@ class MediaTracker {
             this._loadCoverFile(parsed.coverFile);
         } else if (trackChanged && !isLyricOnlyUpdate) {
             this._scheduleCoverRefetch();
+        }
+        if (prevTrack !== nextTrack) {
+            this._notifyMediaChange('mp_meta');
         }
     }
 

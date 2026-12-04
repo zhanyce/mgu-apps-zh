@@ -5,7 +5,7 @@
       "id": "cluster-render",
       "title": "Cockpit+ cluster-render",
       "description": "Cockpit+ 全屏仪表地图套件专用渲染器。",
-      "version": "2.9.8",
+      "version": "2.9.9",
       "mguHmi": [
         "ID7"
       ],
@@ -15,31 +15,31 @@
       },
       "uninstallable": true,
       "artifact": {
-        "name": "cluster-render@2.9.8.tgz",
-        "size": 13380072,
-        "sha256": "46b35eeccddcc03418d27e4351e6682d0bd2613b30a23d9b3a248899876f12a8",
-        "url": "https://github.com/Hyperionism/idrive7-cockpit-plus/releases/download/v0.9.21/cluster-render%402.9.8.tgz"
+        "name": "cluster-render@2.9.9.tgz",
+        "url": "https://github.com/Hyperionism/idrive7-cockpit-plus/releases/download/v0.9.22/cluster-render%402.9.9.tgz",
+        "size": 13379823,
+        "sha256": "75a210f998b2b56fa836c2a0994c89b9607c1272ea24a29dbcf29cd9027f6559"
       }
     },
     {
       "id": "waze-on-cluster",
       "title": "Cockpit+ waze-on-cluster",
       "description": "Cockpit+ 全屏 CarPlay 仪表地图套件专用地图组件。",
-      "version": "2.9.4",
+      "version": "2.9.5",
       "mguHmi": [
         "ID7"
       ],
       "kind": "tool",
       "requires": {
         "mgu-deploy": "0.7.17",
-        "cluster-render": "2.9.8"
+        "cluster-render": "2.9.9"
       },
       "uninstallable": true,
       "artifact": {
-        "name": "waze-on-cluster@2.9.4.tgz",
-        "size": 2890451,
-        "sha256": "865646177babe278f9b9800c7389420ea662def85975f517a1c6850522833057",
-        "url": "https://github.com/Hyperionism/idrive7-cockpit-plus/releases/download/v0.9.21/waze-on-cluster%402.9.4.tgz"
+        "name": "waze-on-cluster@2.9.5.tgz",
+        "url": "https://github.com/Hyperionism/idrive7-cockpit-plus/releases/download/v0.9.22/waze-on-cluster%402.9.5.tgz",
+        "size": 2890447,
+        "sha256": "89c007b8463fa206cf1c178a4111577e938eae11805af463cafbe5b9145dd721"
       }
     }
   ]
