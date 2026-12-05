@@ -503,7 +503,9 @@ mgu.run({
             }
             const ctlPressed = {};
             const ctlLit = (k) => Date.now() - (ctlPressed[k] || 0) < 220;
-            const controlsOn = () => settings.get('controls') !== false;
+            // off by default (Dec 4): the car answers OK to every press but CarPlay never acts on it (no play state or song change
+            // followed any press); a new key, so the earlier 'on' doesn't carry over
+            const controlsOn = () => settings.get('controls_v2') === true;
             // a solid triangle (anti-aliased by the renderer)
             const tri = (cv, p, col) => cv.quad([p[0], p[1], p[2], p[2]], col);
             // backward.fill / play.fill / pause.fill / forward.fill, as in Apple Music's player
@@ -971,7 +973,7 @@ mgu.run({
                     trv: translator.ver, size: HUD_SIZE[settings.get('hud_size')] || 32, width: HUD_W[settings.get('hud_width')] || 520,
                     rows: Number(settings.get('hud_rows')) || 3, lift: HUD_LIFT[settings.get('hud_place')] || 0 };
             }, () => ({ bold: F_BOLD, med: F_MED }));
-            setInterval(guard('hud lyrics', () => hudLyr.tick()), 150);
+            setInterval(guard('hud lyrics', () => hudLyr.tick()), 60);   // (150 ms: a new line came up to 0.15 s late)
 
             /*
              * PROBE: everything the car reports (the Probe tab; the Probe bar button where the kit can't run the

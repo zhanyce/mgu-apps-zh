@@ -1,7 +1,7 @@
 {
   "id": "redline",
-  "version": "2.1.11",
-  "upstreamVersion": "2.1.10",
+  "version": "2.1.13",
+  "upstreamVersion": "2.1.13",
   "title": "换挡提示",
   "description": "显示当前转速和挡位，在设定转速提示换挡。",
   "translations": {
@@ -64,7 +64,10 @@
     "hot": "高温",
     "{0}: upshifts take {1} % longer than warm.": "油温 {0} 时，升挡用时较温热区变化 {1}%。",
     "{0} ms {1} ({2})": "{1} {0} ms（{2} 次）",
-    "{0}: none": "{0}：无记录"
+    "{0}: none": "{0}：无记录",
+    "IAT": "进气温度",
+    "Coolant": "冷却液",
+    "Yellow shift band on the rev bar (warm engine)": "发动机热车后的黄色换挡提示区"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
 }

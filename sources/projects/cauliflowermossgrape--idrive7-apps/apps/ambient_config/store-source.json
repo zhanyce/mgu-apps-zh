@@ -1,7 +1,7 @@
 {
   "id": "ambient_config",
-  "version": "2.8.10",
-  "upstreamVersion": "2.8.10",
+  "version": "2.8.11",
+  "upstreamVersion": "2.8.11",
   "title": "氛围灯设置",
   "description": "按驾驶模式选择车内氛围灯颜色和效果。",
   "translations": {
@@ -30,7 +30,10 @@
     "They carry on when you leave the Strobe tab.": "离开频闪页后自动恢复。",
     "Effect": "效果",
     "Dash and door lines": "仪表台和车门灯带",
-    "Footwells, door pockets and handles": "脚部空间、门板储物槽和把手"
+    "Footwells, door pockets and handles": "脚部空间、门板储物槽和把手",
+    "Screen layout": "屏幕布局",
+    "Full screen": "全屏",
+    "Standard": "标准"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
   "displayTemplates": {
