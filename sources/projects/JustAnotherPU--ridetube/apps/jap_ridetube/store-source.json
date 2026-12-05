@@ -1,7 +1,7 @@
 {
   "id": "jap_ridetube",
-  "version": "0.7.1",
-  "upstreamVersion": "0.7.0",
+  "version": "0.7.2",
+  "upstreamVersion": "0.7.1",
   "title": "RideTube",
   "description": "浏览 YouTube 频道和视频，默认在驻车时显示画面。",
   "translations": {

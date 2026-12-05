@@ -1482,7 +1482,7 @@
     },
     {
       "requires": {
-        "jap-ridetube-d": "0.5.9",
+        "jap-ridetube-d": "0.5.12",
         "mgu-render": "0.6.11",
         "mgu-inputgate": "1.0.0",
         "mgu-python": "1.0.2"
@@ -1879,8 +1879,8 @@
     },
     {
       "requires": {
-        "mgu-deploy": "0.8.12",
-        "mgu-updater": "0.8.66",
+        "mgu-deploy": "0.8.38",
+        "mgu-updater": "0.8.67",
         "mgu-render": "0.3.1"
       },
       "mguHmi": [

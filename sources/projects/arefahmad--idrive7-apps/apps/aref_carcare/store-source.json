@@ -1,7 +1,7 @@
 {
   "id": "aref_carcare",
-  "version": "0.2.310",
-  "upstreamVersion": "0.2.8",
+  "version": "0.2.311",
+  "upstreamVersion": "0.2.9",
   "title": "养护记录",
   "description": "记录车辆养护项目和周期，在首页查看提醒。",
   "translations": {

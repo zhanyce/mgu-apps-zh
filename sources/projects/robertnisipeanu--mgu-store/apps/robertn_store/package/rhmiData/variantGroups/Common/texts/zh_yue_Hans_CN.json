@@ -6,6 +6,8 @@
   "SID_STORE_CHECK_FOR_UPDATES": "检查更新",
   "SID_STORE_APPS": "应用",
   "SID_STORE_HEAD_UNIT_TOOLS": "主机工具",
+  "SID_STORE_WI_FI": "Wi-Fi",
+  "SID_STORE_PREFERRED_CONNECTION": "首选连接",
   "SID_STORE_SOURCES": "来源",
   "SID_STORE_PHONE_ACCESS": "手机访问",
   "SID_STORE_RESTART_HEAD_UNIT": "重启主机",
@@ -30,5 +32,9 @@
   "SID_STORE_REMOVE_ACCOUNT_Q": "移除此账户？",
   "SID_STORE_REMOVE_SOURCE_Q": "移除此来源？",
   "SID_STORE_REMOVE_Q": "移除？",
-  "SID_STORE_REMOVE_ALL": "全部移除"
+  "SID_STORE_REMOVE_ALL": "全部移除",
+  "SID_STORE_USE_WI_FI": "启用 Wi-Fi",
+  "SID_STORE_ALLOW_5_GHZ": "允许 5 GHz",
+  "SID_STORE_SCAN": "扫描",
+  "SID_STORE_PHONE_OVER_USB": "通过 USB 连接手机"
 }

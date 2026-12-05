@@ -1,7 +1,7 @@
 {
   "id": "aref_eta",
-  "version": "1.32.6",
-  "upstreamVersion": "1.32.6",
+  "version": "1.33.0",
+  "upstreamVersion": "1.33.0",
   "title": "预计到达时间",
   "description": "在车机组件查看 Apple Maps 的预计到达时间。",
   "translations": {
@@ -29,7 +29,9 @@
     "Black": "黑色",
     "Layout": "布局",
     "One row": "单行",
-    "Change the look in Settings. Move it with Up, Down, Left and Right.": "在设置中更改外观，用方向按钮移动位置。"
+    "Change the look in Settings. Move it with Up, Down, Left and Right.": "在设置中更改外观，用方向按钮移动位置。",
+    "HUD: show the song too (else only the ETA)": "HUD 显示歌曲和到达时间",
+    "In Sport: the song and the ETA on the HUD under the map": "运动模式下，在 HUD 地图下方显示歌曲和预计到达时间"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
   "startType": "autostart",

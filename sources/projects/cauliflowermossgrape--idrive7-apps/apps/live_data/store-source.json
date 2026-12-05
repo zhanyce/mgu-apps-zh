@@ -1,7 +1,7 @@
 {
   "id": "live_data",
-  "version": "1.2.11",
-  "upstreamVersion": "1.2.11",
+  "version": "1.2.13",
+  "upstreamVersion": "1.2.13",
   "title": "实时数据",
   "description": "从车辆信号中选择需要观察的数据。",
   "translations": {
@@ -27,11 +27,26 @@
     "LEARNING THE NOISE": "正在识别信号噪声",
     "Keep": "保留",
     "N or P": "N 或 P 挡",
-    "standing": "静止"
+    "standing": "静止",
+    "AFR (air-fuel ratio)": "空燃比（AFR）",
+    "Distance and speed": "距离和车速",
+    "Fuel volume (with miles: consumption in mpg)": "燃油体积（英里制油耗使用 mpg）",
+    "Lambda shown as": "过量空气系数的显示方式",
+    "Power unit": "功率单位",
+    "Pressure unit (boost, oil, fuel, tyres)": "压力单位（增压、机油、燃油和胎压）",
+    "Torque unit": "扭矩单位",
+    "UK gallons": "英制加仑",
+    "US gallons": "美制加仑",
+    "km, km/h": "公里、km/h",
+    "litres": "升",
+    "miles, mph": "英里、mph",
+    "total": "合计"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
   "displayTemplates": {
     "step {0} of {1}": "第 {0}／{1} 步",
-    "Knob: ±{0}  ·  press: keep  ·  this trip, and trips that had no price, follow it; the others keep theirs": "旋钮调节 ±{0}，按下保存。此价格应用于本次和未设置价格的行程。"
+    "Knob: ±{0}  ·  press: keep  ·  this trip, and trips that had no price, follow it; the others keep theirs": "旋钮调节 ±{0}，按下保存。此价格应用于本次和未设置价格的行程。",
+    "Cyl {0}": "第 {0} 缸",
+    "{0} total  ·  {1}": "合计 {0} · {1}"
   }
 }
