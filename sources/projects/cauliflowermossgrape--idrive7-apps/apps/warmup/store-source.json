@@ -1,6 +1,6 @@
 {
   "id": "warmup",
-  "version": "1.12.12",
+  "version": "1.12.13",
   "upstreamVersion": "1.12.11",
   "title": "暖机助手",
   "description": "根据机油和冷却液温度估算暖机时间。",
@@ -33,12 +33,19 @@
     "Counted from the next engine start": "从下次发动机启动开始统计",
     "revved cold": "冷机时高转速",
     "same": "相同",
-    "Hot": "热"
+    "Hot": "热",
+    "Rev limit": "转速上限",
+    "°C Oil": "机油 °C",
+    "°F Oil": "机油 °F"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
   "displayTemplates": {
     "oil {0}": "机油 {0}",
     "{0} km in {1} drives": "{1} 次行程共 {0} km",
-    "Mark {0} of {1}: Previous / Next": "第 {0}／{1} 条标记，可用「上一项／下一项」切换"
+    "Mark {0} of {1}: Previous / Next": "第 {0}／{1} 条标记，可用「上一项／下一项」切换",
+    "ready in ~{0} min": "约 {0} 分钟后就绪",
+    "Oil ready in ~{0} min": "机油约 {0} 分钟后达到目标温度",
+    "No {0} before this mark to compare with.": "此标记之前没有可供对比的{0}。",
+    "No {0} after this mark yet: drive a few times and the change shows here.": "此标记之后暂无{0}。再行驶几次后即可在此对比。"
   }
 }

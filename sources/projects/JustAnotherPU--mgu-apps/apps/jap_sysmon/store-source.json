@@ -1,6 +1,6 @@
 {
   "id": "jap_sysmon",
-  "version": "1.0.607",
+  "version": "1.0.608",
   "upstreamVersion": "1.0.6",
   "title": "资源监视器",
   "description": "查看处理器、交换空间、图形频率和应用内存用量。",
@@ -9,7 +9,16 @@
     "Test pop-up": "测试弹窗",
     "iDrive Monitor": "资源监视器",
     "LAST ALERT": "上次警告",
-    "none since start": "启动后暂无警告"
+    "none since start": "启动后暂无提醒",
+    "FREE MEMORY": "可用内存",
+    "APPS MEMORY": "应用内存",
+    "GRAPHICS CLOCK": "GPU 频率",
+    "SWAP USED": "已用交换空间"
   },
-  "kit": "sources/projects/JustAnotherPU--mgu-apps"
+  "kit": "sources/projects/JustAnotherPU--mgu-apps",
+  "displayTemplates": {
+    "of {0} MB": "共 {0} MB",
+    "CPU {0} %, free {1} MB, apps {2} of {3} MB": "CPU {0}% · 可用内存 {1} MB · 应用内存 {2}／{3} MB",
+    "iDrive short of resources: {0}": "iDrive 资源不足：{0}"
+  }
 }

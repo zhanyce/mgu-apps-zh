@@ -1,6 +1,6 @@
 {
   "id": "dtc_scanner",
-  "version": "2.15.9",
+  "version": "2.15.10",
   "upstreamVersion": "2.15.8",
   "title": "故障码",
   "description": "读取控制单元故障记录和车辆检查信息，可执行清除操作。",
@@ -18,9 +18,12 @@
   "displayTemplates": {
     "The unit does not give snapshots (NRC {0})": "控制单元未提供故障快照（NRC {0}）",
     "Not given (NRC {0})": "未提供（NRC {0}）",
-    "{0} odd, {1} late": "{0} 项异常，{1} 项延迟",
+    "{0} odd, {1} late": "{0} 项异常，{1} 项迟延",
     "Oil {0} C is {1} C below the coolant after {2} min with the coolant warm": "冷却液升温后 {2} 分钟，机油为 {0} °C，比冷却液低 {1} °C",
     "Found ({0}, newest first)": "共找到 {0} 项（最新在前）",
-    "{0}x wait": "{0} 次等待"
+    "{0}x wait": "{0} 次等待",
+    "{0} odd": "{0} 项异常",
+    "{0} late": "{0} 项迟延",
+    "{0} found so far: History (Plausibility again)": "已发现 {0} 项。再次选择「合理性检查」查看历史。"
   }
 }

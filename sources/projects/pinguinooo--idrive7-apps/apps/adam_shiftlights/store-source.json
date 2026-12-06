@@ -1,6 +1,6 @@
 {
   "id": "adam_shiftlights",
-  "version": "0.4.505",
+  "version": "0.4.506",
   "upstreamVersion": "0.4.5",
   "title": "换挡灯",
   "description": "按驾驶模式和发动机温度设置换挡提醒。",
@@ -30,7 +30,7 @@
     "HUD size": "HUD 显示大小",
     "HUD style": "HUD 样式",
     "HUD up / down": "HUD 纵向位置",
-    "Instrument cluster": "组合仪表",
+    "Instrument cluster": "仪表盘",
     "Large M slats": "大型 M 风格灯条",
     "Large: shift bar + rev bracket": "大：换挡灯条和转速区间",
     "Light-up lead": "亮灯提前量",
@@ -132,7 +132,15 @@
     "Only in Sport+ is on: Comfort and Sport never light.": "仅在运动+模式点亮。舒适和运动模式下保持熄灭。",
     "80 px left (default)": "向左 80 px（默认）",
     "60 px down (default)": "向下 60 px（默认）",
-    "Same as the HUD (default)": "与 HUD 相同（默认）"
+    "Same as the HUD (default)": "与 HUD 相同（默认）",
+    "Press to turn on": "按下以开启",
+    "When both are on": "同时开启时",
+    "Only matters when both are on": "此设置在两者都开启时生效",
+    "BOTH": "两者",
+    "OFF: HUD and cluster are both off": "已关闭 HUD 和仪表换挡灯",
+    "Drive mode: Sport, the fallback (the car sends none)": "车辆未发送驾驶模式，按 Sport 处理",
+    "on": "开启",
+    "off": "关闭"
   },
   "kit": "sources/projects/pinguinooo--idrive7-apps",
   "startType": "autostart",
@@ -141,5 +149,6 @@
     "Shift must be {0}+ rpm over first light.": "换挡提示转速必须比首灯转速至少高 {0} rpm。",
     "Cold oil lowers the limit: {0} rpm at {1} F or less, full {2} from {3} F.": "冷机油会降低转速上限。油温不高于 {1} °F 时限为 {0} rpm，从 {3} °F 起恢复至 {2} rpm。",
     "{0}: these don't fit, using the defaults.": "{0}：设置不匹配，已使用默认值。"
-  }
+  },
+  "translateLiteral": true
 }

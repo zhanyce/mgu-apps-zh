@@ -1,6 +1,6 @@
 {
   "id": "live_data",
-  "version": "1.2.13",
+  "version": "1.2.14",
   "upstreamVersion": "1.2.13",
   "title": "实时数据",
   "description": "从车辆信号中选择需要观察的数据。",
@@ -47,6 +47,7 @@
     "step {0} of {1}": "第 {0}／{1} 步",
     "Knob: ±{0}  ·  press: keep  ·  this trip, and trips that had no price, follow it; the others keep theirs": "旋钮调节 ±{0}，按下保存。此价格应用于本次和未设置价格的行程。",
     "Cyl {0}": "第 {0} 缸",
-    "{0} total  ·  {1}": "合计 {0} · {1}"
+    "{0} total  ·  {1}": "合计 {0} · {1}",
+    "{0} of {1}. Previous / Next picks a row, Label it names it as \"{2}\" (Settings > Signal Hunter: label).": "第 {0}／{1} 项。用「上一项／下一项」选择信号，再点「添加标签」将其命名为「{2}」（设置 → 信号猎手：标签）。"
   }
 }

@@ -203,6 +203,8 @@ mgu.run({
 
     // A theme's data for its sketch, without its fonts and pictures (kept: the page shows three).
     const sketches = {};
+    const themeName = (key, theme) =>
+      String(key).indexOf(PREFIX) === 0 ? page.ascii(theme.name) : formatLabel(theme.name);
     const sketchOf = (key) => {
       if (key === current.key) return current.theme;
       if (!sketches[key]) {
@@ -299,15 +301,16 @@ mgu.run({
         const i = Math.max(0, keys.indexOf(current.key));
         const side = (d) => {
           if (keys.length < 2 || (keys.length === 2 && d < 0)) return null;
-          const th = sketchOf(keys[(i + d + keys.length) % keys.length]);
-          return th ? { theme: th, palette: th.paletteSelection.default } : null;
+          const key = keys[(i + d + keys.length) % keys.length];
+          const th = sketchOf(key);
+          return th ? { theme: th, palette: th.paletteSelection.default, name: themeName(key, th) } : null;
         };
         page.themesPage(cv, t, {
           format: formatLabel,
-          themes: [side(-1), { theme: current.theme, palette: pid }, side(1)],
+          themes: [side(-1), { theme: current.theme, palette: pid, name: themeName(current.key, current.theme) }, side(1)],
           state,
           layers: current.theme.layers,
-          paletteName: settings.get('palette') === 'auto' ? 'Auto (' + pid + ')' : pid,
+          paletteName: settings.get('palette') === 'auto' ? formatLabel('Auto (' + pid + ')') : pid,
           note: usbNote,
           count: keys.length,
           at: i + 1,
@@ -319,7 +322,7 @@ mgu.run({
         const range = store.number('vehicle.range');
         page.dataPage(cv, t, {
           format: formatLabel,
-          theme: { theme: current.theme, palette: pid },
+          theme: { theme: current.theme, palette: pid, name: themeName(current.key, current.theme) },
           state,
           mode: text('drive.mode'),
           source: vs.demo ? 'Demo' : vehicle.live() ? 'Live' : 'Not live',

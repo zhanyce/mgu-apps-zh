@@ -9,7 +9,7 @@ const { toggle } = require('./kit/sheet');
 const { withAlpha } = require('./kit/canvas');
 const { decode: decodePng } = require('./png');
 
-const { t, setRuntimeTranslations } = require('./kit/i18n');
+const { t, getLanguage, setRuntimeTranslations } = require('./kit/i18n');
 
 const TABS = ['My Car', 'About'];
 const MY_CAR = 0, ABOUT = 1;
@@ -17,7 +17,7 @@ const ABOUT_TOP = 54, ABOUT_BOTTOM = 508;
 
 mgu.run({
     start(ctx) {
-        let idriveLanguage = 'en';
+        let idriveLanguage = getLanguage();
         function applyLanguage() {
             const preference = ctx.settings.get('language');
             const language = preference === 'auto' ? idriveLanguage : preference;

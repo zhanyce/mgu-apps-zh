@@ -1,6 +1,6 @@
 {
   "id": "speed_limit",
-  "version": "1.0.1006",
+  "version": "1.0.1007",
   "upstreamVersion": "1.0.13",
   "title": "格鲁吉亚限速提示",
   "description": "使用格鲁吉亚地区的数据提示道路限速。",
@@ -16,7 +16,7 @@
     "Cluster sign: left / right": "仪表标记左右位置",
     "Cluster sign: up / down": "仪表标记上下位置",
     "Correct its limit": "修正道路限速",
-    "Corrections: none": "暂无修正",
+    "Corrections: none": "尚无手动修正",
     "Default in a settlement": "居民区默认限速",
     "Default in living streets": "生活区道路默认限速",
     "Default on motorways": "高速公路默认限速",
@@ -69,14 +69,38 @@
     "Small": "小",
     "Small: more text per code, hold the phone steady.": "小号每个码包含更多文字，扫描时请稳住手机。",
     "Large: easiest to scan, more pages.": "大号更容易扫描，页数会更多。",
-    "Too hard to scan? Try Size: Large.": "扫描困难时可将尺寸设为大。"
+    "Too hard to scan? Try Size: Large.": "扫描困难时可将尺寸设为大。",
+    "Speed limit: waiting for a position": "限速：正在等待定位",
+    "Speed limit: outside the map": "限速：超出地图覆盖范围",
+    "Speed limit: no road here": "限速：当前位置未匹配到道路",
+    "Speed limit: no map": "限速：缺少地图",
+    "Speed limit: car off": "限速：车辆已关闭",
+    "Speed limit: off": "限速：已关闭",
+    "Cluster sign: Unavailable (no cluster-render)": "仪表限速标志：未连接仪表渲染器",
+    "HUD sign: Unavailable (no cluster-render)": "HUD 限速标志：未连接仪表渲染器",
+    "Cluster sign: Waiting for the phone map": "仪表限速标志：等待手机地图",
+    "Cluster sign: No limit to show": "仪表限速标志：暂无限速数据",
+    "HUD sign: No limit to show": "HUD 限速标志：暂无限速数据",
+    "Cluster sign: Shown": "仪表限速标志：显示中",
+    "HUD sign: Shown": "HUD 限速标志：显示中",
+    "Position: Default": "位置：默认",
+    "This road: not on a road": "当前道路：未匹配到道路"
   },
   "kit": "sources/projects/hexlay--idrive7-custom-apps",
   "displayTemplates": {
     "HUD sign: {0}": "HUD 限速标志：{0}",
     "Cluster sign: {0}": "仪表限速标志：{0}",
-    "Press again to clear all {0}": "再次按下清除全部 {0} 项",
+    "Press again to clear all {0}": "再按一次清除全部 {0} 条修正",
     "Log: code {0} of {1}": "日志：第 {0}／{1} 个二维码",
-    "Code {0} of {1}   (size: {2})": "第 {0}／{1} 个二维码（尺寸：{2}）"
+    "Code {0} of {1}   (size: {2})": "第 {0}／{1} 个二维码（尺寸：{2}）",
+    "Speed limit: {0} km/h": "限速：{0} km/h",
+    "Speed limit: {0} km/h (default for this road)": "限速：{0} km/h（该道路的默认值）",
+    "This road: map {0} km/h, OSM way {1}": "当前道路：地图限速 {0} km/h · OSM 道路 {1}",
+    "This road: map {0} km/h (default, none on the map), OSM way {1}": "当前道路：默认限速 {0} km/h（地图未标注） · OSM 道路 {1}",
+    "This road: map none, OSM way {0}": "当前道路：地图未标注限速 · OSM 道路 {0}",
+    "Map: OpenStreetMap {0}, (c) OpenStreetMap contributors, ODbL": "地图：OpenStreetMap {0} · © OpenStreetMap 贡献者 · ODbL",
+    "Size: {0} px": "大小：{0} px",
+    "Corrections: {0} road (kept by updates)": "已修正 {0} 条道路，更新时保留",
+    "Corrections: {0} roads (kept by updates)": "已修正 {0} 条道路，更新时保留"
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "road_trip_computer",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "upstreamVersion": "1.0.0",
   "title": "行程电脑",
   "description": "汇总行程、油耗和燃油费用，显示海拔与续航。",
@@ -217,7 +217,9 @@
     "Road Trip": "行程",
     "KEEP": "保留",
     "N or P": "N 或 P 挡",
-    "standing": "静止"
+    "standing": "静止",
+    "A trip runs from the engine start until the engine has been off for 10 minutes.  Currency: Settings.": "一次行程从发动机启动开始，到熄火满 10 分钟结束。可在设置中调整货币。",
+    "Only reads: identification and live values, nothing is written or changed in the car.": "只读取车辆识别信息与实时数值。"
   },
   "kit": "sources/projects/alexp50--bmw-apps",
   "widgetBuilder": "sources/projects/NamelsMissing--mgu-apps/tools/build_gif_home.py",

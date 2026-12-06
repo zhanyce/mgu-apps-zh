@@ -220,6 +220,7 @@ mgu.run({
             // the note: in what the number leaves free (a list: as many of its names as fit whole)
             const opts = { align: 'right', literal: Array.isArray(sub) };
             if (opts.literal) sub = fitList(cv, sub, w - used - 36, 22, opts);
+            else if (sub) sub = translate(sub);
             if (sub) cv.text(fitText(cv, sub, w - used - 36, 22, opts), x + w - 18, 142, 22, t.dim, opts);
         }
 

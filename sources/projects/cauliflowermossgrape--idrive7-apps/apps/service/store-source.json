@@ -1,6 +1,6 @@
 {
   "id": "service",
-  "version": "1.7.8",
+  "version": "1.7.9",
   "upstreamVersion": "1.7.7",
   "title": "保养信息",
   "description": "查看车辆的保养项目和到期状态。",
@@ -68,6 +68,9 @@
     "Hotter than {0} °C before the filter: keep driving": "滤芯前温度高于 {0} °C 时请继续行驶",
     "done today at {0} km": "今天已完成，里程 {0} km",
     "Wear +{0}%": "磨损增加 {0}%",
-    "Not enough driving recorded since the last service yet ({0} of {1} km).": "上次保养后记录的行驶里程仍不足（{0}／{1} km）。"
+    "Not enough driving recorded since the last service yet ({0} of {1} km).": "上次保养后记录的行驶里程仍不足（{0}／{1} km）。",
+    "{0} {1}/{2}, details: next view": "{0} {1}／{2}，选择「详情」切换视图",
+    "Next: {0} in {1} {2}": "下次{0}还剩 {1} {2}",
+    "on since {0}, at {1} km": "自 {0} 安装，安装时里程 {1} km"
   }
 }

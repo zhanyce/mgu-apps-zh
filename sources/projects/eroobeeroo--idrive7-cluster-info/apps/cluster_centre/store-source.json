@@ -1,6 +1,6 @@
 {
   "id": "cluster_centre",
-  "version": "0.12.2",
+  "version": "0.12.3",
   "upstreamVersion": "0.12.1",
   "title": "仪表中央数据",
   "description": "保留原车仪表外圈，在中央显示动力、温度、暖机和涡轮冷却等数据。",
@@ -142,7 +142,8 @@
     "connecting": "正在连接",
     "connected": "已连接",
     "offline": "离线",
-    "waiting: a layout shows (set its centre to these pages)": "其他布局正在显示，请将该布局的中央区域设为本应用。"
+    "waiting: a layout shows (set its centre to these pages)": "其他布局正在显示，请将该布局的中央区域设为本应用。",
+    "signature does not match the credit": "署名签名不匹配"
   },
   "kit": "sources/projects/eroobeeroo--idrive7-cluster-info",
   "translateLiteral": true,
@@ -153,6 +154,10 @@
     "{0}, centre {1}, {2} layers   ·   app {3}": "{0} · 中央区域 {1} · {2} 层 · 版本 {3}",
     "{0}, centre {1}, {2} layers, refused: {3}   ·   app {4}": "{0} · 中央区域 {1} · {2} 层 · 已拒绝：{3} · 版本 {4}",
     "{0}, centre {1}, {2} layers   ·   app": "{0} · 中央区域 {1} · {2} 层",
-    "every {0} s": "每 {0} 秒"
+    "every {0} s": "每 {0} 秒",
+    "{0}:  {1}  ·  {2}  get  notify": "{0}：{1} · {2} · 可读取和订阅",
+    "{0}:  {1}  ·  {2}  get": "{0}：{1} · {2} · 可读取",
+    "{0}:  {1}  ·  {2}  notify": "{0}：{1} · {2} · 可订阅",
+    "{0}   ·   official build, key {1}": "{0} · 官方构建 · 密钥 {1}"
   }
 }

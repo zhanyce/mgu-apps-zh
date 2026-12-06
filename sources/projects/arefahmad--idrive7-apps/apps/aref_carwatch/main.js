@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
+const { t: localize } = require('./kit/i18n');
 const Car = require('./kit/car');
 const { Diag } = require('./kit/diag');
 const HW = require('./kit/homewidget');
@@ -153,8 +154,10 @@ mgu.run({
                 const mf = w[0] || {}, fw = w[1] || {}, dl = w[2] || {};
                 const tone = [mf.tone, fw.tone].indexOf('crit') >= 0 ? 'crit' : [mf.tone, fw.tone].indexOf('warn') >= 0 ? 'warn' : 'ok';
                 const n = /^\d+/.exec(mf.value || '');
-                return { label: 'Car Watch', value: n ? n[0] + ' misfire' + (n[0] === '1' ? '' : 's') : mf.value ? 'No misfires' : 'Misfires: -', sub: fw.value ? 'Faults: ' + fw.value + (fw.sub ? ', ' + fw.sub : '') : 'Faults: no scan yet',
-                    sub2: dl.small ? dl.small[0] : '', tone: tone, small: [(mf.small || ['Misfires: -'])[0], fw.value ? 'Faults: ' + fw.value : 'Faults: no scan yet'] };
+                const faults = localize(fw.value ? 'Faults: ' + fw.value : 'Faults: no scan yet');
+                const sub = fw.sub ? faults + ' · ' + localize(fw.sub) : faults;
+                return { label: 'Car Watch', value: n ? n[0] + ' misfire' + (n[0] === '1' ? '' : 's') : mf.value ? 'No misfires' : 'Misfires: -', sub,
+                    sub2: dl.small ? dl.small[0] : '', tone: tone, small: [(mf.small || ['Misfires: -'])[0], faults] };
             });
             log.info('started ' + VERSION);
         } catch (e) {

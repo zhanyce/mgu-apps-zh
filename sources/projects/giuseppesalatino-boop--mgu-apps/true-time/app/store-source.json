@@ -1,6 +1,6 @@
 {
   "id": "true_time_cn",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "upstreamVersion": "1.1.0",
   "title": "加减速计时",
   "description": "使用 DSC 加速度信号补偿坡度影响。",
@@ -64,13 +64,15 @@
     "1 ft rollout": "1 英尺起步豁免",
     "Slope correction": "坡度修正",
     "Road gradient signal: --": "道路坡度信号：--",
-    "Demo drive  ·  custom ranges: from < to accelerate, from > to brake": "演示行程 · 起始速度低于结束速度为加速，高于结束速度为制动"
+    "Demo drive  ·  custom ranges: from < to accelerate, from > to brake": "演示行程 · 起始速度低于结束速度为加速，高于结束速度为制动",
+    "speedo": "表显车速偏差",
+    "no rollout": "无起步豁免"
   },
   "kit": "sources/projects/giuseppesalatino-boop--mgu-apps/vendor/idrive7-apps",
   "displayTemplates": {
     "Page {0} of {1}": "第 {0}／{1} 页",
     "ELEV. {0}": "海拔 {0}",
-    "+{0} more on Results": "在「成绩」中查看其余 {0} 项",
+    "+{0} more on Results": "另有 {0} 项，见「结果」",
     "Saved runs ({0}, {1} KB)": "已保存测试（{0} 条，{1} KB）",
     "Exit {0}": "末速 {0}",
     "{0} to {1} mph   acceleration": "{0} 至 {1} mph · 加速",
@@ -79,6 +81,9 @@
     "{0} to {1} km/h   acceleration": "{0} 至 {1} km/h · 加速",
     "{0} to {1} km/h   braking": "{0} 至 {1} km/h · 制动",
     "{0} to {1} km/h   --": "{0} 至 {1} km/h · --",
-    "Slope now (DSC): {0}  ·  DSC {1}  ·  speed {2}": "当前坡度（DSC）：{0} · DSC {1} · 车速 {2}"
+    "Slope now (DSC): {0}  ·  DSC {1}  ·  speed {2}": "当前坡度（DSC）：{0} · DSC {1} · 车速 {2}",
+    "corr. {0} {1}  {2} s   {3}": "修正后 {0} {1} · {2} 秒 · {3}",
+    "corr. {0} s   {1}": "修正后 {0} 秒 · {1}",
+    "{0}-{1} of {2}": "第 {0}–{1} 条／共 {2} 条"
   }
 }

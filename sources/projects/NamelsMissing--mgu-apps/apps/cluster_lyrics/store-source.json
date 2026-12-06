@@ -1,6 +1,6 @@
 {
   "id": "cluster_lyrics",
-  "version": "0.1.404",
+  "version": "0.1.405",
   "upstreamVersion": "0.1.5",
   "title": "仪表歌词",
   "description": "根据 Spotify 曲目获取同步歌词，在兼容仪表中显示。",
@@ -82,7 +82,8 @@
     "instrumental": "纯音乐",
     "not found on LRCLIB": "LRCLIB 未收录",
     "in a script this display cannot draw": "当前字体无法显示此语言的歌词",
-    "could not be loaded": "无法加载歌词"
+    "could not be loaded": "无法加载歌词",
+    "renderer ready, map window idle": "渲染器就绪，地图区域空闲"
   },
   "kit": "sources/projects/NamelsMissing--mgu-apps",
   "startType": "autostart",
@@ -102,7 +103,15 @@
     "Renderer: {0}  |  map: {1}  |  uploaded: {2} KB  |  refused: {3}": "渲染器：{0} · 地图：{1} · 已上传：{2} KB · 已拒绝：{3}",
     "Last error: {0}": "最近错误：{0}",
     "KOMBI: {0}": "仪表：{0}",
-    "Lyrics {0}  |  Delay {1}": "歌词 {0} · 延迟 {1}"
+    "Lyrics {0}  |  Delay {1}": "歌词 {0} · 延迟 {1}",
+    "KOMBI: hidden - {0}": "仪表：已隐藏（{0}）",
+    "map window {0} not supported": "不支持地图区域 {0}",
+    "renderer ready, map window {0}": "渲染器就绪，地图区域：{0}",
+    "connected {0}": "已连接 · {0}",
+    "requested - map window {0} (held by {1})": "已请求显示，地图区域：{0}（由 {1} 占用）",
+    "requested - map window {0}": "已请求显示，地图区域：{0}",
+    "{0} process started: reason={1}, autostart={2}, cluster at startup={3}": "{0} 进程已启动 · 原因：{1} · 自启：{2} · 启动时显示仪表歌词：{3}",
+    "{0} | lyrics={1} | kombi={2}": "{0} · 歌词：{1} · 仪表：{2}"
   },
   "translateLiteral": true
 }

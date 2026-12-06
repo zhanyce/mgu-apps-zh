@@ -136,12 +136,16 @@ const deMessages={
  'Permission website changed':'Webseite wurde gewechselt','Unsupported permission decision':'Ungültige Berechtigungsantwort',
  'Permission request expired':'Berechtigungsanfrage ist abgelaufen'
 };
-function normalize(value){const s=String(value||'').replace(/_/g,'-');return /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/.test(s)?s:'en-GB';}
+function normalize(value) {
+    if (value === 'CHINESISCH_SIMPLE' || value === 'KANTONESISCH_SIMPLE') return 'zh-CN';
+    const tag = String(value || '').replace(/_/g, '-');
+    return /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/.test(tag) ? tag : 'en-GB';
+}
 class BrowserLocale{
     constructor(app,changed){
         this.units=app&&app.currentVehicleUnits;this.changed=changed||(()=>{});this.language='en-GB';
         this.refresh=()=>{let value;try{value=this.units&&this.units.getLanguage();}catch(e){}
-            this.language=normalize(value||process.env.MGU_EMULATOR_LOCALE||'en-GB');this.changed(this.language);};
+            this.language=normalize(value||process.env.MGU_EMULATOR_LOCALE||'zh-CN');this.changed(this.language);};
         this.refresh();if(this.units&&this.units.on)this.units.on('languageChanged',this.refresh);
     }
     text(value){

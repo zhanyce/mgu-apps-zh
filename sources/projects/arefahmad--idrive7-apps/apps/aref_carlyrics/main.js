@@ -25,6 +25,7 @@ let lastPlayChange = 0;   // when the car last said play/pause changed (to see i
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
+const { t: localize } = require('./kit/i18n');
 const G = require('./kit/gauges');
 const FS = require('./kit/fullscreen');
 const record = require('./kit/record');
@@ -337,7 +338,7 @@ mgu.run({
                 if (!clk && cv.own) {
                     const bw2 = 220, bx2 = A.right - 24 - bw2, by2 = py - 4;
                     glassRect(cv, bx2, by2, bw2, 44, 22);
-                    cv.text('Song just started', bx2 + bw2 / 2, by2 + 29, 18, WHITE, { align: 'center', font: F_BOLD, literal: true });
+                    cv.text(localize('Song just started'), bx2 + bw2 / 2, by2 + 29, 18, WHITE, { align: 'center', font: F_BOLD, literal: true });
                     FS.button(cv, 'sync', bx2, by2, bw2, 44, sync, { r: 22 });
                 }
             }
@@ -570,7 +571,7 @@ mgu.run({
                     const bw = 220, bx = x + (s - bw) / 2, bt = py + 44;
                     cv.roundRect(bx, bt, bw, 46, 23, G.withAlpha(WHITE, 0.14));
                     cv.strokeRoundRect(bx, bt, bw, 46, 23, 1, G.withAlpha(WHITE, 0.3));
-                    cv.text('Song just started', bx + bw / 2, bt + 30, 18, WHITE, { align: 'center', font: F_BOLD, literal: true });
+                    cv.text(localize('Song just started'), bx + bw / 2, bt + 30, 18, WHITE, { align: 'center', font: F_BOLD, literal: true });
                     FS.button(cv, 'sync', bx, bt, bw, 46, sync, { r: 23 });
                 }
             }
@@ -846,7 +847,7 @@ mgu.run({
                 }
             }
             function drawPlain(cv, Q, text) {
-                cv.text('Lyrics (not synced to the song)', Q.LX, (Q.top || Q.A.y) + 34, 18, G.withAlpha(WHITE, 0.6), { font: F_MED, literal: true });
+                cv.text(localize('Lyrics (not synced to the song)'), Q.LX, (Q.top || Q.A.y) + 34, 18, G.withAlpha(WHITE, 0.6), { font: F_MED, literal: true });
                 let y = Q.A.y + 80;
                 text.filter(Boolean).some((s, k) => {
                     const rows = wrap(cv, s, 32, Q.LW, 2, { font: F_BOLD, literal: true });
@@ -954,11 +955,14 @@ mgu.run({
 
             /* ---------- home-screen widget: the song and the line playing ---------- */
             HW.start(ctx, () => {
-                if (!cur) return { label: 'Car Lyrics', value: 'Nothing playing', sub: 'Play a song on your phone', small: ['Car Lyrics', 'Nothing playing'] };
+                if (!cur) {
+                    const label = localize('Car Lyrics'), value = localize('Nothing playing');
+                    return { label, value, sub: localize('Play a song on your phone'), small: [label, value] };
+                }
                 const lyr = lyricsNow();
                 let line = '';
                 if (lyr.state === 'synced') { const i = LyricsLib.lineAt(lyr.lines, position() + LEAD_MS); line = i >= 0 ? lyr.lines[i].text : ''; }
-                return { label: 'Now playing', value: cur.title, sub: line || cur.artist, sub2: line ? cur.artist : '',
+                return { label: localize('Now playing'), value: cur.title, sub: line || cur.artist, sub2: line ? cur.artist : '',
                     bar: cur.duration ? (position() - offset()) / cur.duration : null, small: [cur.title, line || cur.artist] };
             }, { fps: 1 });
 
@@ -1031,20 +1035,21 @@ mgu.run({
                 const t = ctx.theme(), cv = ctx.canvas(W, H).clear(t.bg), A = FS.area(cv);
                 G.frame(cv, t, cv.chrome ? ['Lyrics', 'Probe'] : ['Car Lyrics: probe'], cv.chrome ? 1 : 0, []);
                 const PER = Math.max(8, Math.floor((A.h - 120) / 24));
-                cv.text(PAGES[page] + '  (' + (page + 1) + '/' + PAGES.length + ')', A.x + 16, A.y + 30, 26, t.text, { font: 'bold', literal: true });
-                cv.text(fit(cv, cur ? 'Track: "' + cur.title + '" by "' + cur.artist + '"' + (clk ? ', time from the car' : '') : 'Track: not found yet', 18, 760), A.right - 16, A.y + 30, 18, t.dim, { align: 'right', literal: true });
+                cv.text(localize(PAGES[page]) + '  (' + (page + 1) + '/' + PAGES.length + ')', A.x + 16, A.y + 30, 26, t.text, { font: 'bold', literal: true });
+                const trackLabel = cur ? 'Track: "' + cur.title + '" by "' + cur.artist + '"' + (clk ? ', time from the car' : '') : 'Track: not found yet';
+                cv.text(fit(cv, localize(trackLabel), 18, 760), A.right - 16, A.y + 30, 18, t.dim, { align: 'right', literal: true });
                 let rows = [];
                 if (page === 0) {
                     const v = np.values().slice().sort((a, b) => (RANK.test(b.key) ? 1 : 0) - (RANK.test(a.key) ? 1 : 0) || b.changes - a.changes || b.at - a.at);
-                    if (!v.length) rows.push('Nothing yet. Play a song on your phone with CarPlay connected.');
+                    if (!v.length) rows.push(localize('Nothing yet. Play a song on your phone with CarPlay connected.'));
                     rows = rows.concat(v.map((x) => x.key.replace('MediaPlayer/', '') + ' = ' + x.text + (x.changes ? '  (' + x.changes + ' changes)' : '')));
                 } else if (page === 1) {
-                    if (catalog.error) rows.push('Catalog not read: ' + catalog.error);
+                    if (catalog.error) rows.push(localize('Catalog not read: ' + catalog.error));
                     rows = rows.concat(catalog.hits.map((h) => h.iface.replace('de.bmw.infotainment.', '') + ': ' + h.words.join(', ')));
-                    if (!catalog.error && !catalog.hits.length) rows.push('No interface in the catalog names a title or an artist.');
+                    if (!catalog.error && !catalog.hits.length) rows.push(localize('No interface in the catalog names a title or an artist.'));
                 } else {
                     np.status().forEach((s2) => rows.push(s2.iface.split('.').pop() + ' / ' + s2.instance + ': ' + (s2.available ? 'available' : 'not available') + ', ' + s2.fields + ' fields' + (s2.error ? ' - ' + s2.error : '')));
-                    rows.push('', 'Report file: ' + reportFile, 'Online: ' + (net.online() ? 'yes' : 'no (lyrics need the Store\'s internet)'));
+                    rows.push('', localize('Report file: ' + reportFile), 'Online: ' + (net.online() ? 'yes' : 'no (lyrics need the Store\'s internet)'));
                 }
                 const pages = Math.max(1, Math.ceil(rows.length / PER)), pg = vpage % pages;
                 rows.slice(pg * PER, pg * PER + PER).forEach((r, k) => cv.text(fit(cv, r, 19, A.w - 32), A.x + 16, A.y + 66 + k * 24, 19, k % 2 ? t.dim : t.text, { literal: true }));
@@ -1055,11 +1060,12 @@ mgu.run({
                         const bx = A.right - (3 - k) * (bw + 14);
                         cv.roundRect(bx, by, bw, bh, 14, G.withAlpha(WHITE, 0.07));
                         cv.strokeRoundRect(bx, by, bw, bh, 14, 1, G.withAlpha(WHITE, 0.2));
-                        cv.text(b[0].toUpperCase(), bx + bw / 2, by + 33, 17, t.text, { align: 'center', font: 'bold', spacing: 1.5, literal: true });
+                        cv.text(localize(b[0]).toUpperCase(), bx + bw / 2, by + 33, 17, t.text, { align: 'center', font: 'bold', spacing: 1.5, literal: true });
                         FS.button(cv, 'probe' + k, bx, by, bw, bh, guard('probe button', b[1]), { r: 14, slop: 6 });
                     });
                 }
-                cv.text((pages > 1 ? 'Page ' + (pg + 1) + ' of ' + pages + (cv.own ? '' : ' (More)') : '') + (toast && Date.now() < toast.until ? '   ' + toast.text : ''), A.x + 16, A.bottom - 18, 16, t.dim, { literal: true });
+                const pageLabel = pages > 1 ? localize('Page ' + (pg + 1) + ' of ' + pages + (cv.own ? '' : ' (More)')) : '';
+                cv.text(pageLabel + (toast && Date.now() < toast.until ? '   ' + localize(toast.text) : ''), A.x + 16, A.bottom - 18, 16, t.dim, { literal: true });
                 await ui.image('MAIN_GFX', cv);
             }
 

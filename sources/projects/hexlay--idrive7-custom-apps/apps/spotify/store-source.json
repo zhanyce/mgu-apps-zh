@@ -1,6 +1,6 @@
 {
   "id": "spotify",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "upstreamVersion": "2.0.0",
   "title": "Spotify Connect",
   "description": "与手机上的 Spotify 配对，在车机查看曲目和播放设备。",
@@ -61,7 +61,8 @@
     "No device: open Spotify on your phone": "暂无设备，请在手机上打开 Spotify",
     "Phone page": "手机页面",
     "Show phone QR": "显示手机配对码",
-    "Your favorite tracks saved to your library": "保存到曲库中喜欢的曲目"
+    "Your favorite tracks saved to your library": "保存到曲库中喜欢的曲目",
+    "Refresh": "刷新"
   },
   "kit": "sources/projects/hexlay--idrive7-custom-apps",
   "displayTemplates": {
@@ -83,7 +84,7 @@
     "{0} songs  ·  Paused": "{0} 首曲目 · 已暂停",
     "{0} saved songs  ·  showing {1}–{2}": "{0} 首已保存歌曲 · 当前显示第 {1}–{2} 首",
     "Playing on {0}": "正在 {0} 上播放",
-    "Paused on {0}": "{0} 已暂停播放",
+    "Paused on {0}": "已在 {0} 上暂停",
     "{0} is not responding": "{0} 无响应",
     "+{0} more": "另有 {0} 首",
     "{0} playlist": "{0} 个播放列表",

@@ -1,6 +1,6 @@
 {
   "id": "aref_explorer",
-  "version": "0.2.410",
+  "version": "0.2.411",
   "upstreamVersion": "0.2.10",
   "title": "车机接口目录",
   "description": "浏览车机公开的导航、媒体、空调和车身服务。",
@@ -22,6 +22,8 @@
     "Match {0} of {1}   ·   {2} members": "第 {0}／{1} 个匹配项 · {2} 个成员",
     "{0} interfaces in the catalog   ·   {1} match": "目录共 {0} 个接口 · {1} 个匹配项",
     "catalog not read: {0}   ·   {1} match": "目录未读取：{0} · {1} 个匹配项",
-    "The catalog could not be read: {0}": "无法读取目录：{0}"
+    "The catalog could not be read: {0}": "无法读取目录：{0}",
+    "{0} match": "{0} 项匹配",
+    "{0} matches": "{0} 项匹配"
   }
 }

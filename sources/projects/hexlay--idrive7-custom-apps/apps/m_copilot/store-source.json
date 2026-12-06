@@ -1,6 +1,6 @@
 {
   "id": "m_copilot",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "upstreamVersion": "2.0.0",
   "title": "M-Copilot",
   "description": "在行车界面查看驾驶提示与车辆状态。",
@@ -85,6 +85,11 @@
     "Connected to {0}": "已连接 {0}",
     "No {0} value from the car yet": "尚未从车辆取得{0}数值",
     "Your question  ·  {0}": "你的问题 · {0}",
-    "{0}  ·  reading your car, {1} s": "{0} · 已读取车辆数据 {1} 秒"
+    "{0}  ·  reading your car, {1} s": "{0} · 已读取车辆数据 {1} 秒",
+    "low {0} {1}  ·  steady {2} min": "最低 {0} {1} · 稳定 {2} 分钟",
+    "low {0} {1}  ·  {2} {3} in {4} min": "最低 {0} {1} · {4} 分钟内变化 {2} {3}",
+    "peak {0} {1}  ·  steady {2} min": "峰值 {0} {1} · 稳定 {2} 分钟",
+    "peak {0} {1}  ·  {2} {3} in {4} min": "峰值 {0} {1} · {4} 分钟内变化 {2} {3}",
+    "Your question  ·  {0}  ·  reading your car, {1} s": "你的问题 · {0} · 已读取车辆数据 {1} 秒"
   }
 }

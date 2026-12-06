@@ -1,6 +1,6 @@
 {
   "id": "live_adjustments",
-  "version": "0.9.1009",
+  "version": "0.9.1010",
   "upstreamVersion": "0.9.23",
   "title": "发动机配置",
   "description": "查看并调整兼容发动机标定提供的参数。",
@@ -15,10 +15,36 @@
     "Choose a 4-digit PIN": "设置 4 位 PIN",
     "Enter the new PIN again": "再次输入新 PIN",
     "Enter the PIN to turn the lock off": "输入 PIN 解锁",
-    "Engine Map is locked": "发动机程序已锁定"
+    "Engine Map is locked": "发动机程序已锁定",
+    "Enter the PIN on the touchscreen": "请在触屏上输入 PIN",
+    "xDrive active · read from the transfer case": "xDrive 已启用 · 读数来自分动箱",
+    "xDrive active · read from the DSC": "xDrive 已启用 · 读数来自 DSC",
+    "xDrive off · read from the transfer case · xDrive on brings it back": "xDrive 已关闭 · 读数来自分动箱 · 可在本页恢复",
+    "xDrive off · read from the transfer case · back after an ignition cycle": "xDrive 已关闭 · 读数来自分动箱 · 重新点火后恢复",
+    "xDrive off · read from the DSC · xDrive on brings it back": "xDrive 已关闭 · 读数来自 DSC · 可在本页恢复",
+    "xDrive off · read from the DSC · back after an ignition cycle": "xDrive 已关闭 · 读数来自 DSC · 重新点火后恢复",
+    "Accepted by the VIP · the front-axle torque shows the effect": "VIP 已接受请求，实际状态可参考前轴扭矩。",
+    "Sent through the VIP · the front-axle torque shows the effect": "请求已通过 VIP 发送，实际状态可参考前轴扭矩。",
+    "This DSC does not offer LMV_FUNKTION": "此 DSC 未提供 LMV_FUNKTION。",
+    "The transfer case reports the mode once read": "读取分动箱后将显示当前模式。",
+    "Experimental": "实验功能",
+    "DSC variant unknown": "DSC 型号未知",
+    "tested variant": "已测试型号",
+    "untested variant": "未测试型号",
+    "xDrive on restores it, or an ignition cycle": "可在本页恢复 xDrive，也可重新点火恢复",
+    "xDrive returns when the ignition is switched off": "关闭点火后 xDrive 恢复",
+    "Front axle torque · the transfer case does not report it": "此分动箱未提供前轴扭矩读数",
+    "Front axle torque shows with the engine running": "发动机运行时显示前轴扭矩"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
   "displayTemplates": {
-    "Close paused above {0} rpm · the car has the flap": "转速超过 {0} rpm，暂停关闭。排气阀由车辆控制。"
+    "Close paused above {0} rpm · the car has the flap": "转速超过 {0} rpm，暂停关闭。排气阀由车辆控制。",
+    "Map {0}": "程序 {0}",
+    "via VIP {0}": "通过 VIP {0}",
+    "transfer case {0}": "分动箱 {0}",
+    "Engine running · {0} rpm": "发动机运行中 · {0} rpm",
+    "Engine off · needs over {0} rpm": "发动机已停止，需要高于 {0} rpm",
+    "Front axle · requested {0} · actual {1} · peak requested while moving {2}": "前轴扭矩 · 请求 {0} · 实际 {1} · 行驶中请求峰值 {2}",
+    "Front axle · requested {0} · actual {1}": "前轴扭矩 · 请求 {0} · 实际 {1}"
   }
 }

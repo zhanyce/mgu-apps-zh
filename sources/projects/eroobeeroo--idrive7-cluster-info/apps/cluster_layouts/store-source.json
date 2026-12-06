@@ -1,6 +1,6 @@
 {
   "id": "cluster_layouts",
-  "version": "0.31.2",
+  "version": "0.31.3",
   "upstreamVersion": "0.31.1",
   "title": "仪表布局",
   "description": "切换全仪表布局、配色和中央显示内容。",
@@ -97,7 +97,8 @@
     "Up": "已连接",
     "not live": "暂无实时数据",
     "nothing yet": "暂无数据",
-    "none": "无"
+    "none": "无",
+    "signature does not match the credit": "署名签名不匹配"
   },
   "kit": "sources/projects/eroobeeroo--idrive7-cluster-info",
   "translateLiteral": true,
@@ -113,6 +114,11 @@
     "{0}   ·   diagnostic link {1}   ·   charge {2}   ·   power {3}": "{0} · 诊断连接 {1} · 电量 {2} · 功率 {3}",
     "{0}   ·   raw: {1}": "{0} · 原始值：{1}",
     "fuel {0}  electric {1}   ·   raw: {2}": "燃油续航 {0} · 纯电续航 {1} · 原始值：{2}",
-    "Showing: {0}, {1} colours": "正在显示：{0}，配色 {1}"
+    "Showing: {0}, {1} colours": "正在显示：{0}，配色 {1}",
+    "Read as: {0}, steering {1}, yaw {2}, fuel {3}, electric {4}": "解析结果：{0} · 转向角 {1} · 横摆角速度 {2} · 燃油续航 {3} · 纯电续航 {4}",
+    "{0}  ·  {1}  get  notify": "{0} · {1} · 可读取和订阅",
+    "{0}  ·  {1}  get": "{0} · {1} · 可读取",
+    "{0}  ·  {1}  notify": "{0} · {1} · 可订阅",
+    "{0}   ·   official build, key {1}": "{0} · 官方构建 · 密钥 {1}"
   }
 }

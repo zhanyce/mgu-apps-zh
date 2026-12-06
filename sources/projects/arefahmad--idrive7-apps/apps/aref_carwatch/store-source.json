@@ -1,6 +1,6 @@
 {
   "id": "aref_carwatch",
-  "version": "0.1.310",
+  "version": "0.1.311",
   "upstreamVersion": "0.1.9",
   "title": "行车监测",
   "description": "记录行程、故障和发动机失火事件。",
@@ -15,7 +15,17 @@
     "No misfires logged yet": "暂无失火记录",
     "Misfire Watch": "失火监测",
     "Misfires this drive": "本次行程失火次数",
-    "misfires": "失火次数"
+    "misfires": "失火次数",
+    "No misfires": "暂无失火",
+    "No misfires this drive": "本次行程无失火",
+    "No misfires logged yet.": "暂无失火记录。",
+    "Drive Log": "行程记录",
+    "No drives yet": "暂无行程",
+    "Records each drive by itself": "自动记录每次行程",
+    "No scan yet": "尚未扫描",
+    "Faults: no scan yet": "故障码未扫描",
+    "CAR WATCH": "行车监测",
+    "Faults: No scan yet": "故障码未扫描"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
   "startType": "autostart",
@@ -26,9 +36,9 @@
     "Page {0} of {1}   {2}": "第 {0}／{1} 页 · {2}",
     "Page {0} of {1}": "第 {0}／{1} 页",
     "From the old apps: {0}": "来自旧版应用：{0}",
-    "Run at {0}   ·   Drive Log timed it at {1} (car speed)": "测试时间 {0} · 行程记录（按车速）用时 {1}",
+    "Run at {0}   ·   Drive Log timed it at {1} (car speed)": "测试时间 {0} · 按车速计时 {1}",
     "Dragy minus car: {0} s": "Dragy 与车辆计时之差：{0} 秒",
-    "All-time best 0-60: {0} (Dragy-adjusted {1})": "0–60 英里/小时最佳成绩：{0}（Dragy 修正后：{1}）",
+    "All-time best 0-60: {0} (Dragy-adjusted {1})": "0–60 英里/小时历史最佳：{0}（Dragy 修正后：{1}）",
     "All-time best 0-60: {0} (car speed, not GPS)": "0–60 英里/小时最佳成绩：{0}（按车辆车速计时）",
     "Offset {0} s, typically within {1} s ({2} runs)": "偏差 {0} 秒，通常在 {1} 秒内（{2} 次）",
     "{0} of {1} runs with a Dragy time": "{1} 次测试中有 {0} 次记录了 Dragy 成绩",
@@ -37,6 +47,8 @@
     "CYL {0}": "第 {0} 缸",
     "DME avg {0}": "DME 平均值 {0}",
     "{0} all time": "累计 {0} 次",
-    "Waiting for the engine  ·  {0} readings over {1} drives  ·  DME avg: the engine unit's own average of the last 10 drives": "等待发动机数据 · {1} 次行程共 {0} 条读数 · DME 平均值为控制单元统计的最近 10 次行程均值"
+    "Waiting for the engine  ·  {0} readings over {1} drives  ·  DME avg: the engine unit's own average of the last 10 drives": "等待发动机数据 · {1} 次行程共 {0} 条读数 · DME 平均值为控制单元统计的最近 10 次行程均值",
+    "Scans every {0} min": "每 {0} 分钟扫描",
+    "{0} misfires this drive": "本次行程失火 {0} 次"
   }
 }

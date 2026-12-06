@@ -1,6 +1,6 @@
 {
   "id": "redline",
-  "version": "2.1.13",
+  "version": "2.1.14",
   "upstreamVersion": "2.1.13",
   "title": "换挡提示",
   "description": "显示当前转速和挡位，在设定转速提示换挡。",
@@ -67,7 +67,19 @@
     "{0}: none": "{0}：无记录",
     "IAT": "进气温度",
     "Coolant": "冷却液",
-    "Yellow shift band on the rev bar (warm engine)": "发动机热车后的黄色换挡提示区"
+    "Yellow shift band on the rev bar (warm engine)": "发动机热车后的黄色换挡提示区",
+    "Give the HUD back to Cluster functions at switch-off": "熄火后将 HUD 交还给仪表功能",
+    "From the shift point to the redline": "从换挡点到转速红线",
+    "500 rpm before the shift point": "换挡转速前 500 rpm",
+    "1000 rpm before the shift point": "换挡转速前 1000 rpm",
+    "1500 rpm before the shift point": "换挡转速前 1500 rpm",
+    "The HUD needs cluster-render: install Cluster renderer from the MGU Store": "HUD 需要仪表渲染器，请在 MGU Store 安装。",
+    "upshift": "升挡",
+    "then": "随后"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps"
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
+  "displayTemplates": {
+    "Avg {0} rpm vs shift point": "相对换挡转速平均偏差 {0} rpm",
+    "TYRE {0}": "轮胎 {0}"
+  }
 }

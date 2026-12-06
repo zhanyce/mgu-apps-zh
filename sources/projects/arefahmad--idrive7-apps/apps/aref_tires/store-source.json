@@ -1,6 +1,6 @@
 {
   "id": "aref_tires",
-  "version": "0.2.110",
+  "version": "0.2.111",
   "upstreamVersion": "0.2.7",
   "title": "轮胎设置",
   "description": "查看已识别轮胎和目标压力，配置变更受驻车条件限制。",
@@ -51,8 +51,9 @@
   "translateLiteral": true,
   "displayTemplates": {
     "Detecting tires: {0}%": "正在识别轮胎：{0}%",
-    "{0} tires the car knows. Find the one on your sidewall (size, then the speed letter), choose it with Previous / Next, then Use this tire.": "车辆有 {0} 条轮胎规格。核对胎壁标注的尺寸和速度级别，用「上一项／下一项」选中，再点「使用此轮胎」。",
+    "{0} tires the car knows. Find the one on your sidewall (size, then the speed letter), choose it with Previous / Next, then Use this tire.": "车辆已提供 {0} 条轮胎规格。核对胎壁上的尺寸和速度级别，切换到对应项后选择「使用此轮胎」。",
     "DSC went from {0} to {1} after a write": "写入后 DSC 从 {0} 变为 {1}",
-    "Target {0}": "目标胎压 {0}"
+    "Target {0}": "目标胎压 {0}",
+    "{0} of {1} tires the car knows. Find the one on your sidewall (size, then the speed letter), choose it with Previous / Next, then Use this tire.": "已读取 {0}／{1} 条轮胎规格。核对胎壁上的尺寸和速度级别，切换到对应项后选择「使用此轮胎」。"
   }
 }

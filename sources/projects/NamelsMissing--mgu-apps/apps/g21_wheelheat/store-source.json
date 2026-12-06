@@ -1,6 +1,6 @@
 {
   "id": "g21_wheelheat",
-  "version": "0.5.405",
+  "version": "0.5.406",
   "upstreamVersion": "0.5.6",
   "title": "G21 加热控制",
   "description": "查看方向盘与座椅加热状态，配置兼容设备。",
@@ -52,7 +52,10 @@
     "LATEST": "最新",
     "Steering wheel: configured": "方向盘：已配置",
     "Driver seat: skipped (not detected yet)": "驾驶席：尚未检测到，已跳过",
-    "Control units: NOT DETECTED": "未检测到控制单元"
+    "Control units: NOT DETECTED": "未检测到控制单元",
+    "MGU PROCESS START": "车机应用进程启动",
+    "WAITING FOR VERIFIED IGNITION STATE": "等待确认点火状态",
+    "none stored": "尚无保存记录"
   },
   "kit": "sources/projects/NamelsMissing--mgu-apps",
   "startType": "autostart",
@@ -62,6 +65,12 @@
     "AUTOSTART gap {0}": "自动启动间隔 {0}",
     "SWIPE UP/DOWN or use OLDER/NEWER | {0} lines | {1}": "上下滑动或按较早／较新 · {0} 行 · {1}",
     "Outdoor unavailable    Start at or below {0} °C": "车外温度不可用 · 启动温度上限 {0} °C",
-    "Outside sensor: unavailable   |   start threshold {0} °C": "车外温度传感器不可用 · 启动温度上限 {0} °C"
+    "Outside sensor: unavailable   |   start threshold {0} °C": "车外温度传感器不可用 · 启动温度上限 {0} °C",
+    "SESSION {0} UTC  |  MGU PROCESS START": "会话 {0} UTC · 车机应用进程启动",
+    "SESSION {0} UTC  |  {1}": "会话 {0} UTC · {1}",
+    "{0}  ECU PROFILE   none stored": "{0}  尚无已保存的控制单元配置",
+    "{0}  BACKGROUND    Service running; start reason={1}": "{0}  后台服务运行中 · 启动原因={1}",
+    "{0}  VEHICLE SIGNAL ERROR {1}": "{0}  车辆信号错误 {1}",
+    "{0}  CYCLE         WAITING FOR VERIFIED IGNITION STATE; MGU uptime={1}s; last drive-ready={2}; last OFF={3}": "{0}  等待确认点火状态 · 车机运行 {1} 秒 · 上次就绪={2} · 上次关闭={3}"
   }
 }

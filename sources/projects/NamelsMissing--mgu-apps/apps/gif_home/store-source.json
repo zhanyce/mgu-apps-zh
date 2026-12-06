@@ -1,6 +1,6 @@
 {
   "id": "gif_home",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "upstreamVersion": "0.4.0",
   "title": "GIF 首页组件",
   "description": "将自选 GIF 动画显示在首页。",
@@ -61,11 +61,13 @@
     "Phone request not received": "未收到手机请求",
     "Next item moves through the library. Select plays the highlighted GIF.": "「下一项」可浏览媒体库。「选择」播放当前选中的 GIF。",
     "Next item pages the log. Select clears it. Export is available under Phone.": "「下一项」可翻页。「选择」可清除日志。「手机」页可导出。",
-    "Network bridge · Waiting": "网络桥接 · 等待中"
+    "Network bridge · Waiting": "网络桥接 · 等待中",
+    "GIF Home startup": "GIF 首页组件已启动"
   },
   "kit": "sources/projects/NamelsMissing--mgu-apps",
   "widgetBuilder": "sources/projects/NamelsMissing--mgu-apps/tools/build_gif_home.py",
   "displayTemplates": {
-    "{0} selected GIFs · {1} in current mode": "已选 {0} 个 GIF · 当前模式可用 {1} 个"
+    "{0} selected GIFs · {1} in current mode": "已选 {0} 个 GIF · 当前模式可用 {1} 个",
+    "{0}  GIF Home startup": "{0}  GIF 首页组件已启动"
   }
 }

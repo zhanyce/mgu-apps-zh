@@ -1,6 +1,6 @@
 {
   "id": "aref_carlyrics",
-  "version": "0.24.1",
+  "version": "0.24.2",
   "upstreamVersion": "0.24.1",
   "title": "车载歌词",
   "description": "根据当前播放的曲目获取并显示歌词。",
@@ -37,13 +37,30 @@
     "Play a song on your phone": "请在手机上播放歌曲",
     "Apple Music over CarPlay, or any app over Bluetooth. The lyrics show up here.": "可通过 CarPlay 播放 Apple Music，或通过蓝牙播放其他应用。歌词将在此显示。",
     "Show back, play / pause and forward": "显示上一首、播放／暂停和下一首",
-    "Show back, play / pause and forward (CarPlay ignores them)": "显示上一首、播放／暂停和下一首（CarPlay 不响应）"
+    "Show back, play / pause and forward (CarPlay ignores them)": "显示上一首、播放／暂停和下一首（CarPlay 不响应）",
+    "Nothing playing": "当前未播放",
+    "Nothing yet. Play a song on your phone with CarPlay connected.": "暂无内容。连接 CarPlay 后，请在手机上播放歌曲。",
+    "Save report": "保存报告",
+    "CAR LYRICS": "车载歌词",
+    "Song just started": "歌曲刚开始播放",
+    "Lyrics (not synced to the song)": "歌词（未同步）",
+    "Track: not found yet": "尚未识别到曲目",
+    "Values the car sends": "车辆发送的读数",
+    "Media interfaces in the catalog": "目录中的媒体接口",
+    "Subscriptions": "订阅",
+    "No interface in the catalog names a title or an artist.": "目录中没有提供曲名或艺人信息的接口。"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
   "displayTemplates": {
     "Page {0} of {1} (More)": "第 {0}／{1} 页（更多）",
     "Page {0} of {1} (turns every 6 s)": "第 {0}／{1} 页（每 6 秒切换）",
     "Page {0} of {1}   {2}": "第 {0}／{1} 页 · {2}",
-    "Page {0} of {1}": "第 {0}／{1} 页"
+    "Page {0} of {1}": "第 {0}／{1} 页",
+    "Page {0} of {1} (More)   {2}": "第 {0}／{1} 页（更多） · {2}",
+    "Track: \"{0}\" by \"{1}\", time from the car": "曲目：{0} · 艺人：{1} · 进度来自车机",
+    "Track: \"{0}\" by \"{1}\"": "曲目：{0} · 艺人：{1}",
+    "Catalog not read: {0}": "目录未读取：{0}",
+    "Report file: {0}": "报告文件：{0}",
+    "Saved to {0}": "已保存到 {0}"
   }
 }

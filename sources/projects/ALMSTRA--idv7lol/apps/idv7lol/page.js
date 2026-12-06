@@ -299,6 +299,7 @@ function labels(format = ascii) {
 }
 
 const label = labels();
+const drawThemeName = labels(String);
 
 function pill(cv, t, x, y, text, tone, format = ascii) {
   const c = toneColour(t, tone);
@@ -381,7 +382,7 @@ function themesPage(cv, t, m) {
       coming && pull >= 1 ? 2 : 1,
       coming && pull >= 1 ? ACCENT : t.panelEdge,
     );
-    label(cv, it.theme.name, x + sw / 2, sy + sh + 30, 19, t.dim, { align: 'center' });
+    drawThemeName(cv, it.name || ascii(it.theme.name), x + sw / 2, sy + sh + 30, 19, t.dim, { align: 'center' });
     if (m.go && cv.target && !dx)
       cv.target(
         side[1],
@@ -397,7 +398,7 @@ function themesPage(cv, t, m) {
   const on = m.state.tone === 'on';
   cv.strokeRoundRect(cx - 3, cy - 3, cw + 6, ch + 6, 6, on ? 3 : 1.5, on ? ACCENT : t.panelEdge);
   pill(cv, t, cx + 14, cy + 12, m.state.label, m.state.tone, m.format);
-  label(cv, cur.theme.name, W / 2 + dx, cy + ch + 50, 40, t.text, {
+  drawThemeName(cv, cur.name || ascii(cur.theme.name), W / 2 + dx, cy + ch + 50, 40, t.text, {
     align: 'center',
     font: 'bold',
   });
@@ -423,7 +424,7 @@ function dataPage(cv, t, m) {
   // what is on the cluster
   card(cv, t, 40, y0, 480, BOTTOM - y0 - 12);
   const ph = drawPreview(cv, m.theme.theme, m.theme.palette, 60, y0 + 20, 440);
-  label(cv, m.theme.theme.name, 60, y0 + ph + 62, 30, t.text, { font: 'bold' });
+  drawThemeName(cv, m.theme.name || ascii(m.theme.theme.name), 60, y0 + ph + 62, 30, t.text, { font: 'bold' });
   pill(cv, t, 60, y0 + ph + 78, m.state.label, m.state.tone, m.format);
   drawLabel(cv, 'DRIVE MODE', 60, y0 + ph + 150, 15, t.dim, { font: 'bold', spacing: 1.5 });
   drawLabel(cv, m.mode || '-', 60, y0 + ph + 182, 28, t.text, { font: 'bold' });
