@@ -37,6 +37,40 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 - 浏览器和 Freedoom 首次构建需要下载原项目指定的文件，构建脚本会校验 SHA-256。部分后台服务及手机管理页沿用原项目语言。
 - 源码清单、构建输出和 MGU Store 打包格式已在电脑上验证。车机安装、运行和车型适配待实车验证。
 
+## 上游仓库与收录应用
+
+下表列出本软件源从 25 个上游仓库收录的 76 款源码应用。应用说明和版本见 [应用目录](APPS.md)。
+
+| 上游仓库 | 应用数 | 收录应用 |
+| --- | ---: | --- |
+| [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) | 16 | 驾驶辅助状态、氛围灯工作室、柴油颗粒捕集器、HUD 显示设置、仪表摄像头、绿灯提醒、车载热点、泊车距离、后排舒适控制、空气悬架、行程电脑、自动启停记录、车辆遥测、车辆健康、车载网络、xDrive 仪表 |
+| [ALMSTRA/idv7lol](https://github.com/ALMSTRA/idv7lol) | 1 | idv7lol 仪表 |
+| [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) | 6 | 养护记录、车载歌词、行车监测、预计到达时间、车机接口目录、轮胎设置 |
+| [beele/eldrive](https://github.com/beele/eldrive) | 1 | elDrive 充电仪表 |
+| [benspa900/mon-vitals-idrive7](https://github.com/benspa900/mon-vitals-idrive7) | 2 | Mon Vitals、F44 交通标志诊断 |
+| [bimmer-lab/apps](https://github.com/bimmer-lab/apps) | 2 | 仪表主题、HUD 小组件 |
+| [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | 15 | 氛围灯设置、制动测试、车辆仪表、Freedoom、加速计时、故障码、虚拟马力机、eDrive 仪表、加速度仪、发动机配置、实时数据、换挡提示（Redline）、保养信息、暖机助手、ZF 8HP 变速箱 |
+| [DimonPrograms/dimonprograms-apps](https://github.com/DimonPrograms/dimonprograms-apps) | 2 | 12 V 电池、赛道计圈 |
+| [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) | 1 | 加油记录（[源码归档](sources/projects/dzooky--bmrmodz/)） |
+| [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) | 3 | 仪表布局、仪表中央数据、仪表信息叠加 |
+| [giuseppesalatino-boop/mgu-apps](https://github.com/giuseppesalatino-boop/mgu-apps) | 3 | 增压仪表、DPF 仪表、加减速计时 |
+| [hexlay/idrive7-custom-apps](https://github.com/hexlay/idrive7-custom-apps) | 3 | M-Copilot、格鲁吉亚限速提示、Spotify Connect |
+| [hexlay/idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) | 1 | 系统监视器 |
+| [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) | 1 | Cockpit+ 驾驶舱增强 |
+| [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) | 1 | 资源监视器 |
+| [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | 1 | RideTube |
+| [mistergahan/mgu-backgammon](https://github.com/mistergahan/mgu-backgammon) | 1 | 西洋双陆棋 |
+| [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) | 3 | 仪表歌词、G21 加热控制、GIF 首页组件 |
+| [pinguinooo/idrive7-apps](https://github.com/pinguinooo/idrive7-apps) | 3 | M Track 仪表、换挡灯、动力仪表 |
+| [pllanaio/mgu-browser](https://github.com/pllanaio/mgu-browser) | 1 | 车机浏览器 |
+| [robertnisipeanu/mgu-store](https://github.com/robertnisipeanu/mgu-store) | 1 | MGU Store |
+| [RubenRios/GearHUD](https://github.com/RubenRios/GearHUD) | 1 | HUD 挡位显示 |
+| [suhailpatel/id7-apps](https://github.com/suhailpatel/id7-apps) | 1 | 胎压仪表 |
+| [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) | 1 | 仪表导航卡片 |
+| [Vizualyse/idrive-apps](https://github.com/Vizualyse/idrive-apps) | 5 | Vizualyse 投屏、Vizualyse Chromium、Vizualyse 仪表、Moonlight 串流、Steam 客户端 |
+
+RAM 麦克风校准通过旧版软件源提供，安装包来自小白仓库。[历史安装包来源](https://github.com/JackieZ123430/MGU-CN-XIAOBAI/tree/32ac73b03aa86201083f188d619c9955f96a602d)
+
 ## 维护
 
 | 路径 | 内容 |
