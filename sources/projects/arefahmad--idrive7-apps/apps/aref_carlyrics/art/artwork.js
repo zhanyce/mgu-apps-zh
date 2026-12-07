@@ -33,6 +33,8 @@ const RETRY_MS = 60000;       // a failed lookup is tried again after this long
 const CACHE = 6;              // covers kept decoded by default (a song played again, skipping back: at once); opts.cache
 const SETTLE_MS = 300;        // skipping fast: a song is looked up once it has been current this long ...
 const SKIP_MS = 4000;
+const CAR_DIR = '/tmp/mediaramdisk_hu/covers/';   // where the car's media service writes the playing song's cover
+const NATIVE_DEFER_MS = 2500;    // a cover the app shows natively is decoded here only after this long on the song
 const CAR_WAIT_MS = 1200;      // a new song: give the car this long to name its own cover before asking iTunes         // ... unless the song before it played this long (not skipping): then at once
 const MISSING_MS = 600000;    // no match found: asked again after 10 min (a skip can send a half-changed title)
 // The head unit gives each app a small disk quota for files it writes itself (Car Lyrics: 14.6 MB, all of it used by
@@ -244,6 +246,13 @@ class Artwork {
             this.busy.add(k + '#car');
             this._fromCar(track, this._file(k)).then((v) => { if (v) this._put(k, v); }, () => {}).then(() => this.busy.delete(k + '#car'));
         }
+        // no cover (offline, iTunes failed) and the car may have written this song's picture since: look again (every 2 s)
+        if (e && (e.state === 'error' || e.state === 'missing') && now - (e.carScanAt || 0) > 2000 && !this.busy.has(k + '#car') &&
+            this.want.k === k && now - this.want.since < 60000) {      // (the song's first minute: not forever)
+            e.carScanAt = now;
+            this.busy.add(k + '#car');
+            this._fromCar(track, this._file(k)).then((v) => { if (v) this._put(k, v); }, () => {}).then(() => this.busy.delete(k + '#car'));
+        }
         if (e && !again && !(e.state === 'error' && now - e.at > RETRY_MS) && !(e.state === 'missing' && now - e.at > MISSING_MS)) return e;
         if (this.want.k !== k) this.want = { k: k, since: now - (now - this.want.since >= SKIP_MS ? SETTLE_MS : 0) };
         // one lookup at a time, for the song that has stayed current: fast skips start nothing
@@ -300,8 +309,8 @@ class Artwork {
         const car = await this._fromCar(track, f);
         if (car) return car;
         // the homelab's pack keeps covers by title and artist only (no album): that file too
-        if (f && !fs.existsSync(f) && fAlt && fs.existsSync(fAlt)) { try { const v = this.fromJpeg(fs.readFileSync(fAlt), f); v.src = 'disk'; this.log.info('artwork: from the pack in ' + (Date.now() - t0) + ' ms'); return v; } catch (e) { /* unreadable */ } }
-        if (f) { try { const buf = fs.readFileSync(f); const v = this.fromJpeg(buf, f); v.src = 'disk'; this.log.info('artwork: from disk in ' + (Date.now() - t0) + ' ms'); return v; } catch (e) { /* not cached */ } }
+        if (f && !fs.existsSync(f) && fAlt && fs.existsSync(fAlt)) { try { const buf = fs.readFileSync(fAlt); await this._quick(track, buf, 'disk'); const v = this.fromJpeg(buf, f); v.src = 'disk'; this.log.info('artwork: from the pack in ' + (Date.now() - t0) + ' ms'); return v; } catch (e) { /* unreadable */ } }
+        if (f) { try { const buf = fs.readFileSync(f); await this._quick(track, buf, 'disk'); const v = this.fromJpeg(buf, f); v.src = 'disk'; this.log.info('artwork: from disk in ' + (Date.now() - t0) + ' ms'); return v; } catch (e) { /* not cached */ } }
         const term = [LyricsLib.baseTitle(track.title), String(track.artist || '').split(/,|&/)[0]].join(' ');
         const q = querystring.stringify({ term: term, media: 'music', entity: 'song', limit: 10 });
         const r = await this.request('GET', 'itunes.apple.com', '/search?' + q, { Accept: 'application/json' });
@@ -323,6 +332,7 @@ class Artwork {
         const t1 = Date.now(), u = url.parse(sized(best.artworkUrl100, this.opts.px));
         const img = await this.request('GET', u.hostname, u.path, {});
         if (img.status !== 200) throw new Error('artwork HTTP ' + img.status);
+        await this._quick(track, img.body, 'itunes');
         const t2 = Date.now(), v = this.fromJpeg(img.body, f);
         v.src = 'itunes';
         if (f) this._save(f, img.body);
@@ -333,11 +343,17 @@ class Artwork {
     /** The car's own cover file for track (track.cover), or null: tried for up to ~2.4 s while the car writes it. */
     async _fromCar(track, f) {
         const fs = require('fs'), t0 = Date.now();
-        if (!(track.cover && /^\/tmp\/mediaramdisk/.test(track.cover) && /\.(jpe?g)$/i.test(track.cover))) return null;
+        // the car names its file in the song's metadata only some of the time (Dec 6: 2 songs of ~10): without a name,
+        // the newest picture its media service wrote in its folder since this song started (below), so covers come
+        // from the car offline too, as BMW's own widget shows them
+        const named = !!(track.cover && /^\/tmp\/mediaramdisk/.test(track.cover) && /\.(jpe?g)$/i.test(track.cover));
+        if (!named && !fs.existsSync(CAR_DIR)) return null;
+        track = named ? track : Object.assign({}, track, { cover: CAR_DIR + '__current__.jpg' });
         // the car reuses a few file names (cover_..._3.jpg): right after a skip the name can still hold the last song's
         // picture. A file older than this song (its first request, less 1.5 s) isn't this song's: wait for the new one.
         const since = (this.want && this.want.k === Artwork.key(track) ? this.want.since : Date.now()) - 1500;
-        for (let i = 0; i < 8; i++) {
+        // checked every 100 ms (was 300: the cover showed up to 0.3 s after the car wrote it), still ~2.4 s in all
+        for (let i = 0; i < 24; i++) {
             try {
                 let file = track.cover, st = null;
                 try { st = fs.statSync(file); } catch (e) {
@@ -349,17 +365,56 @@ class Artwork {
                     if (!pick) throw e;
                     file = pick.f; st = fs.statSync(file);
                 }
-                if (st.mtime.getTime() < since) { if (i === 7) this.log.info('artwork: the car\'s file is still the last song\'s'); throw Object.assign(new Error('stale'), { code: 'STALE' }); }
+                if (st.mtime.getTime() < since) {
+                    // a newer picture in the folder than the named one (the car moved on to another number): that one
+                    const dir = require('path').dirname(file);
+                    let newer = null;
+                    try {
+                        newer = fs.readdirSync(dir).filter((n) => /\.jpe?g$/i.test(n)).map((n) => ({ f: require('path').join(dir, n), t: fs.statSync(require('path').join(dir, n)).mtime.getTime() }))
+                            .filter((x) => x.t >= since).sort((a, b) => b.t - a.t)[0] || null;
+                    } catch (e) { /* unreadable */ }
+                    // the same album as the last song the car's picture showed: the car keeps the file (Dec 6: these
+                    // waited 2.4 s, then went to iTunes, and offline never got a cover)
+                    const same = this.lastCar && this.lastCar.file === file && this.lastCar.mtime === st.mtime.getTime() && track.album &&
+                        norm(track.album) === this.lastCar.album && norm(String(track.artist || '').split(/,|&/)[0]) === this.lastCar.artist;
+                    if (newer) { file = newer.f; st = fs.statSync(file); }
+                    else if (!same) { if (i === 23) this.log.info('artwork: the car\'s file is still the last song\'s'); throw Object.assign(new Error('stale'), { code: 'STALE' }); }
+                    else if (i === 0) this.log.info('artwork: the same album as the last song: its picture');
+                }
+                // the app may show it natively right away (Cluster Render's jpeg op): the file is this song's
+                let native = false;
+                if (this.opts.onCarFile) { try { native = this.opts.onCarFile(track, file) === true; } catch (e) { /* the decode below */ } }
+                // shown natively (cover and backdrop): the JavaScript decode (0.4-0.9 s of the app's one thread on the car,
+                // Dec 6 log: timers 3.1 s late, titles 1.5 s late on fast skips) waits until the song has played a moment,
+                // and is skipped when another song came first
+                if (native) {
+                    const k0 = Artwork.key(track);
+                    await new Promise((ok) => setTimeout(ok, NATIVE_DEFER_MS));
+                    if (this.want && this.want.k !== k0) { this.log.info('artwork: skipped the decode, shown natively (another song now)'); return null; }
+                }
                 const buf = await new Promise((ok, no) => fs.readFile(file, (e, b) => (e ? no(e) : ok(b))));
                 if (buf.length > 100) {
+                    // a soft cover first (Dec 6: each 8x8 block's average, ~2.3x faster to decode than the whole JPEG),
+                    // shown at once; the sharp one replaces it a moment later, as BMW's widget shows its cover in ~1 s
+                    const k = Artwork.key(track), cur = this.cache.get(k);
+                    if (this.opts.quick !== false && !(cur && cur.state === 'ready' && cur.src === 'car' && !cur.soft)) {
+                        try {
+                            const q = this.quickFromJpeg(buf);
+                            q.src = 'car'; q.soft = true; q.carPath = track.cover; q.carMtime = st.mtime.getTime();
+                            this._put(k, q);
+                            this.log.info('artwork: quick cover from the car in ' + (Date.now() - t0) + ' ms');
+                            await new Promise((ok) => setTimeout(ok, 40));      // (the app draws it before the full decode)
+                        } catch (e) { /* the full decode below */ }
+                    }
                     const v = this.fromJpeg(buf, f);
                     v.src = 'car'; v.carPath = track.cover; v.carMtime = st.mtime.getTime();
+                    this.lastCar = { file: file, mtime: st.mtime.getTime(), album: norm(track.album || ''), artist: norm(String(track.artist || '').split(/,|&/)[0]) };
                     if (f) this._save(f, buf);
                     this.log.info('artwork: from the car in ' + (Date.now() - t0) + ' ms');
                     return v;
                 }
-            } catch (e) { if (i === 7 && e.code !== 'STALE') this.log.info('artwork: the car\'s file ' + (e.code || e.message)); }
-            await new Promise((ok) => setTimeout(ok, 300));
+            } catch (e) { if (i === 23 && e.code !== 'STALE') this.log.info('artwork: the car\'s file ' + (e.code || e.message)); }
+            await new Promise((ok) => setTimeout(ok, 100));
         }
         return null;
     }
@@ -409,6 +464,26 @@ class Artwork {
     }
 
     /** The entry made from JPEG bytes (also for tests); f: the song's cover file, to keep the decoded pixels beside. */
+    /** The soft cover shown at once while the full decode runs (any source: the disk, the pack, iTunes; Dec 6). */
+    async _quick(track, buf, src) {
+        if (this.opts.quick === false) return;
+        const k = Artwork.key(track), cur = this.cache.get(k);
+        if (cur && cur.state === 'ready') return;
+        try {
+            const q = this.quickFromJpeg(buf);
+            q.src = src; q.soft = true;
+            this._put(k, q);
+            await new Promise((ok) => setTimeout(ok, 40));      // (the app draws it before the full decode)
+        } catch (e) { /* the full decode */ }
+    }
+
+    /** A soft cover from the JPEG's block averages (1/8 of its size), scaled up smoothly: shown while the full decode runs. */
+    quickFromJpeg(buf) {
+        const im = this.decode(buf, { useTArray: true, formatAsRGBA: true, dcOnly: true, maxResolutionInMP: 4, maxMemoryUsageInMB: 48 });
+        const n = this.opts.px, sq = squareResample(im.data, im.width, im.height, n, Math.round(n * ART_R));
+        return this.fromPixels(sq.px, sq.avg);
+    }
+
     fromJpeg(buf, f) {
         const im = this.decode(buf, { useTArray: true, formatAsRGBA: true, maxResolutionInMP: 4, maxMemoryUsageInMB: 48 });
         const n = this.opts.px, sq = squareResample(im.data, im.width, im.height, n, Math.round(n * ART_R));

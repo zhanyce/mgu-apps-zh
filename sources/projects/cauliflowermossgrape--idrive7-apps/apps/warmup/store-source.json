@@ -1,7 +1,7 @@
 {
   "id": "warmup",
-  "version": "1.12.13",
-  "upstreamVersion": "1.12.11",
+  "version": "1.12.14",
+  "upstreamVersion": "1.12.12",
   "title": "暖机助手",
   "description": "根据机油和冷却液温度估算暖机时间。",
   "translations": {

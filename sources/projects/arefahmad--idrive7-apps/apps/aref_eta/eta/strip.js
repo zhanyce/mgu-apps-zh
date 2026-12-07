@@ -37,6 +37,7 @@ const GUIDANCE = ['1000200', '1000201', '1000210', '1000211', '1000300', '100030
 // A drive mode change is the earliest warning: in a mode where another app drew before, ETA Bar steps aside at once;
 // in a mode it hasn't seen yet (once any app has drawn), it waits MODE_GRACE_MS for the renderer to tell.
 const CLEAR_MS = 1500, MODE_GRACE_MS = 2500, FAST_MS = 4000, FAST_POLL_MS = 250, STATUS_STALE_MS = 10000;
+const GUIDE_GAP_MS = 15000;          // BMW's guidance spot cleared longer than this: not a notice
 const POPUP_POLL_MS = 700, POPUP_HOLD_MS = 1300, POPUP_MAX_MS = 60000, TOGGLE_HOLD_MS = 3000;   // a safety net: something up longer isn't a pop-up
 const DESIGN = require('./design');
 const SLOT = require('./slot');
@@ -164,12 +165,19 @@ class Strip {
             let tick = 0;
             this.popTimer = setInterval(() => {
                 const now = Date.now(), fast = now < (this.fastUntil || 0);
-                if (!fast && (++tick % Math.round(POPUP_POLL_MS / FAST_POLL_MS)) !== 0) return;
+                // (while the strip is on the cluster: every 250 ms too, so a BMW notice is seen at once; Dec 6, Aref: it
+                // stepped aside when the notice's own animation was nearly done)
+                if (!fast && !this.shown && (++tick % Math.round(POPUP_POLL_MS / FAST_POLL_MS)) !== 0) return;
                 if (this.cr && this.cr.status && (fast || this.shown || (this.wantsStatus && this.wantsStatus()) || (this.slot && this.slot.shown) || (this.design && this.design.shown) || this.pendingRoute || now < (this.hideUntil || 0) || this.foreign())) { try { this.cr.status(); } catch (e) { /* next */ } }
             }, FAST_POLL_MS);
-            cr.on('refused', (op, ref, reason) => { this.note('cluster: refused ' + op + ': ' + reason); this.state.reason = 'refused: ' + reason; });
+            cr.on('refused', (op, ref, reason) => {
+                this.note('cluster: refused ' + op + ': ' + reason); this.state.reason = 'refused: ' + reason;
+                // the cluster tool couldn't decode the cover file: the app draws covers itself again
+                if (op === 'jpeg' && this.slot) { this.slot.nativeOff = true; this.slot.nativeFor = null; this.slot.key = null; }
+            });
             cr.on('error', (e) => { this.state.client = 'error: ' + (e && e.message || e); });
             const r = this.rect();
+            this.sentOnce = false; this.sentBox = null;   // a new layer: its first picture goes whole
             this.ref = cr.image({ target: 'panel', klass: 'content', z: 20, x: r.x, y: r.y, w: r.w, h: r.h, iw: IW, ih: IH,
                 sampling: 'bilinear', fps: 2, visible: false });
             // a blurred copy under it: the strip arrives and leaves blurred, squeezing and widening (springIn / springOut)
@@ -177,6 +185,8 @@ class Strip {
                 sampling: 'bilinear', fps: 2, visible: false });
             this._ensureIsland();      // only with the island preset: its four layers take the renderer's memory too
             this.slot = new SLOT.Slot(cr, this.fonts, this.note, this.cfg.slot3, this.cfg.bgFit);
+            // a new backdrop on its way: the status read every 250 ms for 3 s, so it shows the moment it's written
+            this.slot.onWaitWrite = () => { this.fastUntil = Math.max(this.fastUntil || 0, Date.now() + 3000); };
             this.slot.create();
             this.design = new DESIGN.Design(cr, this.ctx.dataDir, this.note);     // Cluster Studio's whole-cluster picture, under all of it
             // (its 1920 x 720 layer is made only when a design is there: design.js)
@@ -274,6 +284,15 @@ class Strip {
 
     _onStatus(text) {
         this._foreignFrom(text);
+        // how many writes of each of our panel image layers have landed (by z: the music backdrop is z 21), so a new
+        // picture shows only once it's on the cluster (Slot: no last song's backdrop for half a second)
+        const lw = {}, lines = text.split('\n');
+        for (let i = 0; i < lines.length - 1; i++) {
+            const m = /^layer \d+ image of aref_eta on panel, \w+ z (-?\d+)/.exec(lines[i]), w = m && /^\s+(\d+) writes,/.exec(lines[i + 1]);
+            if (w) lw[m[1]] = Number(w[1]);
+        }
+        this.layerWrites = lw;
+        if (this.slot) { this.slot.writesNow = lw; if (this.slot.bgWait && this.onSlotStatus) { try { this.onSlotStatus(); } catch (e) { /* */ } } }
         // Maps on cluster's map shown on the HUD (the HUD card comes and goes with it)
         this.mapOnHud = /^layer \d+ \w+ of waze-on-cluster\S* on hud, [^\n]*: shown/m.test(text);
         this.mapOnHudAt = Date.now();
@@ -302,13 +321,23 @@ class Strip {
             }
         });
         Object.keys(this.popSince).forEach((k) => { if (!seen[k]) delete this.popSince[k]; });
+        // BMW's own guidance in its cluster slot 0x102 (content 0x1000313 during a route) taken away for a few seconds:
+        // the KOMBI clears that spot for a notice of its own (Dec 6, heated steering: 0x102 gone 19:28:16-19:28:23,
+        // nothing in the pop-up slots). Stepped aside while it's gone, at most GUIDE_GAP_MS
+        const guideNow = /slot 0x102 status \d+:[^\n]*0x0*10003[0-9a-f]{2} class \d+ map 1/i.test(text);
+        if (this.guideWas && !guideNow) { this.guideGoneAt = now; this.note('BMW cleared its guidance spot (a notice): the ETA steps aside'); }
+        if (guideNow) this.guideGoneAt = 0;
+        if (!guideNow && this.guideGoneAt && now - this.guideGoneAt < GUIDE_GAP_MS && this.pendingRoute) pop = pop || 'guidance gone';
+        this.guideWas = guideNow;
         // every change of what BMW shows in its own slots, for finding a pop-up that isn't caught
         const s2 = sig.sort().join(' ');
         if (s2 !== this.slotSig) { this.slotSig = s2; this.note('slots: ' + (s2 || 'none of BMW\'s')); }
         if (pop) {
-            if (!(now < (this.hideUntil || 0))) this.note('BMW pop-up in slot ' + pop + ': the ETA steps aside');
+            if (!(now < (this.hideUntil || 0)) && pop !== 'guidance gone') this.note('BMW pop-up in slot ' + pop + ': the ETA steps aside');
             // a toggle pop-up (0x200: heated steering and such) is in the slot ~0.5 s but on the cluster ~3 s
+            const wasHidden = now < (this.hideUntil || 0);
             this.hideFor(/^0x200 /.test(pop) ? TOGGLE_HOLD_MS : POPUP_HOLD_MS);
+            if (!wasHidden) this._changed();       // out now, not at the next second's route update
         }
     }
 
@@ -361,6 +390,29 @@ class Strip {
         if (show !== !!this.hudShown) { this.hudShown = show; this.cr.set(this.hudRef, { visible: show }); this.note('ETA on the HUD: ' + (show ? 'shown' : 'hidden')); }
     }
 
+    /**
+     * The strip's picture to the cluster: only the rows and columns that hold something now or held something last
+     * time (Dec 6: the card is ~a third of the 800 x 112 picture, and a whole 358 KB upload waited behind the map's
+     * video: 1 show in 10 took over 1.6 s). The client keeps the whole picture, so a reconnect still sends all of it.
+     */
+    _sendStrip() {
+        const px = this.pixels;
+        let x0 = IW, y0 = IH, x1 = -1, y1 = -1;
+        for (let y = 0; y < IH; y++) {
+            const row = y * IW * 4;
+            for (let x = 0; x < IW; x++) if (px[row + x * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        const now = x1 >= 0 ? { x0: x0, y0: y0, x1: x1, y1: y1 } : null, was = this.sentBox;
+        const box = now && was ? { x0: Math.min(now.x0, was.x0), y0: Math.min(now.y0, was.y0), x1: Math.max(now.x1, was.x1), y1: Math.max(now.y1, was.y1) } : now || was;
+        this.sentBox = now;
+        if (!box || !this.sentOnce) { this.sentOnce = true; return this.cr.pixels(this.ref, null, px); }   // the first: whole
+        const w = box.x1 - box.x0 + 1, h = box.y1 - box.y0 + 1, out = Buffer.alloc(w * h * 4);
+        for (let y = 0; y < h; y++) px.copy ? px.copy(out, y * w * 4, ((box.y0 + y) * IW + box.x0) * 4, ((box.y0 + y) * IW + box.x0 + w) * 4)
+            : out.set(px.subarray(((box.y0 + y) * IW + box.x0) * 4, ((box.y0 + y) * IW + box.x0 + w) * 4), y * w * 4);
+        this.sentBytes = (this.sentBytes || 0) + out.length;
+        return this.cr.pixels(this.ref, [{ x: box.x0, y: box.y0, w: w, h: h }], out);
+    }
+
     /** The island's layers, made the first time the island preset is on (not at all with the bottom strip). */
     _ensureIsland() {
         if (this.island || !this.cr || this.style.preset !== 'island') return;
@@ -386,7 +438,7 @@ class Strip {
                 this.text = key;
                 this.image = LOOK.render(p, this.style, this.fonts);      // also the app screen's preview
                 this.pixels = this.image.data;
-                if (this.cr && this.ref) this.cr.pixels(this.ref, null, this.pixels);
+                if (this.cr && this.ref) this._sendStrip();
             }
             if (!this.cr || !this.ref) return;
             // (the ETA alone on the HUD gave way to hudcard.js: the song and the ETA together, in step with the map)
@@ -399,7 +451,8 @@ class Strip {
             if (this.pending) { setTimeout(() => { if (this.pending) this.update(this.pending.route, this.pending.arrival); }, MAP_WAIT_MS + 50); return; }
             if (want !== this.shown) {
                 this.shown = want;
-                if (want) this.springIn(); else this.springOut();
+                // a BMW notice: out at once (the spring-out takes ~0.35 s, the notice's own animation about as long)
+                if (want) this.springIn(); else if (Date.now() < (this.hideUntil || 0)) this.quickOut(); else this.springOut();
                 this.note('cluster: ' + (want ? 'show ' + p.map((q) => q.v + (q.u ? ' ' + q.u : '')).join(' · ') : 'hide'));
             }
         } catch (e) { this.state.reason = 'draw: ' + e.message; }
@@ -439,6 +492,15 @@ class Strip {
             [[0, null, 0.5], [50, null, 1], [260, 0.35, null], [320, 0.75, null], [380, 1, 0.5], [440, null, 0]].forEach((x) => this._op(x[0], x[1], x[2]));
         } catch (e) { this.cr.set(this.ref, { visible: true, opacity: 1 }); }
     }
+    /** Gone in one step (for BMW's notices): the strip and its blur twin hidden, no animation. */
+    quickOut() {
+        this._springStop();
+        try {
+            this.cr.set(this.ref, { visible: false });
+            if (this.blurRef) this.cr.set(this.blurRef, { visible: false });
+        } catch (e) { /* next */ }
+    }
+
     springOut() {
         this._springStop();
         const E = ISL.ease, K = ISL.keys;
@@ -469,7 +531,7 @@ class Strip {
             const st = this.style.street !== false && route && road ? road : null;
             if (st !== this.streetText && this.cr && this.ref) {
                 this.streetText = st;
-                if (st) { this.pixels = LOOK.street(st, this.fonts).data; this.cr.pixels(this.ref, null, this.pixels); this.text = null; }
+                if (st) { this.pixels = LOOK.street(st, this.fonts).data; this._sendStrip(); this.text = null; }
             }
             const wantStreet = !!(this.cfg.on && st);
             if (wantStreet !== this.shown && this.cr && this.ref) {

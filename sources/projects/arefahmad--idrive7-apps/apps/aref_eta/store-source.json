@@ -1,7 +1,7 @@
 {
   "id": "aref_eta",
-  "version": "1.33.1",
-  "upstreamVersion": "1.33.0",
+  "version": "1.39.0",
+  "upstreamVersion": "1.39.0",
   "title": "预计到达时间",
   "description": "在车机组件查看 Apple Maps 的预计到达时间。",
   "translations": {
@@ -34,7 +34,35 @@
     "In Sport: the song and the ETA on the HUD under the map": "运动模式下，在 HUD 地图下方显示歌曲和预计到达时间",
     "No route": "当前无导航",
     "Start a route on CarPlay": "请在 CarPlay 上开始导航",
-    "CarPlay sends no arrival data": "CarPlay 尚未提供到达时间"
+    "CarPlay sends no arrival data": "CarPlay 尚未提供到达时间",
+    "Music: progress bar ends": "音乐进度条端部",
+    "BMW blade (thick, slanted, as BMW's widget)": "BMW 斜切式（宽条）",
+    "Round": "圆角",
+    "Slightly rounded": "小圆角",
+    "Square": "直角",
+    "Fits the HUD, card in the corner": "适配 HUD，导航卡片放在角落",
+    "HUD card: under the map or over it": "HUD 导航卡片的图层位置",
+    "Over the map": "叠在地图上",
+    "Under the map": "置于地图下",
+    "HUD test grid for 30 s (take a photo of the windscreen)": "显示 HUD 测试网格 30 秒",
+    "ETA on": "到达时间已开启",
+    "ETA off": "到达时间已关闭",
+    "Preview": "预览",
+    "Showing a preview on the cluster for 30 seconds.": "在仪表上预览 30 秒。",
+    "The ETA will show on the cluster during Apple Maps routes.": "使用 Apple 地图导航时在仪表上显示预计到达时间。",
+    "The ETA is off.": "预计到达时间已关闭。",
+    "Moving: ETA": "移动：到达时间",
+    "Moving: 2nd slot": "移动：第二显示区",
+    "Moving: Backdrop": "移动：背景",
+    "Smaller": "缩小",
+    "Bigger": "放大",
+    "Reset": "重置",
+    "Diagnostics": "诊断",
+    "Turn it on with On / Off": "用开关启用预计到达时间",
+    "Start a route in Apple Maps. The ETA appears on the cluster by itself.": "在 Apple 地图开始导航，仪表会自动显示预计到达时间。",
+    "What the car's guidance services report. Every change is saved to eta-probe.log.": "显示车辆导航服务的数据，变化会记录到 eta-probe.log。",
+    "Pops out": "弹出时机",
+    "2nd slot": "第二显示区"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
   "startType": "autostart",
@@ -43,6 +71,10 @@
     "Page {0} of {1} (More)": "第 {0}／{1} 页（更多）",
     "Page {0} of {1} (turns every 6 s)": "第 {0}／{1} 页（每 6 秒切换）",
     "Page {0} of {1}   {2}": "第 {0}／{1} 页 · {2}",
-    "Page {0} of {1}": "第 {0}／{1} 页"
+    "Page {0} of {1}": "第 {0}／{1} 页",
+    "HUD grid: shown for {0} s": "HUD 网格：显示 {0} 秒",
+    "HUD card: made at {0}": "HUD 卡片位置：{0}",
+    "HUD card layer: {0} ({1})": "HUD 卡片图层：{0}（{1}）",
+    "HUD grid layer: {0} ({1})": "HUD 网格图层：{0}（{1}）"
   }
 }

@@ -1,7 +1,7 @@
 {
   "id": "ambient_config",
-  "version": "2.8.11",
-  "upstreamVersion": "2.8.11",
+  "version": "2.8.13",
+  "upstreamVersion": "2.8.13",
   "title": "氛围灯设置",
   "description": "按驾驶模式选择车内氛围灯颜色和效果。",
   "translations": {
@@ -33,7 +33,9 @@
     "Footwells, door pockets and handles": "脚部空间、门板储物槽和把手",
     "Screen layout": "屏幕布局",
     "Full screen": "全屏",
-    "Standard": "标准"
+    "Standard": "标准",
+    "Lever start: quick flashes": "拨杆启动：短拨远光灯",
+    "Quick flasher pulls that start the strobe": "启动频闪所需的短拨次数"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
   "displayTemplates": {
@@ -44,6 +46,8 @@
     "Animation for {0}": "{0}的动画",
     "Lamps: {0} · high beam not learned yet": "灯光：{0} · 尚未学习远光灯状态",
     "Lamps: {0}": "灯光：{0}",
-    "Effect: {0}": "效果：{0}"
+    "Effect: {0}": "效果：{0}",
+    "Lever start: flash the high beam {0} times quickly while parked to start it. Hold the stalk on to stop it.": "驻车时快速短拨远光灯 {0} 次启动频闪，保持拨杆拉起即可停止。",
+    "{0} flashes": "短拨 {0} 次"
   }
 }

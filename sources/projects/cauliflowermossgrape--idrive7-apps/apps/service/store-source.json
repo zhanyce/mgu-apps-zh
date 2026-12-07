@@ -1,7 +1,7 @@
 {
   "id": "service",
-  "version": "1.7.9",
-  "upstreamVersion": "1.7.7",
+  "version": "1.7.10",
+  "upstreamVersion": "1.7.8",
   "title": "保养信息",
   "description": "查看车辆的保养项目和到期状态。",
   "translations": {

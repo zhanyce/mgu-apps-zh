@@ -1879,7 +1879,7 @@
     },
     {
       "requires": {
-        "mgu-deploy": "0.8.38",
+        "mgu-deploy": "0.8.39",
         "mgu-updater": "0.8.67",
         "mgu-render": "0.3.1"
       },

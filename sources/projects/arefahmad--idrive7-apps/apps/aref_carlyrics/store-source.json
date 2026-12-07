@@ -1,7 +1,7 @@
 {
   "id": "aref_carlyrics",
-  "version": "0.24.2",
-  "upstreamVersion": "0.24.1",
+  "version": "0.24.8",
+  "upstreamVersion": "0.24.8",
   "title": "车载歌词",
   "description": "根据当前播放的曲目获取并显示歌词。",
   "translations": {
@@ -48,7 +48,8 @@
     "Values the car sends": "车辆发送的读数",
     "Media interfaces in the catalog": "目录中的媒体接口",
     "Subscriptions": "订阅",
-    "No interface in the catalog names a title or an artist.": "目录中没有提供曲名或艺人信息的接口。"
+    "No interface in the catalog names a title or an artist.": "目录中没有提供曲名或艺人信息的接口。",
+    "Finding the lyrics...": "正在查找歌词…"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
   "displayTemplates": {

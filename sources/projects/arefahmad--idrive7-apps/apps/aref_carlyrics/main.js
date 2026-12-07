@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
 const { t: localize } = require('./kit/i18n');
+const arabic = require('./kit/arabic');
 const G = require('./kit/gauges');
 const FS = require('./kit/fullscreen');
 const record = require('./kit/record');
@@ -54,8 +55,9 @@ const IFACES = [
 // pixel picture ids (record.setImage): two sets, so the last song's pictures stay while the new ones fade in over them
 const SLOTS = [{ art: 41, bg: 42, bg2: 43, blob: 44 }, { art: 61, bg: 62, bg2: 63, blob: 64 }];   // blobs: 4 ids from blob
 const ids = (a) => (a && a.ids) || SLOTS[0];
-const ART_FADE_MS = 650;          // a new song's cover and background fade in over the last one's
-const LYR_IN_MS = 500;            // the lyrics (or a message) fade in when they arrive
+const ART_FADE_MS = 280;          // a new song's cover and background fade in over the last one's (650 felt slow next to BMW's widget, Dec 6)
+const LYR_IN_MS = 500;
+const LOADING_QUIET_MS = 1200;     // a song's lyrics still loading this long after it started: say so (before: nothing)            // the lyrics (or a message) fade in when they arrive
 const SUB_IN_MS = 600;            // a translation fades in under its line
 const SLOW_MS = 1000 / 30;        // nothing moving fast: 30 frames a second (the head unit is busy); 60 in transitions
 const FRAME_MS = 1000 / 60;       // the animation clock's step: up to 60 different frames a second while lines glide (identical frames still aren't sent)
@@ -245,6 +247,9 @@ mgu.run({
             function setBack(a, P, now) {
                 const key = a ? 'a' + a.ver : 'p' + (cur ? cur.title + '|' + cur.artist : '');
                 if (key === back.key) { back.P = P; return; }
+                // a skip while the last crossfade still runs (fast skipping): keep blending from the picture that was fully
+                // shown to the newest, instead of a new crossfade from a half-faded one (Dec 6: fast skips looked jumpy)
+                if (backPrev && now - backAt < ART_FADE_MS) { back = { a: a, P: P, key: key }; busy(backAt + ART_FADE_MS); return; }
                 backPrev = back.key ? back : null;
                 back = { a: a, P: P, key: key }; backAt = now;
                 busy(now + ART_FADE_MS);
@@ -631,8 +636,8 @@ mgu.run({
                 b.subs.forEach((r, k) => {
                     const by = y0 + k * S.lh + Math.round(S.size * 0.8);
                     if (live && k < (b.nRo || 0)) {
-                        cv.alpha(a * 0.72 * WORD_DIM); cv.text(r, x, by, S.size, WHITE, o); cv.alpha(1);
-                        if (left > 0) sweep(cv, r, x, by, S.size, o, roW[k], Math.min(roW[k] + S.size, left), a * 0.72 * (1 - WORD_DIM), false, sweepClip);
+                        // (letter by letter too: the clip-based sweep showed nothing on the car)
+                        letters(cv, r, x, by, S.size, o, Math.max(0, Math.min(1, left / Math.max(1, roW[k]))), a * 0.72 * WORD_DIM, a * 0.72 * (1 - WORD_DIM));
                         left -= roW[k];
                         return;
                     }
@@ -690,6 +695,31 @@ mgu.run({
              * text lit from one side up to edge px (rtl: from the right), with a smooth gradient FEATHER slices wide
              * (smoothstep), over the same text already drawn dim; clip: the lyrics' own clip to restore.
              */
+            /**
+             * A string lit letter by letter as the singing goes through it (f: 0-1 of the way), each letter from `base` to
+             * base + lit alpha over a soft edge ~2.5 letters wide. No clip: the car's renderer ignores clipping (Dec 2: words
+             * stayed grey, then turned white all at once). Arabic: its shaped letters (presentation forms, joined as in the
+             * word) drawn one by one in the order they're read, right to left (Dec 6, Aref: Arabic only lit when done).
+             */
+            const letterPos = new Map();
+            function letters(cv, str, x, by, size, o, f, base, lit) {
+                const key = size + '|' + str;
+                let L = letterPos.get(key);
+                if (!L) {
+                    const rtl = RTL.test(str), vis = Array.from(rtl ? arabic.visual(str) : str);
+                    let acc = '';
+                    L = { rtl: rtl, ch: vis.map((ch) => { const cx = cv.textWidth(acc, size, o); acc += ch; return [ch, cx]; }) };
+                    if (letterPos.size > 400) letterPos.clear();
+                    letterPos.set(key, L);
+                }
+                const n = L.ch.length, G = 2.5, pos = f * (n + G - 1);
+                L.ch.forEach(([ch, cx], j) => {
+                    const r = L.rtl ? n - 1 - j : j;                       // its place in reading order
+                    const t = Math.max(0, Math.min(1, (pos - r) / G)), e = t * t * (3 - 2 * t);
+                    cv.alpha(base + lit * e); cv.text(ch, x + cx, by, size, WHITE, o);
+                });
+                cv.alpha(1);
+            }
             function sweep(cv, str, x, by, size, o, width, edge, lit, rtl, clip) {
                 const F = Math.max(12, Math.round(size * 0.6)), solid = Math.max(0, edge - F / 2);
                 const restore = () => { cv.noclip(); if (clip) cv.clip(clip[0], clip[1], clip[2], clip[3]); };
@@ -800,12 +830,7 @@ mgu.run({
                         const f = Math.max(0, Math.min(1, (done - wd.c0) / Math.max(1, wd.c1 - wd.c0)));
                         if (f >= 1) { cv.alpha(a); cv.text(wd.w, x0 + wd.x, by, size, WHITE, o); cv.alpha(1); return; }
                         if (f <= 0) { cv.alpha(a * WORD_DIM); cv.text(wd.w, x0 + wd.x, by, size, WHITE, o); cv.alpha(1); return; }
-                        if (wd.rtl) {
-                            // joined letters (Arabic) can't be drawn one by one: the word dims, the sung part sweeps over it
-                            cv.alpha(a * WORD_DIM); cv.text(wd.w, x0 + wd.x, by, size, WHITE, o); cv.alpha(1);
-                            sweep(cv, wd.w, x0 + wd.x, by, size, o, wd.width, wd.width * f, a * (1 - WORD_DIM), wd.rtl, clip);
-                            return;
-                        }
+                        if (wd.rtl) { letters(cv, wd.w, x0 + wd.x, by, size, o, f, a * WORD_DIM, a * (1 - WORD_DIM)); return; }
                         // letter by letter (Dec 2: the word stayed grey until it was done, then jumped to white): each letter
                         // goes from grey to white as the singing reaches it, the one being sung partway, no clip needed
                         if (!wd.cx) { let acc = ''; wd.cx = Array.from(wd.w).map((ch) => { const x = cv.textWidth(acc, size, o); acc += ch; return [ch, x]; }); }
@@ -863,6 +888,7 @@ mgu.run({
                 if (b) wrap(cv, b, 22, Q.LW, 2, { font: F_MED }).forEach((r, k) => cv.text(r, Q.LX, y + 46 + k * 30, 22, G.withAlpha(WHITE, 0.62), { font: F_MED, literal: true }));
             }
 
+            const fg = { n: 0, sum: 0, late: 0, bad: 0, max: 0, at: Date.now() };
             ctx.loop('MAIN', 2, guard('main', async () => {
                 if (probe) { await drawProbe(); return; }
                 // one clock for the frame in FRAME_MS steps: a frame like the last one isn't sent again
@@ -871,6 +897,15 @@ mgu.run({
                 const t = Date.now(), fadingIn = ctx.display && ctx.display.fadeLevel && ctx.display.fadeLevel() < 1;
                 const quick = t < busyUntil || fadingIn || (toast && t < toast.until + 50 && (t - toast.at < 300 || toast.until - t < 350));
                 if (!quick && t - lastDrawAt < SLOW_MS - 4) return;
+                // smoothness while something moves (the word light, a glide): gaps between drawn frames, once a minute
+                // (Dec 6: the light "sometimes skips"; the kit's 10 s averages hide single late frames)
+                if (quick && lastDrawAt && t - lastDrawAt < 2000) {
+                    const g = t - lastDrawAt; fg.n++; fg.sum += g; if (g > 25) fg.late++; if (g > 50) fg.bad++; if (g > fg.max) fg.max = g;
+                }
+                if (t - fg.at > 60000) {
+                    if (fg.n) log.info('frames: ' + fg.n + ' while moving, ' + (fg.sum / fg.n).toFixed(1) + ' ms apart on average, ' + fg.late + ' over 25 ms, ' + fg.bad + ' over 50 ms, longest ' + fg.max + ' ms');
+                    fg.n = 0; fg.sum = 0; fg.late = 0; fg.bad = 0; fg.max = 0; fg.at = t;
+                }
                 lastDrawAt = t;
                 const cv = ctx.canvas(W, H), A0 = FS.area(cv), fullH = H + (cv.extra || 0);
                 if (!!A0.own !== ownNow) {
@@ -912,12 +947,15 @@ mgu.run({
                     if (settings.get('translation') !== 'off') translator.want(cur, lyr, net.online());
                     words.want(cur, lyr, net.online());
                     // new lyrics (or a message in their place): they fade in
-                    const lk = lyr.state === 'loading' || lyr.state === 'none' ? lyr.state + '|' + cur.title + '|' + cur.artist : lyr;   // (a new 'loading' object each frame)
+                    // the first moments of a song while its lyrics load: nothing (they fade in once, when they come), not a
+                    // "Finding the lyrics" that flashes for half a second on every skip (Dec 6)
+                    const quiet = lyr.state === 'loading' && now - (cur.since || 0) < LOADING_QUIET_MS;
+                    const lk = quiet ? lyrShown : lyr.state === 'loading' || lyr.state === 'none' ? lyr.state + '|' + cur.title + '|' + cur.artist : lyr;   // (a new 'loading' object each frame)
                     if (lk !== lyrShown) { lyrShown = lk; lyrAt = now; busy(now + LYR_IN_MS); glide = { i: -2, from: 0, to: 0, at: 0, prev: -1 }; }   // new lyrics: no glide from the last song's place
                     const lb = cv.fade(); cv.fade(lb * easeOut((now - lyrAt) / LYR_IN_MS));
                     if (lyr.state === 'synced' && lyr.lines.length) drawSynced(cv, Q, lyr.lines, now);
                     else if (lyr.state === 'plain') drawPlain(cv, Q, lyr.text);
-                    else if (lyr.state === 'loading') message(cv, Q, 'Finding the lyrics...', '');
+                    else if (lyr.state === 'loading') { if (!quiet) message(cv, Q, 'Finding the lyrics...', ''); }
                     else if (lyr.state === 'instrumental') message(cv, Q, 'Instrumental', 'Nothing to sing along to.');
                     else if (lyr.state === 'error') message(cv, Q, 'Can\'t reach the lyrics', net.online() ? 'Trying again in a moment.' : 'The car is offline: turn on Wi-Fi in the Store\'s settings, or connect to a phone hotspot.');
                     else if (lyr.state === 'undrawable') message(cv, Q, 'Lyrics in letters this app can\'t draw yet', '');

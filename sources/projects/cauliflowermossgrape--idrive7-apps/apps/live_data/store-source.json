@@ -1,7 +1,7 @@
 {
   "id": "live_data",
-  "version": "1.2.14",
-  "upstreamVersion": "1.2.13",
+  "version": "1.2.15",
+  "upstreamVersion": "1.2.15",
   "title": "实时数据",
   "description": "从车辆信号中选择需要观察的数据。",
   "translations": {

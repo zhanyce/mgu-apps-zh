@@ -1,7 +1,7 @@
 {
   "id": "aref_explorer",
-  "version": "0.2.411",
-  "upstreamVersion": "0.2.10",
+  "version": "0.2.412",
+  "upstreamVersion": "0.2.11",
   "title": "车机接口目录",
   "description": "浏览车机公开的导航、媒体、空调和车身服务。",
   "translations": {

@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
+const FS = require('./kit/fullscreen');
 const R = require('./route');
 const HW = require('./kit/homewidget');
 const { Strip } = require('./strip');
@@ -186,11 +187,14 @@ mgu.run({
             const slotKind = () => ctx.settings.get('second_slot') || 'off';
             const covers = {};          // artwork ver -> { px, n } (150 px)
             let lastCover = null;
+            let slotSoon = null;
+            const skip = { at: 0, title: null, covered: false };
             const coverFor = (t) => {
                 if (!artwork || !t || !t.title) return null;
                 const e = artwork.get({ title: t.title, artist: t.artist, album: t.album, cover: t.cover });   // cover: the car's own file
                 // not ready yet: no cover and no backdrop (never the last song's), so the two always match
-                if (e.state !== 'ready') return (lastCover = null);
+                // (while it loads, looked at again every 100 ms, so the cover shows the moment it's decoded)
+                if (e.state !== 'ready') { if (e.state === 'loading') { clearTimeout(slotSoon); slotSoon = setTimeout(slotTick, 100); } return (lastCover = null); }
                 if (!covers[e.ver]) {
                     Object.keys(covers).forEach((k) => delete covers[k]);
                     // the small cover, and a 300 px one for the backdrop (the same object while the song plays)
@@ -212,8 +216,17 @@ mgu.run({
                 if (kind === 'music' && !np) {          // started on first use: it subscribes to a lot
                     np = new NP.NowPlaying(ctx.signals, log, NP_IFACES);
                     np.start().catch((e) => log.warn('nowplaying: ' + e.message));
+                    // a skip redraws at once, not at the next half-second tick (Dec 6, Aref: BMW's widget changes in ~1 s)
+                    if (np.onChange) np.onChange(() => { if (!skip.at || Date.now() - skip.at > 1500) skip.at = Date.now(); clearTimeout(slotSoon); slotSoon = setTimeout(slotTick, 30); });
                     const net = http.client(ctx.dataDir);
-                    artwork = new ART.Artwork((m, h, p, hd) => net.request(m, h, p, hd), log, undefined, { px: 300, blur: false, cache: 6, dir: path.join(ctx.dataDir, 'covers') });
+                    artwork = new ART.Artwork((m, h, p, hd) => net.request(m, h, p, hd), log, undefined, { px: 300, blur: false, cache: 6, dir: path.join(ctx.dataDir, 'covers'),
+                        // the car's cover file the moment it's this song's: the cluster tool decodes and shows it (Slot.showCarCover)
+                        // true: cover and backdrop both shown natively, so artwork.js holds its own decode back (fast skips stay smooth)
+                        onCarFile: (t, file) => {
+                            if (!strip.slot || !strip.slot.showCarCover(t.title, file)) return false;
+                            clearTimeout(slotSoon); slotSoon = setTimeout(slotTick, 20);
+                            return strip.slot.nativeBgFor === t.title || strip.slot.shape === 'off';
+                        } });
                 }
                 const t = kind === 'music' && np ? np.track() : null;
                 const cov = coverFor(t), c = SLOT.content(kind, car.data(), Date.now(), t, cov);
@@ -224,11 +237,18 @@ mgu.run({
                 const THICK = { thin: 3, medium: 6, thick: 9 };
                 strip.slot.setMusic({ size: SIZE[ctx.settings.get('music_cover_size')] || 140, bar: BAR[ctx.settings.get('music_bar')] || 180,
                     thick: THICK[ctx.settings.get('music_bar_thick')] || 3, time: ctx.settings.get('music_time') === 'above' ? 'above' : 'right',
-                    back: !!ctx.settings.get('music_bar_back'), textBack: !!ctx.settings.get('music_text_back') });
+                    back: !!ctx.settings.get('music_bar_back'), textBack: !!ctx.settings.get('music_text_back'),
+                    ends: ctx.settings.get('music_bar_ends') || 'round' });
                 // a BMW message: the second slot fades out with the ETA and back after it, instead of blinking with the cluster's lock
-                strip.slot.update(kind !== 'off' && strip.cfg.on && !strip.foreign(), c);   // off while another app draws on the cluster   // BMW's pop-ups and messages move only the ETA strip aside, not this (Nov 21)   // by itself, as BMW's own widget: not tied to the ETA or the map
+                strip.slot.update(kind !== 'off' && strip.cfg.on && !strip.foreign(), c);
+                // how long a skip takes to show (measured from the car's first change event): the title, then the cover
+                if (skip.at && c && c.music) {
+                    if (c.music.title !== skip.title) { skip.title = c.music.title; skip.covered = false; log.info('skip: title on the cluster ' + (Date.now() - skip.at) + ' ms after the change'); }
+                    if (c.music.cover && !skip.covered) { skip.covered = true; log.info('skip: cover on the cluster ' + (Date.now() - skip.at) + ' ms after the change'); skip.at = 0; }
+                }   // off while another app draws on the cluster   // BMW's pop-ups and messages move only the ETA strip aside, not this (Nov 21)   // by itself, as BMW's own widget: not tied to the ETA or the map
             });
             setInterval(slotTick, 500);
+            // (and when the cover comes in: artwork's ready callback, below)
             ui.onClick('BTN_TARGET', guard('target', () => {
                 strip.moving = !strip.moving ? 'slot' : strip.moving === 'slot' ? 'backdrop' : null;
                 const L = { slot: 'Moving: 2nd slot', backdrop: 'Moving: music backdrop' };
@@ -250,27 +270,36 @@ mgu.run({
             strip.onYield = () => { onRoute(); slotTick(); designTick(); };
             // Maps on cluster to the HUD while another app's cluster theme is up, back after (maphud.js)
             const mapHud = new (require('./maphud').MapHud)(ctx, strip.cfg, () => strip.save(), note2);
-            strip.wantsStatus = () => mapHud.enabled() || !!strip.cfg.mapHudPrev;
+            // the renderer's whole status every 0.7 s only while it can matter for the HUD map: the map is on the HUD, or the
+            // drive mode isn't one learned to have no cluster theme (Dec 6: it was read all the time, Comfort included)
+            strip.wantsStatus = () => !!strip.cfg.mapHudPrev || (mapHud.enabled() && (strip.cfg.themeModes || {})[strip.mode] !== false);
             const mapTick = () => mapHud.tick(!!strip.foreignOn && Date.now() - (strip.foreignReadAt || 0) < 10000, strip.mode, strip.cfg.themeModes);
             setInterval(guard('maphud', mapTick), 1000);
             // the song and the ETA on the HUD while the map is there (hudcard.js; Aref, Dec 4): shown once the renderer
             // says the map's layer is shown on the HUD, hidden the moment the map is sent back
             let hudCard = null;
-            const HUD_PCT = { normal: 78, bigger: 70, big: 78, biggest: 85 };
+            const HUD_PCT = { normal: 78, fit: 60, bigger: 70, big: 78, biggest: 85 };
             const hudPlace = () => {
-                const pct = HUD_PCT[ctx.settings.get('map_hud_size') || 'big'] || 78;
+                // 'fit' (the default since Dec 6): the HUD's visible window is about x 120-680, y 100-377 (Aref's grid
+                // photo); the map at its top, the card in the bottom right, right of BMW's speed limit and speed
+                if ((ctx.settings.get('map_hud_size') || 'fit') === 'fit') return { x: 380, y: 318, w: 296, h: 54 };
+                const pct = HUD_PCT[ctx.settings.get('map_hud_size') || 'fit'] || 78;
                 const w = Math.round(800 * pct / 100), h = Math.round(w * 480 / 1088), x = Math.round((800 - w) / 2), y = Math.round((480 - h) / 2);
-                return { x: x, y: Math.min(480 - 62, y + h + 6), w: w };
+                // under the map, or over it (Settings > HUD card place; Dec 5: under it showed nothing on Aref's HUD)
+                return ctx.settings.get('hud_card_place') === 'over' ? { x: x, y: Math.max(0, y - 62 - 6), w: w } : { x: x, y: Math.min(480 - 62, y + h + 6), w: w };
             };
             const hudTick = guard('hud card', () => {
                 if (!strip.cr) return;
                 if (!hudCard) hudCard = new (require('./hudcard').HudCard)(strip.cr, note2, strip.fonts);
+                // Settings > "HUD test grid": a numbered grid over the whole HUD for 30 s (then the setting turns itself off)
+                if (ctx.settings.get('hud_grid') === true) { ctx.settings.set('hud_grid', false); hudCard.grid(30000); }
                 const fresh = Date.now() - (strip.mapOnHudAt || 0) < 3000;
                 const on = ctx.settings.get('hud_card') !== false && strip.cfg.on && !!strip.cfg.mapHudPrev && !!strip.mapOnHud && fresh;
                 hudCard.update(on, { music: ctx.settings.get('hud_card_music') === false ? null : strip.hudMusic, parts: strip.hudParts }, hudPlace());
             });
             setInterval(hudTick, 250);
             strip.onHudMap = () => hudTick();
+            strip.onSlotStatus = () => slotTick();     // a new backdrop written: it and its cover fade in now
             // the map sent to the HUD: the renderer's status read every 250 ms for 4 s, so the card appears with it; sent
             // back: the card goes at once
             mapHud.onSent = (toHud) => { strip.fastUntil = Date.now() + 4000; if (!toHud) { strip.mapOnHud = false; if (hudCard) hudCard.hide(); } };
@@ -318,18 +347,39 @@ mgu.run({
                 if (guiding()) return { c: C.orange, t: 'Apple Maps is guiding, waiting for its arrival time', d: 'Some iPhones send it a few seconds after the route starts' };
                 return { c: C.blue, t: 'Ready', d: 'Start a route in Apple Maps. The ETA appears on the cluster by itself.' };
             };
+            // the page full screen (Dec 6, Aref: as Car Lyrics; inside Car Hub BMW's bar with these buttons is gone): the
+            // status, the cluster preview and the trip as before, the bar's buttons on the page (touch and knob)
+            const press = (name, fn) => () => { fn(); return null; };
+            const openSettings = () => { try { const b = ui.rhmi && ui.rhmi.getByName('BTN_SETTINGS'); if (b && b.emit) b.emit('action', {}); } catch (e) { log.warn('settings: ' + e.message); } };
+            const pill = (cv, key, x, y, w, h, label, run, on) => {
+                cv.roundRect(x, y, w, h, h / 2, on ? '#0a84ff' : '#2c2c2e');
+                const dir = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] }[label];
+                if (dir) {
+                    // an arrow drawn as a triangle (the app's fonts have no arrow characters)
+                    const cx = x + w / 2, cy = y + h / 2, a = 11, b = 9, px = -dir[1], py = dir[0];
+                    cv.quad([[cx + dir[0] * a, cy + dir[1] * a], [cx - dir[0] * b + px * a, cy - dir[1] * b + py * a], [cx - dir[0] * b - px * a, cy - dir[1] * b - py * a], [cx - dir[0] * b - px * a, cy - dir[1] * b - py * a]], C.text);
+                } else cv.text(label, x + w / 2, y + h / 2 + 8, 22, C.text, Object.assign({ align: 'center' }, B));
+                FS.button(cv, key, x, y, w, h, run, { r: h / 2 });
+            };
             const drawMain = (cv, now) => {
-                // status
+                const A = FS.area(cv);
+                // status, left; on/off and Settings, right
                 const st = stateLine();
-                cv.circle(52, 68, 8, st.c);
-                cv.text(fit(cv, st.t, 30, W - 140, B), 72, 79, 30, C.text, B);
-                if (st.d) cv.text(fit(cv, st.d, 20, W - 140, M), 72, 108, 20, C.dim, M);
+                cv.circle(A.x + 14, A.y + 30, 8, st.c);
+                cv.text(fit(cv, st.t, 30, A.w - 460, B), A.x + 34, A.y + 41, 30, C.text, B);
+                if (st.d) cv.text(fit(cv, st.d, 20, A.w - 460, M), A.x + 34, A.y + 70, 20, C.dim, M);
+                const on = !!strip.cfg.on, sw = 190, sx = A.right - 64 - 24 - sw;
+                pill(cv, 'eta_onoff', sx, A.y + 10, sw, 56, on ? 'ETA on' : 'ETA off', press('toggle', () => { strip.toggle(); toggleLabel(); say(strip.cfg.on ? 'The ETA will show on the cluster during Apple Maps routes.' : 'The ETA is off.'); }), on);
+                const mx = A.right - 64, my = A.y + 6;
+                cv.roundRect(mx, my, 64, 64, 32, '#2c2c2e');
+                for (let k = -1; k <= 1; k++) cv.circle(mx + 32 + k * 13, my + 32, 4, C.text);
+                FS.button(cv, 'eta_settings', mx, my, 64, 64, () => { openSettings(); return null; }, { r: 32 });
                 // the cluster preview: what the strip shows, on a strip of black glass
-                const px = 40, py = 128, pw = W - 80, ph = 176;
+                const px = A.x, py = A.y + 92, pw = A.w, ph = 150;
                 cv.card(px, py, pw, ph, 22, [[0, '#0b0b0d'], [1, '#050506']]);
                 cv.strokeRoundRect(px, py, pw, ph, 22, 1.5, C.edge);
                 const top = strip.style.preset === 'island';
-                if (top) cv.roundRect(W / 2 - 70, py - 10, 140, 28, 14, '#1c1c1e');      // the camera, above the cluster's top edge
+                if (top) cv.roundRect(px + pw / 2 - 70, py - 10, 140, 28, 14, '#1c1c1e');      // the camera, above the cluster's top edge
                 else {
                     cv.text('8:54', px + 120, py + ph / 2 + 11, 30, C.dim2, M);
                     cv.text('COMFORT', px + pw - 120, py + ph / 2 + 11, 26, C.dim2, Object.assign({ align: 'right' }, M));
@@ -337,30 +387,47 @@ mgu.run({
                 const live = !!stripRoute() || now < strip.previewUntil;
                 const im = live && strip.image ? strip.image : sample();
                 if (im && im !== imgShown) { setImage(IMG, im.w, im.h, im.data); imgShown = im; }
-                if (im) cv.image(IMG, (W - im.w) / 2, top ? py + 22 - (im.h - 76) / 2 : py + (ph - im.h) / 2, im.w, im.h);
+                if (im) cv.image(IMG, px + (pw - im.w) / 2, top ? py + 22 - (im.h - 76) / 2 : py + (ph - im.h) / 2, im.w, im.h);
                 cv.text(stripRoute() ? 'Live' : live ? 'Preview' : 'Sample', px + 22, py + 34, 18, C.dim, M);
                 // the trip
-                const r = trip(), ty = 324, tw = (W - 80 - 32) / 3;
+                const r = trip(), ty = py + ph + 16, tw = (A.w - 32) / 3, th = 96;
                 const tiles = r ? [['Arrival', R.arrivalText(r, now) || '--'], ['Time left', R.leftText(r.travelSec) || '--'], ['Distance', r.dist ? r.dist + ' ' + (r.unit || '') : '--']]
                     : strip.style.preset === 'island'
                         ? [['Preset', 'Island (top)'], ['Pops out', EVERY[strip.style.every] || strip.style.every], ['Layout', strip.style.layout === 'stacked' ? 'Stacked' : 'One row']]
                         : [['Preset', 'Bottom strip'], ['Look', LOOK_NAME[strip.style.look] || strip.style.look], ['Layout', strip.style.layout === 'stacked' ? 'Stacked' : 'One row']];
                 tiles.forEach((tl, i) => {
-                    const x = 40 + i * (tw + 16);
-                    cv.roundRect(x, ty, tw, 120, 20, C.card);
-                    cv.text(tl[0], x + 26, ty + 40, 20, C.dim, M);
+                    const x = A.x + i * (tw + 16);
+                    cv.roundRect(x, ty, tw, th, 20, C.card);
+                    cv.text(tl[0], x + 26, ty + 34, 20, C.dim, M);
                     const c = r && i === 1 && r.traffic ? (r.traffic === 'red' ? C.red : r.traffic === 'yellow' ? C.orange : C.green) : C.text;
-                    cv.text(fit(cv, tl[1], 40, tw - 52, B), x + 26, ty + 92, 40, c, B);
+                    cv.text(fit(cv, tl[1], 38, tw - 52, B), x + 26, ty + 80, 38, c, B);
                 });
-                const hint = r ? 'From Apple Maps on CarPlay' : 'Change the look in Settings. Move it with Up, Down, Left and Right.';
-                cv.text(fit(cv, hint, 18, W - 80, M), 40, 484, 18, C.dim2, M);
+                // the controls (the old bar's buttons): preview, what the arrows move, the arrows, size, reset, diagnostics
+                const by = Math.min(A.bottom - 58, ty + th + 18), bh = 56, gap = 12;
+                const target = strip.moving === 'slot' ? '2nd slot' : strip.moving === 'backdrop' ? 'Backdrop' : 'ETA';
+                const row = [
+                    ['eta_preview', 'Preview', 150, () => { strip.preview(); say('Showing a preview on the cluster for 30 seconds.'); }],
+                    ['eta_target', 'Moving: ' + target, 230, () => { const b = ui.rhmi && ui.rhmi.getByName('BTN_TARGET'); if (b && b.emit) b.emit('action', {}); }],
+                    ['eta_left', 'L', 64, () => { strip.move(-1, 0); placed(); }],
+                    ['eta_up', 'U', 64, () => { strip.move(0, -1); placed(); }],
+                    ['eta_down', 'D', 64, () => { strip.move(0, 1); placed(); }],
+                    ['eta_right', 'R', 64, () => { strip.move(1, 0); placed(); }],
+                    ['eta_smaller', 'Smaller', 130, () => { strip.size(-1); placed(); }],
+                    ['eta_bigger', 'Bigger', 130, () => { strip.size(1); placed(); }],
+                    ['eta_reset', 'Reset', 120, () => { strip.reset(); placed(); }],
+                    ['eta_diag', 'Diagnostics', 170, () => { diag = true; page = 0; }],
+                ];
+                let x = A.x;
+                row.forEach((b) => { pill(cv, b[0], x, by, b[2], bh, b[1], press(b[0], b[3])); x += b[2] + gap; });
                 if (note && now < note.until) {
-                    const w = Math.min(W - 80, cv.textWidth(note.text, 20, M) + 48);
-                    cv.roundRect((W - w) / 2, 458, w, 44, 22, C.card2);
-                    cv.text(note.text, W / 2, 487, 20, C.text, Object.assign({ align: 'center' }, M));
+                    const w = Math.min(A.w, cv.textWidth(note.text, 20, M) + 48);
+                    cv.roundRect(A.x + (A.w - w) / 2, by - 54, w, 44, 22, C.card2);
+                    cv.text(note.text, A.x + A.w / 2, by - 25, 20, C.text, Object.assign({ align: 'center' }, M));
                 }
             };
             const drawDiag = (cv) => {
+                const A0 = FS.area(cv);
+                pill(cv, 'eta_diag_back', A0.right - 160, A0.y + 6, 160, 56, 'Back', press('diag back', () => { diag = false; }));
                 cv.text('Diagnostics', 40, 76, 30, C.text, B);
                 cv.text('What the car\'s guidance services report. Every change is saved to eta-probe.log.', 40, 104, 18, C.dim, M);
                 cv.text(fit(cv, 'Cluster: ' + strip.status(), 18, W - 80, M), 40, 130, 18, C.dim, M);
@@ -373,6 +440,7 @@ mgu.run({
                 rows.slice(pg * PER, pg * PER + PER).forEach((s, i) => cv.text(fit(cv, s, 17, W - 130, T), 64, 178 + i * 28, 17, i % 2 ? C.dim : C.text, T));
                 cv.text('Page ' + (pg + 1) + ' of ' + pages + (pages > 1 ? ' (turns every 6 s)' : ''), W - 40, 500, 16, C.dim2, { align: 'right', literal: true });
             };
+            FS.setup(ctx);
             ctx.loop('MAIN', 2, guard('draw', async () => {
                 const cv = ctx.canvas(W, H).clear(C.bg), now = Date.now();
                 if (diag) drawDiag(cv); else drawMain(cv, now);

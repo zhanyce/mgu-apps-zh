@@ -178,13 +178,13 @@
       "id": "mgu-deploy",
       "kind": "tool",
       "title": "安装部署组件",
-      "version": "0.8.38",
+      "version": "0.8.41",
       "description": "在车机上准备和安装软件包。",
       "artifact": {
-        "name": "mgu-deploy@0.8.38.tgz",
-        "size": 195509,
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.38/mgu-deploy%400.8.38.tgz",
-        "sha256": "438595d210def27ccd0df5692c6f307051fbf976346082ad0d7b415177d01c1a"
+        "name": "mgu-deploy@0.8.41.tgz",
+        "size": 208259,
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.41/mgu-deploy%400.8.41.tgz",
+        "sha256": "144a16354ab4b264214e8084193fd5335848155bda9b587e830c45628d460efd"
       },
       "requires": {}
     },

@@ -16,6 +16,7 @@
 const { Canvas } = require('./kit/canvas');
 
 const H = 62, COVER = 50;
+// a compact card (place.h under 60: the corner of the HUD's visible window): smaller type, a smaller cover
 const WHITE = '#ffffff', GRAY = '#ffffffb0', COL = { green: '#30d158', yellow: '#ffd60a', red: '#ff453a', orange: '#ff9f0a' };
 
 function fit(cv, t, size, max, o) {
@@ -29,54 +30,81 @@ class HudCard {
     constructor(cr, note, fonts) {
         this.cr = cr; this.note = note; this.fonts = fonts || { bold: 'bold', med: 'label' };
         this.ref = null; this.key = null; this.shown = false; this.place = null; this.hasPixels = false;
+        this.gridRef = null; this.gridUntil = 0;
+        // what the renderer says about our layers (Dec 5: the card said shown, the HUD showed nothing)
+        if (cr.on) cr.on('layer', (ref, st, why) => {
+            if (ref === this.ref) this.note('HUD card layer: ' + st + (why ? ' (' + why + ')' : ''));
+            if (ref === this.gridRef) this.note('HUD grid layer: ' + st + (why ? ' (' + why + ')' : ''));
+        });
+    }
+
+    /**
+     * A test picture over the whole HUD for `ms`: a frame on the target's edge, lines every 50 px, numbers every 100,
+     * so a photo of the windscreen shows which part of the 800 x 480 target the HUD really shows.
+     */
+    grid(ms) {
+        const W = 800, H = 480, cv = new Canvas(W, H), B = { font: this.fonts.bold, literal: true };
+        const line = (x, y, w, h, c) => cv.roundRect(x, y, w, h, 0, c);
+        for (let x = 0; x <= W; x += 50) line(Math.min(x, W - 2), 0, 2, H, x % 100 ? '#ffffff60' : '#ffffffc0');
+        for (let y = 0; y <= H; y += 50) line(0, Math.min(y, H - 2), W, 2, y % 100 ? '#ffffff60' : '#ffffffc0');
+        line(0, 0, W, 4, '#30d158'); line(0, H - 4, W, 4, '#30d158'); line(0, 0, 4, H, '#30d158'); line(W - 4, 0, 4, H, '#30d158');
+        for (let y = 100; y < H; y += 100) for (let x = 100; x < W; x += 100) cv.text(x + ',' + y, x + 4, y - 6, 16, '#ffd60a', B);
+        if (!this.gridRef) this.gridRef = this.cr.image({ target: 'hud', klass: 'overlay', z: 5, x: 0, y: 0, w: W, h: H, iw: W, ih: H, sampling: 'nearest', fps: 1, visible: false });
+        this.cr.pixels(this.gridRef, null, Buffer.from(cv.d));
+        this.cr.set(this.gridRef, { visible: true });
+        this.gridUntil = Date.now() + ms;
+        this.note('HUD grid: shown for ' + Math.round(ms / 1000) + ' s');
+        clearTimeout(this.gridT);
+        this.gridT = setTimeout(() => { if (this.gridRef) { this.cr.set(this.gridRef, { visible: false }); this.note('HUD grid: hidden'); } }, ms);
     }
 
     _make(place) {
-        const k = place.x + ',' + place.y + ',' + place.w;
+        const k = place.x + ',' + place.y + ',' + place.w + ',' + (place.h || H);
         if (this.ref && this.placeKey === k) return;
         if (this.ref) { try { this.cr.drop(this.ref); } catch (e) { /* gone */ } this.ref = null; }
-        this.placeKey = k; this.w = place.w;
-        this.ref = this.cr.image({ target: 'hud', klass: 'overlay', z: 1, x: place.x, y: place.y, w: place.w, h: H, iw: place.w, ih: H,
+        this.placeKey = k; this.w = place.w; this.h = place.h || H;
+        this.ref = this.cr.image({ target: 'hud', klass: 'overlay', z: 1, x: place.x, y: place.y, w: place.w, h: this.h, iw: place.w, ih: this.h,
             sampling: 'bilinear', fps: 2, visible: false });
         this.key = null; this.hasPixels = false; this.shown = false;
-        this.note('HUD card: made at ' + k + ' (' + place.w + 'x' + H + ')');
+        this.note('HUD card: made at ' + k);
     }
 
     _draw(c) {
-        const W = this.w, cv = new Canvas(W, H), B = { font: this.fonts.bold, literal: true }, M = { font: this.fonts.med, literal: true };
+        const W = this.w, Hh = this.h || H, cv = new Canvas(W, Hh), B = { font: this.fonts.bold, literal: true }, M = { font: this.fonts.med, literal: true };
+        const z = Hh < 60 ? 0.78 : 1, CV = Math.round(COVER * z * (Hh / H > 0.85 ? 1 : 0.95));   // compact: smaller type
         // right: the arrival, then the time left and distance under it
         let rightW = 0;
         const p = c.parts || [];
         const arr = p.find((q) => q.k === 'arrival'), min = p.find((q) => q.k === 'min'), dist = p.find((q) => q.k === 'dist');
         if (arr) {
             const t = arr.v + (arr.u && arr.u !== 'arrival' ? ' ' + arr.u : '');
-            rightW = Math.max(rightW, cv.textWidth(t, 26, B));
-            cv.text(t, W - 4, 28, 26, WHITE, Object.assign({ align: 'right' }, B));
+            rightW = Math.max(rightW, cv.textWidth(t, Math.round(26 * z), B));
+            cv.text(t, W - 4, Math.round(28 * z), Math.round(26 * z), WHITE, Object.assign({ align: 'right' }, B));
         }
         const sub = [min ? min.v + ' ' + min.u : '', dist ? dist.v + (dist.u ? ' ' + dist.u : '') : ''].filter(Boolean).join('  ·  ');
         if (sub) {
-            rightW = Math.max(rightW, cv.textWidth(sub, 18, M));
-            cv.text(sub, W - 4, 54, 18, min && min.c ? (COL[min.c] || COL.green) : GRAY, Object.assign({ align: 'right' }, M));
+            rightW = Math.max(rightW, cv.textWidth(sub, Math.round(18 * z), M));
+            cv.text(sub, W - 4, Math.round(54 * z), Math.round(18 * z), min && min.c ? (COL[min.c] || COL.green) : GRAY, Object.assign({ align: 'right' }, M));
         }
         // left: the cover and the song, kept clear of the right part
         const m = c.music;
         if (m && m.title) {
             let x = 4;
             if (m.cover && m.cover.px) {
-                const sq = new Canvas(COVER, COVER);
-                sq.drawImage(m.cover.px, m.cover.n, m.cover.n, 0, 0, COVER, COVER);
+                const sq = new Canvas(CV, CV);
+                sq.drawImage(m.cover.px, m.cover.n, m.cover.n, 0, 0, CV, CV);
                 // rounded corners: the corners' pixels cleared (black shows nothing on the HUD)
                 const r = 9, d = sq.d;
-                for (let yy = 0; yy < COVER; yy++) for (let xx = 0; xx < COVER; xx++) {
-                    const cx = xx < r ? r - xx - 0.5 : xx >= COVER - r ? xx - (COVER - r) + 0.5 : 0, cy = yy < r ? r - yy - 0.5 : yy >= COVER - r ? yy - (COVER - r) + 0.5 : 0;
-                    if (cx && cy && cx * cx + cy * cy > r * r) d[(yy * COVER + xx) * 4 + 3] = 0;
+                for (let yy = 0; yy < CV; yy++) for (let xx = 0; xx < CV; xx++) {
+                    const cx = xx < r ? r - xx - 0.5 : xx >= CV - r ? xx - (CV - r) + 0.5 : 0, cy = yy < r ? r - yy - 0.5 : yy >= CV - r ? yy - (CV - r) + 0.5 : 0;
+                    if (cx && cy && cx * cx + cy * cy > r * r) d[(yy * CV + xx) * 4 + 3] = 0;
                 }
-                cv.drawImage(sq.d, COVER, COVER, x, (H - COVER) / 2, COVER, COVER);
-                x += COVER + 12;
+                cv.drawImage(sq.d, CV, CV, x, (Hh - CV) / 2, CV, CV);
+                x += CV + 10;
             }
             const max = Math.max(60, W - x - (rightW ? rightW + 24 : 4));
-            cv.text(fit(cv, m.title, 22, max, B), x, 28, 22, WHITE, B);
-            cv.text(fit(cv, m.artist, 18, max, M), x, 52, 18, GRAY, M);
+            cv.text(fit(cv, m.title, Math.round(22 * z), max, B), x, Math.round(28 * z), Math.round(22 * z), WHITE, B);
+            cv.text(fit(cv, m.artist, Math.round(18 * z), max, M), x, Math.round(52 * z), Math.round(18 * z), GRAY, M);
         }
         return cv;
     }
