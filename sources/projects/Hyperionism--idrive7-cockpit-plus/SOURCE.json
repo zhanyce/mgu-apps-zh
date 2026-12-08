@@ -1,9 +1,9 @@
 {
   "repo": "Hyperionism/idrive7-cockpit-plus",
-  "commit": "bae7cef06e6cf1e1da2260a200e90f649d028cd1",
+  "commit": "366ab0f5f20c5a22008e35fbf56eb6e899832f97",
   "files": 102,
-  "size": 5653254,
-  "sha256": "95bdc8e04e7b849a1e85c6777e866381117db7b3c0e42e4b3b1c88dad2c0cfde",
+  "size": 5666628,
+  "sha256": "c5a9eb35f9ecebd65c53882f3bef279ce23d33d80dee59a8894fcffc46270589",
   "excludedSDK": 0,
   "adaptedOn": "2026-11-28",
   "changes": "Adapted tools/cockpit-fullview/component.json for the MGU Store source build, declared its upstream runtime dependencies, and included the original GPL license in the package.",

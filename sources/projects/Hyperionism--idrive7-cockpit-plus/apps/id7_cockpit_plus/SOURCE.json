@@ -1,0 +1,9 @@
+{
+  "repo": "Hyperionism/idrive7-cockpit-plus",
+  "commit": "366ab0f5f20c5a22008e35fbf56eb6e899832f97",
+  "files": 102,
+  "size": 5666628,
+  "sha256": "c5a9eb35f9ecebd65c53882f3bef279ce23d33d80dee59a8894fcffc46270589",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.9.24"
+}
