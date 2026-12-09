@@ -2496,7 +2496,7 @@ class OverlayRenderer {
             this._drawMarqueeTitle(cv, tInfo, fgCx, 338, 392);
         }
 
-        const subRaw = media.artist || media.source || '';
+        const subRaw = media.artist || (media.source ? tr(media.source) : '');
         if (subRaw) {
             const aFit = fitTextLine(cv, subRaw, 388, [31, 28, 25], 'label');
             drawMediaTxt(cv, aFit.text, fgCx, 382, aFit.size, '#dde3ec', { font: 'label', align: 'center' });
@@ -2518,7 +2518,7 @@ class OverlayRenderer {
             fillSlantBar(cv, barX0, barY, barW, barH, barW, COL.progTrack);
             fillSlantBar(cv, barX0, barY, barW, barH, fillW, media.playing === false ? [255, 179, 71, 255] : [69, 214, 255, 255]);
         } else {
-            const liveTag = media.playing === false ? tr('PAUSED') : (media.source || tr('LIVE AUDIO'));
+            const liveTag = media.playing === false ? tr('PAUSED') : tr(media.source || 'LIVE AUDIO');
             drawMediaTxt(cv, liveTag, barX1, 428, 20, media.playing === false ? COL.amber : COL.mediaTime, { font: 'label', align: 'right' });
         }
     }

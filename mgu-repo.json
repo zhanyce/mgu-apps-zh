@@ -2505,7 +2505,7 @@
       ],
       "requires": {
         "cluster-render": "2.9.9",
-        "waze-on-cluster": "2.9.6",
+        "waze-on-cluster": "2.9.7",
         "cockpit-fullview": "1.1.0"
       },
       "uninstallable": true,

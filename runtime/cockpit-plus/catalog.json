@@ -25,7 +25,7 @@
       "id": "waze-on-cluster",
       "title": "Cockpit+ waze-on-cluster",
       "description": "Cockpit+ 全屏 CarPlay 仪表地图套件专用地图组件。",
-      "version": "2.9.6",
+      "version": "2.9.7",
       "mguHmi": [
         "ID7"
       ],
@@ -36,10 +36,10 @@
       },
       "uninstallable": true,
       "artifact": {
-        "name": "waze-on-cluster@2.9.6.tgz",
-        "size": 2891866,
-        "sha256": "799c4e15630b9d4eabc3055dee406956eb8e5308db2d36f1ee5b13cb29818fc8",
-        "url": "https://github.com/Hyperionism/idrive7-cockpit-plus/releases/download/v0.9.24/waze-on-cluster@2.9.6.tgz"
+        "name": "waze-on-cluster@2.9.7.tgz",
+        "size": 2891937,
+        "sha256": "72b2153803fa87563a55a1c8c012043dcab2ffb26e5d9b76c57ef9ef8715ffc0",
+        "url": "https://github.com/Hyperionism/idrive7-cockpit-plus/releases/download/v0.9.26/waze-on-cluster@2.9.7.tgz"
       }
     }
   ]

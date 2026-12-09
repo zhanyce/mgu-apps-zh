@@ -15,7 +15,7 @@
 | [绿灯提醒](https://github.com/alexp50/bmw-apps) | 根据前视摄像头识别的信号灯状态提示起步。 | `0.2.505` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/green_light_alert/) |
 | [M-Copilot](https://github.com/hexlay/idrive7-custom-apps) | 在行车界面查看驾驶提示与车辆状态。 | `2.0.2` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/m_copilot/) |
 | [泊车距离](https://github.com/alexp50/bmw-apps) | 显示泊车雷达距离、转向轨迹和车身姿态。 | `0.1.805` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/parking_clearance/) |
-| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.1.15` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
+| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.1.16` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
 | [行程电脑](https://github.com/alexp50/bmw-apps) | 汇总行程、油耗和燃油费用，显示海拔与续航。 | `1.0.8` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/road_trip_computer/) |
 | [加减速计时](https://github.com/giuseppesalatino-boop/mgu-apps) | 使用 DSC 加速度信号补偿坡度影响。 | `1.2.0` | [车机从源码构建](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/) |
 | [暖机助手](https://github.com/cauliflowermossgrape/idrive7-apps) | 根据机油和冷却液温度估算暖机时间。 | `1.12.14` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/warmup/) |
@@ -40,7 +40,7 @@
 | [elDrive 充电仪表](https://github.com/beele/eldrive) | 查看纯电车型的电量、续航、充电记录和低压电池状态。 | `1.1.5` | [车机从源码构建](sources/projects/beele--eldrive/apps/eldrive/) |
 | [F44 交通标志诊断](https://github.com/benspa900/mon-vitals-idrive7) | 检查本车交通标志和信号灯识别接口。 | `0.1.5` | [车机从源码构建](sources/projects/benspa900--mon-vitals-idrive7/apps/f44_traffic_diag/) |
 | [发动机配置](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看并调整兼容发动机标定提供的参数。 | `0.9.1011` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/live_adjustments/) |
-| [实时数据](https://github.com/cauliflowermossgrape/idrive7-apps) | 从车辆信号中选择需要观察的数据。 | `1.2.15` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/live_data/) |
+| [实时数据](https://github.com/cauliflowermossgrape/idrive7-apps) | 从车辆信号中选择需要观察的数据。 | `1.2.16` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/live_data/) |
 | [RAM 麦克风校准](https://github.com/JackieZ123430/MGU-CN-XIAOBAI) | 查看 RAM01 状态并执行麦克风校准。 | `0.4.1` | [历史安装包](data/source-exceptions.json) |
 | [保养信息](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看车辆的保养项目和到期状态。 | `1.7.10` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/service/) |
 | [自动启停记录](https://github.com/alexp50/bmw-apps) | 查看自动启停受限原因与近期记录。 | `0.1.306` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/start_stop_insight/) |
@@ -76,17 +76,17 @@
 | 应用 | 功能 | 版本 | 发布方式 |
 | --- | --- | --- | --- |
 | [养护记录](https://github.com/arefahmad/idrive7-apps) | 记录车辆养护项目和周期，在首页查看提醒。 | `0.2.313` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carcare/) |
-| [预计到达时间](https://github.com/arefahmad/idrive7-apps) | 在车机组件查看 Apple Maps 的预计到达时间。 | `1.39.5` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_eta/) |
+| [预计到达时间](https://github.com/arefahmad/idrive7-apps) | 在车机组件查看 Apple Maps 的预计到达时间。 | `1.39.6` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_eta/) |
 | [仪表导航卡片](https://github.com/tjmodsss/tjm-apps) | 在兼容仪表上查看下一转向、车道和距离。 | `0.9.206` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/apps/cluster_nav_card/) |
 | [格鲁吉亚限速提示](https://github.com/hexlay/idrive7-custom-apps) | 使用格鲁吉亚地区的数据提示道路限速。 | `1.0.1007` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/speed_limit/) |
 | [加油记录](https://github.com/dzooky/bmrmodz) | 记录燃油与 AdBlue 加注量，可同步到 Spritmonitor。 | `0.1.4507` | [车机从源码构建](sources/projects/dzooky--bmrmodz/apps/spritmonitor/) |
-| [Cockpit+ 驾驶舱增强](https://github.com/Hyperionism/idrive7-cockpit-plus) | 在兼容的 ID7 仪表和 HUD 上显示全屏导航、转向提示和车辆数据。 | `0.9.24` | [车机从源码构建](sources/projects/Hyperionism--idrive7-cockpit-plus/apps/id7_cockpit_plus/) |
+| [Cockpit+ 驾驶舱增强](https://github.com/Hyperionism/idrive7-cockpit-plus) | 在兼容的 ID7 仪表和 HUD 上显示全屏导航、转向提示和车辆数据。 | `0.9.26` | [车机从源码构建](sources/projects/Hyperionism--idrive7-cockpit-plus/apps/id7_cockpit_plus/) |
 
 ## 娱乐
 
 | 应用 | 功能 | 版本 | 发布方式 |
 | --- | --- | --- | --- |
-| [车载歌词](https://github.com/arefahmad/idrive7-apps) | 根据当前播放的曲目获取并显示歌词。 | `0.24.9` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carlyrics/) |
+| [车载歌词](https://github.com/arefahmad/idrive7-apps) | 根据当前播放的曲目获取并显示歌词。 | `0.25.0` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carlyrics/) |
 | [仪表歌词](https://github.com/NamelsMissing/mgu-apps) | 根据 Spotify 曲目获取同步歌词，在兼容仪表中显示。 | `0.1.405` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/apps/cluster_lyrics/) |
 | [西洋双陆棋](https://github.com/mistergahan/mgu-backgammon) | 选择长局或短局，进行本地双人或人机对局。 | `0.1.104` | [车机从源码构建](sources/projects/mistergahan--mgu-backgammon/apps/dk_backgammon/) |
 | [Freedoom](https://github.com/cauliflowermossgrape/idrive7-apps) | 使用 iDrive 旋钮操控游戏，支持存档。 | `1.7.2209` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/doom/) |

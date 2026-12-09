@@ -1,7 +1,7 @@
 {
   "id": "live_data",
-  "version": "1.2.15",
-  "upstreamVersion": "1.2.15",
+  "version": "1.2.16",
+  "upstreamVersion": "1.2.16",
   "title": "实时数据",
   "description": "从车辆信号中选择需要观察的数据。",
   "translations": {
@@ -40,7 +40,8 @@
     "km, km/h": "公里、km/h",
     "litres": "升",
     "miles, mph": "英里、mph",
-    "total": "合计"
+    "total": "合计",
+    "Gear (display data)": "挡位（仪表读数）"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
   "displayTemplates": {

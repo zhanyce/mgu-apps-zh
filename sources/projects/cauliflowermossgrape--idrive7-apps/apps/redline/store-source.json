@@ -1,7 +1,7 @@
 {
   "id": "redline",
-  "version": "2.1.15",
-  "upstreamVersion": "2.1.15",
+  "version": "2.1.16",
+  "upstreamVersion": "2.1.16",
   "title": "换挡提示",
   "description": "显示当前转速和挡位，在设定转速提示换挡。",
   "translations": {

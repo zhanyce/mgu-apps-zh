@@ -412,5 +412,8 @@
   "Showing: ": "正在预览：",
   "Recording probe": "正在记录数据",
   "Probe saved to": "数据已保存至",
-  "Record 30s Brake Probe": "记录 30 秒制动检测数据"
+  "Record 30s Brake Probe": "记录 30 秒制动检测数据",
+  "Bluetooth": "蓝牙",
+  "Music": "音乐",
+  "Online": "在线音频"
 }
