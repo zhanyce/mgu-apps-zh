@@ -1,7 +1,7 @@
 {
   "id": "aref_carlyrics",
-  "version": "0.25.0",
-  "upstreamVersion": "0.25.0",
+  "version": "0.25.4",
+  "upstreamVersion": "0.25.4",
   "title": "车载歌词",
   "description": "根据当前播放的曲目获取并显示歌词。",
   "translations": {
@@ -42,7 +42,6 @@
     "Nothing yet. Play a song on your phone with CarPlay connected.": "暂无内容。连接 CarPlay 后，请在手机上播放歌曲。",
     "Save report": "保存报告",
     "CAR LYRICS": "车载歌词",
-    "Song just started": "歌曲刚开始播放",
     "Lyrics (not synced to the song)": "歌词（未同步）",
     "Track: not found yet": "尚未识别到曲目",
     "Values the car sends": "车辆发送的读数",

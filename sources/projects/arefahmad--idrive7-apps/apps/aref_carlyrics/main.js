@@ -64,6 +64,7 @@ const SWAP_HOLD_MS = 1000;
 const LOADING_QUIET_MS = 1200;     // a song's lyrics still loading this long after it started: say so (before: nothing)            // the lyrics (or a message) fade in when they arrive
 const SUB_IN_MS = 600;            // a translation fades in under its line
 const SLOW_MS = 1000 / 30;        // nothing moving fast: 30 frames a second (the head unit is busy); 60 in transitions
+const WORD_MS = 1000 / 40;        // a word lighting (and nothing faster moving): 40 frames a second
 const FRAME_MS = 1000 / 60;       // the animation clock's step: up to 60 different frames a second while lines glide (identical frames still aren't sent)
 const LEAD_MS = 250;              // a line lights up this much before its time (reading takes a moment); its words don't:
                                   // they light on the song's own time (Dec 8, Aref: the first word lit before it was sung)
@@ -247,7 +248,7 @@ mgu.run({
 
             /* ---------- smooth changes: what's on screen, what it fades from, and the frame pace ---------- */
             let back = { a: null, P: null, key: '' }, backPrev = null, backAt = 0;
-            let busyUntil = 0, lastDrawAt = 0;
+            let busyUntil = 0, lastDrawAt = 0, wordUntil = 0;
             let lyrShown = null, lyrAt = 0;        // the lyrics entry on screen, and when it came
             const busy = (until) => { if (until > busyUntil) busyUntil = until; };
             /** the background and cover to show: a change starts a crossfade from the last ones */
@@ -344,12 +345,8 @@ mgu.run({
                 if (dur) cv.roundRect(bx, py + 16, Math.max(4, Math.min(1, pos / dur) * bw), 4, 2, WHITE);
                 cv.text(mmss(pos), px + 22, py + 24, 16, G.withAlpha(WHITE, 0.75), M);
                 cv.text(dur ? '-' + mmss(dur - pos) : '', px + pw - 22, py + 24, 16, G.withAlpha(WHITE, 0.75), Object.assign({ align: 'right' }, M));
-                if (!clk && cv.own) {
-                    const bw2 = 220, bx2 = A.right - 24 - bw2, by2 = py - 4;
-                    glassRect(cv, bx2, by2, bw2, 44, 22);
-                    cv.text(localize('Song just started'), bx2 + bw2 / 2, by2 + 29, 18, WHITE, { align: 'center', font: F_BOLD, literal: true });
-                    FS.button(cv, 'sync', bx2, by2, bw2, 44, sync, { r: 22 });
-                }
+                // (no "Song just started" button any more, Dec 9: it popped up whenever the page came back from the parking
+                // sensor view before the car's time did)
             }
 
             function geo(A) {
@@ -574,15 +571,7 @@ mgu.run({
                 cv.text(mmss(pos), x, py + 30, 16, G.withAlpha(WHITE, 0.55), M);
                 if (dur) cv.text('-' + mmss(dur - pos), x + s, py + 30, 16, G.withAlpha(WHITE, 0.55), Object.assign({ align: 'right' }, M));
                 const state = !cur.playing ? 'Paused' : !clk ? 'Timed from the song change' : '';
-                if (state) cv.text(state, x + s / 2, py + 30, 16, G.withAlpha(WHITE, 0.55), Object.assign({ align: 'center' }, M));
-                // no time from the car: the Sync button (here where the kit runs the screen, the bar's elsewhere)
-                if (!clk && cv.own) {
-                    const bw = 220, bx = x + (s - bw) / 2, bt = py + 44;
-                    cv.roundRect(bx, bt, bw, 46, 23, G.withAlpha(WHITE, 0.14));
-                    cv.strokeRoundRect(bx, bt, bw, 46, 23, 1, G.withAlpha(WHITE, 0.3));
-                    cv.text(localize('Song just started'), bx + bw / 2, bt + 30, 18, WHITE, { align: 'center', font: F_BOLD, literal: true });
-                    FS.button(cv, 'sync', bx, bt, bw, 46, sync, { r: 23 });
-                }
+                if (state) cv.text(localize(state), x + s / 2, py + 30, 16, G.withAlpha(WHITE, 0.55), Object.assign({ align: 'center' }, M));
             }
 
             /* the lyrics' layout for a song: each line wrapped, and where it sits (cached; textWidth isn't free) */
@@ -826,7 +815,9 @@ mgu.run({
                 while (wk + 1 < flatW.length && flatW[wk + 1].c0 <= done) wk++;
                 const wf = wk < 0 ? 0 : Math.max(0, Math.min(1, (done - flatW[wk].c0) / Math.max(1, flatW[wk].c1 - flatW[wk].c0)));
                 // a word is lighting: 60 frames a second, so it moves smoothly (30 looked steppy)
-                if (done > 0 && done < wordLay.chars - 1) busy(Date.now() + 120);
+                // a word is lighting: WORD_MS frames (40 a second; Dec 9: 60 for the whole song cost ~a quarter of a core on a
+                // head unit 86 % busy; 30 looked steppy, Dec 2). Glides and crossfades keep 60 (busy)
+                if (done > 0 && done < wordLay.chars - 1) wordUntil = Math.max(wordUntil, Date.now() + 120);
                 wordFrac = { line: lines[i], f: Math.max(0, Math.min(1, done / Math.max(1, wordLay.chars))), n: flatW.length, k: wk, fk: wf };
                 wordLay.rows.forEach((row, k) => {
                     const by = y + k * LYR.lh + Math.round(size * 0.8);
@@ -908,11 +899,13 @@ mgu.run({
                 // the pace: 60 frames a second while something moves fast (a line gliding, a fade), else 30
                 const t = Date.now(), fadingIn = ctx.display && ctx.display.fadeLevel && ctx.display.fadeLevel() < 1;
                 const quick = t < busyUntil || fadingIn || (toast && t < toast.until + 50 && (t - toast.at < 300 || toast.until - t < 350));
-                if (!quick && t - lastDrawAt < SLOW_MS - 4) return;
+                const pace = quick ? 0 : t < wordUntil ? WORD_MS : SLOW_MS;
+                if (pace && t - lastDrawAt < pace - 4) return;
                 // smoothness while something moves (the word light, a glide): gaps between drawn frames, once a minute
                 // (Dec 6: the light "sometimes skips"; the kit's 10 s averages hide single late frames)
-                if (quick && lastDrawAt && t - lastDrawAt < 2000) {
-                    const g = t - lastDrawAt; fg.n++; fg.sum += g; if (g > 25) fg.late++; if (g > 50) fg.bad++; if (g > fg.max) fg.max = g;
+                if ((quick || t < wordUntil) && lastDrawAt && t - lastDrawAt < 2000) {
+                    // late: over 1.5 frames of this pace (60 a second: 25 ms; the word light's 40: 37 ms)
+                    const g = t - lastDrawAt, lateAt = (pace || FRAME_MS) * 1.5; fg.n++; fg.sum += g; if (g > lateAt) fg.late++; if (g > lateAt * 2) fg.bad++; if (g > fg.max) fg.max = g;
                 }
                 if (t - fg.at > 60000) {
                     if (fg.n) log.info('frames: ' + fg.n + ' while moving, ' + (fg.sum / fg.n).toFixed(1) + ' ms apart on average, ' + fg.late + ' over 25 ms, ' + fg.bad + ' over 50 ms, longest ' + fg.max + ' ms');
@@ -1046,7 +1039,7 @@ mgu.run({
                 if (key === shownKey && !force) return;
                 shownKey = key;
                 PROBE_BTNS.forEach((b) => ui.visible(b, probe));
-                ui.visible('BTN_SYNC', !probe && !clk);
+                ui.visible('BTN_SYNC', false);   // (the Sync button: gone, Dec 9)
                 ui.text('BTN_PROBE', probe ? 'Lyrics' : 'Probe');
             };
             ctx.onLayout(guard('layout', () => showButtons(true)));
