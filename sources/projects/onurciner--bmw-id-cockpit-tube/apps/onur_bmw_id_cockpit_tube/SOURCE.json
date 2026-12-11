@@ -1,0 +1,12 @@
+{
+  "repo": "onurciner/bmw-id-cockpit-tube",
+  "commit": "3e4aab88528eb2711b054dfa56ec00bc9cc56c3a",
+  "files": 7,
+  "size": 1759977,
+  "sha256": "aec75630434cd41c543506a890fca7b39ebe117e269e6470ddeeab5ef4675703",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/onur_bmw_id_cockpit_tube"
+  ],
+  "upstreamVersion": "0.3.9"
+}

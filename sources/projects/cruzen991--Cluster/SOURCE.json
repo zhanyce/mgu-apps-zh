@@ -1,0 +1,14 @@
+{
+  "repo": "cruzen991/Cluster",
+  "commit": "1e59c55594b3931c70b970a980dc7c518cd35b3e",
+  "files": 83,
+  "size": 6625199,
+  "sha256": "0da985b0d4a71019d40ca2ced6fd9ae1350c8a5324180c657d2196d5caa736c0",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/mx_classic_cluster",
+    "kit"
+  ],
+  "upstreamVersion": "0.18.2"
+}

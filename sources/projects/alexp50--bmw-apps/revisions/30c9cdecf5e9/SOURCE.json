@@ -1,0 +1,15 @@
+{
+  "repo": "alexp50/bmw-apps",
+  "commit": "30c9cdecf5e93310745e2f4f839da08e0c2c8e2f",
+  "files": 72,
+  "size": 86668392,
+  "sha256": "536db0bae838096dcbd1471d9b16ec41b86f2d5a3e6b2a55f7af69617f629ae2",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/cluster_light_keeper",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.1.3"
+}

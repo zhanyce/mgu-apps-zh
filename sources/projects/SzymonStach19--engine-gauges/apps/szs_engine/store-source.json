@@ -1,0 +1,30 @@
+{
+  "id": "szs_engine",
+  "version": "0.1.501",
+  "upstreamVersion": "0.1.5",
+  "title": "SZS 发动机仪表",
+  "description": "显示发动机油温、水温、负荷和动力数据。",
+  "license": "MIT",
+  "translations": {
+    "Silnik": "SZS 发动机仪表",
+    "Najważniejsze wskaźniki silnika spalinowego X5 xDrive45e (B58): temperatura oleju i płynu chłodzącego, doładowanie turbo i podpowiedź, ile sekund silnik ma jeszcze popracować przed wyłączeniem po mocnej jeździe. Tylko odczyt": "显示发动机油温、水温、负荷和动力数据。",
+    "Odczyt ze sterownika silnika": "奥德奇特·泽·斯尔诺维卡·西尔尼卡",
+    "Gdy auto nie podaje": "Gdy 汽车 nie podaje",
+    "Nigdy": "尼格迪尼格迪尼格迪尼格迪",
+    "bold": "粗体显示",
+    "center": "中间",
+    "label": "标签",
+    "kW": "千瓦",
+    "left": "左侧",
+    "right": "右侧",
+    "Gotowy": "哥多维",
+    "poczekaj": "波切卡伊语Name",
+    "OK": "正常",
+    "ograniczona": "奥格拉尼佐纳",
+    "cofnięty": "科弗尼特语Name"
+  },
+  "kit": "sources/projects/SzymonStach19--engine-gauges",
+  "preserveCredits": true,
+  "startType": "autostart",
+  "buildScript": "kit/tools/build.py"
+}

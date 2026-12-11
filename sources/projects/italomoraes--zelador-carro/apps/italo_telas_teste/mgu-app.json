@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "italo_telas_teste",
+  "version": "0.7.1",
+  "tree": "package",
+  "modules": [
+    "src/telas_teste.js",
+    "src/variantes.js",
+    "src/grade.js",
+    "src/cluster_render_client.js",
+    "src/cartao_iphone.js"
+  ],
+  "sdk": [
+    "oap-sdk/src/core/OnlineApp.js",
+    "oap-sdk/src/logging/logging"
+  ]
+}

@@ -1,0 +1,15 @@
+cauliflowermossgrape/idrive7-apps f54fc279d309ca12eba129b676d755c6f02f5a06 (2026-11-26)
+kit/ and deploy/ are copied unchanged from that commit.
+
+Local changes:
+- kit/tools/emu.js: builds with --preview-only when oap-sdk/ is missing, so the emulator runs without BMW's SDK.
+- kit/tools/build.py: package.json "license" comes from app.json "license" (was always UNLICENSED), and the
+  app's licence (apps/<id>/LICENSE when it has one, else the repository's LICENSE) and LICENSE.MIT are copied
+  into every app package (the kit's MIT notice travels with the kit runtime the package contains).
+- kit/runtime/pack.js: names(), every file's name in a pack or its folder (Cluster lists its themes with it).
+- kit/runtime/readonly-diag.js: opts.memory, the memory ReadMemoryByAddress (23 14 <address> <size>) may read,
+  fixed when the link is made: at most 12 entries, each to one unit, an exact read (1-8 bytes) or a range (at
+  most 4 KB, read at most 64 bytes at a time); check() allows 23 only inside those. Without the list nothing
+  changes. (Flex Fuel reads bootmod3's marker, its control block and its ethanol RAM channel with it.)
+- kit/tools/build.py: app.json "internet": true writes "mguInternet": true into the package.json (the Store's internet
+  uplink, mgu-uplink, lets such an app out to the internet).

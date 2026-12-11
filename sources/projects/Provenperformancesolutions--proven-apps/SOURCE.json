@@ -1,0 +1,19 @@
+{
+  "repo": "Provenperformancesolutions/proven-apps",
+  "commit": "0241dca0f8c1d7dd7f38fb97a04c1b924ae1fa12",
+  "files": 547,
+  "size": 7417739,
+  "sha256": "e9c9ec25f34924c930f86a07c7b9d61f5f14ce94cfef069c9a343a0b7e04d40a",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.zh-CN.md",
+    "apps/pps_drag",
+    "apps/pps_drift",
+    "apps/pps_gauges",
+    "apps/pps_warmup",
+    "kit",
+    "third_party"
+  ],
+  "upstreamVersion": "1.0.2"
+}

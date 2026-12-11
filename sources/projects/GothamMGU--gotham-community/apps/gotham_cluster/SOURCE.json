@@ -1,0 +1,12 @@
+{
+  "repo": "GothamMGU/gotham-community",
+  "commit": "23b99e9e713363b0c9c00275dc5c0b681423f5a8",
+  "files": 56,
+  "size": 1680543,
+  "sha256": "fba3cf52342be6a80da82196464a9297a351dd3a8eed66518d01af8c6da7a139",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/gotham_cluster"
+  ],
+  "upstreamVersion": "0.1.0"
+}

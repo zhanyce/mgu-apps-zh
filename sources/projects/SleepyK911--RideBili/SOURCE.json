@@ -1,0 +1,16 @@
+{
+  "repo": "SleepyK911/RideBili",
+  "commit": "d6e849b1efa702b9f13380511bee271030efb129",
+  "files": 55,
+  "size": 1926133,
+  "sha256": "cc55f6d6ddd1bc0ad36dc9d7f3db9c5a26848287f87edc5375af4bf66b0b12e8",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "THIRD_PARTY_LICENSES",
+    "apps/ride_bili",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.1.21"
+}

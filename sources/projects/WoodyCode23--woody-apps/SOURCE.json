@@ -1,0 +1,28 @@
+{
+  "repo": "WoodyCode23/woody-apps",
+  "commit": "fa4674a184c9a41b6acafb89aaf269bf336a6343",
+  "files": 388,
+  "size": 26248154,
+  "sha256": "b0454ccd7c56933d6117fd63bc069714cf7ceffea295e3fb8c369747f1d9c45d",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.md",
+    "apps/woodr_ambient",
+    "apps/woodr_dashcam",
+    "apps/woodr_devhud",
+    "apps/woodr_diag",
+    "apps/woodr_drivelog",
+    "apps/woodr_hass",
+    "apps/woodr_hud",
+    "apps/woodr_inputlab",
+    "apps/woodr_launch",
+    "apps/woodr_link",
+    "apps/woodr_screenlab",
+    "apps/woodr_warmhud",
+    "kit",
+    "tools",
+    "web"
+  ],
+  "upstreamVersion": "0.1.7"
+}

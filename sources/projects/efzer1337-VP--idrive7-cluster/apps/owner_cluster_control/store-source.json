@@ -1,0 +1,17 @@
+{
+  "id": "owner_cluster_control",
+  "version": "0.4.101",
+  "upstreamVersion": "0.4.1",
+  "title": "仪表组件编辑器",
+  "description": "在仪表中央区域配置轮胎、导航和媒体等小组件。",
+  "license": "MIT",
+  "translations": {
+    "Cluster": "仪表组件编辑器",
+    "Settings": "设置",
+    "bar": "栏",
+    "Кастомная приборка: центральная область с виджетами (шины, двигатель, 0–100, музыка, карта) и редактором композиции": "在仪表中央区域配置轮胎、导航和媒体等小组件。"
+  },
+  "kit": "sources/projects/efzer1337-VP--idrive7-cluster",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

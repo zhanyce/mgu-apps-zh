@@ -1,0 +1,24 @@
+Ogni
+Unofficial hobby project, not affiliated with BMW AG. MIT (LICENSE), except as noted below.
+
+kit/
+  The MGU App Kit (runtime, platform, build tools) from https://github.com/cauliflowermossgrape/idrive7-apps,
+  MIT licensed (kit/LICENSE), taken unchanged at the commit in kit/UPSTREAM. Its GPL-3.0 parts (kit/renderd, the
+  emulator's draw engine) are not included. The font atlases in kit/runtime/fonts and kit/localization/fonts are
+  the kit's own bakes of the Ubuntu font family (Ubuntu Font Licence 1.0), Barlow and Noto Sans (SIL OFL 1.1; their
+  licence texts sit beside them).
+
+Facts, not code
+  The diagnostic identities, data and routine identifiers and function numbers of the light units in
+  apps/ogni/catalog.js were taken from the MIT-licensed idrive7-apps (apps/ambient_config/strobe.js) and Light Show
+  (https://github.com/NamelsMissing/mgu-apps, apps/light_show, MIT: copyright cauliflowermossgrape), which took them
+  from BMW's own diagnostic descriptions. The way the strobes give the high beam a side of its own (the other
+  headlamp's channels read and written back unchanged while the body controller flashes the high beam) follows the
+  police strobe of the same idrive7-apps. The welcome light record format in apps/ogni/welcome.js follows the
+  findings published with the MIT-licensed bimmerlight-visualizer (https://github.com/T1onT1on/bimmerlight-visualizer).
+  How the head unit's firewall and Wi-Fi hotspot behave was read in public projects' documentation (some GPL-3.0);
+  no code of a GPL project is in this repository. The code here is Ogni's own.
+
+Names
+  BMW, iDrive, BimmerCode, E-Sys and BimmerLight are trademarks of their owners and are named only to say what this
+  app works with or is compared to. Ogni shows no BMW logo.

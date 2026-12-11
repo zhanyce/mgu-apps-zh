@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 2,
+  "name": "Gotham",
+  "theme": "gotham",
+  "packWaste": 4,
+  "widgets": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 660,
+      "id": "backdrop",
+      "type": "fill",
+      "z": 0,
+      "color": "bg",
+      "class": "content"
+    },
+    {
+      "x": 873,
+      "y": 37,
+      "w": 174,
+      "h": 174,
+      "id": "bat",
+      "type": "icon",
+      "z": 5,
+      "icon": "gothamBat",
+      "color": "arc"
+    },
+    {
+      "x": 810,
+      "y": 176,
+      "w": 300,
+      "h": 36,
+      "id": "gotham",
+      "type": "text",
+      "z": 5,
+      "text": "GOTHAM",
+      "font": "n_unit",
+      "color": "arc",
+      "align": "center"
+    },
+    {
+      "x": 390,
+      "y": 252,
+      "w": 230,
+      "h": 30,
+      "id": "rpm_label",
+      "type": "text",
+      "z": 5,
+      "text": "RPM",
+      "font": "r_label",
+      "color": "dim",
+      "align": "center"
+    },
+    {
+      "x": 255,
+      "y": 292,
+      "w": 500,
+      "h": 16,
+      "id": "rpm",
+      "type": "meter",
+      "z": 2,
+      "signal": "rpm",
+      "min": 0,
+      "max": 7000,
+      "segments": 36,
+      "gap": 4,
+      "colors": [
+        "arc",
+        "arc",
+        "hot"
+      ],
+      "at": [
+        0.6,
+        0.86
+      ]
+    },
+    {
+      "x": 760,
+      "y": 235,
+      "w": 400,
+      "h": 192,
+      "id": "speed",
+      "type": "text",
+      "z": 5,
+      "text": "{{speed}}",
+      "font": "n_speed",
+      "color": "fg",
+      "align": "center"
+    },
+    {
+      "x": 860,
+      "y": 432,
+      "w": 200,
+      "h": 36,
+      "id": "speed_unit",
+      "type": "text",
+      "z": 5,
+      "text": "{{u:speed}}",
+      "font": "n_unit",
+      "color": "arc",
+      "align": "center"
+    },
+    {
+      "x": 1335,
+      "y": 252,
+      "w": 220,
+      "h": 30,
+      "id": "fuel_label",
+      "type": "text",
+      "z": 5,
+      "text": "FUEL",
+      "font": "r_label",
+      "color": "dim",
+      "align": "center"
+    },
+    {
+      "x": 1195,
+      "y": 292,
+      "w": 500,
+      "h": 16,
+      "id": "fuel",
+      "type": "meter",
+      "z": 2,
+      "signal": "fuel",
+      "min": 0,
+      "max": 1,
+      "segments": 24,
+      "gap": 5,
+      "colors": [
+        "hot",
+        "arc",
+        "arc"
+      ],
+      "at": [
+        0.15,
+        1
+      ]
+    },
+    {
+      "x": 350,
+      "y": 466,
+      "w": 310,
+      "h": 30,
+      "id": "oil",
+      "type": "text",
+      "z": 5,
+      "text": "OIL {{oil}}\u00b0",
+      "font": "r_label",
+      "color": "dim",
+      "align": "center"
+    },
+    {
+      "x": 1290,
+      "y": 466,
+      "w": 310,
+      "h": 30,
+      "id": "coolant",
+      "type": "text",
+      "z": 5,
+      "text": "COOLANT {{coolant}}\u00b0",
+      "font": "r_label",
+      "color": "dim",
+      "align": "center"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "vgp_indicator_cinema",
+  "version": "0.2.101",
+  "upstreamVersion": "0.2.1",
+  "title": "指示灯动画",
+  "description": "在兼容仪表或 HUD 上显示上游提供的指示灯动画。",
+  "license": "MIT",
+  "translations": {
+    "Indicator Cinema": "指示灯动画",
+    "Three silent indicator animations on cluster map area and HUD. Experimental ID7 build.": "在兼容仪表或 HUD 上显示上游提供的指示灯动画。",
+    "Test left": "左侧测试",
+    "Test right": "测试右",
+    "Test hazards": "试验危害",
+    "Reset scene": "重置场景",
+    "Settings": "设置",
+    "Automatic indicator animations": "自动指示动画",
+    "Display": "显示屏",
+    "Cluster map area": "仪表盘地图区域",
+    "Head-Up Display": "抬头显示",
+    "Cluster and HUD": "仪表和HUD",
+    "Left indicator: woman enters": "左侧指示数:妇女进入",
+    "Right indicator: man enters": "正确指标:人进入",
+    "Manual hazards: paparazzi scene": "手动危险:狗仔队场景",
+    "Left: woman enters    Right: man enters    Hazards: paparazzi": "左:女人进右:男人进右:危险:狗仔队",
+    "Select display and individual scenes in Settings. Reset scene clears both occupants and displays.": "在设置中选择显示和单个场景。 重置场景可以清除占用者和显示者。"
+  },
+  "kit": "sources/projects/VladislavPenchev--mgu-indicator-cinema",
+  "preserveCredits": true,
+  "startType": "autostart",
+  "buildScript": "kit/tools/build.py"
+}

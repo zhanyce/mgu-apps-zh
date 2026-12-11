@@ -1,0 +1,22 @@
+{
+  "id": "vgp_light_inspector",
+  "version": "0.1.101",
+  "upstreamVersion": "0.1.1",
+  "title": "灯光模块诊断",
+  "description": "只读检查车身域控制器和灯光 ECU，支持保存报告。",
+  "license": "MIT",
+  "translations": {
+    "Light Inspector (read only)": "灯光模块诊断",
+    "Manual read-only identification of BDC and headlight ECU candidates. Saves non-restorable local diagnostic reports.": "只读检查车身域控制器和灯光 ECU，支持保存报告。",
+    "Light Inspector - READ ONLY": "光线检查器 - 仅读",
+    "Read identification": "读取身份证明",
+    "Stop": "停止",
+    "LIGHT INSPECTOR - READ ONLY": "光线检查器 - 仅读",
+    "NO coding / NO lamp tests / NO flashing / NO restore": "无编码/无灯光测试/无闪光/无恢复",
+    "Identification archive only - NOT a recoverable coding or firmware backup.": "仅识别归档 - 不是一个可恢复的编码或固件备份。",
+    "Start a scan manually while parked. Stop or leave this page to cancel.": "在停放时手动启动扫描。 停止或离开此页面取消。"
+  },
+  "kit": "sources/projects/VladislavPenchev--mgu-light-inspector",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

@@ -1,6 +1,8 @@
 # MGU 中文应用源
 
-面向 BMW iDrive 7 的免费 MGU Store 软件源。[应用目录](APPS.md)收录 77 款应用，其中 76 款可由 MGU Store 在车机上从源码构建。RAM 麦克风校准目前仅有历史安装包。
+面向 BMW iDrive 7 的免费 MGU Store 软件源。[应用目录](APPS.md)收录 241 款应用，其中 240 款可由 MGU Store 在车机上从源码构建。RAM 麦克风校准目前仅有历史安装包。
+
+> Based on Paget96 Garage by Danijel Markov (Paget96) - github.com/Paget96/Paget96-Garage
 
 ## 添加软件源
 
@@ -39,35 +41,122 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 
 ## 上游仓库与收录应用
 
-下表列出本软件源从 25 个上游仓库收录的 76 款源码应用。应用说明和版本见 [应用目录](APPS.md)。
+下表按原项目列出 112 个上游仓库及 240 款源码应用。应用说明、版本和源码入口见 [应用目录](APPS.md)。
 
-| 上游仓库 | 应用数 | 收录应用 |
+| 原仓库 | 应用数 | 收录应用 |
 | --- | ---: | --- |
-| [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) | 16 | 驾驶辅助状态、氛围灯工作室、柴油颗粒捕集器、HUD 显示设置、仪表摄像头、绿灯提醒、车载热点、泊车距离、后排舒适控制、空气悬架、行程电脑、自动启停记录、车辆遥测、车辆健康、车载网络、xDrive 仪表 |
+| [1031527554/id7HC](https://github.com/1031527554/id7HC) | 1 | HiCar 车机互联 |
+| [88994/mgu-apps](https://github.com/88994/mgu-apps) | 1 | CarPlay 仪表投影 |
+| [8g6487/mgu-apps](https://github.com/8g6487/mgu-apps) | 1 | 闪灯设置 |
+| [acrgroupja/Idrive7-rel](https://github.com/acrgroupja/Idrive7-rel) | 1 | ACR 性能面板 |
+| [ahmad-abuzeineh/x5-mgu-companion](https://github.com/ahmad-abuzeineh/x5-mgu-companion) | 2 | X5 驾驶与行程、X5 驾驶仪表 |
+| [alexarghir98/AAR](https://github.com/alexarghir98/AAR) | 1 | AAR 仪表主题 |
+| [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) | 17 | HUD 显示设置、xDrive 仪表、仪表摄像头、仪表灯光保持、后排舒适控制、柴油颗粒捕集器、氛围灯工作室、泊车距离、空气悬架、绿灯提醒、自动启停记录、行程电脑、车载热点、车载网络、车辆健康、车辆遥测、驾驶辅助状态 |
+| [alexpereap/pereaperformance-idrive7-apps](https://github.com/alexpereap/pereaperformance-idrive7-apps) | 2 | Perea 乙醇燃料数据、Perea 仪表主题 |
 | [ALMSTRA/idv7lol](https://github.com/ALMSTRA/idv7lol) | 1 | idv7lol 仪表 |
-| [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) | 6 | 养护记录、车载歌词、行车监测、预计到达时间、车机接口目录、轮胎设置 |
+| [Alvis1337/mgu-ethanol](https://github.com/Alvis1337/mgu-ethanol) | 1 | 乙醇含量监测 |
+| [angel-detailing/idrive7-ru](https://github.com/angel-detailing/idrive7-ru) | 1 | 车机系统监测 |
+| [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps) | 11 | Aref 座舱氛围灯、Aref 抬头显示、Aref 行车总览、养护记录、应用管理器、行车监测、车机接口目录、车载歌词、轮胎设置、远程启动空调设置、预计到达时间 |
+| [arwin-cc/mgu-apps](https://github.com/arwin-cc/mgu-apps) | 1 | OBD 诊断桥接 |
+| [bcs-asia/app-store](https://github.com/bcs-asia/app-store) | 1 | BCS Asia 商店 |
 | [beele/eldrive](https://github.com/beele/eldrive) | 1 | elDrive 充电仪表 |
-| [benspa900/mon-vitals-idrive7](https://github.com/benspa900/mon-vitals-idrive7) | 2 | Mon Vitals、F44 交通标志诊断 |
-| [bimmer-lab/apps](https://github.com/bimmer-lab/apps) | 2 | 仪表主题、HUD 小组件 |
-| [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | 15 | 氛围灯设置、制动测试、车辆仪表、Freedoom、加速计时、故障码、虚拟马力机、eDrive 仪表、加速度仪、发动机配置、实时数据、换挡提示（Redline）、保养信息、暖机助手、ZF 8HP 变速箱 |
-| [DimonPrograms/dimonprograms-apps](https://github.com/DimonPrograms/dimonprograms-apps) | 2 | 12 V 电池、赛道计圈 |
+| [benspa900/mon-vitals-idrive7](https://github.com/benspa900/mon-vitals-idrive7) | 2 | F44 交通标志诊断、Mon Vitals |
+| [bigfu-99/bmw-hud-nav](https://github.com/bigfu-99/bmw-hud-nav) | 1 | BMW HUD 路线提示 |
+| [bimmer-lab/apps](https://github.com/bimmer-lab/apps) | 2 | HUD 小组件、仪表主题 |
+| [BMWEnthusiastUK/mgu-storage-monitor](https://github.com/BMWEnthusiastUK/mgu-storage-monitor) | 1 | MGU 存储查看器 |
+| [bord-web/chepa-racing](https://github.com/bord-web/chepa-racing) | 1 | Chepa 赛道仪表 |
+| [Brusk-eng/carplay-map-cluster](https://github.com/Brusk-eng/carplay-map-cluster) | 1 | CarPlay 仪表地图开关 |
+| [c3ms3n/ix3](https://github.com/c3ms3n/ix3) | 1 | iX3 仪表主题 |
+| [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | 15 | eDrive 仪表、Freedoom、ZF 8HP 变速箱、保养信息、制动测试、加速度仪、加速计时、发动机配置、实时数据、换挡提示、故障码、暖机助手、氛围灯设置、虚拟马力机、车辆仪表 |
+| [cbcharlie/park-to-play](https://github.com/cbcharlie/park-to-play) | 1 | Park To Play 驻车控制台 |
+| [chriskilagmail/bmw-weather-idrive7](https://github.com/chriskilagmail/bmw-weather-idrive7) | 1 | 车机天气 |
+| [Cloudys111/CLSTR](https://github.com/Cloudys111/CLSTR) | 1 | KurdBimmer 仪表主题 |
+| [clucraft/halflife-idrive](https://github.com/clucraft/halflife-idrive) | 1 | Half-Life 驻车启动器 |
+| [clucraft/swarm-idrive](https://github.com/clucraft/swarm-idrive) | 1 | Swarm Drive |
+| [cruzen991/Cluster](https://github.com/cruzen991/Cluster) | 1 | ARC 经典仪表 |
+| [Dante1243/dante-idrive-apps](https://github.com/Dante1243/dante-idrive-apps) | 1 | E85 燃料配比 |
+| [DimonPrograms/dimonprograms-apps](https://github.com/DimonPrograms/dimonprograms-apps) | 15 | 12 V 电池、Dimon G 值仪表、Dimon ZF 8HP 数据、Dimon 保养信息、Dimon 制动测试、Dimon 加速计时、Dimon 发动机设置、Dimon 实时数据、Dimon 换挡提示、Dimon 故障码扫描、Dimon 暖机助手、Dimon 电驱数据、Dimon 虚拟马力机、Dimon 车辆仪表、赛道计圈 |
+| [dmyat/smiley](https://github.com/dmyat/smiley) | 1 | Smiley 性能仪表 |
+| [dorindumitras/mgu-widget-app](https://github.com/dorindumitras/mgu-widget-app) | 1 | MGU 首页应用入口 |
 | [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) | 1 | 加油记录（[源码归档](sources/projects/dzooky--bmrmodz/)） |
-| [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) | 3 | 仪表布局、仪表中央数据、仪表信息叠加 |
-| [giuseppesalatino-boop/mgu-apps](https://github.com/giuseppesalatino-boop/mgu-apps) | 3 | 增压仪表、DPF 仪表、加减速计时 |
-| [hexlay/idrive7-custom-apps](https://github.com/hexlay/idrive7-custom-apps) | 3 | M-Copilot、格鲁吉亚限速提示、Spotify Connect |
+| [efzer1337-VP/idrive7-cluster](https://github.com/efzer1337-VP/idrive7-cluster) | 1 | 仪表组件编辑器 |
+| [ENJATZ/idrive7-apps](https://github.com/ENJATZ/idrive7-apps) | 1 | M Drive 驾驶面板 |
+| [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) | 3 | 仪表中央数据、仪表信息叠加、仪表布局 |
+| [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) | 4 | 电动车充电曲线、电动车能效助手、电池预调节状态、能量回收数据 |
+| [giuseppesalatino-boop/mgu-apps](https://github.com/giuseppesalatino-boop/mgu-apps) | 3 | DPF 仪表、加减速计时、增压仪表 |
+| [glnulled/bmw-apps](https://github.com/glnulled/bmw-apps) | 1 | 驾驶员配置管理 |
+| [GothamMGU/gotham-community](https://github.com/GothamMGU/gotham-community) | 1 | Gotham 仪表 |
+| [hexlay/idrive7-custom-apps](https://github.com/hexlay/idrive7-custom-apps) | 3 | M-Copilot、Spotify Connect、格鲁吉亚限速提示 |
 | [hexlay/idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) | 1 | 系统监视器 |
+| [hubertpacholek/Bmw-airplay](https://github.com/hubertpacholek/Bmw-airplay) | 1 | HP AirPlay |
 | [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) | 1 | Cockpit+ 驾驶舱增强 |
+| [iAbadia/idrive-games](https://github.com/iAbadia/idrive-games) | 1 | M Arcade 驻车游戏 |
+| [inwoodharrison-cpu/Hazway-Cluster-](https://github.com/inwoodharrison-cpu/Hazway-Cluster-) | 2 | Hazway 仪表、Hazway 音乐 |
+| [istt1899/bmw-kaluga-cameras](https://github.com/istt1899/bmw-kaluga-cameras) | 1 | 地区测速提示 |
+| [italomoraes/zelador-carro](https://github.com/italomoraes/zelador-carro) | 1 | 仪表显示测试 |
+| [ivanivanov23022005-pixel/mgu-drive](https://github.com/ivanivanov23022005-pixel/mgu-drive) | 1 | C365 驾驶仪表 |
+| [james10424/idrive7-custom](https://github.com/james10424/idrive7-custom) | 1 | 自定义 HUD |
+| [jmwhelan/Fitviewer](https://github.com/jmwhelan/Fitviewer) | 1 | Fit Viewer 行车录像 |
+| [juaneteavilan-spec/track-day-mode](https://github.com/juaneteavilan-spec/track-day-mode) | 1 | M240i 赛道模式 |
 | [JustAnotherPU/mgu-apps](https://github.com/JustAnotherPU/mgu-apps) | 1 | 资源监视器 |
+| [JustAnotherPU/moonride](https://github.com/JustAnotherPU/moonride) | 1 | Moonride 游戏串流 |
 | [JustAnotherPU/ridetube](https://github.com/JustAnotherPU/ridetube) | 1 | RideTube |
-| [mistergahan/mgu-backgammon](https://github.com/mistergahan/mgu-backgammon) | 1 | 西洋双陆棋 |
-| [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) | 3 | 仪表歌词、G21 加热控制、GIF 首页组件 |
-| [pinguinooo/idrive7-apps](https://github.com/pinguinooo/idrive7-apps) | 3 | M Track 仪表、换挡灯、动力仪表 |
+| [JustAnotherPU/ridewatch](https://github.com/JustAnotherPU/ridewatch) | 1 | RideWatch 摄像头 |
+| [JustAnotherPU/waze-hud](https://github.com/JustAnotherPU/waze-hud) | 1 | JAP Waze 仪表版 |
+| [JustG20/g20-sport-plus-cluster](https://github.com/JustG20/g20-sport-plus-cluster) | 1 | M340i 赛道仪表 |
+| [KhiSpec/idrive7-apps](https://github.com/KhiSpec/idrive7-apps) | 3 | G’s Dash 多主题仪表、G’s Music 播放器、G’s TV 驻车播放器 |
+| [kokaonee/MGU-Apps](https://github.com/kokaonee/MGU-Apps) | 2 | 主动格栅控制、车机文件浏览器 |
+| [leochao1212/eva-hud](https://github.com/leochao1212/eva-hud) | 1 | Shadow 仪表 |
+| [leschi/mgu-media-client](https://github.com/leschi/mgu-media-client) | 1 | Jellyfin 媒体客户端 |
+| [m1abramyan/m1cluster](https://github.com/m1abramyan/m1cluster) | 1 | Retro 复古仪表 |
+| [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) | 2 | CarPlay HUD 歌词、转向侧向视图 |
+| [marilykinson-glitch/mgu-tailscale-qr](https://github.com/marilykinson-glitch/mgu-tailscale-qr) | 1 | Tailscale 配对二维码 |
+| [markoni1408/mgu-homeassistant](https://github.com/markoni1408/mgu-homeassistant) | 1 | Home Assistant 车机面板 |
+| [mazzahaker/idrive8-features](https://github.com/mazzahaker/idrive8-features) | 1 | xDrive 模式管理 |
+| [mistergahan/mgu-backgammon](https://github.com/mistergahan/mgu-backgammon) | 2 | 方块堆叠、西洋双陆棋 |
+| [mlurker/bmw-idrive7-advokat](https://github.com/mlurker/bmw-idrive7-advokat) | 1 | Advokat 发动机设置 |
+| [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) | 12 | G21 加热控制、G21 氛围灯、GIF 首页组件、MGU 视频中心、MGU 音频诊断、MGU 驻车游戏机、主动声浪、仪表歌词、外部灯光展示、自定义仪表、节能驾驶教练、音频均衡器 |
+| [NamelsMissing/mgu-apps-beta](https://github.com/NamelsMissing/mgu-apps-beta) | 3 | Blitzer 状态、远程启动诊断、驻车小游戏 |
+| [NamelsMissing/mgu-chatgpt-bridge](https://github.com/NamelsMissing/mgu-chatgpt-bridge) | 2 | MGU 分析助手入口、车辆数据总览 |
+| [onurciner/bmw-id-cockpit-tube](https://github.com/onurciner/bmw-id-cockpit-tube) | 1 | CockpitTube |
+| [onurciner/roi-cluster](https://github.com/onurciner/roi-cluster) | 1 | ROI 仪表主题 |
+| [p0nyque/mgu-custom-obd-indicators](https://github.com/p0nyque/mgu-custom-obd-indicators) | 1 | F 系列仪表 |
+| [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) | 9 | 车机健康面板（简中）、车机待机面板（简中）、车机抬头显示（简中）、车机排气状态（简中）、车机数据记录（简中）、车机灯光面板（简中）、车机电驱数据（简中）、车机路况面板（简中）、车机驻车视频（简中） |
+| [PenguinDukeYDAuto/idrive7-EVAHUD](https://github.com/PenguinDukeYDAuto/idrive7-EVAHUD) | 1 | EVA 抬头显示 |
+| [pinguinooo/idrive7-apps](https://github.com/pinguinooo/idrive7-apps) | 4 | Adam 车机日志、M Track 仪表、动力仪表、换挡灯 |
 | [pllanaio/mgu-browser](https://github.com/pllanaio/mgu-browser) | 1 | 车机浏览器 |
+| [Provenperformancesolutions/proven-apps](https://github.com/Provenperformancesolutions/proven-apps) | 4 | Proven 加速计时、Proven 实时仪表、Proven 暖机助手、Proven 漂移记录 |
+| [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | 1 | 地图仪表盘显示 |
 | [robertnisipeanu/mgu-store](https://github.com/robertnisipeanu/mgu-store) | 1 | MGU Store |
+| [romeoatoyandeveloper/sakura-cluster](https://github.com/romeoatoyandeveloper/sakura-cluster) | 1 | 驾驶模式显示 |
 | [RubenRios/GearHUD](https://github.com/RubenRios/GearHUD) | 1 | HUD 挡位显示 |
+| [samagotia/idrive7](https://github.com/samagotia/idrive7) | 1 | Samagotia 仪表主题 |
+| [sargsyanvlad/ogni](https://github.com/sargsyanvlad/ogni) | 1 | Ogni 灯光 |
+| [sas46/idrive7_dpf_app](https://github.com/sas46/idrive7_dpf_app) | 1 | 柴油颗粒捕集器监测 |
+| [schnimo/qm-apps](https://github.com/schnimo/qm-apps) | 1 | QM Motorsport 赛道仪表 |
+| [SleepyK911/RideBili](https://github.com/SleepyK911/RideBili) | 1 | RideBili |
+| [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) | 1 | Cockpit 综合面板 |
+| [solefir-org/penky_g20-mgu](https://github.com/solefir-org/penky_g20-mgu) | 1 | Penky G20 纸牌 |
+| [StepwiseCord804/Idrive_7_new_apps](https://github.com/StepwiseCord804/Idrive_7_new_apps) | 4 | SWC 仪表、SWC 燃料数据、车机任务管理器、驻车卡拉 OK |
 | [suhailpatel/id7-apps](https://github.com/suhailpatel/id7-apps) | 1 | 胎压仪表 |
-| [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) | 1 | 仪表导航卡片 |
-| [Vizualyse/idrive-apps](https://github.com/Vizualyse/idrive-apps) | 5 | Vizualyse 投屏、Vizualyse Chromium、Vizualyse 仪表、Moonlight 串流、Steam 客户端 |
+| [SzymonStach19/eco-quest](https://github.com/SzymonStach19/eco-quest) | 1 | Eco Quest 节能驾驶 |
+| [SzymonStach19/engine-gauges](https://github.com/SzymonStach19/engine-gauges) | 1 | SZS 发动机仪表 |
+| [SzymonStach19/horology-cluster](https://github.com/SzymonStach19/horology-cluster) | 1 | Horology 腕表仪表 |
+| [SzymonStach19/m-logo-overlay](https://github.com/SzymonStach19/m-logo-overlay) | 1 | SZS M 徽标 |
+| [T3RRORTOAST/ambient-colorwheel](https://github.com/T3RRORTOAST/ambient-colorwheel) | 1 | 氛围灯调色盘 |
+| [TheoneLT83/CarTube](https://github.com/TheoneLT83/CarTube) | 1 | CarTube 驻车视频 |
+| [thexozzz/idrive7-apps](https://github.com/thexozzz/idrive7-apps) | 1 | G21 问候组件 |
+| [tjmodsss/tjm-apps](https://github.com/tjmodsss/tjm-apps) | 5 | TJM E39 M5 仪表、TJM F30 仪表、TJM XtraBoost 监控、TJM 仪表主题、仪表导航卡片 |
+| [trnaslan/flexfuel-idrive8](https://github.com/trnaslan/flexfuel-idrive8) | 1 | Flex Fuel 燃料数据 |
+| [Vizualyse/idrive-apps](https://github.com/Vizualyse/idrive-apps) | 5 | Moonlight 串流、Steam 客户端、Vizualyse Chromium、Vizualyse 仪表、Vizualyse 投屏 |
+| [VladislavPenchev/mgu-indicator-cinema](https://github.com/VladislavPenchev/mgu-indicator-cinema) | 1 | 指示灯动画 |
+| [VladislavPenchev/mgu-light-inspector](https://github.com/VladislavPenchev/mgu-light-inspector) | 1 | 灯光模块诊断 |
+| [vucko-adv/apps](https://github.com/vucko-adv/apps) | 2 | Blitzer 道路提醒、Zeiger 仪表主题 |
+| [WoodyCode23/woody-apps](https://github.com/WoodyCode23/woody-apps) | 12 | Woody Link、Woody 只读诊断、Woody 开发 HUD、Woody 抬头显示、Woody 智能家居、Woody 暖机 HUD、Woody 氛围灯、Woody 行程记录、Woody 行车录像、Woody 起步计时、屏幕校准工具、输入事件查看器 |
+| [yarfer2021-prog/mgu-apps](https://github.com/yarfer2021-prog/mgu-apps) | 2 | Active Sound Drive、仪表节日灯光 |
+| [Yaz210g/nrp-idrive-apps](https://github.com/Yaz210g/nrp-idrive-apps) | 1 | NRP 发动机数据 |
+| [ytx9i/over9-sport](https://github.com/ytx9i/over9-sport) | 3 | OVER 9 反应测试、OVER 9 放松场景、OVER 9 联系方式 |
+| [Zakh294/bmw-sugar-apps](https://github.com/Zakh294/bmw-sugar-apps) | 2 | Samsung DeX 投屏、道路摄像头提醒 |
 
 RAM 麦克风校准通过旧版软件源提供，安装包来自小白仓库。[历史安装包来源](https://github.com/JackieZ123430/MGU-CN-XIAOBAI/tree/32ac73b03aa86201083f188d619c9955f96a602d)
 

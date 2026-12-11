@@ -1,0 +1,12 @@
+{
+  "repo": "cbcharlie/park-to-play",
+  "commit": "a318383c5fde76c2a627ae8227c3c24640b99ed5",
+  "sha256": "3b5f648c1d7a56866de26ac5e0f406212b2700cd75b3e757473ed85a47f08022",
+  "size": 1339012,
+  "files": 44,
+  "excludedSDK": 0,
+  "upstreamVersion": "0.4.2",
+  "archivePaths": [
+    "oap"
+  ]
+}

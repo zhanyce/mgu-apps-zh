@@ -1,0 +1,20 @@
+{
+  "repo": "Freeway6/BMWeDriveApps",
+  "commit": "95b41ebb0a14cc0ded216ee57ce1f267c9bc5e28",
+  "files": 107,
+  "size": 4115170,
+  "sha256": "1d5a8618a5e2a3f788ebf25886214f0ef9645dc66f9f659cff1bbccbc5d2268e",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "apps/i4ev_charge",
+    "apps/i4ev_coach",
+    "apps/i4ev_precond",
+    "apps/i4ev_regen",
+    "kit",
+    "lib",
+    "tools"
+  ],
+  "upstreamVersion": "0.4.1"
+}

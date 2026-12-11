@@ -1,0 +1,16 @@
+{
+  "repo": "8g6487/mgu-apps",
+  "commit": "e4bf5ac117cf36e9b488a963069f1450a9f24dad",
+  "files": 82,
+  "size": 2100287,
+  "sha256": "bf80c7575f8dcbd0b1481bdb68fe63f3604a14c334e289392a94916f121c9a1b",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "apps/light_flasher",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.1.13"
+}

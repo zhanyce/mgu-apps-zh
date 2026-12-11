@@ -1,0 +1,12 @@
+{
+  "repo": "1031527554/id7HC",
+  "commit": "484b05937d1569d4897f1a9440cfe106b79655b8",
+  "sha256": "5eace8fc7490688152d6da1bf8d6ca4859c1a21c471a9b24d48c5bd9581cccec",
+  "size": 1538535,
+  "files": 82,
+  "excludedSDK": 0,
+  "upstreamVersion": "0.1.2",
+  "archivePaths": [
+    "apps/hicar7_app"
+  ]
+}

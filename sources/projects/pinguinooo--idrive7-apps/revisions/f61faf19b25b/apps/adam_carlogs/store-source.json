@@ -1,0 +1,17 @@
+{
+  "id": "adam_carlogs",
+  "version": "0.2.1",
+  "upstreamVersion": "0.2.0",
+  "title": "Adam 车机日志",
+  "description": "汇总车机日志，通过车辆热点下载到手机。",
+  "license": "MIT",
+  "translations": {
+    "Car Logs": "Adam 车机日志",
+    "Collect the car's logs into one file and download it once to your phone over the car's Wi-Fi hotspot (needs the Car Logs helper, which the Store installs with it)": "汇总车机日志，通过车辆热点下载到手机。",
+    "Collect": "收集",
+    "Turn off": "关闭"
+  },
+  "kit": "sources/projects/pinguinooo--idrive7-apps/revisions/f61faf19b25b",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

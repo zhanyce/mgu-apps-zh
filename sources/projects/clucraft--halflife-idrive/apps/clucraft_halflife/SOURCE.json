@@ -1,0 +1,12 @@
+{
+  "repo": "clucraft/halflife-idrive",
+  "commit": "b72bda5851aea975bb5ff047d5f21778b94168fe",
+  "files": 16,
+  "size": 7961592,
+  "sha256": "097ac36feea0f402a87682395707e8dd053dc28316ea3094ca679bd1c62fe44f",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/clucraft_halflife"
+  ],
+  "upstreamVersion": "0.1.0"
+}

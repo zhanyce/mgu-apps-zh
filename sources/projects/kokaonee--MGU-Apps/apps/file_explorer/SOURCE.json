@@ -1,0 +1,12 @@
+{
+  "repo": "kokaonee/MGU-Apps",
+  "commit": "25e27fd37e2ad2b9cac7c0d84109fec8713d995a",
+  "files": 10,
+  "size": 8429341,
+  "sha256": "31fd8b1e044ab21fd42952bce668b1c6b6ca7d4b1d3c823f8617900171c788e3",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/file_explorer"
+  ],
+  "upstreamVersion": "0.1.0"
+}

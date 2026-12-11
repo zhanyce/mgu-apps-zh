@@ -1,0 +1,18 @@
+{
+  "id": "ab_storage",
+  "title": "MGU Storage Monitor",
+  "description": "Read-only display of filesystem space on the head unit. No background monitoring, no deletion, no network access.",
+  "version": "1.4.0",
+  "license": "MIT",
+  "vendor": "custom",
+  "loggingId": "OAA2",
+  "iconGlyph": "storage",
+  "startType": "manually",
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "MGU Storage Monitor"
+    }
+  ]
+}

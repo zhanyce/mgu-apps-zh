@@ -1,0 +1,21 @@
+{
+  "id": "woodr_drivelog",
+  "version": "0.1.101",
+  "upstreamVersion": "0.1.1",
+  "title": "Woody 行程记录",
+  "description": "记录车速、温度、踏板、胎压等随时间变化的行程数据。",
+  "license": "GPL-3.0",
+  "translations": {
+    "Drive Log": "Woody 行程记录",
+    "A second-by-second record of every drive (speed, revs, gear, temperatures, g, pedal, tyres) to line up with the dash cam's clips, and every sample during hard acceleration for timing a pull. Read-only.": "记录车速、温度、踏板、胎压等随时间变化的行程数据。",
+    "Settings": "设置",
+    "Demo data": "演示数据",
+    "Off": "关闭",
+    "Until the car answers": "直到车回话",
+    "Read-only. The laptop pulls the files after the drive.": "只读,笔记本电脑在驱动器后拉文件。"
+  },
+  "kit": "sources/projects/WoodyCode23--woody-apps",
+  "preserveCredits": true,
+  "startType": "autostart",
+  "buildScript": "kit/tools/build.py"
+}

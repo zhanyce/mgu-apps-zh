@@ -1,0 +1,12 @@
+{
+  "repo": "efzer1337-VP/idrive7-cluster",
+  "commit": "c6c7de282f29b3ee9bcca69e868f4440503e4c07",
+  "files": 10,
+  "size": 1101315,
+  "sha256": "8ee5c111ce4b8bf78b8d43bfa1940c83cd6968809ae0da4ba5726ab8104263b2",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/owner_cluster_control"
+  ],
+  "upstreamVersion": "0.4.1"
+}

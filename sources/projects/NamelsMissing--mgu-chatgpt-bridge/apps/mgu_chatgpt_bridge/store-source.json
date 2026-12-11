@@ -1,0 +1,23 @@
+{
+  "id": "mgu_chatgpt_bridge",
+  "version": "0.2.301",
+  "upstreamVersion": "0.2.3",
+  "title": "MGU 分析助手入口",
+  "description": "显示配套移动助手入口与 Tailscale 配对状态。",
+  "license": "GPL-3.0",
+  "translations": {
+    "MGU Analysis Bridge / BMW AI": "MGU 分析助手入口",
+    "BMW AI: Tailscale pairing and QR launch of a login-protected mobile MGU terminal": "显示配套移动助手入口与 Tailscale 配对状态。",
+    "BMW AI Bridge": "BMW AI桥",
+    "Netzwerk verbinden": "内兹韦克马鞭草",
+    "Mit Raspberry Pi koppeln": "红莓皮 ⁇",
+    "Aktualisieren": "阿克图赖西伦",
+    "Systemtest": "系统测试",
+    "Handy-Terminal QR": "手动终端 QR",
+    "Neuer MotorScope-Code": "Neuer 车码",
+    "ID7 / Version 0.2.3  |  Netzwerk + Pi + Handy-Terminal + MotorScope": "ID7 / 版本0.2.3 + Netzwerk + Pi + 手动终端 + 汽车范围"
+  },
+  "kit": "sources/projects/NamelsMissing--mgu-chatgpt-bridge",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

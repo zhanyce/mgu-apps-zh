@@ -1,0 +1,15 @@
+{
+  "repo": "VladislavPenchev/mgu-indicator-cinema",
+  "commit": "e68596227f5f7858c93a03c35f5c9a49ab5e45f1",
+  "files": 107,
+  "size": 34410332,
+  "sha256": "27748ca6ddbfe4a310721ce2d772c18ccec885225fcd287b5481578666bed366",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/vgp_indicator_cinema",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.2.1"
+}

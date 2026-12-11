@@ -1,0 +1,331 @@
+{
+  "id": "blitzer",
+  "title": "Blitzer",
+  "description": "Blitzer is in beta: speed camera warnings on the BMW instrument cluster. Fixed cameras, red-light cameras and average-speed sections for Serbia and its neighbours, from OpenStreetMap (ODbL, (c) OpenStreetMap contributors) and our own list. With a chime and an alarm from the car's speakers. A hobby project, not made by or connected with BMW; it does not replace watching the road and the signs.",
+  "whatsNew": "More accurate: a camera warns only while you drive on its own road, so cameras on a street beside yours stay quiet (on Serbian roads, nine in ten such false warnings are gone). The page shows how good the GPS is, and a jumping GPS no longer moves the warnings. Each kind of warning can be off, a picture, or a picture with the chime; speed bumps and school zones can be turned on; and the warning can show on the HUD too.",
+  "version": "0.8.0",
+  "internet": true,
+  "vendor": "custom",
+  "loggingId": "OABL",
+  "maxDiskUsage": 16777216,
+  "iconGlyph": "BLZ",
+  "shared": [
+    "cluster_render_client.js"
+  ],
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "org.genivi.am.commandinterface.CommandControl": {
+      "_optional": "the warning sound (sound.js): an app's audio source to the speakers",
+      "_instances": "1",
+      "_methods": [
+        "getListMainConnections",
+        "connect",
+        "disconnect"
+      ]
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "the warning sound (sound.js): BMW's media player for apps",
+      "_instances": [
+        "OapGenericOverlay",
+        "OapGenericInterrupt"
+      ],
+      "_methods": [
+        "playFile"
+      ]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Blitzer",
+      "buttons": []
+    }
+  ],
+  "settings": [
+    {
+      "key": "enabled",
+      "label": "Warnings on the cluster",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "lang",
+      "label": "Language on the cluster",
+      "type": "choice",
+      "default": "sr",
+      "options": [
+        [
+          "sr",
+          "Srpski"
+        ],
+        [
+          "en",
+          "English"
+        ]
+      ]
+    },
+    {
+      "key": "place",
+      "label": "Where on the cluster",
+      "type": "choice",
+      "default": "bottom",
+      "options": [
+        [
+          "bottom",
+          "Bottom centre"
+        ],
+        [
+          "top",
+          "Top centre"
+        ],
+        [
+          "left",
+          "Left"
+        ],
+        [
+          "right",
+          "Right"
+        ]
+      ]
+    },
+    {
+      "key": "hud",
+      "label": "Warning on the HUD too",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "tol",
+      "label": "Over the limit from",
+      "type": "number",
+      "unit": "km/h",
+      "default": 3,
+      "steps": [
+        0,
+        3,
+        5,
+        10
+      ],
+      "labels": {
+        "0": "At the limit"
+      }
+    },
+    {
+      "key": "motorway",
+      "label": "Motorways: the average from junction to junction",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "kindFixed",
+      "label": "Speed cameras",
+      "type": "choice",
+      "default": "both",
+      "options": [
+        [
+          "show",
+          "Picture"
+        ],
+        [
+          "both",
+          "+ Sound"
+        ]
+      ]
+    },
+    {
+      "key": "kindSection",
+      "label": "Average-speed sections",
+      "type": "choice",
+      "default": "both",
+      "options": [
+        [
+          "show",
+          "Picture"
+        ],
+        [
+          "both",
+          "+ Sound"
+        ]
+      ]
+    },
+    {
+      "key": "kindRed",
+      "label": "Red-light cameras",
+      "type": "choice",
+      "default": "both",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "show",
+          "Picture"
+        ],
+        [
+          "both",
+          "+ Sound"
+        ]
+      ]
+    },
+    {
+      "key": "kindMobile",
+      "label": "Mobile camera spots",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "show",
+          "Picture"
+        ],
+        [
+          "both",
+          "+ Sound"
+        ]
+      ]
+    },
+    {
+      "key": "kindBump",
+      "label": "Speed bumps",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "show",
+          "Picture"
+        ],
+        [
+          "both",
+          "+ Sound"
+        ]
+      ]
+    },
+    {
+      "key": "kindSchool",
+      "label": "School zones",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "show",
+          "Picture"
+        ],
+        [
+          "both",
+          "+ Sound"
+        ]
+      ]
+    },
+    {
+      "key": "red",
+      "label": "Red-light cameras",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "mobile",
+      "label": "Places with mobile cameras",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "banned",
+      "label": "Countries where warnings are not allowed (North Macedonia): warn there too, at my own risk",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "useDir",
+      "label": "Only cameras for my side of the road",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "sound",
+      "label": "Warning sound",
+      "type": "choice",
+      "default": "overlay",
+      "options": [
+        [
+          "overlay",
+          "Over the music"
+        ],
+        [
+          "interrupt",
+          "Music stops"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "alarm",
+      "label": "Alarm when over the limit",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "volume",
+      "label": "Sound volume",
+      "type": "number",
+      "unit": "%",
+      "default": 70,
+      "steps": [
+        30,
+        50,
+        70,
+        85,
+        100
+      ]
+    },
+    {
+      "key": "posDemo",
+      "label": "Demo drive (no car needed)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "demo",
+      "label": "Demo speed",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Until the car answers"
+        ],
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    }
+  ],
+  "config": {
+    "target": "panel",
+    "socketPath": "/dev/shm/cluster-render/render.sock",
+    "position": [],
+    "_comment": "target panel: the warning is drawn over the 1920x720 instrument cluster, over BMW's gauges or a Zeiger theme. position: the SOME/IP sources of the car's position (position.js); empty until a car's catalog scan (data/position.txt) shows which one it is."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "repo": "VladislavPenchev/mgu-light-inspector",
+  "commit": "081f907e650c24eda26db3fd6abd334330c08074",
+  "files": 7,
+  "size": 5633146,
+  "sha256": "75db5d83f846993709cab5b65e026ef261abfcda1eefb3b3ac3fa998e8094b5f",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/vgp_light_inspector"
+  ],
+  "upstreamVersion": "0.1.1"
+}

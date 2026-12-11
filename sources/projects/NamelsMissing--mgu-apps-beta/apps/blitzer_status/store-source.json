@@ -1,0 +1,31 @@
+{
+  "id": "blitzer_status",
+  "version": "0.1.1",
+  "upstreamVersion": "0.1.0",
+  "title": "Blitzer 状态",
+  "description": "显示由 iPhone 快捷指令上报的 Blitzer 启用状态。",
+  "license": "GPL-3.0",
+  "translations": {
+    "Blitzer Status": "Blitzer 状态",
+    "Shows when iPhone Shortcuts reports that Blitzer.de was opened or closed.": "显示由 iPhone 快捷指令上报的 Blitzer 启用状态。",
+    "Show closed link": "显示关闭链接",
+    "Settings": "设置",
+    "Enable iPhone Shortcuts bridge at startup": "启动时启用 iPhone 快捷键桥",
+    "Show status line in the cluster map window": "在仪表盘地图窗口中显示状态行",
+    "Show opened link": "显示打开的链接",
+    "Last iPhone report": "上次 iPhone 报告",
+    "No recent report": "最近没有报告",
+    "Opened": "已打开",
+    "Closed": "关闭",
+    "Waiting for the CarPlay Wi-Fi address": "等待 CarPlay无线地址",
+    "Enable the iPhone Shortcuts bridge in Settings": "在设置中启用 iPhone 快捷键桥",
+    "Phone port open": "电话端口打开",
+    "Choose Run Immediately and add Get Contents of URL with the address from the QR code.": "立即选择运行,用 QR 代码的地址添加 URL 内容。",
+    "iOS sends Closed when Blitzer.de leaves the foreground.": "iOS在Blitzer.de离开前方时发送关闭。",
+    "QR code unavailable": "无法使用 QR 代码"
+  },
+  "kit": "sources/projects/NamelsMissing--mgu-apps-beta",
+  "preserveCredits": true,
+  "startType": "autostart",
+  "buildScript": "kit/tools/build.py"
+}

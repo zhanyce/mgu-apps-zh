@@ -59,7 +59,7 @@ def check_app(entry, folder):
     if "browserBuilder" in spec:
         repo_path(spec["browserBuilder"])
     else:
-        repo_path(spec["kit"] + "/kit/tools/build.py")
+        repo_path(spec["kit"] + "/" + spec.get("buildScript", "kit/tools/build.py"))
     if "widgetBuilder" in spec:
         repo_path(spec["widgetBuilder"])
     return spec

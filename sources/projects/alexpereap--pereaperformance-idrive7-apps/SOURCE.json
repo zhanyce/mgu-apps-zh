@@ -1,0 +1,20 @@
+{
+  "repo": "alexpereap/pereaperformance-idrive7-apps",
+  "commit": "d78239a80e047dbdf02331c13efeae89b9d4b2f9",
+  "files": 237,
+  "size": 5418713,
+  "sha256": "d2ca61ca9716eceea1797bd37ece6b67666f26d9594368b63e8a8fb50fd0343c",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.zh-CN.md",
+    "THIRD_PARTY_NOTICES.md",
+    "apps/perea_cluster_themes",
+    "apps/perea_mhd_flex",
+    "kit",
+    "scripts",
+    "shared",
+    "tools"
+  ],
+  "upstreamVersion": "0.19.9"
+}

@@ -1,0 +1,12 @@
+{
+  "repo": "WoodyCode23/woody-apps",
+  "commit": "fa4674a184c9a41b6acafb89aaf269bf336a6343",
+  "files": 13,
+  "size": 26248154,
+  "sha256": "b0454ccd7c56933d6117fd63bc069714cf7ceffea295e3fb8c369747f1d9c45d",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/woodr_hud"
+  ],
+  "upstreamVersion": "0.9.7"
+}

@@ -1,0 +1,338 @@
+{
+  "id": "custom_hud",
+  "title": "Custom HUD",
+  "description": "Speed, gear, shift bar, boost, oil and coolant on the windshield HUD, in Classic, M or Night themes",
+  "version": "0.1.78",
+  "vendor": "custom",
+  "loggingId": "OCH1",
+  "iconGlyph": "HUD",
+  "shared": [
+    "hud.js",
+    "hud_text.js",
+    "hud_data.js",
+    "hud_themes.js",
+    "layouts.js",
+    "shift_score.js",
+    "sun.js",
+    "cluster_render_client.js",
+    "visible.js",
+    "engine/",
+    "car/",
+    "widgets/"
+  ],
+  "signals": {
+    "de.bmw.body.Light": {
+      "StatusFunctionsIndicators": "s",
+      "_optional": "the indicators: the Miku character points that way"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusSwitchDriveDynamicSport2": "rs",
+      "statusActualValueTorque2": "rs",
+      "statusFESVehicleDynamicSwitchHMI": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "statusRangeTankStatus": "rs",
+      "statusShowTimeDate": "rs"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "ExteriorTemperature": "s"
+    },
+    "de.bmw.infotainment.navigation.guiding.Guidance": {
+      "_instances": "Main_Instance",
+      "guidanceState": "rs"
+    },
+    "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+      "functionalLibraryData": "rs"
+    },
+    "de.bmw.dass.GapVehicleAhead": {
+      "DataFrontVehicle": "s",
+      "GapVehicleDrivingAhead": "s"
+    },
+    "de.bmw.chassis.VehicleModel": {
+      "LaneSlope": "s",
+      "_optional": "the road's gradient and camber: the F-16 layout's pitch ladder and horizon (without it, from the g)"
+    },
+    "de.bmw.infotainment.navigation.positioning.Positioning": {
+      "_instances": "Main_Instance",
+      "currentLocation": "rs",
+      "_optional": "the heading: the F-16 layout's heading tape"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "Custom HUD",
+      "settings": true,
+      "items": [
+        [
+          "text",
+          "STATUS",
+          "Starting the HUD"
+        ],
+        [
+          "text",
+          "DETAIL",
+          " "
+        ],
+        [
+          "text",
+          "CPU",
+          "CPU measuring"
+        ],
+        [
+          "button",
+          "BTN_REFRESH",
+          "Refresh CPU and temperature"
+        ],
+        [
+          "button",
+          "BTN_LIVE2D_RESTART",
+          "Restart Live2D Render (clears its crash guard)"
+        ],
+        [
+          "button",
+          "BTN_KOMBI_RESTART",
+          "Restart instrument cluster (standing still, press twice)"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "hudLayout",
+      "label": "Layout",
+      "type": "choice",
+      "default": "miku",
+      "options": [
+        [
+          "off",
+          "Off (BMW's own HUD)"
+        ],
+        [
+          "miku",
+          "Miku Bake"
+        ],
+        [
+          "miku_live2d",
+          "Miku Live2D"
+        ],
+        [
+          "f16",
+          "F-16"
+        ],
+        [
+          "grid",
+          "Calibration grid"
+        ]
+      ]
+    },
+    {
+      "key": "liveFps",
+      "label": "Miku Live2D frame rate",
+      "type": "number",
+      "unit": "fps",
+      "default": 20,
+      "steps": [10, 15, 20, 24, 30]
+    },
+    {
+      "key": "liveCore",
+      "label": "Miku Live2D Cubism updates (frames between are blended)",
+      "type": "choice",
+      "default": "3",
+      "options": [
+        [
+          "1",
+          "Every frame"
+        ],
+        [
+          "2",
+          "Every 2nd frame"
+        ],
+        [
+          "3",
+          "Every 3rd frame"
+        ]
+      ]
+    },
+    {
+      "key": "makeRoom",
+      "label": "Make room for BMW's guidance and cruise display",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "mikuReset",
+      "label": "Reset Miku (standing upright, as if nothing happened)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (until the car sends data)"
+        ],
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    }
+  ],
+  "config": {
+    "target": "hud",
+    "statusName": "HUD",
+    "socketPath": "/dev/shm/cluster-render/render.sock",
+    "location": {
+      "lat": 35.2271,
+      "lon": -80.8431
+    },
+    "utcOffsetMinutes": null,
+    "_comment": "socketPath: cluster-render's documented default. location: where the Auto theme works out sunrise and sunset (Charlotte, NC). utcOffsetMinutes: leave null to follow the car's own clock (the time zone the cluster shows, summer time included); set it (e.g. -300 for EST) only to override that. tankLitres: the fuel gauge's full mark (the car sends litres, not the tank size; a G01 X3 holds 65).",
+    "dme": {
+      "comment": "Boost from the engine unit (DME, ecu 18) over read-only UDS 0x22, only while the sport display sends no boost and a boost readout is shown. Absolute kPa, the outside air pressure (baro) is subtracted. Candidates tried in order, the first plausible one wins. From cauliflowermossgrape's car_vitals (MIT).",
+      "ecu": 18,
+      "boost": [
+        {
+          "did": "F470",
+          "bytes": 2,
+          "at": 3,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD PID 0x70 boost pressure control: actual boost pressure sensor A (absolute), 1/32 kPa"
+        },
+        {
+          "did": "F487",
+          "bytes": 2,
+          "at": 1,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD PID 0x87 intake manifold absolute pressure sensor A, 1/32 kPa"
+        },
+        {
+          "did": "F40B",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 20,
+          "max": 255,
+          "note": "OBD PID 0x0B intake manifold absolute pressure, kPa (max 255 = 1.5 bar boost)"
+        },
+        {
+          "obd": "0B",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 20,
+          "max": 255,
+          "note": "OBD service 01 PID 0x0B (same as F40B)"
+        }
+      ],
+      "baro": [
+        {
+          "did": "F433",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 50,
+          "max": 115,
+          "note": "OBD PID 0x33 barometric pressure, kPa (101.3 when not available)"
+        },
+        {
+          "obd": "33",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 50,
+          "max": 115,
+          "note": "OBD service 01 PID 0x33 (same as F433)"
+        }
+      ]
+    },
+    "choiceAliases": {
+      "redline": "miku",
+      "perch": "miku",
+      "daily": "miku",
+      "sport": "miku"
+    },
+    "indicators": true,
+    "tankLitres": 65,
+    "attitude": true,
+    "acc": {
+      "comment": "The car ahead and the ACC set speed: raw * factor + offset. gap: GapVehicleDrivingAhead's raw gap to metres, 0.1 m steps (the 1:1 reading was 10 times BMW's own on the car); gapFront: DataFrontVehicle's gap, used when the car sends it, in half those steps (370 against 185 for one car on the G20); rel: DataFrontVehicle's speed to km/h (without it the relative speed comes from the gap's rate); set: cruiseCtrlSpeedHUD. The car's catalog gives no units; the app logs 'car ahead raw: ...' when the values change, to calibrate these against BMW's own HUD.",
+      "gapFront": {
+        "factor": 0.05,
+        "offset": 0
+      },
+      "gap": {
+        "factor": 0.1,
+        "offset": 0
+      },
+      "rel": {
+        "factor": 1,
+        "offset": 0
+      },
+      "set": {
+        "factor": 1,
+        "offset": 0
+      }
+    },
+    "fixedSettings": {
+      "_comment": "Settings no longer offered (Daily and Sport removed in 0.1.24): the values the engine reads for them. Miku dims after sunset (Auto theme).",
+      "byMode": false,
+      "hudTheme": "auto",
+      "dayTheme": "classic",
+      "units": "us",
+      "clock": "12h",
+      "redline": 7000,
+      "shiftBefore": 300,
+      "coldGuard": true,
+      "showClock": true,
+      "showOil": true,
+      "showCoolant": true,
+      "showBoost": true,
+      "mikuParts": "full"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "cluster_light_keeper",
+  "version": "0.1.301",
+  "upstreamVersion": "0.1.3",
+  "title": "仪表灯光保持",
+  "description": "保存兼容车型的摄像头配色，并在识别绿灯时播放提示音。",
+  "license": "MIT",
+  "translations": {
+    "Cluster Light Keeper": "仪表灯光保持",
+    "Plays MINI_POC when the light turns green and preserves your camera colour profile": "保存兼容车型的摄像头配色，并在识别绿灯时播放提示音。",
+    "Screen layout": "屏幕布局",
+    "Full screen": "全屏",
+    "Renderer": "渲染器",
+    "Automatic": "自动",
+    "Camera profile": "相机简介",
+    "B  |  Green 2, red 0": "B Q 绿色 2,红色 0",
+    "Not saved": "未保存",
+    "Cluster Functions": "仪表盘函数",
+    "Restores": "恢复",
+    "Checks automatically while iDrive is awake.": "iDrive醒着时自动检查。",
+    "MINI_POC enabled for green lights. If unavailable, the original gong is used.": "MINI_ POPC 启用绿色灯光。如果无法使用, 则使用原始的 gong。",
+    "Using the original green-light gong while the MINI_POC route is unavailable.": "在MINI_POPC线路无法通车时使用原绿灯Gong。"
+  },
+  "kit": "sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

@@ -1,0 +1,17 @@
+{
+  "repo": "Dante1243/dante-idrive-apps",
+  "commit": "0c5a44929492089fc3f36499925e83b356ba2861",
+  "files": 424,
+  "size": 20347946,
+  "sha256": "8eb06d69959b855eb6fbc29fc1e43864afe7d471a0daadb7d8597f2c2f6630ab",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.zh-CN.md",
+    "apps/e85",
+    "kit",
+    "third_party",
+    "tools"
+  ],
+  "upstreamVersion": "1.2.2"
+}

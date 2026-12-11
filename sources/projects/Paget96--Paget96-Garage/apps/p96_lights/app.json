@@ -1,0 +1,243 @@
+{
+  "id": "p96_lights",
+  "title": "车机灯光面板（简中）",
+  "description": "The car's lights: any colour on the ambient light, light sequences and high beam flashes while parked",
+  "version": "0.6.125",
+  "vendor": "custom",
+  "loggingId": "PGL1",
+  "iconGlyph": "lights",
+  "autostart": true,
+  "mguHmi": [
+    "ID7",
+    "ID8"
+  ],
+  "requires": {
+    "p96-renderd": "0.3.7",
+    "idrive7-renderd": "2.1.18",
+    "mgu-inputgate": "1.1.0"
+  },
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "_optional": "the car's day or night, for the Sunrise / sunset theme",
+      "statusDayNightChangeOver": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "the car's speed: sequences and flashes only while it stands still; the high beam stalk for Flashes from the stalk",
+      "statusCarSpeed2": "rs",
+      "statusLightStatus": "rs"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car locked and left: nothing is sent",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_optional": "the body controller: the ambient colour, the light functions",
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "the drive mode: it can change the ambient light's colour",
+      "statusFESVehicleDynamicSwitchHMI": "rs"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "_optional": "M Drive's engine setting (M cars), for the colour of each drive mode",
+      "controlDisplayMSystems": "rs"
+    },
+    "de.bmw.infotainment.misc.ComfortFunctionIuK": {
+      "_optional": "the car's own Ambient light menu: which colour it is on, shown on the Ambient page; BMW colours only moves it to another of its own colours",
+      "ambientLightInteriorColour": "w",
+      "statusAmbientLightInteriorColour": "rs"
+    },
+    "de.bmw.body.DoorsWindowsRoofMirrors": {
+      "_optional": "an open door: its lights blink red, the footwells the car's own",
+      "CentralLockingSystemAndPanelStatus": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "embed": "full",
+      "settings": true,
+      "title": "Lights",
+      "buttons": [
+        [
+          "BTN_PAGE",
+          "Next page"
+        ],
+        [
+          "BTN_PREV",
+          "Previous page"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "renderer",
+      "label": "Renderer",
+      "type": "choice",
+      "default": "auto",
+      "aliases": {
+        "garage": "auto"
+      },
+      "options": [
+        [
+          "auto",
+          "Garage GPU"
+        ],
+        [
+          "store",
+          "Store GPU"
+        ],
+        [
+          "software",
+          "Software"
+        ]
+      ]
+    },
+    {
+      "key": "fps",
+      "label": "Frame rate",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          15,
+          "15"
+        ],
+        [
+          30,
+          "30"
+        ],
+        [
+          60,
+          "60 fps"
+        ]
+      ]
+    },
+    {
+      "key": "followAmbient",
+      "label": "Follow ambient lighting",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On"
+        ]
+      ],
+      "aliases": {
+        "auto": "off"
+      }
+    },
+    {
+      "key": "doorRed",
+      "label": "Open door red",
+      "type": "choice",
+      "default": "on",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "chargeLight",
+      "label": "Charge light",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On"
+        ]
+      ]
+    },
+    {
+      "key": "stalkFlash",
+      "label": "Flashes from the stalk",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "2",
+          "2 pulls"
+        ],
+        [
+          "3",
+          "3 pulls"
+        ],
+        [
+          "4",
+          "4 pulls"
+        ],
+        [
+          "5",
+          "5 pulls"
+        ]
+      ]
+    },
+    {
+      "key": "units",
+      "label": "Units",
+      "type": "choice",
+      "default": "metric",
+      "options": [
+        [
+          "metric",
+          "Metric"
+        ],
+        [
+          "metric_psi",
+          "Metric, psi"
+        ],
+        [
+          "uk",
+          "Mph, °C"
+        ],
+        [
+          "imperial",
+          "Imperial"
+        ]
+      ]
+    }
+  ]
+}

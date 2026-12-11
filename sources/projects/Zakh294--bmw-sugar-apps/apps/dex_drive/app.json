@@ -1,0 +1,181 @@
+{
+  "id": "dex_drive",
+  "title": "DeX Drive",
+  "description": "Samsung DeX on the centre screen: the phone (One UI 8 / Android 16) by USB or Wi-Fi, its desktop on the car's touchscreen, decoded on the head unit's GPU. Parked only by default. Needs the \"DeX Drive service\" tool and mgu-render 0.6.11+.\n\nWhat's new in 0.2.3:\n• A pointer you can see: the touchpad moves an arrow drawn over DeX, a tap clicks under it\n• The knob without the controller gate (when the GPU renderer has it): from the car's own controller signal\n• Wi-Fi: the page shows the phone's and the car's addresses while searching\n• 0.2.2: Wi-Fi after the cable; 0.2.1: black picture fixed; 0.2.0: the controller works DeX",
+  "texts": {
+    "uk": {
+      "description": "Samsung DeX на центральному екрані: телефон (One UI 8 / Android 16) по USB або Wi-Fi, його робочий стіл на сенсорному екрані авто, декодування на GPU головного блока. Типово лише на стоянці. Потрібні інструмент «DeX Drive service» і mgu-render 0.6.11+.\n\nНове у 0.2.3:\n• Видимий вказівник: тачпад рухає стрілку поверх DeX, тап клікає під нею\n• Коліщатко без Controller gate (коли його тримає GPU renderer): із власного сигналу контролера авто\n• Wi-Fi: під час пошуку сторінка показує адреси телефона й авто\n• 0.2.2: Wi-Fi після кабелю; 0.2.1: виправлено чорну картинку; 0.2.0: контролер керує DeX"
+    }
+  },
+  "version": "0.2.3",
+  "vendor": "custom",
+  "loggingId": "OADX",
+  "iconGlyph": "DeX",
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "dex-drive-d": "0.2.3",
+    "mgu-render": "0.6.11",
+    "mgu-inputgate": "1.2.1"
+  },
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.ControllerElements": {
+      "ZBETouchFrontSide": "rs",
+      "_optional": "the controller's touchpad as DeX's touchpad (pointer, tap, two-finger scroll)"
+    },
+    "de.bmw.infotainment.controlelements.FrontCCU": {
+      "ccsControlTouchCCU": "w",
+      "statusRotaryEncoderState": "rs",
+      "_optional": "touch mode on the controller's touchpad while DeX shows; the knob when there is no controller gate"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "DeX Drive",
+      "settings": true,
+      "items": [
+        [
+          "button",
+          "BTN_OPEN",
+          "Відкрити DeX на екрані"
+        ],
+        [
+          "text3",
+          "STATUS",
+          "—"
+        ],
+        [
+          "button",
+          "BTN_STOP",
+          "Зупинити DeX"
+        ],
+        [
+          "button",
+          "BTN_PHONE",
+          "Вимкнути екран телефона"
+        ],
+        [
+          "button",
+          "BTN_FORGET",
+          "Забути ключ ADB цього авто"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "lang",
+      "label": "Мова / Language",
+      "type": "choice",
+      "default": "uk",
+      "options": [
+        [
+          "uk",
+          "Українська"
+        ],
+        [
+          "en",
+          "English"
+        ]
+      ]
+    },
+    {
+      "key": "conn",
+      "label": "Підключення телефона",
+      "type": "choice",
+      "default": "usbwifi",
+      "options": [
+        [
+          "usbwifi",
+          "USB або Wi-Fi (ADB на порту 5555)"
+        ],
+        [
+          "usb",
+          "Лише USB-кабель"
+        ]
+      ]
+    },
+    {
+      "key": "dpi",
+      "label": "Масштаб DeX (щільність, менше = більше місця)",
+      "type": "number",
+      "default": 160,
+      "unit": "dpi",
+      "markDefault": true,
+      "steps": [
+        120,
+        140,
+        160,
+        180,
+        200,
+        240
+      ]
+    },
+    {
+      "key": "fps",
+      "label": "Кадрів на секунду",
+      "type": "choice",
+      "default": "30",
+      "options": [
+        [
+          "30",
+          "30 к/с"
+        ],
+        [
+          "60",
+          "60 к/с"
+        ]
+      ]
+    },
+    {
+      "key": "bitrate",
+      "label": "Якість відео",
+      "type": "choice",
+      "default": "8",
+      "options": [
+        [
+          "4",
+          "4 Мбіт/с (Wi-Fi)"
+        ],
+        [
+          "8",
+          "8 Мбіт/с"
+        ],
+        [
+          "16",
+          "16 Мбіт/с (USB)"
+        ]
+      ]
+    },
+    {
+      "key": "parkedOnly",
+      "label": "Лише на стоянці (ховати DeX під час руху)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "knob",
+      "label": "Контролер iDrive керує DeX (коліщатко, натискання, нахили)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "touchpad",
+      "label": "Тачпад контролера — вказівник DeX",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "phoneOff",
+      "label": "Гасити екран телефона, коли DeX запущено",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "repo": "alexarghir98/AAR",
+  "commit": "4c7fa7c3fad5983b5266f55e492b845f96d8ca51",
+  "files": 119,
+  "size": 8481742,
+  "sha256": "741aafaad566df919aacdb2aaef53bb0c32fddbce7bdb8314dc58f2515213322",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/aar_cluster_themes"
+  ],
+  "upstreamVersion": "1.3.0"
+}

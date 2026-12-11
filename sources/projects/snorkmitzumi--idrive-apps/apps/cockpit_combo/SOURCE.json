@@ -1,0 +1,12 @@
+{
+  "repo": "snorkmitzumi/idrive-apps",
+  "commit": "84fa12024bae1867a0e1eadd898b4dc1ae1a85de",
+  "files": 21,
+  "size": 29923717,
+  "sha256": "900861232962a5ca4194a834ca5b363211cf84a823228a2ea6853a9ca405f7d0",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/cockpit_combo"
+  ],
+  "upstreamVersion": "3.3.1"
+}

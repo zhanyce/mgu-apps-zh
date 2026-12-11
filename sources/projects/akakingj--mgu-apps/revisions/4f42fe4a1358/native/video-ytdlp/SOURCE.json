@@ -1,0 +1,12 @@
+{
+  "repo": "akakingj/mgu-apps",
+  "commit": "4f42fe4a135840f851207da1b2ebdc6c359a696e",
+  "files": 9,
+  "size": 35475280,
+  "sha256": "67783c22880650e8bde51c4a08db1e883249ec36e3c452fa68a2a49a8b910105",
+  "excludedSDK": 0,
+  "upstreamVersion": "1.1.0",
+  "archivePaths": [
+    "native/video-ytdlp"
+  ]
+}

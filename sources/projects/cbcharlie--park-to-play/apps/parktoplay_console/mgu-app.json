@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "parktoplay_console",
+  "version": "0.4.201",
+  "tree": "tree",
+  "modules": [
+    "src/app.js",
+    "src/sdk.js",
+    "src/online_app_fallback.js",
+    "src/render.js",
+    "src/screen.js",
+    "src/font.js",
+    "src/theme.js",
+    "src/nes.js",
+    "src/pad.js",
+    "src/roms.js",
+    "src/audio.js",
+    "src/library.js",
+    "src/jsnes.js"
+  ],
+  "sdk": [
+    "oap-sdk/src/core/OnlineApp.js",
+    "oap-sdk/src/logging/logging"
+  ]
+}

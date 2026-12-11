@@ -1,0 +1,12 @@
+{
+  "repo": "bord-web/chepa-racing",
+  "commit": "7281985b9daa07cebd0f303450fe72eaa43fb415",
+  "files": 12,
+  "size": 982547,
+  "sha256": "13693c6738047c246c80a954681be8db7af828e9fd021abbb3a1342949369de7",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/chepa_racing"
+  ],
+  "upstreamVersion": "0.5.12"
+}

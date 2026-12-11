@@ -1,0 +1,33 @@
+{
+  "id": "sys_monitor",
+  "version": "1.0.1001",
+  "upstreamVersion": "1.0.10",
+  "title": "车机系统监测",
+  "description": "查看 CPU、空闲内存、历史数据和应用占用。",
+  "license": "MIT",
+  "translations": {
+    "Next page": "下一页",
+    "Settings": "设置",
+    "Colour theme": "配色主题",
+    "M Red": "M 红色",
+    "M Tricolour": "M 三色",
+    "Ice White": "冰晶白",
+    "Night Amber": "夜间琥珀",
+    "Group processes by app": "应用的分组进程",
+    "Update every": "更新时间",
+    "This head unit lets an app see only its own processes.": "这个车机只让应用程序看到自己的进程。",
+    "The memory and processor figures on Overview are the whole head unit's.": "\"概览\"上的内存和处理器数字是整个车机的。",
+    "The figures above are the whole head unit's.": "以上数字为全车机。",
+    "this app": "此应用程序",
+    "15 min": "15分钟",
+    "This head unit doesn't say how busy each core is.": "这个头部没有说每个核心有多忙。",
+    "Nothing is busy right now.": "现在没什么事",
+    "No processes could be read.": "无法读取进程。",
+    "Reading memory...": "正在读取内存..。",
+    "Системный монитор": "车机系统监测",
+    "Загрузка процессора, свободная память, история показаний и расход памяти по приложениям iDrive.": "查看 CPU、空闲内存、历史数据和应用占用。"
+  },
+  "kit": "sources/projects/angel-detailing--idrive7-ru",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

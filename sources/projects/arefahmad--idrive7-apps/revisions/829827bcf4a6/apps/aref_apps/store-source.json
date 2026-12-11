@@ -1,0 +1,22 @@
+{
+  "id": "aref_apps",
+  "version": "0.1.801",
+  "upstreamVersion": "0.1.8",
+  "title": "应用管理器",
+  "description": "查看车机应用的 CPU 和内存占用，并关闭受支持的应用。",
+  "license": "MIT",
+  "translations": {
+    "App Manager": "应用管理器",
+    "Every app running on the head unit, biggest first, with its memory and CPU, and a Close button for the Store apps (BMW's own apps and the Store are locked). Closing goes through BMW's own app controller, which gives the app a few seconds to finish; open it again from the menu to start it.": "查看车机应用的 CPU 和内存占用，并关闭受支持的应用。",
+    "Refresh": "刷新",
+    "controller: connected": "控制器:已连接",
+    "Running apps": "运行中的应用程序",
+    "Locked": "已锁定",
+    "Tap again": "再来一次",
+    "Close": "关闭",
+    "Open an app again from the menu to start it": "从菜单中再次打开一个应用程序以启动"
+  },
+  "kit": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

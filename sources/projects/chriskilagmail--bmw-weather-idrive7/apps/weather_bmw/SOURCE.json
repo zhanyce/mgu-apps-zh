@@ -1,0 +1,12 @@
+{
+  "repo": "chriskilagmail/bmw-weather-idrive7",
+  "commit": "01155f47c66af5a4f502006b6d0686ceac141eff",
+  "files": 3,
+  "size": 17284395,
+  "sha256": "f2e898b4c2c17155259e5292a7bec4ef9ff9e969f172957f6c0115a922b4a993",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/weather_bmw"
+  ],
+  "upstreamVersion": "1.2.0"
+}

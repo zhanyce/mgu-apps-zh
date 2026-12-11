@@ -1,0 +1,788 @@
+{
+ "schemaVersion": 2,
+ "name": "Concours",
+ "author": "vucko-adv",
+ "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
+ "packWaste": 4,
+ "theme": "concours",
+ "noNightDim": true,
+ "_about": "Concours (Zeiger 0.49.0): three round gauges of a classic sports car in polished gold bezels, set in a leather dash with a stitched brow, drawn in cluster-design/concours/build.html. Middle: the rev counter, a pearl face with applied gold batons and raised dark green numerals (petrol to 8000, red from 6500; the _diesel layout to 6000, red from 5000), the clock, range with the outside temperature and the drive mode in it. Left, a dark green face: boost (0-2 bar), oil temperature and fuel through windows in the face, their scales on plates behind it; all three needles turn behind the face (a cover picture over them, the windows cut out). Right, a dark green face: the speedometer (0-260 km/h), gold batons at every 20, a window for the selector and gear. By day the markings are paint; after sunset (@night pictures) lamps round the edge of each face throw light inward: a bright ring at the rim, the markings and plates lit, the pearl lit from its rim in with its numerals glowing, the needles glowing on their own. Drop shadows under every needle, domed hubs, a glass reflection over each dial. Customise: concoursFace pearl | black. km/h, bar and °C are drawn in. Numbers in Krona One, words in Michroma (OFL). Widget reference: shared/hud.js header.",
+ "widgets": [
+  {
+   "id": "dash",
+   "type": "picture",
+   "picture": "concours_dash",
+   "own": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720
+  },
+  {
+   "id": "tach_pearl_day",
+   "type": "picture",
+   "picture": "concours_tach_pearl_day",
+   "class": "content",
+   "z": 1,
+   "x": 622,
+   "y": 22,
+   "w": 676,
+   "h": 676,
+   "toggle": [
+    "concoursFace=pearl"
+   ]
+  },
+  {
+   "id": "tach_black_day",
+   "type": "picture",
+   "picture": "concours_tach_black_day",
+   "class": "content",
+   "z": 1,
+   "x": 622,
+   "y": 22,
+   "w": 676,
+   "h": 676,
+   "toggle": [
+    "concoursFace=black"
+   ]
+  },
+  {
+   "id": "clock_day",
+   "type": "picture",
+   "picture": "concours_clock_day",
+   "class": "content",
+   "z": 1,
+   "x": 97,
+   "y": 112,
+   "w": 496,
+   "h": 496,
+   "toggle": [
+    "concoursLeft=clock"
+   ]
+  },
+  {
+   "id": "range_day",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{range}} {{u:distLc}}",
+   "font": "co_val",
+   "color": [
+    128,
+    252,
+    220,
+    255
+   ],
+   "align": "center",
+   "x": 299,
+   "y": 418,
+   "w": 92,
+   "h": 23,
+   "toggle": [
+    "concoursLeft=clock"
+   ]
+  },
+  {
+   "id": "left_day",
+   "type": "picture",
+   "picture": "concours_left_day",
+   "class": "content",
+   "z": 1,
+   "x": 97,
+   "y": 112,
+   "w": 496,
+   "h": 496,
+   "toggle": [
+    "concoursLeft=gauges"
+   ]
+  },
+  {
+   "id": "right_day",
+   "type": "picture",
+   "picture": "concours_right_day",
+   "class": "content",
+   "z": 1,
+   "x": 1327,
+   "y": 112,
+   "w": 496,
+   "h": 496,
+   "toggle": [
+    "concoursMids=on"
+   ]
+  },
+  {
+   "id": "rightp_day",
+   "type": "picture",
+   "picture": "concours_rightp_day",
+   "class": "content",
+   "z": 1,
+   "x": 1327,
+   "y": 112,
+   "w": 496,
+   "h": 496,
+   "toggle": [
+    "concoursMids=off"
+   ]
+  },
+  {
+   "id": "cover_day",
+   "type": "picture",
+   "picture": "concours_cover_day",
+   "class": "content",
+   "z": 4,
+   "toggle": [
+    "concoursLeft=gauges"
+   ],
+   "x": 151,
+   "y": 164,
+   "w": 392,
+   "h": 392
+  },
+  {
+   "id": "mode_pearl_day",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{modeShort}}",
+   "font": "co_mode",
+   "color": [
+    110,
+    105,
+    91,
+    255
+   ],
+   "align": "center",
+   "x": 860,
+   "y": 441,
+   "w": 200,
+   "h": 16,
+   "toggle": [
+    "concoursFace=pearl"
+   ]
+  },
+  {
+   "id": "mbadge_pearl_day",
+   "type": "picture",
+   "picture": "concours_badge_gold_day",
+   "class": "content",
+   "z": 2,
+   "x": 918,
+   "y": 523,
+   "w": 85,
+   "h": 38,
+   "toggle": [
+    "concoursFace=pearl"
+   ]
+  },
+  {
+   "id": "mode_black_day",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{modeShort}}",
+   "font": "co_mode",
+   "color": [
+    90,
+    160,
+    138,
+    255
+   ],
+   "align": "center",
+   "x": 860,
+   "y": 441,
+   "w": 200,
+   "h": 16,
+   "toggle": [
+    "concoursFace=black"
+   ]
+  },
+  {
+   "id": "mbadge_black_day",
+   "type": "picture",
+   "picture": "concours_badge_steel_day",
+   "class": "content",
+   "z": 2,
+   "x": 918,
+   "y": 523,
+   "w": 85,
+   "h": 38,
+   "toggle": [
+    "concoursFace=black"
+   ]
+  },
+  {
+   "id": "gear_day",
+   "type": "text",
+   "class": "content",
+   "z": 2,
+   "text": "{{stage}}{{gearInD}}",
+   "font": "co_win",
+   "color": [
+    128,
+    252,
+    220,
+    255
+   ],
+   "align": "center",
+   "x": 1537,
+   "y": 461,
+   "w": 76,
+   "h": 32
+  },
+  {
+   "id": "gear_glass",
+   "type": "picture",
+   "picture": "concours_gearglass",
+   "class": "content",
+   "z": 3,
+   "x": 1537,
+   "y": 456,
+   "w": 76,
+   "h": 40
+  },
+  {
+   "id": "needle_oil_sh",
+   "type": "needle",
+   "picture": "concours_needle_under_sh",
+   "measure": "oil",
+   "table": [
+    [
+     60,
+     205
+    ],
+    [
+     150,
+     253
+    ]
+   ],
+   "class": "content",
+   "z": 2,
+   "x": 330,
+   "y": 179,
+   "w": 46,
+   "h": 221,
+   "pivot": [
+    23,
+    193
+   ],
+   "toggle": [
+    "concoursLeft=gauges"
+   ]
+  },
+  {
+   "id": "needle_oil",
+   "type": "needle",
+   "picture": "concours_needle_under",
+   "measure": "oil",
+   "table": [
+    [
+     60,
+     205
+    ],
+    [
+     150,
+     253
+    ]
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 322,
+   "y": 167,
+   "w": 46,
+   "h": 221,
+   "pivot": [
+    23,
+    193
+   ],
+   "toggle": [
+    "concoursLeft=gauges"
+   ]
+  },
+  {
+   "id": "needle_fuel_sh",
+   "type": "needle",
+   "picture": "concours_needle_under_sh",
+   "measure": "fuel",
+   "table": [
+    [
+     0,
+     155
+    ],
+    [
+     1,
+     107
+    ]
+   ],
+   "class": "content",
+   "z": 2,
+   "x": 330,
+   "y": 179,
+   "w": 46,
+   "h": 221,
+   "pivot": [
+    23,
+    193
+   ],
+   "toggle": [
+    "concoursLeft=gauges"
+   ]
+  },
+  {
+   "id": "needle_fuel",
+   "type": "needle",
+   "picture": "concours_needle_under",
+   "measure": "fuel",
+   "table": [
+    [
+     0,
+     155
+    ],
+    [
+     1,
+     107
+    ]
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 322,
+   "y": 167,
+   "w": 46,
+   "h": 221,
+   "pivot": [
+    23,
+    193
+   ],
+   "toggle": [
+    "concoursLeft=gauges"
+   ]
+  },
+  {
+   "id": "clock_hour_sh",
+   "type": "needle",
+   "picture": "concours_needle_hour_sh",
+   "measure": "clockH",
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     360
+    ]
+   ],
+   "class": "content",
+   "z": 4,
+   "x": 328,
+   "y": 257,
+   "w": 51,
+   "h": 153,
+   "pivot": [
+    25,
+    115
+   ],
+   "toggle": [
+    "concoursLeft=clock"
+   ]
+  },
+  {
+   "id": "clock_hour",
+   "type": "needle",
+   "picture": "concours_needle_hour",
+   "measure": "clockH",
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     360
+    ]
+   ],
+   "class": "content",
+   "z": 5,
+   "x": 320,
+   "y": 245,
+   "w": 51,
+   "h": 153,
+   "pivot": [
+    25,
+    115
+   ],
+   "toggle": [
+    "concoursLeft=clock"
+   ]
+  },
+  {
+   "id": "clock_minute_sh",
+   "type": "needle",
+   "picture": "concours_needle_minute_sh",
+   "measure": "clockM",
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     60,
+     360
+    ]
+   ],
+   "class": "content",
+   "z": 5,
+   "x": 330,
+   "y": 199,
+   "w": 47,
+   "h": 213,
+   "pivot": [
+    23,
+    173
+   ],
+   "toggle": [
+    "concoursLeft=clock"
+   ]
+  },
+  {
+   "id": "clock_minute",
+   "type": "needle",
+   "picture": "concours_needle_minute",
+   "measure": "clockM",
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     60,
+     360
+    ]
+   ],
+   "class": "content",
+   "z": 6,
+   "x": 322,
+   "y": 187,
+   "w": 47,
+   "h": 213,
+   "pivot": [
+    23,
+    173
+   ],
+   "toggle": [
+    "concoursLeft=clock"
+   ]
+  },
+  {
+   "id": "clock_second_sh",
+   "type": "needle",
+   "picture": "concours_needle_second_sh",
+   "measure": "clockS",
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     60,
+     360
+    ]
+   ],
+   "class": "content",
+   "z": 5,
+   "x": 331,
+   "y": 187,
+   "w": 44,
+   "h": 237,
+   "pivot": [
+    22,
+    185
+   ],
+   "toggle": [
+    "concoursLeft=clock"
+   ]
+  },
+  {
+   "id": "clock_second",
+   "type": "needle",
+   "picture": "concours_needle_second",
+   "measure": "clockS",
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     60,
+     360
+    ]
+   ],
+   "class": "content",
+   "z": 6,
+   "x": 323,
+   "y": 175,
+   "w": 44,
+   "h": 237,
+   "pivot": [
+    22,
+    185
+   ],
+   "toggle": [
+    "concoursLeft=clock"
+   ]
+  },
+  {
+   "id": "needle_rpm_sh",
+   "type": "needle",
+   "picture": "concours_needle_big_sh",
+   "measure": "rpm",
+   "table": [
+    [
+     0,
+     -135
+    ],
+    [
+     8000,
+     135
+    ]
+   ],
+   "class": "content",
+   "z": 5,
+   "x": 941,
+   "y": 123,
+   "w": 56,
+   "h": 341,
+   "pivot": [
+    28,
+    251
+   ],
+   "spring": {
+    "f": 15,
+    "z": 1
+   }
+  },
+  {
+   "id": "needle_rpm",
+   "type": "needle",
+   "picture": "concours_needle_big",
+   "measure": "rpm",
+   "table": [
+    [
+     0,
+     -135
+    ],
+    [
+     8000,
+     135
+    ]
+   ],
+   "class": "content",
+   "z": 6,
+   "x": 932,
+   "y": 109,
+   "w": 56,
+   "h": 341,
+   "pivot": [
+    28,
+    251
+   ],
+   "spring": {
+    "f": 15,
+    "z": 1
+   }
+  },
+  {
+   "id": "needle_boost_sh",
+   "type": "needle",
+   "picture": "concours_needle_under_sh",
+   "measure": "boost",
+   "table": [
+    [
+     0,
+     -46
+    ],
+    [
+     2,
+     46
+    ]
+   ],
+   "class": "content",
+   "z": 2,
+   "x": 330,
+   "y": 179,
+   "w": 46,
+   "h": 221,
+   "pivot": [
+    23,
+    193
+   ],
+   "toggle": [
+    "concoursLeft=gauges"
+   ],
+   "spring": {
+    "f": 10,
+    "z": 1
+   }
+  },
+  {
+   "id": "needle_boost",
+   "type": "needle",
+   "picture": "concours_needle_under",
+   "measure": "boost",
+   "table": [
+    [
+     0,
+     -46
+    ],
+    [
+     2,
+     46
+    ]
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 322,
+   "y": 167,
+   "w": 46,
+   "h": 221,
+   "pivot": [
+    23,
+    193
+   ],
+   "toggle": [
+    "concoursLeft=gauges"
+   ],
+   "spring": {
+    "f": 10,
+    "z": 1
+   }
+  },
+  {
+   "id": "needle_speed_sh",
+   "type": "needle",
+   "picture": "concours_needle_small_sh",
+   "measure": "speed",
+   "table": [
+    [
+     0,
+     -135
+    ],
+    [
+     300,
+     135
+    ]
+   ],
+   "class": "content",
+   "z": 5,
+   "x": 1558,
+   "y": 189,
+   "w": 51,
+   "h": 265,
+   "pivot": [
+    25,
+    183
+   ],
+   "spring": {
+    "f": 5.5,
+    "z": 1
+   }
+  },
+  {
+   "id": "needle_speed",
+   "type": "needle",
+   "picture": "concours_needle_small",
+   "measure": "speed",
+   "table": [
+    [
+     0,
+     -135
+    ],
+    [
+     300,
+     135
+    ]
+   ],
+   "class": "content",
+   "z": 6,
+   "x": 1550,
+   "y": 177,
+   "w": 51,
+   "h": 265,
+   "pivot": [
+    25,
+    183
+   ],
+   "spring": {
+    "f": 5.5,
+    "z": 1
+   }
+  },
+  {
+   "id": "hub_tach",
+   "type": "picture",
+   "picture": "concours_hub_big",
+   "class": "content",
+   "z": 7,
+   "x": 920,
+   "y": 320,
+   "w": 80,
+   "h": 80
+  },
+  {
+   "id": "hub_left",
+   "type": "picture",
+   "picture": "concours_hub_small",
+   "class": "content",
+   "z": 7,
+   "x": 316,
+   "y": 331,
+   "w": 58,
+   "h": 58
+  },
+  {
+   "id": "hub_right",
+   "type": "picture",
+   "picture": "concours_hub_small",
+   "class": "content",
+   "z": 7,
+   "x": 1546,
+   "y": 331,
+   "w": 58,
+   "h": 58
+  },
+  {
+   "id": "glass_tach",
+   "type": "picture",
+   "picture": "concours_glass_big",
+   "class": "content",
+   "z": 8,
+   "x": 684,
+   "y": 81,
+   "w": 552,
+   "h": 196
+  },
+  {
+   "id": "glass_left",
+   "type": "picture",
+   "picture": "concours_glass_small",
+   "class": "content",
+   "z": 8,
+   "x": 151,
+   "y": 166,
+   "w": 388,
+   "h": 136
+  },
+  {
+   "id": "glass_right",
+   "type": "picture",
+   "picture": "concours_glass_small",
+   "class": "content",
+   "z": 8,
+   "x": 1381,
+   "y": 166,
+   "w": 388,
+   "h": 136
+  }
+ ]
+}

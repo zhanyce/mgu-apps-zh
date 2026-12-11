@@ -1,0 +1,12 @@
+{
+  "repo": "romeoatoyandeveloper/sakura-cluster",
+  "commit": "769fa09870f6951dafca00703d9f18a0f75d67ec",
+  "files": 12,
+  "size": 15840897,
+  "sha256": "81952438c7422fe7e058a51693aff41b388823aecb709dde5898a776c8ca044e",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/drive_mode"
+  ],
+  "upstreamVersion": "0.1.1"
+}

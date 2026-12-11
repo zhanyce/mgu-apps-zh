@@ -1,0 +1,14 @@
+{
+  "id": "qm-cluster-bg",
+  "kind": "tool",
+  "version": "0.1.0",
+  "title": "QM cluster backgrounds",
+  "description": "Lets the Queensland Motorsport app show its cluster widget with the cluster's own artwork blacked out behind it (iDrive 8, needs Cluster Render). Takes effect at the next head-unit start.",
+  "mguHmi": ["ID8"],
+  "requires": { "mgu-deploy": "0.4.0" },
+  "uninstallable": true,
+  "files": [
+    { "path": "cluster-render.d/qm.conf", "from": "cluster-render.d/qm.conf", "mode": "0644" }
+  ],
+  "restart": []
+}

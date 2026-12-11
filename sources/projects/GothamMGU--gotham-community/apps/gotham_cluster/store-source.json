@@ -1,0 +1,33 @@
+{
+  "id": "gotham_cluster",
+  "version": "0.1.1",
+  "upstreamVersion": "0.1.0",
+  "title": "Gotham 仪表",
+  "description": "在 Gotham 风格的仪表上显示速度、转速、燃油和温度。",
+  "license": "MIT",
+  "translations": {
+    "Gotham Cluster": "Gotham 仪表",
+    "Batman-inspired iDrive 7 cluster with speed, RPM, fuel, oil and coolant.": "在 Gotham 风格的仪表上显示速度、转速、燃油和温度。",
+    "All settings": "全部设置",
+    "Cluster theme": "仪表盘主题",
+    "BMW cluster": "BMW 仪表盘",
+    "Gotham": "高谭市",
+    "Units": "单位",
+    "mph, °F, psi": "mph, °F, psi (英语).",
+    "km/h, °C, bar": "公里/小时,°C,栏",
+    "Temperature": "温度",
+    "Match speed": "匹配车速",
+    "Fuel tank size": "油箱容积",
+    "Redline (shift light)": "红线换挡灯",
+    "Night colours": "夜间配色",
+    "Auto (dimmer after sunset)": "自动（日落后调暗）",
+    "Off": "关闭",
+    "Leave BMW's bottom strip clear": "保留 BMW 仪表底部区域",
+    "Demo data": "演示数据",
+    "Auto (until the car sends data)": "自动（等待车辆发送数据）",
+    "On": "开启"
+  },
+  "kit": "sources/projects/GothamMGU--gotham-community",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

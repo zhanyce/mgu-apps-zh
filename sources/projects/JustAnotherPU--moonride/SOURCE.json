@@ -1,0 +1,16 @@
+{
+  "repo": "JustAnotherPU/moonride",
+  "commit": "e81909824b6ff6111303b1b8fe91c9191694f00e",
+  "files": 55,
+  "size": 3784071,
+  "sha256": "3179a58ed8826d62a5b8a5aa8f92589dd9fa54dff5c00a6c78e80e0a72859444",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/jap_moonride",
+    "assets",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.3.4"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "mgu_audio_diagnostics",
+  "version": "0.1.301",
+  "upstreamVersion": "0.1.3",
+  "title": "MGU 音频诊断",
+  "description": "只读查看音频流、ALSA 和 DSP 状态。",
+  "license": "GPL-3.0",
+  "translations": {
+    "MGU Audio Diagnostics": "MGU 音频诊断",
+    "Read-only SmartX, ALSA and DSP diagnostics; no music playback.": "只读查看音频流、ALSA 和 DSP 状态。",
+    "Audio Probe": "音频检测",
+    "Ansicht": "安西切特语Name",
+    "Weitere": "韦特尔",
+    "Neu einlesen": "诺伊·艾因莱森",
+    "Export": "导出",
+    "Log leeren": "日志流转",
+    "Log als Text": "日志文本",
+    "MGU AUDIO DIAGNOSTICS": "莫古·阿奥迪奥·迪格诺斯(签名)（MGU）",
+    "READ ONLY  /  NO CAR AUDIO CHANGES": "仅读/无汽车审计变化",
+    "ALSA hw_params: kein aktiver Playback-Eintrag gelesen": "ALSA hw_params: kein aktiver 播放器- Eintrag Gelesen",
+    "CarPlay-Prozess nicht gefunden oder nicht lesbar": "卡普雷-普罗兹(英语:Prozes nicht gefunden oder nicht lesbar) 车型为\"车型\"(车型为\"车型\").（CarPlay）",
+    "Keine verbundenen PCM-Clients gemeldet.": "Keine verbundenenen PCM - Clients gemeldet.中国植物物种信息数据库。",
+    "CarPlay-PCM und Lautsprecherausgabe nicht verifiziert.": "卡普莱-PCM und Lautsprechrausgabe nicht verifiziert.中国植物物种信息数据库。（CarPlay）",
+    "Keine Ereignisse.": "基恩·艾瑞吉尼斯(英语:Keine Ereignisse)。"
+  },
+  "kit": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

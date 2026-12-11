@@ -1,0 +1,24 @@
+{
+  "id": "ride_bili",
+  "version": "0.1.2101",
+  "upstreamVersion": "0.1.21",
+  "title": "RideBili",
+  "description": "在车机浏览哔哩哔哩视频，支持搜索和扫码登录。",
+  "license": "GPL-3.0-or-later",
+  "translations": {
+    "RideBili": "RideBili",
+    "BMW iDrive 7 非官方 B 站客户端，支持扫码登录、视频搜索和流畅优先播放。": "在车机浏览哔哩哔哩视频，支持搜索和扫码登录。",
+    "小宁兄弟 - ( ゜- ゜)つロ 乾杯~": "小宁兄弟 - ( ゜- ゜)つロ 干杯~",
+    "© 2026 Kan Ning": "2026年干宁节",
+    "Channels": "数据通道",
+    "Search again": "再搜索一次。",
+    "Search channels": "搜索频道",
+    "All channels": "所有频道",
+    "Show this channel": "显示此频道",
+    "Hide this channel": "隐藏此频道",
+    "Videos": "视频"
+  },
+  "kit": "sources/projects/SleepyK911--RideBili",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

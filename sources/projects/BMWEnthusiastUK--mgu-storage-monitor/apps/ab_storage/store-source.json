@@ -1,0 +1,15 @@
+{
+  "id": "ab_storage",
+  "version": "1.4.1",
+  "upstreamVersion": "1.4.0",
+  "title": "MGU 存储查看器",
+  "description": "只读显示车机文件系统容量和可用空间。",
+  "license": "MIT",
+  "translations": {
+    "MGU Storage Monitor": "MGU 存储查看器",
+    "Read-only display of filesystem space on the head unit. No background monitoring, no deletion, no network access.": "只读显示车机文件系统容量和可用空间。"
+  },
+  "kit": "sources/projects/BMWEnthusiastUK--mgu-storage-monitor",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

@@ -1,0 +1,15 @@
+{
+  "repo": "SzymonStach19/eco-quest",
+  "commit": "5fc1ab5a88e640f77274051014ecc128a5fe6479",
+  "files": 81,
+  "size": 2503985,
+  "sha256": "dd976931b1b47439fd0cbe80d3ed011daeafc43c97a44f994e011f85f2f53e62",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/szs_ecoquest",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.2.1"
+}

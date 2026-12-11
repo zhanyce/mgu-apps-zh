@@ -1,0 +1,12 @@
+{
+  "repo": "iAbadia/idrive-games",
+  "commit": "247324d718be76d5380ce148561676d495c61d26",
+  "sha256": "7bb9fb06a002a2aa6c043a66f44acf50dab7b58f44910d3811d05d69155980f9",
+  "size": 4362965,
+  "files": 128,
+  "excludedSDK": 0,
+  "upstreamVersion": "0.1.3",
+  "archivePaths": [
+    "apps/iabadia_m_arcade"
+  ]
+}

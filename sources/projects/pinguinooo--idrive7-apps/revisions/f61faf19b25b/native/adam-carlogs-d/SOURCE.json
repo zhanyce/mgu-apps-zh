@@ -1,0 +1,12 @@
+{
+  "repo": "pinguinooo/idrive7-apps",
+  "commit": "f61faf19b25bdcacee474f5f3b8eeb1e63524fb5",
+  "files": 10,
+  "size": 59167235,
+  "sha256": "2f35526120a84d1bdf441e53a8924b92392e3a859f1b5e17dfd30aa5be933a6d",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.2.0",
+  "archivePaths": [
+    "native/adam-carlogs-d"
+  ]
+}

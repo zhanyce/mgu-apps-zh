@@ -26,14 +26,20 @@ def validate_templates(templates):
             raise ValueError(f"界面动态译文的占位符无效：{key}")
 
 
-def localize_kit(kit, source, edits, templates, translate_literal):
-    runtime = kit / "kit/runtime"
+def localize_kit(kit, source, app_id, edits, templates, translate_literal, preserve_credits=False):
+    runtime = kit / "runtime"
     locales = runtime / "locales"
     locales.mkdir(exist_ok=True)
     zh = locales / "zh-CN.json"
     shared = read_json(source / "zh-CN.json")
     words = {**shared, **(read_json(zh) if zh.exists() else {}), **edits}
     zh.write_bytes(encode(words))
+    scoped = locales / "apps" / app_id / "zh-CN.json"
+    if scoped.is_file():
+        localized = read_json(scoped)
+        target = localized.get("words", localized)
+        target.update(edits)
+        scoped.write_bytes(encode(localized))
     rows = "".join(f"{english}\t{label}\n" for english, label in words.items()
                    if not any(c in english or c in label for c in "\n\r\t"))
     (locales / "zh-CN.tsv").write_text(rows, encoding="utf-8")
@@ -42,9 +48,10 @@ def localize_kit(kit, source, edits, templates, translate_literal):
     for name in ("cjk.json", "OFL-NotoSansSC.txt"):
         if not (fonts / name).is_file():
             shutil.copyfile(source / name, fonts / name)
-    credit = kit / "kit/localization/credit.zh-CN.json"
+    credit = kit / "localization/credit.zh-CN.json"
     credit.parent.mkdir(exist_ok=True)
-    credit.write_bytes(encode(dict(settingsTitle="", settingsLink="", corner="", comment=[])))
+    if not preserve_credits or not credit.is_file():
+        credit.write_bytes(encode(dict(settingsTitle="", settingsLink="", corner="", comment=[])))
     if templates or translate_literal:
         validate_templates(templates)
         shutil.copyfile(source / "display-templates.js", runtime / "display-templates.js")
@@ -82,8 +89,11 @@ def build_kit(recipe, store_dir, app_id, preview, output=None):
     if widget and widget.get("name") in edits:
         widget["name"] = edits[widget["name"]]
     spec_file.write_bytes(encode(spec))
-    localize_kit(root, Path("sources/zh"), edits, recipe.get("displayTemplates", {}), recipe.get("translateLiteral", False))
-    command = [sys.executable, "kit/tools/build.py", "--language", "zh-CN"]
+    localize_kit(root / recipe.get("kitDirectory", "kit"), Path("sources/zh"), app_id, edits,
+                 recipe.get("displayTemplates", {}),
+                 recipe.get("translateLiteral", False), recipe.get("preserveCredits", False))
+    command = [sys.executable, recipe.get("buildScript", "kit/tools/build.py"), "--language", "zh-CN"]
+    command.extend(recipe.get("buildOptions", []))
     if preview:
         command.append("--preview-only")
     command.append(app_id)
@@ -126,7 +136,9 @@ def finalize(archive, widgets, recipe, app_id, version):
                   for path in files if path.endswith("/rhmiData/application.json") or path == "rhmiData/application.json")
     files.update({prefix + name: data for name, data in widgets.items()})
     legal = Path(recipe["kit"])
-    for name in ("LICENSE", "NOTICE", "NOTICE.zh-CN.md", "THIRD_PARTY_LICENSES", "THIRD_PARTY_NOTICES.md"):
+    for name in ("LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE.MIT", "COPYING",
+                 "NOTICE", "NOTICE.md", "NOTICE.zh-CN.md", "CREDITS.md", "TRADEMARKS.md",
+                 "THIRD_PARTY_LICENSES", "THIRD_PARTY_NOTICES.md"):
         if (legal / name).is_file():
             files.setdefault(prefix + "licenses/" + name, ((legal / name).read_bytes(), 0o644))
     files.setdefault(prefix + "licenses/NOTICE.shared.zh-CN.md",
@@ -136,12 +148,19 @@ def finalize(archive, widgets, recipe, app_id, version):
     if rhmi["application"]["name"] != app_id or rhmi["application"]["version"] != package["version"]:
         raise ValueError(f"{app_id} 的车机清单与生成包不符")
     package.update(version=version, description=recipe["description"])
+    if "license" in recipe:
+        package["license"] = recipe["license"]
     if "startType" in recipe:
         package["mguAppStartType"] = recipe["startType"]
     files[prefix + "package.json"] = (encode(package), 0o644)
+    preserve_credits = recipe.get("preserveCredits", False)
     for name, (raw, mode) in list(files.items()):
         if name in (prefix + "rhmiData/application.json", prefix + "rhmiDataStartWidget/application.json"):
             update_json(files, name, lambda d: d["application"].update(version=version))
+        elif name in (prefix + "npm-shrinkwrap.json", prefix + "javascript/kit/app-spec.json"):
+            update_json(files, name, lambda d: d.update(version=version))
+        elif preserve_credits:
+            continue
         elif name.endswith("/uiDescription.json"):
             remove_promotion_rows(files, name)
         elif "/texts/" in name and name.endswith(".json"):
@@ -156,8 +175,6 @@ def finalize(archive, widgets, recipe, app_id, version):
             files[name] = (encode(locale), mode)
         elif name.startswith(prefix + "javascript/") and name.endswith(".js"):
             files[name] = (clean_script(name, raw, app_id), mode)
-        elif name in (prefix + "npm-shrinkwrap.json", prefix + "javascript/kit/app-spec.json"):
-            update_json(files, name, lambda d: d.update(version=version))
     return pack(files)
 
 

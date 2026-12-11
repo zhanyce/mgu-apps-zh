@@ -1,0 +1,33 @@
+{
+  "id": "ng_tv",
+  "version": "0.4.1101",
+  "upstreamVersion": "0.4.11",
+  "title": "G’s TV 驻车播放器",
+  "description": "驻车时选择受支持的视频源进行播放。",
+  "license": "MIT",
+  "translations": {
+    "G's TV": "G’s TV 驻车播放器",
+    "Play": "开始游戏",
+    "Ch -": "克丽丝",
+    "Ch +": "铬+",
+    "More": "更多",
+    "At most (GPU video)": "最多( GPU 视频)",
+    "After driving (Spelunkr)": "驾驶后(Spelunkr)",
+    "Resume where I stopped": "继续我停下来的地方",
+    "Jump to what's on now": "跳到现在的状态",
+    "Pause": "暂停",
+    "VIDEO ONLY · NO SOUND": "唯一没有声音的视频",
+    "from your phone": "从你的电话",
+    "NOW": "现在",
+    "No channels in this group": "此组中没有频道",
+    "Loading...": "加载中…",
+    "Unchanged": "未更改",
+    "Checking the link...": "正在检查链接..。",
+    "Same link: no check needed": "相同的链接: 不需要检查",
+    "SETTINGS": "设置",
+    "EXPERIMENTAL. Watch video pictures while parked. A home screen of sources: Spelunkr (spelunkr.tv's channels of programmes on the Internet Archive, no DRM, no sign-in) with CH up / CH down, swipe up / down to change channel, a channel banner, a 2-hour guide with category filters and a fullscreen picture; and your own sources: direct links to one MP4 file (H.264 video) each, sent from your phone with a QR code or a 6-digit code (end-to-end encrypted), checked by the car before they are saved, resumed where you left off. Instant resume: back in P the picture continues where it stopped (the last picture stays dimmed while driving), and opening the app goes back to what you watched; for Spelunkr choose resume where I stopped or jump to what's on now. Hold a source to rename it, send a new link or remove it. Web pages and players are refused. Decoded in the app (WebAssembly H.264). Video only, no sound yet. Parked only: the picture shows only while the speed is known and at most 3 km/h and the selector is in P, otherwise 'Video available when parked'. HUD and Cluster buttons on the picture's controls: one tap puts the video in the head-up display or the instrument cluster (parked only, one at a time, off by default). The cluster picture plays in the centre map area between the dials; 0.4.4: it gives way to route guidance (the car's navigation, CarPlay or Android Auto: the directions show in the cluster, the video keeps playing on this screen) and afterwards the cluster goes back to G's Dash's Cluster source pick. 0.4.5: the HUD says why it waits (the button reads HUD waiting): behind the car's own HUD content (the Cluster renderer takes the HUD over only with its hud_take_over_stock set to 1), while G's Dash cluster skins hold the HUD (they give way in a few seconds), or Refused with the reason. 0.4.6: a new cluster or HUD video layer is made only after the previous one has been let go (never both on the cluster's GPU at once). Both need the separate Cluster renderer tool from the Store. Needs mgu-uplink internet 0.4.7: encrypted crash logs (sent only with a private drop installed on the unit, following G's Dash's Remote logs switch). 0.4.8: crash logs only with the unit's own drop file installed; otherwise nothing is collected or sent. 0.4.9: crash logs keep the last few minutes of cluster, HUD and memory lines in a small ring on the unit (at most 96 KB) for the next crash report; only with the unit's own drop file installed and Remote logs on. 0.4.10: the shared top-bar fix (the head unit's own title is always covered by the header; G's TV's header was already wide enough, so it looks the same). 0.4.11: full screen, the page's background now reaches the left edge (where a black bar ran beside the head unit's back arrow); only a small see-through box around the arrow and the strip under the home mark stay the head unit's; nothing to press there, no extra memory.": "驻车时选择受支持的视频源进行播放。"
+  },
+  "kit": "sources/projects/KhiSpec--idrive7-apps",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

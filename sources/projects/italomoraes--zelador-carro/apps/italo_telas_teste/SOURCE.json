@@ -1,0 +1,12 @@
+{
+  "repo": "italomoraes/zelador-carro",
+  "commit": "dfad40f4cb77b3c40dd79f91fdd970618946bb15",
+  "sha256": "9f68bb049a472f1c00192158dd009038cc93ceb490e3215379923fc927f8015f",
+  "size": 1162810,
+  "files": 68,
+  "excludedSDK": 0,
+  "upstreamVersion": "0.7.0",
+  "archivePaths": [
+    "telas-teste"
+  ]
+}

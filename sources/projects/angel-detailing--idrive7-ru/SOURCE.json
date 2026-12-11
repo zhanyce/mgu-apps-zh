@@ -1,0 +1,18 @@
+{
+  "repo": "angel-detailing/idrive7-ru",
+  "commit": "2bc1008a877a8cb20aeaed55f349b1b06ea6db2b",
+  "files": 713,
+  "size": 67068116,
+  "sha256": "e2b5b39bdf882c6cdc6e35135a9c6b46f080adc088d91c13c4f18bc616d33fc7",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.zh-CN.md",
+    "apps/sys_monitor",
+    "kit",
+    "licenses",
+    "third_party",
+    "tools"
+  ],
+  "upstreamVersion": "1.0.10"
+}

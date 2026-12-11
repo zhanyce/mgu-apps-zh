@@ -1,0 +1,12 @@
+{
+  "repo": "NamelsMissing/mgu-chatgpt-bridge",
+  "commit": "b2f39b298548f3fc76ffa3f459277c37a6a56cca",
+  "files": 6,
+  "size": 5213486,
+  "sha256": "083e7de37b4fb61648e125567997a72726cfe106dc95ccaa87ace704ef9125ea",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/mgu_chatgpt_bridge"
+  ],
+  "upstreamVersion": "0.2.3"
+}

@@ -1,0 +1,15 @@
+{
+  "repo": "glnulled/bmw-apps",
+  "commit": "5c528968bb133d6b6f3e228f3c198cd9684ecb8c",
+  "files": 226,
+  "size": 4011518,
+  "sha256": "29f43bfff94d6adfd4c2dc039c55703728f7c1f93480a4cd166ba5c6f5c78d8f",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.zh-CN.md",
+    "apps/glnulled_driver_profiles",
+    "kit"
+  ],
+  "upstreamVersion": "1.0.1"
+}

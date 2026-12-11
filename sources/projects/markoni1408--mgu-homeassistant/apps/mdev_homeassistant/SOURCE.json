@@ -1,0 +1,12 @@
+{
+  "repo": "markoni1408/mgu-homeassistant",
+  "commit": "49f3c93ce844626f0548e371a1cc36aaf79b3dfe",
+  "files": 17,
+  "size": 6402226,
+  "sha256": "c78dd27dd1f591d9920170a82ed55b743668bf33e099b822f56d2ba739728840",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/mdev_homeassistant"
+  ],
+  "upstreamVersion": "0.1.0"
+}

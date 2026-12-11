@@ -1,0 +1,16 @@
+{
+  "repo": "JustAnotherPU/ridewatch",
+  "commit": "4b64fe238f35dce57073278658134691908fe13b",
+  "files": 67,
+  "size": 3444358,
+  "sha256": "d9f567a7ac195d21c017ca442df499955ce6666ef5715936ec8c069722dfb166",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/jap_ridewatch",
+    "assets",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.5.5"
+}

@@ -1,0 +1,41 @@
+{
+  "name": "parktoplay_console",
+  "version": "0.4.201",
+  "description": "在驻车条件下启动并管理支持的媒体和游戏应用。",
+  "private": false,
+  "main": "javascript/runner.js",
+  "oapAppSettings": {
+    "maxDiskUsage": 26214400,
+    "cpuLimit": 30,
+    "memoryThresholdKB": 131072,
+    "priority": "PRIO_MEDIUM",
+    "visibility": "FOREGROUND",
+    "latencyClass": "FOREGROUND",
+    "loggingId": "PRKP",
+    "userLoginRequired": false,
+    "backgroundPriority": 150,
+    "someipManifest": "manifest.json"
+  },
+  "files": [
+    "javascript",
+    "config",
+    "rhmiData",
+    "roms",
+    "manifest.json",
+    "permissions.json",
+    "npm-shrinkwrap.json",
+    "package.json",
+    "LICENSE",
+    "NOTICE",
+    "licenses"
+  ],
+  "engines": {
+    "node": ">=8.7.0"
+  },
+  "author": "Park To Play contributors",
+  "license": "Apache-2.0",
+  "mguHmi": [
+    "ID7"
+  ],
+  "mguInternet": false
+}

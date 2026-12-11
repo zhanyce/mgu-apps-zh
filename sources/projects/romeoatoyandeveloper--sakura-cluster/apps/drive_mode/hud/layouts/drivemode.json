@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "name": "Drive Mode",
+  "packWaste": 3,
+  "theme": "drivemode",
+  "_about": "The drive mode's name big in the middle, in the mode's colour (Sport red, Eco Pro green, Comfort and Adaptive blue, Electric cyan), a plug-in hybrid's eDrive mode under it (HYBRID, ELECTRIC: when the car puts it in the mode's name), the speed and gear under that. The car's own name for the mode ({{modeName}}), also one we don't know. Black over BMW's gauges down to y 660: BMW's gear letter and seat-belt light stay uncovered. Widget reference: shared/hud.js header.",
+  "widgets": [
+    {
+      "id": "bg",
+      "type": "fill",
+      "class": "content",
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 660,
+      "color": "bg"
+    },
+    {
+      "id": "mode",
+      "type": "text",
+      "z": 5,
+      "x": 260,
+      "y": 196,
+      "w": 1400,
+      "h": 91,
+      "text": "{{modeName}}",
+      "font": "dm_mode",
+      "fit": [
+        "dm_mode_s"
+      ],
+      "color": "fg",
+      "align": "center",
+      "lit": [
+        {
+          "when": "name:SPORT",
+          "color": "sport"
+        },
+        {
+          "when": "name:ECO",
+          "color": "eco"
+        },
+        {
+          "when": "name:EFFICIEN",
+          "color": "eco"
+        },
+        {
+          "when": "name:COMFORT",
+          "color": "comfort"
+        },
+        {
+          "when": "name:ADAPTIVE",
+          "color": "comfort"
+        },
+        {
+          "when": "name:ELECTRIC",
+          "color": "electric"
+        },
+        {
+          "when": "name:HYBRID",
+          "color": "comfort"
+        }
+      ]
+    },
+    {
+      "id": "edrive",
+      "type": "text",
+      "z": 5,
+      "x": 460,
+      "y": 306,
+      "w": 1000,
+      "h": 61,
+      "text": "{{eDrive}}",
+      "font": "dm_mode_s",
+      "color": "dim",
+      "align": "center",
+      "lit": [
+        {
+          "when": "name:ELECTRIC",
+          "color": "electric"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "type": "text",
+      "z": 5,
+      "x": 700,
+      "y": 420,
+      "w": 280,
+      "h": 68,
+      "text": "{{speed}}",
+      "font": "dm_speed",
+      "color": "fg",
+      "align": "right"
+    },
+    {
+      "id": "unit",
+      "type": "text",
+      "z": 5,
+      "x": 996,
+      "y": 455,
+      "w": 100,
+      "h": 27,
+      "text": "{{u:speedLc}}",
+      "font": "dm_unit",
+      "color": "dim",
+      "align": "left"
+    },
+    {
+      "id": "gear",
+      "type": "text",
+      "z": 5,
+      "x": 1120,
+      "y": 423,
+      "w": 140,
+      "h": 65,
+      "text": "{{gear}}",
+      "font": "dm_gear",
+      "color": "dim",
+      "align": "left"
+    }
+  ]
+}

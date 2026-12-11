@@ -1,0 +1,15 @@
+{
+  "repo": "Alvis1337/mgu-ethanol",
+  "commit": "688f3f8832c3af6e9230a0453a319b710e33e4a2",
+  "files": 82,
+  "size": 6126193,
+  "sha256": "e78fe6cff1a3239ec8a96d68bebabed627a8001b0bb2729cb6ea5380796bf971",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/alvis_ethanol",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.3.2"
+}

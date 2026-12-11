@@ -1,0 +1,12 @@
+{
+  "repo": "arefahmad/idrive7-apps",
+  "commit": "829827bcf4a6d40ecb15aaf1b6d06e5124a2a737",
+  "files": 11,
+  "size": 13165527,
+  "sha256": "c68e22be5461bf902d3dd01465f317b932b64c033e5a3b6a96f6e949ef33191b",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/aref_hud"
+  ],
+  "upstreamVersion": "0.5.8"
+}

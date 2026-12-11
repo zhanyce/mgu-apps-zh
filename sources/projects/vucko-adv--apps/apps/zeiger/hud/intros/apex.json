@@ -1,0 +1,90 @@
+{
+ "author": "vucko-adv",
+ "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
+ "_about": "Apex: the rev band fills to the red and falls, the bars fill and empty, the gear shows N (both styles)",
+ "ms": 2600,
+ "values": {
+  "rpm": [
+   [
+    0,
+    0
+   ],
+   [
+    200,
+    0
+   ],
+   [
+    1000,
+    8000
+   ],
+   [
+    1300,
+    8000
+   ],
+   [
+    2000,
+    0
+   ],
+   [
+    2600,
+    "live"
+   ]
+  ],
+  "boost": [
+   [
+    0,
+    0
+   ],
+   [
+    300,
+    0
+   ],
+   [
+    900,
+    1.6
+   ],
+   [
+    1500,
+    0
+   ],
+   [
+    2600,
+    "live"
+   ]
+  ],
+  "brakeG": [
+   [
+    0,
+    0
+   ],
+   [
+    500,
+    0
+   ],
+   [
+    1100,
+    1.2
+   ],
+   [
+    1700,
+    0
+   ],
+   [
+    2600,
+    "live"
+   ]
+  ]
+ },
+ "texts": {
+  "gear": [
+   [
+    0,
+    "N"
+   ],
+   [
+    2200,
+    "live"
+   ]
+  ]
+ }
+}

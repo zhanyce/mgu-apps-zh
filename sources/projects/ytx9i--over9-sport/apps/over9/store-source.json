@@ -1,0 +1,25 @@
+{
+  "id": "over9",
+  "version": "1.2.1",
+  "upstreamVersion": "1.2.0",
+  "title": "OVER 9 联系方式",
+  "description": "查看 OVER 9 汽车服务的联系方式和社交平台二维码。",
+  "license": "MIT",
+  "translations": {
+    "OVER 9 car programming, Duhok: contact details and QR codes for WhatsApp, Instagram, TikTok and Snapchat": "查看 OVER 9 汽车服务的联系方式和社交平台二维码。",
+    "Settings": "设置",
+    "Language": "语言",
+    "Arabic and English": "阿拉伯语和英语",
+    "Arabic": "阿拉伯语",
+    "English": "英语",
+    "Colour": "颜色",
+    "Red": "红色",
+    "Blue": "蓝色",
+    "Gold": "黄金",
+    "OVER 9": "OVER 9 联系方式"
+  },
+  "kit": "sources/projects/ytx9i--over9-sport",
+  "preserveCredits": true,
+  "buildScript": "kit-o9/tools/build.py",
+  "kitDirectory": "kit-o9"
+}

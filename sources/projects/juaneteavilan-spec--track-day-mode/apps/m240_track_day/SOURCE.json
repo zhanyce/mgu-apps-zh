@@ -1,0 +1,12 @@
+{
+  "repo": "juaneteavilan-spec/track-day-mode",
+  "commit": "b3016049cb0ba4de5e8fdb5b395569806f68e842",
+  "files": 9,
+  "size": 1312015,
+  "sha256": "7a9367ac1092a7bd7ceb2340a8aa5c8b9b3db092b18fd509560fdbfa3bffb1a4",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/m240_track_day"
+  ],
+  "upstreamVersion": "0.7.0"
+}

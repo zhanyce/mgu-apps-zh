@@ -1,0 +1,96 @@
+# English<TAB>简体中文。只用于显示文本，不改协议字段或设置值。
+# Kit: the strings the kit draws by itself (gauges, the settings sheet, badges, the HMI menus)
+Settings	设置
+Next page	下一页
+Previous page	上一页
+Demo data	演示数据
+Auto	自动
+Never	从不
+On	开启
+Off	关闭
+No	否
+Renderer	渲染器
+Software	软件渲染
+Standard	标准
+DEMO	演示
+EST.	估算
+READY	就绪
+Ready	就绪
+PEAK	峰值
+FROM	起始
+WHEN	时间
+READ	读取
+FULL	满电
+RANGE	续航
+Tyres	轮胎
+Front	前轴
+FRONT	前轴
+FL	左前
+FR	右前
+RL	左后
+RR	右后
+target	目标
+max	最大
+min	分钟
+from	来源
+front	前轴
+COLD	冷机
+Peak	峰值
+error	错误
+Now	当前
+LEFT	左
+RIGHT	右
+ACCEL	加速
+BRAKE	制动
+TOP	最高
+Range	续航
+Signals	信号
+Totals	总计
+now	现在
+available	可用
+No answer	无响应
+no answer	无响应
+info	信息
+more	更多
+(default)	（默认）
+LAST	上次
+record	纪录
+over	高于
+at	在
+in	剩余
+by	到期
+or	或
+of	共
+ACTIVE	当前故障
+PENDING	待确认
+pending	等待中
+Reset drive totals	重置本次行程统计
+Drive	行程
+DRAWING	用电
+IDLE	待机
+DONE	完成
+peak	峰值
+Open	打开
+Close	关闭
+Reset	重置
+REQUESTED	请求值
+TARGET	目标值
+CLOSED	已关闭
+ERROR	错误
+MAP	程序
+Map	自适应图
+NONE	无
+OFF	关闭
+OPEN	已打开
+Gear	挡位
+Record	记录
+down	降挡
+up	升挡
+down	降挡
+Error	错误
+Gauges	仪表
+Fuel	燃油
+Back	返回
+not available	不可用
+page	页
+Confirm	确认

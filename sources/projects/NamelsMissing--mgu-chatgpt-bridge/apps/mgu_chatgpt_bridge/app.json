@@ -1,0 +1,43 @@
+{
+  "id": "mgu_chatgpt_bridge",
+  "title": "MGU Analysis Bridge / BMW AI",
+  "description": "BMW AI: Tailscale pairing and QR launch of a login-protected mobile MGU terminal",
+  "version": "0.2.3",
+  "vendor": "Private MGU ID7 project",
+  "loggingId": "OGPT",
+  "iconGlyph": "AI",
+  "mguInternet": true,
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "BMW AI Bridge",
+      "buttons": [
+        [
+          "BTN_TS",
+          "Netzwerk verbinden"
+        ],
+        [
+          "BTN_PAIR",
+          "Mit Raspberry Pi koppeln"
+        ],
+        [
+          "BTN_REFRESH",
+          "Aktualisieren"
+        ],
+        [
+          "BTN_SYSTEM",
+          "Systemtest"
+        ],
+        [
+          "BTN_CONSOLE",
+          "Handy-Terminal QR"
+        ],
+        [
+          "BTN_MOTORSCOPE",
+          "Neuer MotorScope-Code"
+        ]
+      ]
+    }
+  ]
+}

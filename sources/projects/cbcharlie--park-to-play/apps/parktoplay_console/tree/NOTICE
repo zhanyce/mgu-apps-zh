@@ -1,0 +1,68 @@
+Park To Play
+Copyright 2026 Park To Play contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It includes the following third-party software, used unmodified.
+
+jsnes 2.1.0
+Copyright 2020 Ben Firshman
+Licensed under the Apache License, Version 2.0
+https://github.com/bfirsh/jsnes
+NES core: 6502 CPU, PPU, APU, mappers and save states. Vendored into the
+head-unit app as oap/src/jsnes.js: the same library, bundled unmodified from
+its own src/index.js into one CommonJS file for the car's Node 8 runtime
+(oap/tools/vendor.mjs).
+
+fflate 0.8.3
+Copyright (c) 2026 Arjun Barrett
+Licensed under the MIT License
+https://github.com/101arrowz/fflate
+ZIP archive inflation.
+
+React 19.3.1 and React DOM 19.3.1
+Copyright (c) Meta Platforms, Inc. and affiliates
+Licensed under the MIT License
+https://react.dev
+User interface runtime.
+
+scheduler 0.28.0
+Copyright (c) Meta Platforms, Inc. and affiliates
+Licensed under the MIT License
+https://www.npmjs.com/package/scheduler
+React DOM's task scheduler, bundled into the browser build.
+
+idrive7-apps (app kit and HMI page generator)
+Copyright (c) 2026 cauliflowermossgrape
+Copyright (c) 2026 小白151 (GitHub: JackieZ123430), Chinese translation
+Licensed under the MIT License
+https://github.com/cauliflowermossgrape/idrive7-apps
+The iDrive 7 HMI page in oap/tree/rhmiData/uiDescriptions/ID7/ is generated
+from oap/kit/app.json with that project's kit/tools/build.py, which composes it
+from the widget templates BMW's own apps use on this firmware. The generated
+page (the XML and UI description for this app) is reproduced here; none of the
+kit's source code is included in this repository.
+
+Build-time tools (not included in the distributed browser bundle):
+
+  Vite 7.3.8 — MIT — VoidZero Inc. and Vite contributors — https://vite.dev
+  @vitejs/plugin-react 5.2.0 — MIT — Vite contributors
+  TypeScript 5.9.3 — Apache License, Version 2.0 — Microsoft Corporation
+
+The full licence text of each component is reproduced in the licenses/
+directory and is also available in the corresponding node_modules package.
+Both distributed packages carry this NOTICE, the Apache-2.0 LICENSE and the
+licenses/ directory beside the app: the browser archive from tools/pack.mjs,
+and the head-unit tree in oap/tree/ (staged by the Store on the unit), which
+is why oap/src/jsnes.js can point at licenses/jsnes-LICENSE.txt.
+
+The bundled demo cartridge (public/roms/parked-proto.nes, and the copy the
+head-unit app ships in oap/tree/roms/), its generator
+(tools/make-demo-rom.mjs), the interface artwork, icon set and all original
+source code are original works of the Park To Play contributors and are
+released under the Apache License, Version 2.0.
+
+No game ROMs, fonts, photographs or other third-party assets are included.
+
+"Park To Play" is the name of this project. The Apache License, Version 2.0
+grants no trademark rights (section 6), so redistributions may not present
+themselves as Park To Play without permission.

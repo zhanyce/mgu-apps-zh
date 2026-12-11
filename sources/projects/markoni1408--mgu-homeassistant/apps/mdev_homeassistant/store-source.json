@@ -1,0 +1,33 @@
+{
+  "id": "mdev_homeassistant",
+  "version": "0.1.1",
+  "upstreamVersion": "0.1.0",
+  "title": "Home Assistant 车机面板",
+  "description": "查看 Home Assistant 设备状态和已授权的控制项。",
+  "license": "GPL-3.0",
+  "translations": {
+    "See and switch your home from the car, and send the car's data to Home Assistant. Read only until you allow control.": "查看 Home Assistant 设备状态和已授权的控制项。",
+    "Reload": "重新装入",
+    "Next page": "下一页",
+    "Settings": "设置",
+    "Send car data to Home Assistant": "将汽车数据发送给家庭助理（Home Assistant）",
+    "Send every": "发送",
+    "Colour theme": "配色主题",
+    "M Red": "M 红色",
+    "M Tricolour": "M 三色",
+    "Ice White": "冰晶白",
+    "Night Amber": "夜间琥珀",
+    "Demo data": "演示数据",
+    "Auto": "自动",
+    "Always": "始终",
+    "Never": "从不",
+    "MGU Home Assistant": "MGU 家庭助理（Home Assistant）",
+    "Warmweiss (2700 K)": "暖威斯(2700K)",
+    "Neutralweiss (4000 K)": "中性韦斯(4 000 K)",
+    "Kaltweiss (6000 K)": "喀尔特韦斯(6000K)",
+    "Home Assistant": "Home Assistant 车机面板"
+  },
+  "kit": "sources/projects/markoni1408--mgu-homeassistant",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

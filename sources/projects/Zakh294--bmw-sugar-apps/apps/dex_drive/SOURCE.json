@@ -1,0 +1,12 @@
+{
+  "repo": "Zakh294/bmw-sugar-apps",
+  "commit": "99b89b19057d3c6158a9889ad332eb4578c26a73",
+  "files": 11,
+  "size": 6760265,
+  "sha256": "ba230a77a6a97dce2e1eecd203d4797c9f3368d41f1e36a02e3ae08c80010a4c",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/dex_drive"
+  ],
+  "upstreamVersion": "0.2.3"
+}

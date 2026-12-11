@@ -1,0 +1,24 @@
+{
+  "id": "dorin_mguhome",
+  "version": "0.2.901",
+  "upstreamVersion": "0.2.9",
+  "title": "MGU 首页应用入口",
+  "description": "通过 BMW 原生首页小组件打开指定的已安装应用。",
+  "license": "MIT",
+  "translations": {
+    "MGU widget app": "MGU 首页应用入口",
+    "Intrări separate pentru aplicațiile din Store în selectorul original BMW de widgeturi. Fiecare widget păstrează propria aplicație. Prototip de test pentru unitatea verificată.": "通过 BMW 原生首页小组件打开指定的已安装应用。",
+    "Refresh apps": "刷新应用程序",
+    "Text": "文本",
+    "StringId": "字符串编号",
+    "Widget": "部件",
+    "LT_Table_OnlineApps_DriveRecorderWidget": "LT_Table_OnlineApps_驱动记录元件",
+    "SelectionName": "选择Name",
+    "SelectionIcon": "选择图标",
+    "ResourceId": "资源Id"
+  },
+  "kit": "sources/projects/dorindumitras--mgu-widget-app",
+  "preserveCredits": true,
+  "startType": "autostart",
+  "buildScript": "kit/tools/build.py"
+}

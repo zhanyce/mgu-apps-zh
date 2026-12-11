@@ -1,0 +1,29 @@
+{
+  "id": "carplay_cluster",
+  "version": "0.1.1",
+  "upstreamVersion": "0.1.0",
+  "title": "CarPlay 仪表投影",
+  "description": "配置手机导航地图在组合仪表上的投影。",
+  "license": "MIT",
+  "translations": {
+    "CarPlay Cluster": "CarPlay 仪表投影",
+    "CarPlay mirroring in the instrument-cluster map slot through the open source waze-on-cluster service.": "配置手机导航地图在组合仪表上的投影。",
+    "Patch / Remove CarPlay": "补丁/删除卡Play（CarPlay）",
+    "Show / Hide projection": "显示/ 隐藏投影",
+    "BMW turn box": "宝马转弯盒（BMW）",
+    "Restart head unit": "恢复头部单位",
+    "Apply patch and show map when opened": "打开时应用补丁并显示地图",
+    "Hide BMW turn-by-turn box while map shows": "地图显示时隐藏 BMW 转弯框",
+    "Instrument-cluster mirroring via the open source waze-on-cluster service": "通过开源waze-on-croup服务进行仪器仪表盘反射",
+    "Buttons below apply the change at once; a deferred patch needs Restart.": "下面的按钮同时应用更改;延迟的补丁需要重新启动。",
+    "1  Patch: writes the open source patch into the": "1 补丁: 将开源补丁写入",
+    "2  Show: maps that stream into the cluster's": "2 显示: 流入仪表盘的地图",
+    "3  Turn box: hides BMW's own guidance box so": "3 转框:隐藏宝马自己的导框,这样（BMW）",
+    "CarPlay must be started from BMW's own menu;": "车手必须从宝马自己的菜单上开始;（CarPlay）（BMW）",
+    "this app never launches a CarPlay session.": "此应用程序从不启动 CarPlay会话。",
+    "Park only while testing. No safety approval.": "只有测试时才停放没有安全许可"
+  },
+  "kit": "sources/projects/88994--mgu-apps",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

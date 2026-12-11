@@ -1,0 +1,12 @@
+{
+  "repo": "PenguinDukeYDAuto/idrive7-EVAHUD",
+  "commit": "1a37b31acaa890e34245594bf61e39dfedd2c7c7",
+  "files": 30,
+  "size": 1299208,
+  "sha256": "c1b10fa57adc4b47cddac863954a35b6e0d1680d344cf37c557bb24f748090d9",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/eva_hud"
+  ],
+  "upstreamVersion": "0.5.3"
+}

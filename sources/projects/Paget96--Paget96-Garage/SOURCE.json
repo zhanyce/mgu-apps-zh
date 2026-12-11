@@ -1,0 +1,26 @@
+{
+  "repo": "Paget96/Paget96-Garage",
+  "commit": "263c6825187c28209652292f4bde6de62b443dbd",
+  "files": 328,
+  "size": 8154447,
+  "sha256": "66255baeff22ec6816a3909e491c694af648527d523b2f605c314417d3787e41",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE",
+    "TRADEMARKS.md",
+    "apps/p96_datalog",
+    "apps/p96_electric",
+    "apps/p96_exhaust",
+    "apps/p96_health",
+    "apps/p96_hud",
+    "apps/p96_lights",
+    "apps/p96_roadconditions",
+    "apps/p96_standby",
+    "apps/p96_video",
+    "kit",
+    "lib",
+    "tools"
+  ],
+  "upstreamVersion": "1.3.141"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "woodr_inputlab",
+  "version": "0.1.301",
+  "upstreamVersion": "0.1.3",
+  "title": "输入事件查看器",
+  "description": "查看方向盘、拨杆、中控和手势输入事件。",
+  "license": "GPL-3.0",
+  "translations": {
+    "Input Lab": "输入事件查看器",
+    "Shows which steering-wheel, stalk, console and gesture inputs the head unit sees, live, so apps can use them. Listens only: nothing is sent to the car.": "查看方向盘、拨杆、中控和手势输入事件。",
+    "Clear": "清除",
+    "Settings": "设置",
+    "Show controller and roller turns": "显示旋钮和滚轮转动",
+    "Nothing yet: press a steering-wheel button, the stalk button, or swipe a gesture.": "暂无输入。请按方向盘或拨杆按钮，或者执行滑动手势。",
+    "Changes seen": "已收到的事件",
+    "CONTROLLER": "iDrive 旋钮",
+    "Field": "字段",
+    "Name": "名称",
+    "Nothing": "无",
+    "ROWS": "行数",
+    "Rows": "行数",
+    "Status": "状态",
+    "This car": "本车",
+    "Turn": "转向",
+    "Watch": "观看"
+  },
+  "kit": "sources/projects/WoodyCode23--woody-apps",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

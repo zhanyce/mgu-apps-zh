@@ -1,0 +1,12 @@
+{
+  "id": "mgu-sound-mix",
+  "kind": "tool",
+  "version": "0.1.0",
+  "title": "Sound Mix (over CarPlay)",
+  "description": "Mixes Active Sound Drive into the SmartX ring buffer of the CarPlay music stream, so the engine sound plays on top of the music instead of replacing it. Needs python3 on the head unit. Derived from TomWrks Sound (MIT).",
+  "mguHmi": ["ID7"],
+  "files": [
+    {"path": "alsa_play.py", "mode": "0755"},
+    {"path": "LICENSE", "mode": "0644"}
+  ]
+}

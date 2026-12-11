@@ -1,0 +1,12 @@
+{
+  "repo": "Freeway6/BMWeDriveApps",
+  "commit": "95b41ebb0a14cc0ded216ee57ce1f267c9bc5e28",
+  "files": 4,
+  "size": 4115170,
+  "sha256": "1d5a8618a5e2a3f788ebf25886214f0ef9645dc66f9f659cff1bbccbc5d2268e",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/i4ev_precond"
+  ],
+  "upstreamVersion": "0.3.1"
+}

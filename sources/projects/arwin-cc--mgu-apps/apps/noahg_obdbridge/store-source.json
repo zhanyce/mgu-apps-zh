@@ -1,0 +1,18 @@
+{
+  "id": "noahg_obdbridge",
+  "version": "1.0.1",
+  "upstreamVersion": "1.0.0",
+  "title": "OBD 诊断桥接",
+  "description": "为兼容设备通过车机热点提供 OBD 诊断连接。",
+  "license": "MIT",
+  "translations": {
+    "OBD Bridge": "OBD 诊断桥接",
+    "BM3 diagnostic protocol bridge over the car hotspot.": "为兼容设备通过车机热点提供 OBD 诊断连接。",
+    "Enable / disable": "启用/ 禁用",
+    "Check route": "检查路径",
+    "Save diagnostics": "保存诊断"
+  },
+  "kit": "sources/projects/arwin-cc--mgu-apps",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

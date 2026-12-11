@@ -1,0 +1,12 @@
+{
+  "repo": "marilykinson-glitch/mgu-tailscale-qr",
+  "commit": "bbd83252988a5d2b728428b2011a1d78a8252d9d",
+  "sha256": "894ad40a9f765d3ae06d5d973401f5215a5904a12460e14164c1417b48c98d8a",
+  "size": 64366,
+  "files": 24,
+  "excludedSDK": 0,
+  "upstreamVersion": "1.1.2",
+  "archivePaths": [
+    "apps/tailscale_qr"
+  ]
+}

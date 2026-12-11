@@ -1,0 +1,19 @@
+{
+  "id": "remote_start_diagnostics",
+  "version": "0.2.201",
+  "upstreamVersion": "0.2.2",
+  "title": "远程启动诊断",
+  "description": "只读检查远程启动所需的空调与发动机信号。",
+  "license": "GPL-3.0",
+  "translations": {
+    "Remote Start Diagnostics": "远程启动诊断",
+    "Experimental read-only RES compatibility check: climate and engine signals plus a read-only BDC/DDE/IHKA check. No engine control.": "只读检查远程启动所需的空调与发动机信号。",
+    "Refresh": "刷新",
+    "ECU check": "ECU 检查",
+    "Next page": "下一页",
+    "Export JSON": "导出 JSON"
+  },
+  "kit": "sources/projects/NamelsMissing--mgu-apps-beta",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

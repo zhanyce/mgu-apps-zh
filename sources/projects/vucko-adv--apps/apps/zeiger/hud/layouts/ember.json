@@ -1,0 +1,1582 @@
+{
+ "schemaVersion": 2,
+ "name": "Ember",
+ "author": "vucko-adv",
+ "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
+ "packWaste": 1.5,
+ "theme": "ember",
+ "noNightDim": true,
+ "themeBy": {
+  "setting": "emberPhoto",
+  "themes": {
+   "ember": "ember",
+   "sunrise": "dark_moon",
+   "peaks": "peaks",
+   "road": "road"
+  }
+ },
+ "_about": "Ember (Zeiger 0.42.0; Customise 0.45.0): a photo of an old BMW saloon at night in a field, its cabin lit red (cluster-design/ember/build.html). The car big in the lower middle; above it the speed with km/h and a hairline rev line, the selector letter, the gear and the drive mode on the left, range and the clock with the outside temperature on the right, warm white and a warm grey. Customise: the big readouts in one of four fonts (emberFont: barlow, clean, retro, motor), the M badge under the car (emberMid). The speed limit the front camera reads (Zeiger 0.50.0, {{speedLimit}}) in a small black and white round sign right of the speed, only while there is one. The rev line amber then the cabin red from the rev range (zoneSteps / zoneColors), faint ahead of the rpm. Barlow, Barlow Semi Condensed, Inter Tight, Jost and Saira Condensed (OFL). Widget reference: shared/hud.js header.",
+ "widgets": [
+  {
+   "id": "bg",
+   "type": "picture",
+   "picture": "ember_bg",
+   "own": true,
+   "followsShift": true,
+   "toggle": "emberPhoto=ember",
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720
+  },
+  {
+   "id": "bg_sunrise",
+   "type": "picture",
+   "picture": "sunrise_hills_sky",
+   "stretch": true,
+   "toggle": "emberPhoto=sunrise",
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720
+  },
+  {
+   "id": "bg_sunriseland",
+   "type": "picture",
+   "picture": "sunrise_hills_land",
+   "own": true,
+   "toggle": "emberPhoto=sunrise",
+   "class": "content",
+   "z": 1,
+   "x": 0,
+   "y": 428,
+   "w": 1920,
+   "h": 292
+  },
+  {
+   "id": "bg_peaks",
+   "type": "picture",
+   "picture": "peaks_bg",
+   "own": true,
+   "followsShift": true,
+   "toggle": [
+    "emberPhoto=peaks",
+    "@night"
+   ],
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720
+  },
+  {
+   "id": "bg_peaksday",
+   "type": "picture",
+   "picture": "peaks_bg_day",
+   "own": true,
+   "followsShift": true,
+   "toggle": [
+    "emberPhoto=peaks",
+    "!@night"
+   ],
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720
+  },
+  {
+   "id": "bg_road",
+   "type": "picture",
+   "picture": "ember_road_bg",
+   "own": true,
+   "followsShift": true,
+   "toggle": "emberPhoto=road",
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720
+  },
+  {
+   "id": "rev_track",
+   "type": "picture",
+   "picture": "ember_track",
+   "own": false,
+   "class": "content",
+   "z": 2,
+   "x": 700,
+   "y": 280,
+   "w": 520,
+   "h": 2
+  },
+  {
+   "id": "rpm",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_rpm",
+   "measure": "rpm",
+   "zone": true,
+   "dim": 0.5,
+   "zoneFaint": true,
+   "zoneSteps": [
+    6000,
+    6500
+   ],
+   "zoneColors": [
+    [
+     242,
+     228,
+     216
+    ],
+    [
+     255,
+     176,
+     80
+    ],
+    [
+     255,
+     62,
+     46
+    ]
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 700,
+   "y": 278,
+   "w": 520,
+   "h": 6,
+   "segs": [
+    [
+     0,
+     0,
+     5,
+     6
+    ],
+    [
+     5,
+     0,
+     5,
+     6
+    ],
+    [
+     10,
+     0,
+     5,
+     6
+    ],
+    [
+     15,
+     0,
+     5,
+     6
+    ],
+    [
+     20,
+     0,
+     5,
+     6
+    ],
+    [
+     25,
+     0,
+     5,
+     6
+    ],
+    [
+     30,
+     0,
+     5,
+     6
+    ],
+    [
+     35,
+     0,
+     5,
+     6
+    ],
+    [
+     40,
+     0,
+     5,
+     6
+    ],
+    [
+     45,
+     0,
+     5,
+     6
+    ],
+    [
+     50,
+     0,
+     5,
+     6
+    ],
+    [
+     55,
+     0,
+     5,
+     6
+    ],
+    [
+     60,
+     0,
+     5,
+     6
+    ],
+    [
+     65,
+     0,
+     5,
+     6
+    ],
+    [
+     70,
+     0,
+     5,
+     6
+    ],
+    [
+     75,
+     0,
+     5,
+     6
+    ],
+    [
+     80,
+     0,
+     5,
+     6
+    ],
+    [
+     85,
+     0,
+     5,
+     6
+    ],
+    [
+     90,
+     0,
+     5,
+     6
+    ],
+    [
+     95,
+     0,
+     5,
+     6
+    ],
+    [
+     100,
+     0,
+     5,
+     6
+    ],
+    [
+     105,
+     0,
+     5,
+     6
+    ],
+    [
+     110,
+     0,
+     5,
+     6
+    ],
+    [
+     115,
+     0,
+     5,
+     6
+    ],
+    [
+     120,
+     0,
+     5,
+     6
+    ],
+    [
+     125,
+     0,
+     5,
+     6
+    ],
+    [
+     130,
+     0,
+     5,
+     6
+    ],
+    [
+     135,
+     0,
+     5,
+     6
+    ],
+    [
+     140,
+     0,
+     5,
+     6
+    ],
+    [
+     145,
+     0,
+     5,
+     6
+    ],
+    [
+     150,
+     0,
+     5,
+     6
+    ],
+    [
+     155,
+     0,
+     5,
+     6
+    ],
+    [
+     160,
+     0,
+     5,
+     6
+    ],
+    [
+     165,
+     0,
+     5,
+     6
+    ],
+    [
+     170,
+     0,
+     5,
+     6
+    ],
+    [
+     175,
+     0,
+     5,
+     6
+    ],
+    [
+     180,
+     0,
+     5,
+     6
+    ],
+    [
+     185,
+     0,
+     5,
+     6
+    ],
+    [
+     190,
+     0,
+     5,
+     6
+    ],
+    [
+     195,
+     0,
+     5,
+     6
+    ],
+    [
+     200,
+     0,
+     5,
+     6
+    ],
+    [
+     205,
+     0,
+     5,
+     6
+    ],
+    [
+     210,
+     0,
+     5,
+     6
+    ],
+    [
+     215,
+     0,
+     5,
+     6
+    ],
+    [
+     220,
+     0,
+     5,
+     6
+    ],
+    [
+     225,
+     0,
+     5,
+     6
+    ],
+    [
+     230,
+     0,
+     5,
+     6
+    ],
+    [
+     235,
+     0,
+     5,
+     6
+    ],
+    [
+     240,
+     0,
+     5,
+     6
+    ],
+    [
+     245,
+     0,
+     5,
+     6
+    ],
+    [
+     250,
+     0,
+     5,
+     6
+    ],
+    [
+     255,
+     0,
+     5,
+     6
+    ],
+    [
+     260,
+     0,
+     5,
+     6
+    ],
+    [
+     265,
+     0,
+     5,
+     6
+    ],
+    [
+     270,
+     0,
+     5,
+     6
+    ],
+    [
+     275,
+     0,
+     5,
+     6
+    ],
+    [
+     280,
+     0,
+     5,
+     6
+    ],
+    [
+     285,
+     0,
+     5,
+     6
+    ],
+    [
+     290,
+     0,
+     5,
+     6
+    ],
+    [
+     295,
+     0,
+     5,
+     6
+    ],
+    [
+     300,
+     0,
+     5,
+     6
+    ],
+    [
+     305,
+     0,
+     5,
+     6
+    ],
+    [
+     310,
+     0,
+     5,
+     6
+    ],
+    [
+     315,
+     0,
+     5,
+     6
+    ],
+    [
+     320,
+     0,
+     5,
+     6
+    ],
+    [
+     325,
+     0,
+     5,
+     6
+    ],
+    [
+     330,
+     0,
+     5,
+     6
+    ],
+    [
+     335,
+     0,
+     5,
+     6
+    ],
+    [
+     340,
+     0,
+     5,
+     6
+    ],
+    [
+     345,
+     0,
+     5,
+     6
+    ],
+    [
+     350,
+     0,
+     5,
+     6
+    ],
+    [
+     355,
+     0,
+     5,
+     6
+    ],
+    [
+     360,
+     0,
+     5,
+     6
+    ],
+    [
+     365,
+     0,
+     5,
+     6
+    ],
+    [
+     370,
+     0,
+     5,
+     6
+    ],
+    [
+     375,
+     0,
+     5,
+     6
+    ],
+    [
+     380,
+     0,
+     5,
+     6
+    ],
+    [
+     385,
+     0,
+     5,
+     6
+    ],
+    [
+     390,
+     0,
+     5,
+     6
+    ],
+    [
+     395,
+     0,
+     5,
+     6
+    ],
+    [
+     400,
+     0,
+     5,
+     6
+    ],
+    [
+     405,
+     0,
+     5,
+     6
+    ],
+    [
+     410,
+     0,
+     5,
+     6
+    ],
+    [
+     415,
+     0,
+     5,
+     6
+    ],
+    [
+     420,
+     0,
+     5,
+     6
+    ],
+    [
+     425,
+     0,
+     5,
+     6
+    ],
+    [
+     430,
+     0,
+     5,
+     6
+    ],
+    [
+     435,
+     0,
+     5,
+     6
+    ],
+    [
+     440,
+     0,
+     5,
+     6
+    ],
+    [
+     445,
+     0,
+     5,
+     6
+    ],
+    [
+     450,
+     0,
+     5,
+     6
+    ],
+    [
+     455,
+     0,
+     5,
+     6
+    ],
+    [
+     460,
+     0,
+     5,
+     6
+    ],
+    [
+     465,
+     0,
+     5,
+     6
+    ],
+    [
+     470,
+     0,
+     5,
+     6
+    ],
+    [
+     475,
+     0,
+     5,
+     6
+    ],
+    [
+     480,
+     0,
+     5,
+     6
+    ],
+    [
+     485,
+     0,
+     5,
+     6
+    ],
+    [
+     490,
+     0,
+     5,
+     6
+    ],
+    [
+     495,
+     0,
+     5,
+     6
+    ],
+    [
+     500,
+     0,
+     5,
+     6
+    ],
+    [
+     505,
+     0,
+     5,
+     6
+    ],
+    [
+     510,
+     0,
+     5,
+     6
+    ],
+    [
+     515,
+     0,
+     5,
+     6
+    ]
+   ],
+   "steps": [
+    0,
+    77,
+    154,
+    231,
+    308,
+    385,
+    462,
+    538,
+    615,
+    692,
+    769,
+    846,
+    923,
+    1000,
+    1077,
+    1154,
+    1231,
+    1308,
+    1385,
+    1462,
+    1538,
+    1615,
+    1692,
+    1769,
+    1846,
+    1923,
+    2000,
+    2077,
+    2154,
+    2231,
+    2308,
+    2385,
+    2462,
+    2538,
+    2615,
+    2692,
+    2769,
+    2846,
+    2923,
+    3000,
+    3077,
+    3154,
+    3231,
+    3308,
+    3385,
+    3462,
+    3538,
+    3615,
+    3692,
+    3769,
+    3846,
+    3923,
+    4000,
+    4077,
+    4154,
+    4231,
+    4308,
+    4385,
+    4462,
+    4538,
+    4615,
+    4692,
+    4769,
+    4846,
+    4923,
+    5000,
+    5077,
+    5154,
+    5231,
+    5308,
+    5385,
+    5462,
+    5538,
+    5615,
+    5692,
+    5769,
+    5846,
+    5923,
+    6000,
+    6077,
+    6154,
+    6231,
+    6308,
+    6385,
+    6462,
+    6538,
+    6615,
+    6692,
+    6769,
+    6846,
+    6923,
+    7000,
+    7077,
+    7154,
+    7231,
+    7308,
+    7385,
+    7462,
+    7538,
+    7615,
+    7692,
+    7769,
+    7846,
+    7923
+   ]
+  },
+  {
+   "id": "unit",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "km/h",
+   "font": "p_unit",
+   "color": "dim",
+   "align": "center",
+   "x": 860,
+   "y": 228,
+   "w": 200,
+   "h": 26
+  },
+  {
+   "id": "mode",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{modeShort}}",
+   "font": "p_small",
+   "color": "dim",
+   "align": "center",
+   "x": 350,
+   "y": 228,
+   "w": 240,
+   "h": 28
+  },
+  {
+   "id": "time",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{time}}  ·  {{ambientN}}°",
+   "font": "p_small",
+   "color": "dim",
+   "align": "center",
+   "x": 1290,
+   "y": 228,
+   "w": 320,
+   "h": 28
+  },
+  {
+   "id": "acc_track",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_acc_track",
+   "measure": "accBars",
+   "segs": [
+    [
+     0,
+     32,
+     40,
+     32
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 620,
+   "y": 108,
+   "w": 40,
+   "h": 64
+  },
+  {
+   "id": "acc_on",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_acc_on",
+   "measure": "accOn",
+   "segs": [
+    [
+     0,
+     0,
+     40,
+     32
+    ],
+    [
+     10,
+     34,
+     20,
+     4
+    ],
+    [
+     7,
+     41,
+     27,
+     4
+    ],
+    [
+     3,
+     48,
+     34,
+     4
+    ],
+    [
+     0,
+     55,
+     41,
+     4
+    ]
+   ],
+   "steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 620,
+   "y": 108,
+   "w": 40,
+   "h": 64
+  },
+  {
+   "id": "acc_rdy",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_acc_rdy",
+   "measure": "accRdy",
+   "segs": [
+    [
+     0,
+     0,
+     40,
+     32
+    ],
+    [
+     10,
+     34,
+     20,
+     4
+    ],
+    [
+     7,
+     41,
+     27,
+     4
+    ],
+    [
+     3,
+     48,
+     34,
+     4
+    ],
+    [
+     0,
+     55,
+     41,
+     4
+    ]
+   ],
+   "steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 620,
+   "y": 108,
+   "w": 40,
+   "h": 64
+  },
+  {
+   "id": "cc_on",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_cc_on",
+   "measure": "ccOn",
+   "segs": [
+    [
+     0,
+     0,
+     40,
+     64
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 620,
+   "y": 108,
+   "w": 40,
+   "h": 64
+  },
+  {
+   "id": "cc_rdy",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_cc_rdy",
+   "measure": "ccRdy",
+   "segs": [
+    [
+     0,
+     0,
+     40,
+     64
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 620,
+   "y": 108,
+   "w": 40,
+   "h": 64
+  },
+  {
+   "id": "cc_set_on",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{cruiseOn}}",
+   "font": "p_cc",
+   "color": "fg",
+   "align": "left",
+   "x": 664,
+   "y": 120,
+   "w": 120,
+   "h": 36
+  },
+  {
+   "id": "cc_set_rdy",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{cruiseRdy}}",
+   "font": "p_cc",
+   "color": [
+    150,
+    136,
+    126,
+    255
+   ],
+   "align": "left",
+   "x": 664,
+   "y": 120,
+   "w": 120,
+   "h": 36
+  },
+  {
+   "id": "cc_word_on",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{cruiseLabelOn}}",
+   "font": "p_small",
+   "color": [
+    92,
+    214,
+    128,
+    255
+   ],
+   "align": "left",
+   "x": 622,
+   "y": 172,
+   "w": 170,
+   "h": 28
+  },
+  {
+   "id": "cc_word_rdy",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{cruiseLabelRdy}}",
+   "font": "p_small",
+   "color": [
+    150,
+    136,
+    126,
+    255
+   ],
+   "align": "left",
+   "x": 622,
+   "y": 172,
+   "w": 170,
+   "h": 28
+  },
+  {
+   "id": "nopassend_ring",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_nopassend",
+   "measure": "noPassEnd",
+   "segs": [
+    [
+     0,
+     0,
+     68,
+     68
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 1188,
+   "y": 136,
+   "w": 68,
+   "h": 68
+  },
+  {
+   "id": "next_ring",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_next",
+   "measure": "nextLimitOn",
+   "segs": [
+    [
+     0,
+     0,
+     48,
+     48
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 1126,
+   "y": 103,
+   "w": 48,
+   "h": 48
+  },
+  {
+   "id": "next",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{nextLimit}}",
+   "font": "p_next",
+   "color": "fg",
+   "align": "center",
+   "x": 1129,
+   "y": 114,
+   "w": 42,
+   "h": 19
+  },
+  {
+   "id": "nopass_ring",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_nopass",
+   "measure": "noPassing",
+   "segs": [
+    [
+     0,
+     0,
+     68,
+     68
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 1188,
+   "y": 136,
+   "w": 68,
+   "h": 68
+  },
+  {
+   "id": "limit_ring",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_limit",
+   "measure": "speedLimit",
+   "segs": [
+    [
+     0,
+     0,
+     68,
+     68
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 1116,
+   "y": 136,
+   "w": 68,
+   "h": 68
+  },
+  {
+   "id": "limit",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speedLimit}}",
+   "font": "p_lim",
+   "color": "fg",
+   "align": "center",
+   "x": 1120,
+   "y": 158,
+   "w": 60,
+   "h": 26
+  },
+  {
+   "id": "speed",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speed}}",
+   "font": "p_speed",
+   "color": "fg",
+   "align": "center",
+   "x": 660,
+   "y": 103,
+   "w": 600,
+   "h": 116,
+   "toggle": "emberFont=barlow"
+  },
+  {
+   "id": "gear",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{stage}}",
+   "font": "p_gear",
+   "color": "fg",
+   "align": "center",
+   "x": 400,
+   "y": 159,
+   "w": 120,
+   "h": 60,
+   "toggle": "emberFont=barlow"
+  },
+  {
+   "id": "gearnum",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{gearInD}}",
+   "font": "p_gnum",
+   "color": "dim",
+   "align": "left",
+   "x": 486,
+   "y": 145,
+   "w": 60,
+   "h": 30,
+   "toggle": "emberFont=barlow"
+  },
+  {
+   "id": "range",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{range}} km",
+   "font": "p_val",
+   "color": "fg",
+   "align": "center",
+   "x": 1270,
+   "y": 178,
+   "w": 360,
+   "h": 40,
+   "toggle": "emberFont=barlow"
+  },
+  {
+   "id": "speed_clean",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speed}}",
+   "font": "emc_speed",
+   "color": "fg",
+   "align": "center",
+   "x": 660,
+   "y": 106,
+   "w": 600,
+   "h": 114,
+   "toggle": "emberFont=clean"
+  },
+  {
+   "id": "gear_clean",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{stage}}",
+   "font": "emc_gear",
+   "color": "fg",
+   "align": "center",
+   "x": 400,
+   "y": 159,
+   "w": 120,
+   "h": 60,
+   "toggle": "emberFont=clean"
+  },
+  {
+   "id": "gearnum_clean",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{gearInD}}",
+   "font": "emc_gnum",
+   "color": "dim",
+   "align": "left",
+   "x": 487,
+   "y": 148,
+   "w": 60,
+   "h": 30,
+   "toggle": "emberFont=clean"
+  },
+  {
+   "id": "range_clean",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{range}} km",
+   "font": "emc_val",
+   "color": "fg",
+   "align": "center",
+   "x": 1270,
+   "y": 177,
+   "w": 360,
+   "h": 42,
+   "toggle": "emberFont=clean"
+  },
+  {
+   "id": "speed_retro",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speed}}",
+   "font": "emr_speed",
+   "color": "fg",
+   "align": "center",
+   "x": 660,
+   "y": 93,
+   "w": 600,
+   "h": 127,
+   "toggle": "emberFont=retro"
+  },
+  {
+   "id": "gear_retro",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{stage}}",
+   "font": "emr_gear",
+   "color": "fg",
+   "align": "center",
+   "x": 399,
+   "y": 153,
+   "w": 120,
+   "h": 68,
+   "toggle": "emberFont=retro"
+  },
+  {
+   "id": "gearnum_retro",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{gearInD}}",
+   "font": "emr_gnum",
+   "color": "dim",
+   "align": "left",
+   "x": 489,
+   "y": 140,
+   "w": 60,
+   "h": 32,
+   "toggle": "emberFont=retro"
+  },
+  {
+   "id": "range_retro",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{range}} km",
+   "font": "emr_val",
+   "color": "fg",
+   "align": "center",
+   "x": 1270,
+   "y": 171,
+   "w": 360,
+   "h": 48,
+   "toggle": "emberFont=retro"
+  },
+  {
+   "id": "speed_motor",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speed}}",
+   "font": "ems_speed",
+   "color": "fg",
+   "align": "center",
+   "x": 660,
+   "y": 88,
+   "w": 600,
+   "h": 131,
+   "toggle": "emberFont=motor"
+  },
+  {
+   "id": "gear_motor",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{stage}}",
+   "font": "ems_gear",
+   "color": "fg",
+   "align": "center",
+   "x": 401,
+   "y": 152,
+   "w": 120,
+   "h": 67,
+   "toggle": "emberFont=motor"
+  },
+  {
+   "id": "gearnum_motor",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{gearInD}}",
+   "font": "ems_gnum",
+   "color": "dim",
+   "align": "left",
+   "x": 485,
+   "y": 138,
+   "w": 60,
+   "h": 31,
+   "toggle": "emberFont=motor"
+  },
+  {
+   "id": "range_motor",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{range}} km",
+   "font": "ems_val",
+   "color": "fg",
+   "align": "center",
+   "x": 1270,
+   "y": 171,
+   "w": 360,
+   "h": 47,
+   "toggle": "emberFont=motor"
+  },
+  {
+   "id": "mbadge",
+   "type": "picture",
+   "picture": "ember_mbadge",
+   "own": false,
+   "toggle": "emberMid=mbadge",
+   "class": "content",
+   "z": 3,
+   "conn": 1,
+   "x": 905,
+   "y": 606,
+   "w": 110,
+   "h": 42
+  }
+ ]
+}

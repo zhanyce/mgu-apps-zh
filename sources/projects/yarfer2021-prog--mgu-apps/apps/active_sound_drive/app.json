@@ -1,0 +1,105 @@
+{
+  "id": "active_sound_drive",
+  "title": "Active Sound Drive",
+  "description": "Active sound design that follows the engine and the driving mode: 21 synthesized engine sounds driven by real engine speed and torque, re-voiced per driving experience mode (Eco Pro, Comfort, Sport, Sport+). Exhaust pipe model with two banks in stereo; every sound is tunable (pops, bangs, exhaust bass, rasp, resonance, turbo, blow-off, engine brake). Plays on the phone (QR code), on the head unit through a free BMW media source, or mixed into the CarPlay music stream so the sound plays on top of the music. Fork of Active Sound by NamelsMissing.",
+  "version": "0.6.10",
+  "vendor": "NamelsMissing (fork: driving mode)",
+  "loggingId": "OASD",
+  "iconGlyph": "ASD",
+  "cpuLimit": 50,
+  "signals": {
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_instances": ["OapGenericOverlay", "OapGenericInterrupt"],
+      "_optional": "Head-unit overlay output not available",
+      "currentItemTime": "r",
+      "playerState": "r",
+      "playerCapabilities": "r",
+      "_methods": ["playFile", "sendButtonEvent"],
+      "_broadcasts": ["playbackErrorEvent"]
+    },
+    "org.genivi.am.commandinterface.CommandControl": {
+      "_instances": "1",
+      "_optional": "Head-unit output through a BMW media source",
+      "_methods": ["getListMainSources", "getListMainSinks", "getListMainConnections", "connect", "disconnect"]
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "_optional": "Load falls back to a fixed value without acceleration",
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "Load from acceleration instead of crankshaft torque; without the switch signal the sound keeps one character",
+      "statusActualValueTorque2": "rs",
+      "statusFESVehicleDynamicSwitchHMI": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Active Sound Drive",
+      "buttons": [
+        ["BTN_TOGGLE", "Sound on / off"],
+        ["BTN_NEXT", "Next engine"],
+        ["BTN_PREV", "Previous engine"],
+        ["BTN_VOLUP", "Volume +"],
+        ["BTN_VOLDN", "Volume -"],
+        ["BTN_PAGE", "Next page"],
+        ["BTN_EXPORT", "Export demo WAV"],
+        ["BTN_TUNE_RESET", "Reset tuning of this engine"],
+        ["BTN_HU_TEST", "Head unit audio test"]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "theme",
+      "label": "Colour theme",
+      "type": "choice",
+      "default": "m_tricolour",
+      "options": [["m_tricolour", "M Tricolour"], ["m_red", "M Red"], ["ice", "Ice White"], ["amber", "Night Amber"]]
+    },
+    {
+      "key": "followMode",
+      "label": "Follow driving mode",
+      "type": "choice",
+      "default": "on",
+      "options": [["on", "On: Eco / Comfort / Sport / Sport+ change the sound"], ["off", "Off: one character, as tuned"]]
+    },
+    {
+      "key": "predict",
+      "label": "Latency compensation",
+      "type": "choice",
+      "default": "60",
+      "options": [["0", "0 ms (no prediction)"], ["60", "60 ms (default)"], ["120", "120 ms"], ["180", "180 ms"]]
+    },
+    {
+      "key": "demo",
+      "label": "Demo data (no car)",
+      "type": "choice",
+      "default": "auto",
+      "options": [["auto", "Show when the car does not answer (silent)"], ["on", "On, with sound (bench test)"], ["off", "Off"]]
+    },
+    {
+      "key": "layout",
+      "label": "Screen layout",
+      "type": "choice",
+      "default": "full",
+      "options": [["full", "Full screen"], ["standard", "Standard"]]
+    },
+    {
+      "key": "renderer",
+      "label": "Renderer",
+      "type": "choice",
+      "default": "auto",
+      "options": [["auto", "GPU 60 fps"], ["software", "Software"]]
+    }
+  ],
+  "showRepoCredits": false
+}

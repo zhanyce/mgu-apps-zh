@@ -1,0 +1,72 @@
+{
+  "id": "ng_tv",
+  "title": "G's TV",
+  "description": "EXPERIMENTAL. Watch video pictures while parked. A home screen of sources: Spelunkr (spelunkr.tv's channels of programmes on the Internet Archive, no DRM, no sign-in) with CH up / CH down, swipe up / down to change channel, a channel banner, a 2-hour guide with category filters and a fullscreen picture; and your own sources: direct links to one MP4 file (H.264 video) each, sent from your phone with a QR code or a 6-digit code (end-to-end encrypted), checked by the car before they are saved, resumed where you left off. Instant resume: back in P the picture continues where it stopped (the last picture stays dimmed while driving), and opening the app goes back to what you watched; for Spelunkr choose resume where I stopped or jump to what's on now. Hold a source to rename it, send a new link or remove it. Web pages and players are refused. Decoded in the app (WebAssembly H.264). Video only, no sound yet. Parked only: the picture shows only while the speed is known and at most 3 km/h and the selector is in P, otherwise 'Video available when parked'. HUD and Cluster buttons on the picture's controls: one tap puts the video in the head-up display or the instrument cluster (parked only, one at a time, off by default). The cluster picture plays in the centre map area between the dials; 0.4.4: it gives way to route guidance (the car's navigation, CarPlay or Android Auto: the directions show in the cluster, the video keeps playing on this screen) and afterwards the cluster goes back to G's Dash's Cluster source pick. 0.4.5: the HUD says why it waits (the button reads HUD waiting): behind the car's own HUD content (the Cluster renderer takes the HUD over only with its hud_take_over_stock set to 1), while G's Dash cluster skins hold the HUD (they give way in a few seconds), or Refused with the reason. 0.4.6: a new cluster or HUD video layer is made only after the previous one has been let go (never both on the cluster's GPU at once). Both need the separate Cluster renderer tool from the Store. Needs mgu-uplink internet 0.4.7: encrypted crash logs (sent only with a private drop installed on the unit, following G's Dash's Remote logs switch). 0.4.8: crash logs only with the unit's own drop file installed; otherwise nothing is collected or sent. 0.4.9: crash logs keep the last few minutes of cluster, HUD and memory lines in a small ring on the unit (at most 96 KB) for the next crash report; only with the unit's own drop file installed and Remote logs on. 0.4.10: the shared top-bar fix (the head unit's own title is always covered by the header; G's TV's header was already wide enough, so it looks the same). 0.4.11: full screen, the page's background now reaches the left edge (where a black bar ran beside the head unit's back arrow); only a small see-through box around the arrow and the strip under the home mark stay the head unit's; nothing to press there, no extra memory.",
+  "version": "0.4.11",
+  "share": ["ng_gsdash/cluster_source.js"],
+  "vendor": "ng",
+  "loggingId": "OAN3",
+  "internet": true,
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infotainment.navigation.navigationstatus.NavigationStatus": {
+      "_optional": "the cluster picture's route guidance check (0.4.4): guidingState (ACTIVE: the picture leaves the cluster for the directions, the screen keeps playing); without it the phone's signals decide",
+      "guidingState": "rs"
+    },
+    "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
+      "_optional": "the cluster picture's CarPlay route guidance check (Waze or Maps with a route): projectedGuidanceActive",
+      "_instances": "CarPlayManagerInst1",
+      "projectedGuidanceActive": "rs"
+    },
+    "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
+      "_optional": "the cluster picture's Android Auto route guidance check: projectedGuidanceActive",
+      "_instances": "AndroidAutoProjectedManagerInst1",
+      "projectedGuidanceActive": "rs"
+    }
+  },
+  "config": {
+    "comment": "Spelunkr: lineupUrl and channel (the first channel shown). streamUrl: one http(s) MP4 with H.264 video, played at the start instead of the home screen (testing). relay: the public phone page for Add source (https, holds no secrets); mailbox: the ntfy server the phone and the car meet on (messages are AES-256-GCM sealed). <data>/tv.json with lineupUrl / channel / streamUrl overrides these on the car.",
+    "lineupUrl": "https://data.spelunkr.tv/lineup.json",
+    "channel": "toonertia",
+    "streamUrl": "",
+    "relay": "https://nickgcode.github.io/idrive7-apps/tv/",
+    "mailbox": "https://ntfy.sh"
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "G's TV",
+      "fullscreen": true,
+      "buttons": [
+        ["BTN_PLAY", "Play"],
+        ["BTN_CHDN", "Ch -"],
+        ["BTN_CHUP", "Ch +"],
+        ["BTN_MORE", "More"]
+      ]
+    },
+    {
+      "name": "MORE",
+      "kind": "menu",
+      "title": "G's TV",
+      "settings": true,
+      "items": [
+        ["text", "MORE_INFO", ""]
+      ]
+    }
+  ],
+  "settings": [
+    {"key": "maxFps", "label": "At most (GPU video)", "type": "number", "unit": "fps", "default": 30, "markDefault": true,
+     "steps": [10, 15, 20, 30]},
+    {"key": "afterDrive", "label": "After driving (Spelunkr)", "type": "choice", "default": "resume",
+     "options": [["resume", "Resume where I stopped"], ["live", "Jump to what's on now"]]}
+  ],
+  "_retiredSettings": "settings 0.4.1 had and 0.4.2 dropped: a saved value is deleted on start (kit/runtime/mgu.js). Pictures is always Auto, Colours always M Tricolour, the Renderer always the GPU one; the HUD test and the Full cluster / Side panels tests are gone (Cluster screen plays the video there instead); Play in HUD is the HUD button on the picture (its on / off kept by the app, not a setting). 0.4.3 dropped Cluster screen: the cluster picture is the centre map area only; Play in cluster is the Cluster button (its on / off kept by the app under 'cluster', as the HUD's, so it is not retired).",
+  "retiredSettings": ["mode", "theme", "renderer", "hudtest", "paneltest", "sidetest", "clusterScreen"]
+}

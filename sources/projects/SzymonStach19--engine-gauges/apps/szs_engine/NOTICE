@@ -1,0 +1,9 @@
+The app's text is drawn in Manrope (Copyright 2018 The Manrope Project Authors), SIL Open Font License 1.1:
+kit/runtime/fonts/OFL-Manrope.txt.
+
+Signal field names and scalings (CDS.statusEngineTemperature, FES.statusSwitchDriveDynamicSport2.displayBoostPressure,
+FES.statusActualValueTorque2) and the engine unit's OBD identifiers (F470, F40B, F433, OBD PID 0x5C) follow the
+car_vitals app of https://github.com/cauliflowermossgrape/idrive7-apps (MIT); only the names and numbers are taken.
+
+kit/runtime/fonts/dial.json is this repo's addition to the kit copy: Manrope (SIL OFL 1.1) at weight 800, slanted and
+narrowed by tools/bake_dial_font.py.

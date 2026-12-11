@@ -1,0 +1,12 @@
+{
+  "repo": "sargsyanvlad/ogni",
+  "commit": "b74c3c9a64138ca8fb5285311bd6de08697a573f",
+  "files": 5,
+  "size": 5300524,
+  "sha256": "2199883346f6dd6f78d5c08e2ca0b5d98ae642f83525babad0a00e9747b02983",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.1.1",
+  "archivePaths": [
+    "native/ogni-net"
+  ]
+}

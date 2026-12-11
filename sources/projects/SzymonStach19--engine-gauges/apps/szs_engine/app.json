@@ -1,0 +1,57 @@
+{
+  "id": "szs_engine",
+  "title": "Silnik",
+  "description": "Najważniejsze wskaźniki silnika spalinowego X5 xDrive45e (B58): temperatura oleju i płynu chłodzącego, doładowanie turbo i podpowiedź, ile sekund silnik ma jeszcze popracować przed wyłączeniem po mocnej jeździe. Tylko odczyt",
+  "version": "0.1.5",
+  "mguAppStartType": "autostart",
+  "vendor": "custom",
+  "loggingId": "OAEG",
+  "iconGlyph": "gauge",
+  "signals": {
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusActualValueTorque2": "rs",
+      "statusSwitchDriveDynamicSport2": "rs",
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "_optional": "boost from the sport display and the engine torque (the cool-down then has no load: boost only from the DME, screen open)"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
+      "statusChargeOfBatteryHybrid": "rs",
+      "statusBatteryTemperature": "rs",
+      "_optional": "the HV battery's charge and temperature tiles"
+    },
+    "de.bmw.infrastructure.analytics.BasicDataSet": {
+      "basicDataSet": "s",
+      "_optional": "the gearbox oil temperature (the torque gauge takes its place)"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": ["sendTasuRequest"],
+      "_broadcasts": ["sendTasuResponse"],
+      "_optional": "the engine unit (DME), read only, for what the car's signals do not send"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Silnik",
+      "buttons": []
+    }
+  ],
+  "settings": [
+    {
+      "key": "dme",
+      "label": "Odczyt ze sterownika silnika",
+      "type": "choice",
+      "default": "auto",
+      "options": [["auto", "Gdy auto nie podaje"], ["off", "Nigdy"]]
+    }
+  ]
+}

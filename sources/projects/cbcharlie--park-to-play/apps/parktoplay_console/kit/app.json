@@ -1,0 +1,18 @@
+{
+  "id": "parktoplay_console",
+  "title": "Park To Play",
+  "description": "An NES console for the parked car: cartridges from the USB drive, Bluetooth pads, four save slots and a parked-only interlock.",
+  "version": "0.4.2",
+  "vendor": "Park To Play contributors",
+  "loggingId": "OA9P",
+  "iconGlyph": "P",
+  "mguHmi": ["ID7"],
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Park To Play",
+      "chrome": false
+    }
+  ]
+}

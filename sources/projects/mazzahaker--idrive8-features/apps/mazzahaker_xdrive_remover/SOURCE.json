@@ -1,0 +1,12 @@
+{
+  "repo": "mazzahaker/idrive8-features",
+  "commit": "69a264a5bd68bb2e83d71154a1ad751ad8995ff7",
+  "sha256": "517f03b3ee52b57b4ca3791d23d94e5903679adaf3b85e5cba4ed06c10a777ee",
+  "size": 365244,
+  "files": 33,
+  "excludedSDK": 0,
+  "upstreamVersion": "0.1.26",
+  "archivePaths": [
+    "apps/mazzahaker_xdrive_remover"
+  ]
+}

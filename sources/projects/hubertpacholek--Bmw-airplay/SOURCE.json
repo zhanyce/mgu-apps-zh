@@ -1,0 +1,15 @@
+{
+  "repo": "hubertpacholek/Bmw-airplay",
+  "commit": "08ec0e158865e93c8e142fee83f6a4261ab47f30",
+  "files": 65,
+  "size": 7821597,
+  "sha256": "a11c8a4684abdbc27574dd609ce4ab5a4538968e3d22a8be2279986eff97d2c0",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/hp_airplay",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "1.8.0"
+}

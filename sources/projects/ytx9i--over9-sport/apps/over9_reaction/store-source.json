@@ -1,0 +1,20 @@
+{
+  "id": "over9_reaction",
+  "version": "1.1.1",
+  "upstreamVersion": "1.1.0",
+  "title": "OVER 9 反应测试",
+  "description": "驻车时测试对显示提示的反应速度。",
+  "license": "MIT",
+  "translations": {
+    "OVER 9 Reaction": "OVER 9 反应测试",
+    "Drag-strip start tree: test your reaction time in milliseconds, with ranks and the five best times": "驻车时测试对显示提示的反应速度。",
+    "Press": "新闻",
+    "Settings": "设置",
+    "Only while parked": "停车的时候",
+    "READY?": "准备好了吗?"
+  },
+  "kit": "sources/projects/ytx9i--over9-sport",
+  "preserveCredits": true,
+  "buildScript": "kit-o9/tools/build.py",
+  "kitDirectory": "kit-o9"
+}

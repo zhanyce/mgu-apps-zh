@@ -1,0 +1,30 @@
+{
+  "id": "hazway_music",
+  "version": "1.2.101",
+  "upstreamVersion": "1.2.1",
+  "title": "Hazway 音乐",
+  "description": "显示正在播放的歌曲、封面及逐行同步歌词。",
+  "license": "MIT",
+  "translations": {
+    "Hazway Music": "Hazway 音乐",
+    "Hazway Music: what plays (Spotify through CarPlay, or the car's own sources) with its lyrics timed to the song, and with your Spotify linked: album art, play, pause and skip, and your playlists.": "显示正在播放的歌曲、封面及逐行同步歌词。",
+    "All settings": "全部设置",
+    "Lyrics while driving": "驾驶时的歌词",
+    "Lyrics size": "词组大小",
+    "Normal": "正常",
+    "Large": "大",
+    "Lyrics timing": "歌词时间",
+    "Demo data": "演示数据",
+    "Off": "关闭",
+    "Auto (until the car sends data)": "自动（等待车辆发送数据）",
+    "Nothing playing": "当前未播放",
+    "NOW PLAYING": "正在播放",
+    "Refresh": "刷新",
+    "Link your Spotify": "链接您的 Spotify",
+    "Spotify is linked": "Spotify 已链接",
+    "Not set up yet: the Spotify app ID is missing from app.json (config.spotify).": "尚未设置: Spotify app ID在 app.json (config.spotify) 中缺失。"
+  },
+  "kit": "sources/projects/inwoodharrison-cpu--Hazway-Cluster-",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

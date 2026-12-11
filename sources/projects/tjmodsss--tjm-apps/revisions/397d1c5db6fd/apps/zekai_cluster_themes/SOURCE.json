@@ -1,0 +1,12 @@
+{
+  "repo": "tjmodsss/tjm-apps",
+  "commit": "397d1c5db6fd2770fe6360c3341725389ebd5df8",
+  "files": 31,
+  "size": 62099819,
+  "sha256": "874c19afc842e799d558ae8b41d0e1194aab9ef09ad05f4b25caeb3d79c35930",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/zekai_cluster_themes"
+  ],
+  "upstreamVersion": "0.8.25"
+}

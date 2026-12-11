@@ -1,0 +1,12 @@
+{
+  "repo": "istt1899/bmw-kaluga-cameras",
+  "commit": "c3ce3e72c1b45c26f6af19fdc703f94631996d7b",
+  "sha256": "6537affe4376d3a0a3b56e02181ba183fee77f29549bd89668dd158a75f58bda",
+  "size": 2769003,
+  "files": 114,
+  "excludedSDK": 0,
+  "upstreamVersion": "0.8.0",
+  "archivePaths": [
+    "apps/marku_kaluga_cameras"
+  ]
+}

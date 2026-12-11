@@ -1,0 +1,12 @@
+{
+  "repo": "NamelsMissing/mgu-apps-bimmerlink",
+  "commit": "5fe25d7aa23d3daa4452f90325c491a2a6d2102b",
+  "files": 4,
+  "size": 8161207,
+  "sha256": "82af5e5911fc7be53b5ae531ae4b9990fdebdfb713baa7cf0fc03da887d61ec6",
+  "excludedSDK": 0,
+  "upstreamVersion": "1.2.2",
+  "archivePaths": [
+    "native/hu-obd-adapter/prebuilt"
+  ]
+}

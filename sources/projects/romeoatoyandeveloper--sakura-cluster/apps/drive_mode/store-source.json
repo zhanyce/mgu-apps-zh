@@ -1,0 +1,29 @@
+{
+  "id": "drive_mode",
+  "version": "0.1.101",
+  "upstreamVersion": "0.1.1",
+  "title": "驾驶模式显示",
+  "description": "在组合仪表显示当前驾驶模式与对应配色。",
+  "license": "MIT",
+  "translations": {
+    "Drive Mode": "驾驶模式显示",
+    "Shows the drive mode you pick on the instrument cluster, big and in its colour: SPORT, COMFORT, ECO PRO, ADAPTIVE, and on a plug-in hybrid its eDrive mode (HYBRID, ELECTRIC) under it. Your speed and gear stay under it. Set Cluster Themes to Off while you use it.": "在组合仪表显示当前驾驶模式与对应配色。",
+    "All settings": "全部设置",
+    "On the cluster": "在仪表上显示",
+    "The drive mode": "驱动模式",
+    "Off (BMW's own cluster)": "关闭（保留 BMW 原厂仪表）",
+    "Units": "单位",
+    "mph, °F, psi": "mph, °F, psi (英语).",
+    "km/h, °C, bar": "公里/小时,°C,栏",
+    "Drive mode now": "现在驱动模式",
+    "Not seen yet: press a drive mode button": "尚未看到 :按驱动模式按钮",
+    "On the cluster: the drive mode, with your speed and gear under it.": "在仪表盘上:驱动模式,在它下方有你的速度和齿轮。",
+    "Off: BMW's own cluster shows.": "off:宝马自己的仪表盘秀。（BMW）",
+    "Cluster Themes is drawing on the cluster too. In Cluster Themes, pick Off (BMW's own cluster)": "仪表盘主题也借鉴了仪表盘。在仪表盘主题中, pick Off( BMW 自己的仪表盘)",
+    "for its theme and for each drive mode, so only this one shows.": "用于其主题和每个驱动模式,因此只显示此一个。",
+    "What the car sends": "车子寄的是什么"
+  },
+  "kit": "sources/projects/romeoatoyandeveloper--sakura-cluster",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

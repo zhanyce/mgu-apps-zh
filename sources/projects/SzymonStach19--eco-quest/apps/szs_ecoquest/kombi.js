@@ -1,0 +1,171 @@
+'use strict';
+/**
+ * kombi.js - the indicator on the instrument cluster or the head-up display: what goes on now and for how long (coasting, recuperation, a
+ * stretch on electricity), never the game's points. Node 8, never throws out.
+ *
+ *   const ind = createIndicator(cfg)
+ *   ind.step(now, tMs) -> the indicator to show ({ kind, label, value, unit, f: 0..1 the M segments }) or null
+ *                         now: trip.now() (null when there is no trip or no fresh data)
+ *   ind.evKm(km, tMs)  -> a whole electric km reached: shown for cfg.kombi.evShowMs
+ *   keyOf(e)           -> a short text that changes only when the drawing would (redraw only then)
+ *
+ *   const out = createKombiOut({ ClusterRender, Canvas, draw, socketPath, cfg, log, guard })
+ *   out.show(e, places) / out.hide() / out.close()   places = placesOf(setting "kombiWhere": hud | panel | both | off):
+ *                                            an image layer on cluster-render's `panel` (the cluster, cfg.kombi) and/or
+ *                                            `hud` (the head-up display, cfg.hud) target, both on one connection;
+ *                                            draw(cv, cx, y, e, k) is pages.kombiToast (its dark shadow is see-through
+ *                                            on the HUD, which shows no black)
+ *   out.logo(look) / out.logo(null)          the M logo (mlogo.js) on the panel, its own image layer at the top of the
+ *                                            cluster: a new size, shadow or brightness makes the layer again, a new
+ *                                            place only moves it; null or look.on false hides it
+ *
+ * The rules (cfg.kombi): coasting shows once it lasted coastMinSec, counting the seconds; recuperation shows while the
+ * needle is at regenMinPct or more, its % and the segments following the needle; each lasts holdMs more once it ends (with its final value). Coasting
+ * wins over a whole electric km, recuperation over both.
+ */
+const isNum = (x) => typeof x === 'number' && isFinite(x);
+
+function createIndicator(cfg) {
+    const K = cfg.kombi;
+    let held = null, heldUntil = 0, ev = null;
+    return {
+        evKm(km, t) { ev = { e: { kind: 'ev', label: 'Na prądzie', value: String(Math.round(km)), unit: 'km', f: 1 }, until: t + K.evShowMs }; },
+        step(now, t) {
+            let e = null;
+            if (now && isNum(now.recup) && now.recup >= K.regenMinPct) {
+                const p = Math.min(100, Math.round(now.recup));
+                e = { kind: 'regen', label: 'Odzysk energii', value: String(p), unit: '%', f: p / 100 };
+            }
+            else if (now && isNum(now.coastSec) && now.coastSec >= K.coastMinSec) {
+                const sec = Math.round(now.coastSec);
+                e = { kind: 'coast', label: 'Żeglowanie', value: String(sec), unit: 's', sec, f: Math.min(1, sec / K.coastFullSec) };
+            }
+            if (e) { held = e; heldUntil = t + K.holdMs; return e; }
+            if (held && t < heldUntil) return held.kind === 'regen' ? Object.assign({}, held, { value: '0', f: 0 }) : held;
+            held = null;
+            if (ev && t < ev.until) return ev.e;
+            ev = null;
+            return null;
+        },
+    };
+}
+
+function keyOf(e) {
+    if (!e) return '';
+    return e.kind + '|' + e.value + (e.unit || '') + '|' + Math.round((e.f || 0) * 6);
+}
+
+/** Where the indicator shows, from the setting "kombiWhere": { panel, hud }. */
+function placesOf(where) {
+    const w = where === undefined || where === null ? 'hud' : String(where);
+    return { panel: w === 'panel' || w === 'both', hud: w === 'hud' || w === 'both' };
+}
+
+const LG = require('./mlogo');
+
+function createKombiOut(o) {
+    const K = o.cfg.kombi, HUD = o.cfg.hud;
+    // one image layer per target, on one connection: panel (the cluster, over the gauges) and hud (the head-up display)
+    const L = {
+        panel: { g: K, ref: 0, cv: null, shown: false, key: null, dy: 0 },
+        hud: { g: HUD, ref: 0, cv: null, shown: false, key: null, dy: 0 },
+    };
+    let cr = null;
+    const logo = { ref: 0, shown: false, key: null, box: null };
+    const warn = (m) => { try { o.log.warn(m); } catch (e) { /* no log */ } };
+    function conn() {
+        if (cr) return true;
+        try {
+            cr = new o.ClusterRender(K.appName, o.socketPath);
+            cr.on('refused', o.guard('kombi refused', (op, r, reason) => warn('kombi: cluster-render refused ' + op + ': ' + reason)));
+            cr.on('layer', o.guard('kombi layer', (r, state, reason) => { if (state === 'error' || state === 'stalled') warn('kombi: layer ' + state + ' ' + (reason || '')); }));
+            cr.connect();
+            return true;
+        } catch (e) { warn('kombi: ' + e); cr = null; return false; }
+    }
+    function layer(t) {
+        const l = L[t];
+        if (l.ref) return l;
+        if (!conn()) return null;
+        try {
+            const g = l.g;
+            l.ref = cr.image({ target: t, klass: g.klass, z: g.z, x: g.x, y: g.y + l.dy, w: g.w, h: g.h, visible: false, exclusive: false, contend: false });
+            if (!l.ref) { warn('kombi: ' + t + ' layer refused'); return null; }
+            l.cv = new o.Canvas(g.w, g.h);
+            return l;
+        } catch (e) { warn('kombi: ' + t + ': ' + e); return null; }
+    }
+    function put(t, e) {
+        const l = layer(t);
+        if (!l) return false;
+        const key = keyOf(e);
+        if (key !== l.key) {
+            l.cv.d.fill(0);
+            o.draw(l.cv, l.g.w / 2, l.g.baseline, e, l.g.scale);
+            cr.pixels(l.ref, null, Buffer.from(l.cv.d.buffer, l.cv.d.byteOffset, l.cv.d.length));
+            l.key = key;
+        }
+        if (!l.shown) { cr.set(l.ref, { visible: true }); l.shown = true; }
+        return true;
+    }
+    function off(t) {
+        const l = L[t];
+        if (cr && l.ref && l.shown) cr.set(l.ref, { visible: false });
+        l.shown = false;
+    }
+    return {
+        /** px moves the cluster's indicator up (-) or down (+) */
+        setOffset(px) {
+            // kept on the panel: an old saved "lower 40/80" (from when it sat higher) must not push it off the bottom
+            L.panel.dy = isNum(px) ? Math.max(-K.y, Math.min(px, (K.panelH || 720) - K.y - K.h)) : 0;
+            if (cr && L.panel.ref) cr.set(L.panel.ref, { y: K.y + L.panel.dy });
+        },
+        /** px moves the HUD's indicator up (-) or down (+) */
+        setHudOffset(px) {
+            L.hud.dy = isNum(px) ? px : 0;
+            if (cr && L.hud.ref) cr.set(L.hud.ref, { y: HUD.y + L.hud.dy });
+        },
+        /** e on the places (placesOf); null hides it everywhere */
+        show(e, places) {
+            const p = places || { panel: true, hud: false };
+            let ok = true;
+            Object.keys(L).forEach((t) => { if (e && p[t]) ok = put(t, e) && ok; else off(t); });
+            return ok;
+        },
+        hide() { Object.keys(L).forEach(off); return true; },
+        logo(look) {
+            if (!look || !look.on) {
+                if (cr && logo.ref && logo.shown) cr.set(logo.ref, { visible: false });
+                logo.shown = false;
+                return true;
+            }
+            if (!conn()) return false;
+            const key = look.size + '|' + look.shadow + '|' + look.bright, box = LG.boxOf(look, o.cfg), LC = o.cfg.logo;
+            try {
+                if (logo.ref && key !== logo.key) { cr.drop(logo.ref); logo.ref = 0; logo.shown = false; }
+                if (!logo.ref) {
+                    const img = LG.render(look);
+                    logo.ref = cr.image({ target: 'panel', klass: LC.klass, z: LC.z, x: box.x, y: box.y, w: img.w, h: img.h, visible: false, exclusive: false, contend: false });
+                    if (!logo.ref) { warn('kombi: the logo layer refused'); return false; }
+                    cr.pixels(logo.ref, null, img.px);
+                    logo.key = key; logo.box = box;
+                } else if (box.x !== logo.box.x || box.y !== logo.box.y) {
+                    cr.set(logo.ref, { x: box.x, y: box.y });
+                    logo.box = box;
+                }
+                if (!logo.shown) { cr.set(logo.ref, { visible: true }); logo.shown = true; }
+                return true;
+            } catch (e) { warn('kombi: logo: ' + e); return false; }
+        },
+        logoShown: () => logo.shown,
+        shown: (t) => (t ? L[t].shown : L.panel.shown || L.hud.shown),
+        close() {
+            try { if (cr) cr.close(); } catch (e) { /* closing */ }
+            cr = null;
+            Object.keys(L).forEach((t) => Object.assign(L[t], { ref: 0, cv: null, shown: false, key: null }));
+            Object.assign(logo, { ref: 0, shown: false, key: null, box: null });
+        },
+    };
+}
+
+module.exports = { createIndicator, createKombiOut, keyOf, placesOf };

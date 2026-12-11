@@ -2644,6 +2644,5285 @@
       "optional": true,
       "uninstallable": true,
       "runtimeCatalog": "runtime/cockpit-plus/catalog.json"
+    },
+    {
+      "id": "robertn_waze_cluster",
+      "kind": "app",
+      "title": "地图仪表盘显示",
+      "description": "把 CarPlay 或 Android Auto 导航地图投到仪表盘，支持顶部转向卡片和预计到达时间。",
+      "author": "Robert Nisipeanu",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "waze-on-cluster": "0.15.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/robertnisipeanu--idrive-apps/apps/robertn_waze_cluster",
+      "build": "unit"
+    },
+    {
+      "id": "aar_cluster_themes",
+      "kind": "app",
+      "title": "AAR 仪表主题",
+      "description": "提供多套仪表盘样式，并随驾驶模式切换配色。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/alexarghir98--AAR/apps/aar_cluster_themes",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/alexarghir98--AAR/LICENSE",
+          "sources/projects/alexarghir98--AAR/kit",
+          "sources/projects/alexarghir98--AAR/scripts",
+          "sources/projects/alexarghir98--AAR/shared",
+          "sources/projects/alexarghir98--AAR/tools"
+        ],
+        "sdk": "sources/projects/alexarghir98--AAR/oap-sdk"
+      }
+    },
+    {
+      "id": "ab_storage",
+      "kind": "app",
+      "title": "MGU 存储查看器",
+      "description": "只读显示车机文件系统容量和可用空间。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/BMWEnthusiastUK--mgu-storage-monitor/apps/ab_storage",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/BMWEnthusiastUK--mgu-storage-monitor/LICENSE",
+          "sources/projects/BMWEnthusiastUK--mgu-storage-monitor/THIRD_PARTY_LICENSES",
+          "sources/projects/BMWEnthusiastUK--mgu-storage-monitor/kit"
+        ],
+        "sdk": "sources/projects/BMWEnthusiastUK--mgu-storage-monitor/oap-sdk"
+      }
+    },
+    {
+      "id": "acrja_performance",
+      "kind": "app",
+      "title": "ACR 性能面板",
+      "description": "在可定制仪表板上查看发动机和车辆实时数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/acrgroupja--Idrive7-rel/apps/acrja_performance",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/acrgroupja--Idrive7-rel/LICENSE",
+          "sources/projects/acrgroupja--Idrive7-rel/NOTICE",
+          "sources/projects/acrgroupja--Idrive7-rel/kit"
+        ],
+        "sdk": "sources/projects/acrgroupja--Idrive7-rel/oap-sdk"
+      }
+    },
+    {
+      "id": "active_sound",
+      "kind": "app",
+      "title": "主动声浪",
+      "description": "选择发动机模拟声浪，并调节音量、混音与预设。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-sound-net": "0.1.0",
+        "mgu-sound-pcm": "0.1.0",
+        "mgu-equalizer-dsp": "0.4.2"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/active_sound",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/kit",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/oap-sdk"
+      }
+    },
+    {
+      "id": "custom_cluster",
+      "kind": "app",
+      "title": "自定义仪表",
+      "description": "选择组合仪表布局，配置主题及驾驶模式配色。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.4.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/custom_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/kit",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/oap-sdk"
+      }
+    },
+    {
+      "id": "eco_coach",
+      "kind": "app",
+      "title": "节能驾驶教练",
+      "description": "分析车速、挡位、坡度和温度与能耗的关系。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.6",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/eco_coach",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/kit",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/oap-sdk"
+      }
+    },
+    {
+      "id": "equalizer",
+      "kind": "app",
+      "title": "音频均衡器",
+      "description": "调节均衡器的频段、增益、滤波器和预设。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.6",
+        "mgu-inputgate": "1.0.0",
+        "mgu-equalizer-dsp": "0.4.2"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/equalizer",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/kit",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/oap-sdk"
+      }
+    },
+    {
+      "id": "g21_ambient",
+      "kind": "app",
+      "title": "G21 氛围灯",
+      "description": "选择并保存兼容车型的氛围灯颜色和亮度。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.6",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/g21_ambient",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/kit",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/oap-sdk"
+      }
+    },
+    {
+      "id": "light_show",
+      "kind": "app",
+      "title": "外部灯光展示",
+      "description": "配置兼容车辆的外部灯光演示与灯光预设。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-light-net": "0.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/light_show",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/kit",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/oap-sdk"
+      }
+    },
+    {
+      "id": "mgu_audio_diagnostics",
+      "kind": "app",
+      "title": "MGU 音频诊断",
+      "description": "只读查看音频流、ALSA 和 DSP 状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.6",
+        "mgu-inputgate": "1.0.0",
+        "mgu-equalizer-dsp": "0.2.3"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_audio_diagnostics",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/kit",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/oap-sdk"
+      }
+    },
+    {
+      "id": "mgu_gamestation",
+      "kind": "app",
+      "title": "MGU 驻车游戏机",
+      "description": "在驻车时浏览复古游戏，并连接支持的控制器。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-render": "0.6.25",
+        "mgu-inputgate": "1.0.0",
+        "mgu-game-net": "0.1.0",
+        "mgu-gamestation-audio": "0.2.0",
+        "mgu-gamestation-retro": "0.4.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_gamestation",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/kit",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/oap-sdk"
+      }
+    },
+    {
+      "id": "mgu_video_hub",
+      "kind": "app",
+      "title": "MGU 视频中心",
+      "description": "驻车时播放本地视频和受支持的视频链接。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.6",
+        "mgu-inputgate": "1.0.0",
+        "mgu-equalizer-dsp": "0.2.3",
+        "mgu-video-net": "0.1.0",
+        "mgu-video-ffmpeg": "1.0.0",
+        "mgu-video-ytdlp": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_video_hub",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/kit",
+          "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/oap-sdk"
+      }
+    },
+    {
+      "id": "active_sound_drive",
+      "kind": "app",
+      "title": "Active Sound Drive",
+      "description": "根据发动机转速和驾驶模式播放模拟声浪。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-sound-net": "0.1.0",
+        "mgu-sound-pcm": "0.1.0",
+        "mgu-sound-mix": "0.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/yarfer2021-prog--mgu-apps/apps/active_sound_drive",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/yarfer2021-prog--mgu-apps/LICENSE",
+          "sources/projects/yarfer2021-prog--mgu-apps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/yarfer2021-prog--mgu-apps/kit",
+          "sources/projects/yarfer2021-prog--mgu-apps/tools"
+        ],
+        "sdk": "sources/projects/yarfer2021-prog--mgu-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "cristmas_cluster",
+      "kind": "app",
+      "title": "仪表节日灯光",
+      "description": "在兼容仪表上显示节日主题和动画灯光。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.4.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/yarfer2021-prog--mgu-apps/apps/cristmas_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/yarfer2021-prog--mgu-apps/LICENSE",
+          "sources/projects/yarfer2021-prog--mgu-apps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/yarfer2021-prog--mgu-apps/kit",
+          "sources/projects/yarfer2021-prog--mgu-apps/tools"
+        ],
+        "sdk": "sources/projects/yarfer2021-prog--mgu-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "adam_carlogs",
+      "kind": "app",
+      "title": "Adam 车机日志",
+      "description": "汇总车机日志，通过车辆热点下载到手机。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "adam-carlogs-d": "0.2.0",
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/pinguinooo--idrive7-apps/revisions/f61faf19b25b/apps/adam_carlogs",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/pinguinooo--idrive7-apps/revisions/f61faf19b25b/LICENSE",
+          "sources/projects/pinguinooo--idrive7-apps/revisions/f61faf19b25b/kit",
+          "sources/projects/pinguinooo--idrive7-apps/revisions/f61faf19b25b/tools"
+        ],
+        "sdk": "sources/projects/pinguinooo--idrive7-apps/revisions/f61faf19b25b/oap-sdk"
+      }
+    },
+    {
+      "id": "szs_horology",
+      "kind": "app",
+      "title": "Horology 腕表仪表",
+      "description": "在仪表上显示腕表风格的车速、转速和温度数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "cluster-render": "0.4.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/SzymonStach19--horology-cluster/apps/szs_horology",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/SzymonStach19--horology-cluster/LICENSE",
+          "sources/projects/SzymonStach19--horology-cluster/kit",
+          "sources/projects/SzymonStach19--horology-cluster/tools"
+        ],
+        "sdk": "sources/projects/SzymonStach19--horology-cluster/oap-sdk"
+      }
+    },
+    {
+      "id": "advokat_live_adjustments",
+      "kind": "app",
+      "title": "Advokat 发动机设置",
+      "description": "查看动力数据并配置上游支持的排气阀和发动机设置。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/mlurker--bmw-idrive7-advokat/apps/advokat_live_adjustments",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/mlurker--bmw-idrive7-advokat/LICENSE",
+          "sources/projects/mlurker--bmw-idrive7-advokat/kit"
+        ],
+        "sdk": "sources/projects/mlurker--bmw-idrive7-advokat/oap-sdk"
+      }
+    },
+    {
+      "id": "ags_control",
+      "kind": "app",
+      "title": "主动格栅控制",
+      "description": "在驻车时检查主动进气格栅，并按上游支持的方式切换状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/kokaonee--MGU-Apps/apps/ags_control",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/kokaonee--MGU-Apps/LICENSE",
+          "sources/projects/kokaonee--MGU-Apps/kit"
+        ],
+        "sdk": "sources/projects/kokaonee--MGU-Apps/oap-sdk"
+      }
+    },
+    {
+      "id": "file_explorer",
+      "kind": "app",
+      "title": "车机文件浏览器",
+      "description": "只读浏览车机文件夹和日志，并支持通过二维码查看日志。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/kokaonee--MGU-Apps/apps/file_explorer",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/kokaonee--MGU-Apps/LICENSE",
+          "sources/projects/kokaonee--MGU-Apps/kit"
+        ],
+        "sdk": "sources/projects/kokaonee--MGU-Apps/oap-sdk"
+      }
+    },
+    {
+      "id": "alvis_ethanol",
+      "kind": "app",
+      "title": "乙醇含量监测",
+      "description": "读取油箱燃料的乙醇比例，查看趋势并计算加注配比。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Alvis1337--mgu-ethanol/apps/alvis_ethanol",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Alvis1337--mgu-ethanol/LICENSE",
+          "sources/projects/Alvis1337--mgu-ethanol/kit",
+          "sources/projects/Alvis1337--mgu-ethanol/tools"
+        ],
+        "sdk": "sources/projects/Alvis1337--mgu-ethanol/oap-sdk"
+      }
+    },
+    {
+      "id": "amn_hudlyrics",
+      "kind": "app",
+      "title": "CarPlay HUD 歌词",
+      "description": "在抬头显示上逐行显示 CarPlay 正在播放歌曲的同步歌词。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/M850i-amn--idrive7-apps/apps/amn_hudlyrics",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/M850i-amn--idrive7-apps/LICENSE",
+          "sources/projects/M850i-amn--idrive7-apps/NOTICE.md",
+          "sources/projects/M850i-amn--idrive7-apps/kit"
+        ],
+        "sdk": "sources/projects/M850i-amn--idrive7-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "amn_sideview",
+      "kind": "app",
+      "title": "转向侧向视图",
+      "description": "转向时在仪表盘显示对应一侧摄像头的画面。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "amn-sideview-cam": "0.2.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/M850i-amn--idrive7-apps/apps/amn_sideview",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/M850i-amn--idrive7-apps/LICENSE",
+          "sources/projects/M850i-amn--idrive7-apps/NOTICE.md",
+          "sources/projects/M850i-amn--idrive7-apps/kit"
+        ],
+        "sdk": "sources/projects/M850i-amn--idrive7-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "apex_dash",
+      "kind": "app",
+      "title": "TJM E39 M5 仪表",
+      "description": "提供 E39 M5 风格的数字仪表和指针启动动画。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/apex_dash",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/LICENSE",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/NOTICE.zh-CN.md",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/kit",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/third_party"
+        ],
+        "sdk": "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/oap-sdk"
+      }
+    },
+    {
+      "id": "f30_cluster",
+      "kind": "app",
+      "title": "TJM F30 仪表",
+      "description": "提供 F30 风格的仪表主题并跟随驾驶模式。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/f30_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/LICENSE",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/NOTICE.zh-CN.md",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/kit",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/third_party"
+        ],
+        "sdk": "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/oap-sdk"
+      }
+    },
+    {
+      "id": "xtraboost_guard",
+      "kind": "app",
+      "title": "TJM XtraBoost 监控",
+      "description": "查看 B48 发动机的动力、爆震及 XtraBoost 数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/xtraboost_guard",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/LICENSE",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/NOTICE.zh-CN.md",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/kit",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/third_party"
+        ],
+        "sdk": "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/oap-sdk"
+      }
+    },
+    {
+      "id": "zekai_cluster_themes",
+      "kind": "app",
+      "title": "TJM 仪表主题",
+      "description": "选择仪表样式，并按上游设置在启动车机时恢复。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/zekai_cluster_themes",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/LICENSE",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/NOTICE.zh-CN.md",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/kit",
+          "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/third_party"
+        ],
+        "sdk": "sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/oap-sdk"
+      }
+    },
+    {
+      "id": "aref_ambient",
+      "kind": "app",
+      "title": "Aref 座舱氛围灯",
+      "description": "管理座舱氛围灯颜色、亮度和预设。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_ambient",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/LICENSE",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_carlyrics/art/artwork.js",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_carlyrics/net/http.js",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_carlyrics/vendor/jpeg_decoder.js",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/kit",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/kit-cmg",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/tools"
+        ],
+        "sdk": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/oap-sdk"
+      }
+    },
+    {
+      "id": "aref_apps",
+      "kind": "app",
+      "title": "应用管理器",
+      "description": "查看车机应用的 CPU 和内存占用，并关闭受支持的应用。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_apps",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/LICENSE",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/kit",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/kit-cmg",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/tools"
+        ],
+        "sdk": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/oap-sdk"
+      }
+    },
+    {
+      "id": "aref_hub",
+      "kind": "app",
+      "title": "Aref 行车总览",
+      "description": "集中显示 Aref 应用的行车、维护和导航信息。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hub",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/LICENSE",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_ambient",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_carlyrics/art/artwork.js",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_carlyrics/car/nowplaying.js",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_carlyrics/net/http.js",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_carlyrics/stage/lyrics.js",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_carlyrics/vendor/jpeg_decoder.js",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_carwatch",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_eta",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hud",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_startclimate",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/kit",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/kit-cmg",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/tools"
+        ],
+        "sdk": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/oap-sdk"
+      }
+    },
+    {
+      "id": "aref_hud",
+      "kind": "app",
+      "title": "Aref 抬头显示",
+      "description": "在抬头显示查看转速、暖机状态和驾驶数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hud",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/LICENSE",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/kit",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/kit-cmg",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/tools"
+        ],
+        "sdk": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/oap-sdk"
+      }
+    },
+    {
+      "id": "aref_startclimate",
+      "kind": "app",
+      "title": "远程启动空调设置",
+      "description": "设置远程启动后的座舱温度、前排座椅和方向盘加热。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_startclimate",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/LICENSE",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/kit",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/kit-cmg",
+          "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/tools"
+        ],
+        "sdk": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/oap-sdk"
+      }
+    },
+    {
+      "id": "blitzer",
+      "kind": "app",
+      "title": "Blitzer 道路提醒",
+      "description": "在兼容仪表上显示测速摄像头等道路提醒。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/vucko-adv--apps/apps/blitzer",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/vucko-adv--apps/LICENSE",
+          "sources/projects/vucko-adv--apps/kit",
+          "sources/projects/vucko-adv--apps/scripts",
+          "sources/projects/vucko-adv--apps/shared",
+          "sources/projects/vucko-adv--apps/tools"
+        ],
+        "sdk": "sources/projects/vucko-adv--apps/oap-sdk"
+      }
+    },
+    {
+      "id": "zeiger",
+      "kind": "app",
+      "title": "Zeiger 仪表主题",
+      "description": "提供复古液晶和照片等多种仪表主题。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/vucko-adv--apps/apps/zeiger",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/vucko-adv--apps/LICENSE",
+          "sources/projects/vucko-adv--apps/kit",
+          "sources/projects/vucko-adv--apps/scripts",
+          "sources/projects/vucko-adv--apps/shared",
+          "sources/projects/vucko-adv--apps/tools"
+        ],
+        "sdk": "sources/projects/vucko-adv--apps/oap-sdk"
+      }
+    },
+    {
+      "id": "blitzer_status",
+      "kind": "app",
+      "title": "Blitzer 状态",
+      "description": "显示由 iPhone 快捷指令上报的 Blitzer 启用状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.4.0",
+        "mgu-cluster-net": "0.1.1"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps-beta/apps/blitzer_status",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps-beta/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps-beta/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps-beta/kit",
+          "sources/projects/NamelsMissing--mgu-apps-beta/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps-beta/oap-sdk"
+      }
+    },
+    {
+      "id": "mgu_gamesnacks",
+      "kind": "app",
+      "title": "驻车小游戏",
+      "description": "驻车时打开 GameSnacks 和本地小游戏入口。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.6",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps-beta/apps/mgu_gamesnacks",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps-beta/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps-beta/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps-beta/kit",
+          "sources/projects/NamelsMissing--mgu-apps-beta/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps-beta/oap-sdk"
+      }
+    },
+    {
+      "id": "remote_start_diagnostics",
+      "kind": "app",
+      "title": "远程启动诊断",
+      "description": "只读检查远程启动所需的空调与发动机信号。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-apps-beta/apps/remote_start_diagnostics",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-apps-beta/LICENSE",
+          "sources/projects/NamelsMissing--mgu-apps-beta/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-apps-beta/kit",
+          "sources/projects/NamelsMissing--mgu-apps-beta/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-apps-beta/oap-sdk"
+      }
+    },
+    {
+      "id": "c365_drive",
+      "kind": "app",
+      "title": "C365 驾驶仪表",
+      "description": "显示车速、挡位、机油和冷却液温度及本次行程数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/ivanivanov23022005-pixel--mgu-drive/apps/c365_drive",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/ivanivanov23022005-pixel--mgu-drive/LICENSE",
+          "sources/projects/ivanivanov23022005-pixel--mgu-drive/kit"
+        ],
+        "sdk": "sources/projects/ivanivanov23022005-pixel--mgu-drive/oap-sdk"
+      }
+    },
+    {
+      "id": "carplay_cluster",
+      "kind": "app",
+      "title": "CarPlay 仪表投影",
+      "description": "配置手机导航地图在组合仪表上的投影。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/88994--mgu-apps/apps/carplay_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/88994--mgu-apps/LICENSE",
+          "sources/projects/88994--mgu-apps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/88994--mgu-apps/kit",
+          "sources/projects/88994--mgu-apps/tools"
+        ],
+        "sdk": "sources/projects/88994--mgu-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "cartube",
+      "kind": "app",
+      "title": "CarTube 驻车视频",
+      "description": "驻车时浏览 YouTube 视频、频道和订阅。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/TheoneLT83--CarTube/apps/cartube",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/TheoneLT83--CarTube/LICENSE",
+          "sources/projects/TheoneLT83--CarTube/THIRD_PARTY_LICENSES",
+          "sources/projects/TheoneLT83--CarTube/kit",
+          "sources/projects/TheoneLT83--CarTube/tools"
+        ],
+        "sdk": "sources/projects/TheoneLT83--CarTube/oap-sdk"
+      }
+    },
+    {
+      "id": "chepa_racing",
+      "kind": "app",
+      "title": "Chepa 赛道仪表",
+      "description": "查看温度、增压、乙醇比例以及发动机诊断数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/bord-web--chepa-racing/apps/chepa_racing",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/bord-web--chepa-racing/LICENSE",
+          "sources/projects/bord-web--chepa-racing/kit"
+        ],
+        "sdk": "sources/projects/bord-web--chepa-racing/oap-sdk"
+      }
+    },
+    {
+      "id": "clucraft_halflife",
+      "kind": "app",
+      "title": "Half-Life 驻车启动器",
+      "description": "驻车时启动兼容的 Half-Life 引擎，游戏数据由使用者提供。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "clucraft-halflife": "0.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/clucraft--halflife-idrive/apps/clucraft_halflife",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/clucraft--halflife-idrive/LICENSE",
+          "sources/projects/clucraft--halflife-idrive/NOTICE",
+          "sources/projects/clucraft--halflife-idrive/kit",
+          "sources/projects/clucraft--halflife-idrive/tools"
+        ],
+        "sdk": "sources/projects/clucraft--halflife-idrive/oap-sdk"
+      }
+    },
+    {
+      "id": "clucraft_swarm",
+      "kind": "app",
+      "title": "Swarm Drive",
+      "description": "驻车时用 iDrive 控制器游玩像素风格街机射击。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/clucraft--swarm-idrive/apps/clucraft_swarm",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/clucraft--swarm-idrive/LICENSE",
+          "sources/projects/clucraft--swarm-idrive/NOTICE",
+          "sources/projects/clucraft--swarm-idrive/kit",
+          "sources/projects/clucraft--swarm-idrive/tools"
+        ],
+        "sdk": "sources/projects/clucraft--swarm-idrive/oap-sdk"
+      }
+    },
+    {
+      "id": "cluster_light_keeper",
+      "kind": "app",
+      "title": "仪表灯光保持",
+      "description": "保存兼容车型的摄像头配色，并在识别绿灯时播放提示音。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "mgu-cluster-light-keeper": "0.1.3"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9/apps/cluster_light_keeper",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9/LICENSE",
+          "sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9/kit",
+          "sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9/tools"
+        ],
+        "sdk": "sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9/oap-sdk"
+      }
+    },
+    {
+      "id": "cockpit_combo",
+      "kind": "app",
+      "title": "Cockpit 综合面板",
+      "description": "在多个标签页查看驾驶、发动机、性能和座舱信息。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/snorkmitzumi--idrive-apps/apps/cockpit_combo",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/snorkmitzumi--idrive-apps/LICENSE",
+          "sources/projects/snorkmitzumi--idrive-apps/NOTICE.md",
+          "sources/projects/snorkmitzumi--idrive-apps/NOTICE.zh-CN.md",
+          "sources/projects/snorkmitzumi--idrive-apps/kit",
+          "sources/projects/snorkmitzumi--idrive-apps/shared",
+          "sources/projects/snorkmitzumi--idrive-apps/third_party"
+        ],
+        "sdk": "sources/projects/snorkmitzumi--idrive-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "custom_hud",
+      "kind": "app",
+      "title": "自定义 HUD",
+      "description": "在抬头显示查看车速、挡位、增压与温度，并可切换风格。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/james10424--idrive7-custom/apps/custom_hud",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/james10424--idrive7-custom/LICENSE",
+          "sources/projects/james10424--idrive7-custom/kit",
+          "sources/projects/james10424--idrive7-custom/scripts",
+          "sources/projects/james10424--idrive7-custom/shared",
+          "sources/projects/james10424--idrive7-custom/tools"
+        ],
+        "sdk": "sources/projects/james10424--idrive7-custom/oap-sdk"
+      }
+    },
+    {
+      "id": "dex_drive",
+      "kind": "app",
+      "title": "Samsung DeX 投屏",
+      "description": "通过 USB 或 Wi-Fi 在兼容车机上显示三星 DeX 桌面。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "dex-drive-d": "0.2.3",
+        "mgu-render": "0.6.11",
+        "mgu-inputgate": "1.2.1"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Zakh294--bmw-sugar-apps/apps/dex_drive",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Zakh294--bmw-sugar-apps/LICENSE",
+          "sources/projects/Zakh294--bmw-sugar-apps/kit",
+          "sources/projects/Zakh294--bmw-sugar-apps/tools"
+        ],
+        "sdk": "sources/projects/Zakh294--bmw-sugar-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "speedcam_ua",
+      "kind": "app",
+      "title": "道路摄像头提醒",
+      "description": "在兼容仪表、HUD 或地图上显示所支持区域的摄像头提示。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.5.1"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Zakh294--bmw-sugar-apps/apps/speedcam_ua",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Zakh294--bmw-sugar-apps/LICENSE",
+          "sources/projects/Zakh294--bmw-sugar-apps/kit",
+          "sources/projects/Zakh294--bmw-sugar-apps/tools"
+        ],
+        "sdk": "sources/projects/Zakh294--bmw-sugar-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_brake_test",
+      "kind": "app",
+      "title": "Dimon 制动测试",
+      "description": "记录制动距离、峰值减速度和制动衰减。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_brake_test",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_car_vitals",
+      "kind": "app",
+      "title": "Dimon 车辆仪表",
+      "description": "查看发动机、热管理、燃油和底盘实时数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_car_vitals",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_draggy",
+      "kind": "app",
+      "title": "Dimon 加速计时",
+      "description": "记录不同车速区间和四分之一英里的加速成绩。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_draggy",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_dtc_scanner",
+      "kind": "app",
+      "title": "Dimon 故障码扫描",
+      "description": "读取并按应用支持的流程清除车辆故障码。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_dtc_scanner",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_dyno",
+      "kind": "app",
+      "title": "Dimon 虚拟马力机",
+      "description": "记录与比较加速过程中的估算功率和扭矩曲线。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_dyno",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_edrive",
+      "kind": "app",
+      "title": "Dimon 电驱数据",
+      "description": "查看纯电续航、高压电池、充电历史和实时功率。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_edrive",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_gforce",
+      "kind": "app",
+      "title": "Dimon G 值仪表",
+      "description": "显示车辆纵向、横向加速度及会话峰值。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_gforce",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_live_adjustments",
+      "kind": "app",
+      "title": "Dimon 发动机设置",
+      "description": "查看动力数据和配置兼容车辆支持的发动机选项。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_live_adjustments",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_live_data",
+      "kind": "app",
+      "title": "Dimon 实时数据",
+      "description": "只读查看车辆控制单元信号和行程数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_live_data",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_redline",
+      "kind": "app",
+      "title": "Dimon 换挡提示",
+      "description": "显示转速、挡位、换挡灯和冷机转速提示。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_redline",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_service",
+      "kind": "app",
+      "title": "Dimon 保养信息",
+      "description": "查看机油、制动和车辆检查的保养周期。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_service",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_warmup",
+      "kind": "app",
+      "title": "Dimon 暖机助手",
+      "description": "显示机油、冷却液暖机进度和涡轮冷却提醒。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_warmup",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dimon_zf8hp",
+      "kind": "app",
+      "title": "Dimon ZF 8HP 数据",
+      "description": "查看 ZF 8HP 变速箱温度、离合器自适应和换挡信息。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_zf8hp",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/LICENSE",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/NOTICE.zh-CN.md",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/kit",
+          "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/third_party"
+        ],
+        "sdk": "sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/oap-sdk"
+      }
+    },
+    {
+      "id": "dorin_mguhome",
+      "kind": "app",
+      "title": "MGU 首页应用入口",
+      "description": "通过 BMW 原生首页小组件打开指定的已安装应用。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/dorindumitras--mgu-widget-app/apps/dorin_mguhome",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/dorindumitras--mgu-widget-app/LICENSE",
+          "sources/projects/dorindumitras--mgu-widget-app/NOTICE",
+          "sources/projects/dorindumitras--mgu-widget-app/kit",
+          "sources/projects/dorindumitras--mgu-widget-app/tools"
+        ],
+        "sdk": "sources/projects/dorindumitras--mgu-widget-app/oap-sdk"
+      }
+    },
+    {
+      "id": "drive_mode",
+      "kind": "app",
+      "title": "驾驶模式显示",
+      "description": "在组合仪表显示当前驾驶模式与对应配色。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/romeoatoyandeveloper--sakura-cluster/apps/drive_mode",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/romeoatoyandeveloper--sakura-cluster/LICENSE",
+          "sources/projects/romeoatoyandeveloper--sakura-cluster/kit",
+          "sources/projects/romeoatoyandeveloper--sakura-cluster/scripts",
+          "sources/projects/romeoatoyandeveloper--sakura-cluster/shared",
+          "sources/projects/romeoatoyandeveloper--sakura-cluster/tools"
+        ],
+        "sdk": "sources/projects/romeoatoyandeveloper--sakura-cluster/oap-sdk"
+      }
+    },
+    {
+      "id": "e85",
+      "kind": "app",
+      "title": "E85 燃料配比",
+      "description": "根据油量及加注记录计算乙醇比例和混合油加注量。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Dante1243--dante-idrive-apps/apps/e85",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Dante1243--dante-idrive-apps/LICENSE",
+          "sources/projects/Dante1243--dante-idrive-apps/NOTICE.zh-CN.md",
+          "sources/projects/Dante1243--dante-idrive-apps/kit",
+          "sources/projects/Dante1243--dante-idrive-apps/third_party",
+          "sources/projects/Dante1243--dante-idrive-apps/tools"
+        ],
+        "sdk": "sources/projects/Dante1243--dante-idrive-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "eva_hud",
+      "kind": "app",
+      "title": "EVA 抬头显示",
+      "description": "在 HUD 和兼容仪表上显示车速、挡位和转速。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/PenguinDukeYDAuto--idrive7-EVAHUD/apps/eva_hud",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/PenguinDukeYDAuto--idrive7-EVAHUD/LICENSE",
+          "sources/projects/PenguinDukeYDAuto--idrive7-EVAHUD/kit",
+          "sources/projects/PenguinDukeYDAuto--idrive7-EVAHUD/scripts",
+          "sources/projects/PenguinDukeYDAuto--idrive7-EVAHUD/shared",
+          "sources/projects/PenguinDukeYDAuto--idrive7-EVAHUD/tools"
+        ],
+        "sdk": "sources/projects/PenguinDukeYDAuto--idrive7-EVAHUD/oap-sdk"
+      }
+    },
+    {
+      "id": "f_series_cluster",
+      "kind": "app",
+      "title": "F 系列仪表",
+      "description": "使用 F 系列风格显示速度、油温、燃油和转速。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/p0nyque--mgu-custom-obd-indicators/apps/f_series_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/p0nyque--mgu-custom-obd-indicators/LICENSE",
+          "sources/projects/p0nyque--mgu-custom-obd-indicators/kit",
+          "sources/projects/p0nyque--mgu-custom-obd-indicators/scripts",
+          "sources/projects/p0nyque--mgu-custom-obd-indicators/shared",
+          "sources/projects/p0nyque--mgu-custom-obd-indicators/tools"
+        ],
+        "sdk": "sources/projects/p0nyque--mgu-custom-obd-indicators/oap-sdk"
+      }
+    },
+    {
+      "id": "flex_fuel",
+      "kind": "app",
+      "title": "Flex Fuel 燃料数据",
+      "description": "读取燃料乙醇比例与油量，计算加注配比。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.15"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/trnaslan--flexfuel-idrive8/apps/flex_fuel",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/trnaslan--flexfuel-idrive8/LICENSE",
+          "sources/projects/trnaslan--flexfuel-idrive8/NOTICE.md",
+          "sources/projects/trnaslan--flexfuel-idrive8/kit"
+        ],
+        "sdk": "sources/projects/trnaslan--flexfuel-idrive8/oap-sdk"
+      }
+    },
+    {
+      "id": "glnulled_driver_profiles",
+      "kind": "app",
+      "title": "驾驶员配置管理",
+      "description": "查看、新增、重命名和切换驾驶员配置。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/glnulled--bmw-apps/apps/glnulled_driver_profiles",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/glnulled--bmw-apps/LICENSE",
+          "sources/projects/glnulled--bmw-apps/NOTICE.zh-CN.md",
+          "sources/projects/glnulled--bmw-apps/kit"
+        ],
+        "sdk": "sources/projects/glnulled--bmw-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "gotham_cluster",
+      "kind": "app",
+      "title": "Gotham 仪表",
+      "description": "在 Gotham 风格的仪表上显示速度、转速、燃油和温度。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/GothamMGU--gotham-community/apps/gotham_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/GothamMGU--gotham-community/LICENSE",
+          "sources/projects/GothamMGU--gotham-community/kit",
+          "sources/projects/GothamMGU--gotham-community/shared",
+          "sources/projects/GothamMGU--gotham-community/tools"
+        ],
+        "sdk": "sources/projects/GothamMGU--gotham-community/oap-sdk"
+      }
+    },
+    {
+      "id": "gs_ambient",
+      "kind": "app",
+      "title": "氛围灯调色盘",
+      "description": "通过色轮调整上下区域、亮度、渐变和收藏颜色。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.6",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/T3RRORTOAST--ambient-colorwheel/apps/gs_ambient",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/T3RRORTOAST--ambient-colorwheel/LICENSE",
+          "sources/projects/T3RRORTOAST--ambient-colorwheel/kit"
+        ],
+        "sdk": "sources/projects/T3RRORTOAST--ambient-colorwheel/oap-sdk"
+      }
+    },
+    {
+      "id": "hazway_cluster",
+      "kind": "app",
+      "title": "Hazway 仪表",
+      "description": "提供可显示车辆实时数据的 Hazway 自定义仪表。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/apps/hazway_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/LICENSE",
+          "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/kit",
+          "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/shared",
+          "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/tools"
+        ],
+        "sdk": "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/oap-sdk"
+      }
+    },
+    {
+      "id": "hazway_music",
+      "kind": "app",
+      "title": "Hazway 音乐",
+      "description": "显示正在播放的歌曲、封面及逐行同步歌词。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/apps/hazway_music",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/LICENSE",
+          "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/kit",
+          "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/shared",
+          "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/tools"
+        ],
+        "sdk": "sources/projects/inwoodharrison-cpu--Hazway-Cluster-/oap-sdk"
+      }
+    },
+    {
+      "id": "hp_airplay",
+      "kind": "app",
+      "title": "HP AirPlay",
+      "description": "用车机接收兼容 iPhone 的 AirPlay 画面和声音。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "hp-airplay": "1.8.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/hubertpacholek--Bmw-airplay/apps/hp_airplay",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/hubertpacholek--Bmw-airplay/LICENSE",
+          "sources/projects/hubertpacholek--Bmw-airplay/kit",
+          "sources/projects/hubertpacholek--Bmw-airplay/tools"
+        ],
+        "sdk": "sources/projects/hubertpacholek--Bmw-airplay/oap-sdk"
+      }
+    },
+    {
+      "id": "i4ev_charge",
+      "kind": "app",
+      "title": "电动车充电曲线",
+      "description": "记录充电功率、荷电状态和电池温度。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_charge",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Freeway6--BMWeDriveApps/LICENSE",
+          "sources/projects/Freeway6--BMWeDriveApps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/Freeway6--BMWeDriveApps/kit",
+          "sources/projects/Freeway6--BMWeDriveApps/lib",
+          "sources/projects/Freeway6--BMWeDriveApps/tools"
+        ],
+        "sdk": "sources/projects/Freeway6--BMWeDriveApps/oap-sdk"
+      }
+    },
+    {
+      "id": "i4ev_coach",
+      "kind": "app",
+      "title": "电动车能效助手",
+      "description": "根据电池实时能量变化估算能耗并显示驾驶效率。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_coach",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Freeway6--BMWeDriveApps/LICENSE",
+          "sources/projects/Freeway6--BMWeDriveApps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/Freeway6--BMWeDriveApps/kit",
+          "sources/projects/Freeway6--BMWeDriveApps/lib",
+          "sources/projects/Freeway6--BMWeDriveApps/tools"
+        ],
+        "sdk": "sources/projects/Freeway6--BMWeDriveApps/oap-sdk"
+      }
+    },
+    {
+      "id": "i4ev_precond",
+      "kind": "app",
+      "title": "电池预调节状态",
+      "description": "显示电池温度和适合快充的温度状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_precond",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Freeway6--BMWeDriveApps/LICENSE",
+          "sources/projects/Freeway6--BMWeDriveApps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/Freeway6--BMWeDriveApps/kit",
+          "sources/projects/Freeway6--BMWeDriveApps/lib",
+          "sources/projects/Freeway6--BMWeDriveApps/tools"
+        ],
+        "sdk": "sources/projects/Freeway6--BMWeDriveApps/oap-sdk"
+      }
+    },
+    {
+      "id": "i4ev_regen",
+      "kind": "app",
+      "title": "能量回收数据",
+      "description": "查看滑行和制动的回收能量以及行程统计。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_regen",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Freeway6--BMWeDriveApps/LICENSE",
+          "sources/projects/Freeway6--BMWeDriveApps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/Freeway6--BMWeDriveApps/kit",
+          "sources/projects/Freeway6--BMWeDriveApps/lib",
+          "sources/projects/Freeway6--BMWeDriveApps/tools"
+        ],
+        "sdk": "sources/projects/Freeway6--BMWeDriveApps/oap-sdk"
+      }
+    },
+    {
+      "id": "idrive7_dpf_app",
+      "kind": "app",
+      "title": "柴油颗粒捕集器监测",
+      "description": "只读查看柴油颗粒捕集器状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/sas46--idrive7_dpf_app/apps/idrive7_dpf_app",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/sas46--idrive7_dpf_app/LICENSE",
+          "sources/projects/sas46--idrive7_dpf_app/THIRD_PARTY_NOTICES.md",
+          "sources/projects/sas46--idrive7_dpf_app/kit",
+          "sources/projects/sas46--idrive7_dpf_app/tools"
+        ],
+        "sdk": "sources/projects/sas46--idrive7_dpf_app/oap-sdk"
+      }
+    },
+    {
+      "id": "ix3_themes",
+      "kind": "app",
+      "title": "iX3 仪表主题",
+      "description": "为 BMW iX3 提供可选的全屏仪表主题。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/c3ms3n--ix3/apps/ix3_themes",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/c3ms3n--ix3/LICENSE",
+          "sources/projects/c3ms3n--ix3/kit",
+          "sources/projects/c3ms3n--ix3/scripts",
+          "sources/projects/c3ms3n--ix3/shared",
+          "sources/projects/c3ms3n--ix3/tools"
+        ],
+        "sdk": "sources/projects/c3ms3n--ix3/oap-sdk"
+      }
+    },
+    {
+      "id": "jap_moonride",
+      "kind": "app",
+      "title": "Moonride 游戏串流",
+      "description": "驻车时连接兼容的 Moonlight 主机进行游戏串流。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/JustAnotherPU--moonride/apps/jap_moonride",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/JustAnotherPU--moonride/LICENSE",
+          "sources/projects/JustAnotherPU--moonride/assets",
+          "sources/projects/JustAnotherPU--moonride/kit",
+          "sources/projects/JustAnotherPU--moonride/tools"
+        ],
+        "sdk": "sources/projects/JustAnotherPU--moonride/oap-sdk"
+      }
+    },
+    {
+      "id": "jap_ridewatch",
+      "kind": "app",
+      "title": "RideWatch 摄像头",
+      "description": "查看已连接的 UniFi Protect 摄像头和录像事件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/JustAnotherPU--ridewatch/apps/jap_ridewatch",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/JustAnotherPU--ridewatch/LICENSE",
+          "sources/projects/JustAnotherPU--ridewatch/assets",
+          "sources/projects/JustAnotherPU--ridewatch/kit",
+          "sources/projects/JustAnotherPU--ridewatch/tools"
+        ],
+        "sdk": "sources/projects/JustAnotherPU--ridewatch/oap-sdk"
+      }
+    },
+    {
+      "id": "justg20_m340i_track",
+      "kind": "app",
+      "title": "M340i 赛道仪表",
+      "description": "显示 M340i 赛道风格布局与可单独配置的侧边数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/JustG20--g20-sport-plus-cluster/apps/justg20_m340i_track",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/JustG20--g20-sport-plus-cluster/LICENSE",
+          "sources/projects/JustG20--g20-sport-plus-cluster/kit",
+          "sources/projects/JustG20--g20-sport-plus-cluster/scripts",
+          "sources/projects/JustG20--g20-sport-plus-cluster/shared",
+          "sources/projects/JustG20--g20-sport-plus-cluster/tools"
+        ],
+        "sdk": "sources/projects/JustG20--g20-sport-plus-cluster/oap-sdk"
+      }
+    },
+    {
+      "id": "kurdbimmer_themes",
+      "kind": "app",
+      "title": "KurdBimmer 仪表主题",
+      "description": "提供多种可选的全屏组合仪表布局。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/Cloudys111--CLSTR/apps/kurdbimmer_themes",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Cloudys111--CLSTR/LICENSE",
+          "sources/projects/Cloudys111--CLSTR/kit",
+          "sources/projects/Cloudys111--CLSTR/scripts",
+          "sources/projects/Cloudys111--CLSTR/shared",
+          "sources/projects/Cloudys111--CLSTR/tools"
+        ],
+        "sdk": "sources/projects/Cloudys111--CLSTR/oap-sdk"
+      }
+    },
+    {
+      "id": "light_flasher",
+      "kind": "app",
+      "title": "闪灯设置",
+      "description": "在驻车条件下配置受支持的闪灯效果和操作方式。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/8g6487--mgu-apps/apps/light_flasher",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/8g6487--mgu-apps/LICENSE",
+          "sources/projects/8g6487--mgu-apps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/8g6487--mgu-apps/kit",
+          "sources/projects/8g6487--mgu-apps/tools"
+        ],
+        "sdk": "sources/projects/8g6487--mgu-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "m240_track_day",
+      "kind": "app",
+      "title": "M240i 赛道模式",
+      "description": "集中查看轮胎、油压、温度和燃油等赛道数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/juaneteavilan-spec--track-day-mode/apps/m240_track_day",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/juaneteavilan-spec--track-day-mode/LICENSE",
+          "sources/projects/juaneteavilan-spec--track-day-mode/kit"
+        ],
+        "sdk": "sources/projects/juaneteavilan-spec--track-day-mode/oap-sdk"
+      }
+    },
+    {
+      "id": "m_drive",
+      "kind": "app",
+      "title": "M Drive 驾驶面板",
+      "description": "查看转速、增压和温度，并访问兼容的驾驶设置。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/ENJATZ--idrive7-apps/apps/m_drive",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/ENJATZ--idrive7-apps/LICENSE",
+          "sources/projects/ENJATZ--idrive7-apps/NOTICE.zh-CN.md",
+          "sources/projects/ENJATZ--idrive7-apps/kit"
+        ],
+        "sdk": "sources/projects/ENJATZ--idrive7-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "manuk_retro_cluster",
+      "kind": "app",
+      "title": "Retro 复古仪表",
+      "description": "在兼容组合仪表上展示复古风格数据显示。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/m1abramyan--m1cluster/apps/manuk_retro_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/m1abramyan--m1cluster/LICENSE",
+          "sources/projects/m1abramyan--m1cluster/kit",
+          "sources/projects/m1abramyan--m1cluster/licenses",
+          "sources/projects/m1abramyan--m1cluster/shared",
+          "sources/projects/m1abramyan--m1cluster/tools"
+        ],
+        "sdk": "sources/projects/m1abramyan--m1cluster/oap-sdk"
+      }
+    },
+    {
+      "id": "mdev_homeassistant",
+      "kind": "app",
+      "title": "Home Assistant 车机面板",
+      "description": "查看 Home Assistant 设备状态和已授权的控制项。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/markoni1408--mgu-homeassistant/apps/mdev_homeassistant",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/markoni1408--mgu-homeassistant/LICENSE",
+          "sources/projects/markoni1408--mgu-homeassistant/LICENSE.MIT",
+          "sources/projects/markoni1408--mgu-homeassistant/NOTICE",
+          "sources/projects/markoni1408--mgu-homeassistant/kit"
+        ],
+        "sdk": "sources/projects/markoni1408--mgu-homeassistant/oap-sdk",
+        "network": true
+      }
+    },
+    {
+      "id": "media",
+      "kind": "app",
+      "title": "Jellyfin 媒体客户端",
+      "description": "浏览 Jellyfin 媒体库，在驻车时播放受支持的内容。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "cluster-render": "0.5.7"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/leschi--mgu-media-client/apps/media",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/leschi--mgu-media-client/LICENSE",
+          "sources/projects/leschi--mgu-media-client/NOTICE.md",
+          "sources/projects/leschi--mgu-media-client/kit",
+          "sources/projects/leschi--mgu-media-client/third_party",
+          "sources/projects/leschi--mgu-media-client/tools"
+        ],
+        "sdk": "sources/projects/leschi--mgu-media-client/oap-sdk"
+      }
+    },
+    {
+      "id": "mgu_chatgpt_bridge",
+      "kind": "app",
+      "title": "MGU 分析助手入口",
+      "description": "显示配套移动助手入口与 Tailscale 配对状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-ai-agent": "0.2.17"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-chatgpt-bridge/apps/mgu_chatgpt_bridge",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-chatgpt-bridge/LICENSE",
+          "sources/projects/NamelsMissing--mgu-chatgpt-bridge/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-chatgpt-bridge/kit",
+          "sources/projects/NamelsMissing--mgu-chatgpt-bridge/shared",
+          "sources/projects/NamelsMissing--mgu-chatgpt-bridge/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-chatgpt-bridge/oap-sdk"
+      }
+    },
+    {
+      "id": "vehicle_data",
+      "kind": "app",
+      "title": "车辆数据总览",
+      "description": "只读查看里程、胎压、保养、故障与行程数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/NamelsMissing--mgu-chatgpt-bridge/apps/vehicle_data",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/NamelsMissing--mgu-chatgpt-bridge/LICENSE",
+          "sources/projects/NamelsMissing--mgu-chatgpt-bridge/THIRD_PARTY_NOTICES.md",
+          "sources/projects/NamelsMissing--mgu-chatgpt-bridge/kit",
+          "sources/projects/NamelsMissing--mgu-chatgpt-bridge/shared",
+          "sources/projects/NamelsMissing--mgu-chatgpt-bridge/tools"
+        ],
+        "sdk": "sources/projects/NamelsMissing--mgu-chatgpt-bridge/oap-sdk"
+      }
+    },
+    {
+      "id": "mx_classic_cluster",
+      "kind": "app",
+      "title": "ARC 经典仪表",
+      "description": "提供 Arc 与 Tech 风格的组合仪表布局。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.4.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/cruzen991--Cluster/apps/mx_classic_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/cruzen991--Cluster/LICENSE",
+          "sources/projects/cruzen991--Cluster/kit"
+        ],
+        "sdk": "sources/projects/cruzen991--Cluster/oap-sdk"
+      }
+    },
+    {
+      "id": "ng_gsdash",
+      "kind": "app",
+      "title": "G’s Dash 多主题仪表",
+      "description": "显示驾驶数据并切换不同风格的车机仪表。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/KhiSpec--idrive7-apps/apps/ng_gsdash",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/KhiSpec--idrive7-apps/LICENSE",
+          "sources/projects/KhiSpec--idrive7-apps/apps/ng_spotify/jpeg_decoder.js",
+          "sources/projects/KhiSpec--idrive7-apps/apps/ng_spotify/qrcodegen.js",
+          "sources/projects/KhiSpec--idrive7-apps/apps/ng_spotify/signin.js",
+          "sources/projects/KhiSpec--idrive7-apps/apps/ng_spotify/signin_config.js",
+          "sources/projects/KhiSpec--idrive7-apps/apps/ng_spotify/spotify.js",
+          "sources/projects/KhiSpec--idrive7-apps/kit"
+        ],
+        "sdk": "sources/projects/KhiSpec--idrive7-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "ng_spotify",
+      "kind": "app",
+      "title": "G’s Music 播放器",
+      "description": "显示 Spotify 封面、同步歌词和播放控制。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/KhiSpec--idrive7-apps/apps/ng_spotify",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/KhiSpec--idrive7-apps/LICENSE",
+          "sources/projects/KhiSpec--idrive7-apps/apps/ng_gsdash/cluster_source.js",
+          "sources/projects/KhiSpec--idrive7-apps/kit"
+        ],
+        "sdk": "sources/projects/KhiSpec--idrive7-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "ng_tv",
+      "kind": "app",
+      "title": "G’s TV 驻车播放器",
+      "description": "驻车时选择受支持的视频源进行播放。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/KhiSpec--idrive7-apps/apps/ng_tv",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/KhiSpec--idrive7-apps/LICENSE",
+          "sources/projects/KhiSpec--idrive7-apps/apps/ng_gsdash/cluster_source.js",
+          "sources/projects/KhiSpec--idrive7-apps/kit"
+        ],
+        "sdk": "sources/projects/KhiSpec--idrive7-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "noahg_obdbridge",
+      "kind": "app",
+      "title": "OBD 诊断桥接",
+      "description": "为兼容设备通过车机热点提供 OBD 诊断连接。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-obd-adapter": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/arwin-cc--mgu-apps/apps/noahg_obdbridge",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/arwin-cc--mgu-apps/LICENSE",
+          "sources/projects/arwin-cc--mgu-apps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/arwin-cc--mgu-apps/kit",
+          "sources/projects/arwin-cc--mgu-apps/scripts",
+          "sources/projects/arwin-cc--mgu-apps/tools"
+        ],
+        "sdk": "sources/projects/arwin-cc--mgu-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "nrp_dash",
+      "kind": "app",
+      "title": "NRP 发动机数据",
+      "description": "只读查看发动机实时状态和相关数值。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Yaz210g--nrp-idrive-apps/apps/nrp_dash",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Yaz210g--nrp-idrive-apps/LICENSE",
+          "sources/projects/Yaz210g--nrp-idrive-apps/NOTICE.zh-CN.md",
+          "sources/projects/Yaz210g--nrp-idrive-apps/kit"
+        ],
+        "sdk": "sources/projects/Yaz210g--nrp-idrive-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "ogni",
+      "kind": "app",
+      "title": "Ogni 灯光",
+      "description": "在上游限定的环境中配置并管理车辆外部灯光效果。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "ogni-net": "0.1.1"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/sargsyanvlad--ogni/apps/ogni",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/sargsyanvlad--ogni/LICENSE",
+          "sources/projects/sargsyanvlad--ogni/NOTICE",
+          "sources/projects/sargsyanvlad--ogni/kit",
+          "sources/projects/sargsyanvlad--ogni/tools"
+        ],
+        "sdk": "sources/projects/sargsyanvlad--ogni/oap-sdk"
+      }
+    },
+    {
+      "id": "owner_cluster_control",
+      "kind": "app",
+      "title": "仪表组件编辑器",
+      "description": "在仪表中央区域配置轮胎、导航和媒体等小组件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-render": "0.6.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/efzer1337-VP--idrive7-cluster/apps/owner_cluster_control",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/efzer1337-VP--idrive7-cluster/LICENSE",
+          "sources/projects/efzer1337-VP--idrive7-cluster/kit"
+        ],
+        "sdk": "sources/projects/efzer1337-VP--idrive7-cluster/oap-sdk"
+      }
+    },
+    {
+      "id": "penky_g20",
+      "kind": "app",
+      "title": "Penky G20 纸牌",
+      "description": "在车机上打开上游提供的在线纸牌游戏。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/solefir-org--penky_g20-mgu/apps/penky_g20",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/solefir-org--penky_g20-mgu/LICENSE",
+          "sources/projects/solefir-org--penky_g20-mgu/NOTICE.zh-CN.md",
+          "sources/projects/solefir-org--penky_g20-mgu/kit",
+          "sources/projects/solefir-org--penky_g20-mgu/third_party"
+        ],
+        "sdk": "sources/projects/solefir-org--penky_g20-mgu/oap-sdk"
+      }
+    },
+    {
+      "id": "perea_cluster_themes",
+      "kind": "app",
+      "title": "Perea 仪表主题",
+      "description": "提供多种可选的仪表主题和驾驶数据布局。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/alexpereap--pereaperformance-idrive7-apps/apps/perea_cluster_themes",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/LICENSE",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/NOTICE.zh-CN.md",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/kit",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/scripts",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/shared",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/tools"
+        ],
+        "sdk": "sources/projects/alexpereap--pereaperformance-idrive7-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "perea_mhd_flex",
+      "kind": "app",
+      "title": "Perea 乙醇燃料数据",
+      "description": "读取兼容 MHD 车辆的乙醇比例及燃料相关数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/alexpereap--pereaperformance-idrive7-apps/apps/perea_mhd_flex",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/LICENSE",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/NOTICE.zh-CN.md",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/THIRD_PARTY_NOTICES.md",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/kit",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/scripts",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/shared",
+          "sources/projects/alexpereap--pereaperformance-idrive7-apps/tools"
+        ],
+        "sdk": "sources/projects/alexpereap--pereaperformance-idrive7-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "pps_drag",
+      "kind": "app",
+      "title": "Proven 加速计时",
+      "description": "记录百公里加速、60 英尺和短距离计时成绩。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Provenperformancesolutions--proven-apps/apps/pps_drag",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Provenperformancesolutions--proven-apps/LICENSE",
+          "sources/projects/Provenperformancesolutions--proven-apps/NOTICE.zh-CN.md",
+          "sources/projects/Provenperformancesolutions--proven-apps/kit",
+          "sources/projects/Provenperformancesolutions--proven-apps/third_party"
+        ],
+        "sdk": "sources/projects/Provenperformancesolutions--proven-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "pps_drift",
+      "kind": "app",
+      "title": "Proven 漂移记录",
+      "description": "记录封闭场地的漂移角度、速度和距离。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Provenperformancesolutions--proven-apps/apps/pps_drift",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Provenperformancesolutions--proven-apps/LICENSE",
+          "sources/projects/Provenperformancesolutions--proven-apps/NOTICE.zh-CN.md",
+          "sources/projects/Provenperformancesolutions--proven-apps/kit",
+          "sources/projects/Provenperformancesolutions--proven-apps/third_party"
+        ],
+        "sdk": "sources/projects/Provenperformancesolutions--proven-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "pps_gauges",
+      "kind": "app",
+      "title": "Proven 实时仪表",
+      "description": "在不同仪表布局查看增压、热管理和轮胎数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Provenperformancesolutions--proven-apps/apps/pps_gauges",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Provenperformancesolutions--proven-apps/LICENSE",
+          "sources/projects/Provenperformancesolutions--proven-apps/NOTICE.zh-CN.md",
+          "sources/projects/Provenperformancesolutions--proven-apps/kit",
+          "sources/projects/Provenperformancesolutions--proven-apps/third_party"
+        ],
+        "sdk": "sources/projects/Provenperformancesolutions--proven-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "pps_warmup",
+      "kind": "app",
+      "title": "Proven 暖机助手",
+      "description": "显示机油、变速箱油和冷却液的暖机进度。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.15"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Provenperformancesolutions--proven-apps/apps/pps_warmup",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Provenperformancesolutions--proven-apps/LICENSE",
+          "sources/projects/Provenperformancesolutions--proven-apps/NOTICE.zh-CN.md",
+          "sources/projects/Provenperformancesolutions--proven-apps/kit",
+          "sources/projects/Provenperformancesolutions--proven-apps/third_party"
+        ],
+        "sdk": "sources/projects/Provenperformancesolutions--proven-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "qm_motorsport",
+      "kind": "app",
+      "title": "QM Motorsport 赛道仪表",
+      "description": "在全屏仪表上查看本次驾驶和赛道数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/schnimo--qm-apps/apps/qm_motorsport",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/schnimo--qm-apps/LICENSE",
+          "sources/projects/schnimo--qm-apps/kit",
+          "sources/projects/schnimo--qm-apps/tools"
+        ],
+        "sdk": "sources/projects/schnimo--qm-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "ride_bili",
+      "kind": "app",
+      "title": "RideBili",
+      "description": "在车机浏览哔哩哔哩视频，支持搜索和扫码登录。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/SleepyK911--RideBili/apps/ride_bili",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/SleepyK911--RideBili/LICENSE",
+          "sources/projects/SleepyK911--RideBili/THIRD_PARTY_LICENSES",
+          "sources/projects/SleepyK911--RideBili/kit",
+          "sources/projects/SleepyK911--RideBili/tools"
+        ],
+        "sdk": "sources/projects/SleepyK911--RideBili/oap-sdk"
+      }
+    },
+    {
+      "id": "roiteam_cluster_themes",
+      "kind": "app",
+      "title": "ROI 仪表主题",
+      "description": "为兼容组合仪表提供多种驾驶数据布局。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/onurciner--roi-cluster/apps/roiteam_cluster_themes",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/onurciner--roi-cluster/LICENSE",
+          "sources/projects/onurciner--roi-cluster/NOTICE.zh-CN.md",
+          "sources/projects/onurciner--roi-cluster/THIRD_PARTY_NOTICES.md",
+          "sources/projects/onurciner--roi-cluster/kit",
+          "sources/projects/onurciner--roi-cluster/scripts",
+          "sources/projects/onurciner--roi-cluster/shared",
+          "sources/projects/onurciner--roi-cluster/tools"
+        ],
+        "sdk": "sources/projects/onurciner--roi-cluster/oap-sdk"
+      }
+    },
+    {
+      "id": "samagotia_clusters",
+      "kind": "app",
+      "title": "Samagotia 仪表主题",
+      "description": "提供包括 F8X 风格在内的自定义仪表布局。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.5.3"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/samagotia--idrive7/apps/samagotia_clusters",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/samagotia--idrive7/LICENSE",
+          "sources/projects/samagotia--idrive7/NOTICE",
+          "sources/projects/samagotia--idrive7/kit",
+          "sources/projects/samagotia--idrive7/shared",
+          "sources/projects/samagotia--idrive7/tools"
+        ],
+        "sdk": "sources/projects/samagotia--idrive7/oap-sdk"
+      }
+    },
+    {
+      "id": "shadow_dash",
+      "kind": "app",
+      "title": "Shadow 仪表",
+      "description": "在不同驾驶模式显示对应的仪表背景与数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/leochao1212--eva-hud/apps/shadow_dash",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/leochao1212--eva-hud/LICENSE",
+          "sources/projects/leochao1212--eva-hud/kit",
+          "sources/projects/leochao1212--eva-hud/scripts",
+          "sources/projects/leochao1212--eva-hud/shared",
+          "sources/projects/leochao1212--eva-hud/tools"
+        ],
+        "sdk": "sources/projects/leochao1212--eva-hud/oap-sdk"
+      }
+    },
+    {
+      "id": "smiley",
+      "kind": "app",
+      "title": "Smiley 性能仪表",
+      "description": "查看发动机数据和性能计时，访问兼容的车辆配置。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/dmyat--smiley/apps/smiley",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/dmyat--smiley/LICENSE",
+          "sources/projects/dmyat--smiley/NOTICE",
+          "sources/projects/dmyat--smiley/kit"
+        ],
+        "sdk": "sources/projects/dmyat--smiley/oap-sdk"
+      }
+    },
+    {
+      "id": "swc_cluster",
+      "kind": "app",
+      "title": "SWC 仪表",
+      "description": "在兼容组合仪表显示自定义设计和实时车辆数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.8.15",
+        "idrive7-renderd": "2.1.7"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/StepwiseCord804--Idrive_7_new_apps/apps/swc_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/LICENSE",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/LICENSE.MIT",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/kit",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/tools"
+        ],
+        "sdk": "sources/projects/StepwiseCord804--Idrive_7_new_apps/oap-sdk"
+      }
+    },
+    {
+      "id": "swc_flex",
+      "kind": "app",
+      "title": "SWC 燃料数据",
+      "description": "读取乙醇含量并计算达到目标比例所需的加注量。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/StepwiseCord804--Idrive_7_new_apps/apps/swc_flex",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/LICENSE",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/LICENSE.MIT",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/kit",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/tools"
+        ],
+        "sdk": "sources/projects/StepwiseCord804--Idrive_7_new_apps/oap-sdk"
+      }
+    },
+    {
+      "id": "swc_karaoke",
+      "kind": "app",
+      "title": "驻车卡拉 OK",
+      "description": "显示当前歌曲的同步歌词，并在车机保留歌词缓存。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/StepwiseCord804--Idrive_7_new_apps/apps/swc_karaoke",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/LICENSE",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/LICENSE.MIT",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/kit",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/tools"
+        ],
+        "sdk": "sources/projects/StepwiseCord804--Idrive_7_new_apps/oap-sdk"
+      }
+    },
+    {
+      "id": "swc_tasks",
+      "kind": "app",
+      "title": "车机任务管理器",
+      "description": "查看车机进程、服务的 CPU 和内存用量。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/StepwiseCord804--Idrive_7_new_apps/apps/swc_tasks",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/LICENSE",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/LICENSE.MIT",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/kit",
+          "sources/projects/StepwiseCord804--Idrive_7_new_apps/tools"
+        ],
+        "sdk": "sources/projects/StepwiseCord804--Idrive_7_new_apps/oap-sdk"
+      }
+    },
+    {
+      "id": "sys_monitor",
+      "kind": "app",
+      "title": "车机系统监测",
+      "description": "查看 CPU、空闲内存、历史数据和应用占用。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/angel-detailing--idrive7-ru/apps/sys_monitor",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/angel-detailing--idrive7-ru/LICENSE",
+          "sources/projects/angel-detailing--idrive7-ru/NOTICE.zh-CN.md",
+          "sources/projects/angel-detailing--idrive7-ru/kit",
+          "sources/projects/angel-detailing--idrive7-ru/licenses",
+          "sources/projects/angel-detailing--idrive7-ru/third_party",
+          "sources/projects/angel-detailing--idrive7-ru/tools"
+        ],
+        "sdk": "sources/projects/angel-detailing--idrive7-ru/oap-sdk"
+      }
+    },
+    {
+      "id": "szs_ecoquest",
+      "kind": "app",
+      "title": "Eco Quest 节能驾驶",
+      "description": "查看行程能耗并体验上游提供的节能评分。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "cluster-render": "0.4.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/SzymonStach19--eco-quest/apps/szs_ecoquest",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/SzymonStach19--eco-quest/LICENSE",
+          "sources/projects/SzymonStach19--eco-quest/kit",
+          "sources/projects/SzymonStach19--eco-quest/tools"
+        ],
+        "sdk": "sources/projects/SzymonStach19--eco-quest/oap-sdk"
+      }
+    },
+    {
+      "id": "szs_engine",
+      "kind": "app",
+      "title": "SZS 发动机仪表",
+      "description": "显示发动机油温、水温、负荷和动力数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/SzymonStach19--engine-gauges/apps/szs_engine",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/SzymonStach19--engine-gauges/LICENSE",
+          "sources/projects/SzymonStach19--engine-gauges/kit",
+          "sources/projects/SzymonStach19--engine-gauges/tools"
+        ],
+        "sdk": "sources/projects/SzymonStach19--engine-gauges/oap-sdk"
+      }
+    },
+    {
+      "id": "szs_mlogo",
+      "kind": "app",
+      "title": "SZS M 徽标",
+      "description": "在兼容组合仪表的相应区域显示 M 徽标。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "cluster-render": "0.4.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/SzymonStach19--m-logo-overlay/apps/szs_mlogo",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/SzymonStach19--m-logo-overlay/LICENSE",
+          "sources/projects/SzymonStach19--m-logo-overlay/kit",
+          "sources/projects/SzymonStach19--m-logo-overlay/tools"
+        ],
+        "sdk": "sources/projects/SzymonStach19--m-logo-overlay/oap-sdk"
+      }
+    },
+    {
+      "id": "vgp_indicator_cinema",
+      "kind": "app",
+      "title": "指示灯动画",
+      "description": "在兼容仪表或 HUD 上显示上游提供的指示灯动画。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.6.5"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/VladislavPenchev--mgu-indicator-cinema/apps/vgp_indicator_cinema",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/VladislavPenchev--mgu-indicator-cinema/LICENSE",
+          "sources/projects/VladislavPenchev--mgu-indicator-cinema/kit",
+          "sources/projects/VladislavPenchev--mgu-indicator-cinema/tools"
+        ],
+        "sdk": "sources/projects/VladislavPenchev--mgu-indicator-cinema/oap-sdk"
+      }
+    },
+    {
+      "id": "vgp_light_inspector",
+      "kind": "app",
+      "title": "灯光模块诊断",
+      "description": "只读检查车身域控制器和灯光 ECU，支持保存报告。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/VladislavPenchev--mgu-light-inspector/apps/vgp_light_inspector",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/VladislavPenchev--mgu-light-inspector/LICENSE",
+          "sources/projects/VladislavPenchev--mgu-light-inspector/kit",
+          "sources/projects/VladislavPenchev--mgu-light-inspector/tools"
+        ],
+        "sdk": "sources/projects/VladislavPenchev--mgu-light-inspector/oap-sdk"
+      }
+    },
+    {
+      "id": "weather_bmw",
+      "kind": "app",
+      "title": "车机天气",
+      "description": "查看天气预报并在兼容首页显示天气小组件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/chriskilagmail--bmw-weather-idrive7/apps/weather_bmw",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/chriskilagmail--bmw-weather-idrive7/LICENSE",
+          "sources/projects/chriskilagmail--bmw-weather-idrive7/NOTICE.zh-CN.md",
+          "sources/projects/chriskilagmail--bmw-weather-idrive7/kit",
+          "sources/projects/chriskilagmail--bmw-weather-idrive7/third_party"
+        ],
+        "sdk": "sources/projects/chriskilagmail--bmw-weather-idrive7/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_ambient",
+      "kind": "app",
+      "title": "Woody 氛围灯",
+      "description": "调整车内氛围灯的颜色、亮度与预设。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_ambient",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_dashcam",
+      "kind": "app",
+      "title": "Woody 行车录像",
+      "description": "用支持的 BMW 驾驶记录仪循环录制并将片段保存至 USB。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_dashcam",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_devhud",
+      "kind": "app",
+      "title": "Woody 开发 HUD",
+      "description": "在抬头显示查看用于调试的车机和界面状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_devhud",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_diag",
+      "kind": "app",
+      "title": "Woody 只读诊断",
+      "description": "读取车机支持的控制单元和车辆状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_diag",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_drivelog",
+      "kind": "app",
+      "title": "Woody 行程记录",
+      "description": "记录车速、温度、踏板、胎压等随时间变化的行程数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_drivelog",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_hass",
+      "kind": "app",
+      "title": "Woody 智能家居",
+      "description": "通过 Car Relay 查看 Home Assistant 设备和门铃状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_hass",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_hud",
+      "kind": "app",
+      "title": "Woody 抬头显示",
+      "description": "用方向盘控件访问抬头显示上的应用菜单。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_hud",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_inputlab",
+      "kind": "app",
+      "title": "输入事件查看器",
+      "description": "查看方向盘、拨杆、中控和手势输入事件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_inputlab",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_launch",
+      "kind": "app",
+      "title": "Woody 起步计时",
+      "description": "显示起步倒计时并记录反应及加速用时。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_launch",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_link",
+      "kind": "app",
+      "title": "Woody Link",
+      "description": "配置车机的 Tailscale 配对和连接状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_link",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_screenlab",
+      "kind": "app",
+      "title": "屏幕校准工具",
+      "description": "在 HUD、仪表和中控屏查看校准网格和测试图案。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_screenlab",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "woodr_warmhud",
+      "kind": "app",
+      "title": "Woody 暖机 HUD",
+      "description": "在抬头显示查看机油、变速箱及轮胎的暖机进度。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/WoodyCode23--woody-apps/apps/woodr_warmhud",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/WoodyCode23--woody-apps/LICENSE",
+          "sources/projects/WoodyCode23--woody-apps/NOTICE.md",
+          "sources/projects/WoodyCode23--woody-apps/kit",
+          "sources/projects/WoodyCode23--woody-apps/tools",
+          "sources/projects/WoodyCode23--woody-apps/web"
+        ],
+        "sdk": "sources/projects/WoodyCode23--woody-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "x5_cluster_themes",
+      "kind": "app",
+      "title": "X5 驾驶仪表",
+      "description": "为兼容 X5 提供多种全屏和安全区域仪表布局。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/ahmad-abuzeineh--x5-mgu-companion/apps/x5_cluster_themes",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/ahmad-abuzeineh--x5-mgu-companion/LICENSE",
+          "sources/projects/ahmad-abuzeineh--x5-mgu-companion/NOTICE.md",
+          "sources/projects/ahmad-abuzeineh--x5-mgu-companion/kit",
+          "sources/projects/ahmad-abuzeineh--x5-mgu-companion/shared"
+        ],
+        "sdk": "sources/projects/ahmad-abuzeineh--x5-mgu-companion/oap-sdk"
+      }
+    },
+    {
+      "id": "x5_drive",
+      "kind": "app",
+      "title": "X5 驾驶与行程",
+      "description": "显示 X5 xDrive45e 的驾驶数据并记录行程。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/ahmad-abuzeineh--x5-mgu-companion/apps/x5_drive",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/ahmad-abuzeineh--x5-mgu-companion/LICENSE",
+          "sources/projects/ahmad-abuzeineh--x5-mgu-companion/NOTICE.md",
+          "sources/projects/ahmad-abuzeineh--x5-mgu-companion/kit",
+          "sources/projects/ahmad-abuzeineh--x5-mgu-companion/shared"
+        ],
+        "sdk": "sources/projects/ahmad-abuzeineh--x5-mgu-companion/oap-sdk"
+      }
+    },
+    {
+      "id": "bcs_store",
+      "kind": "app",
+      "title": "BCS Asia 商店",
+      "description": "浏览、安装和更新受支持的车机应用与组件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-deploy": "0.8.12",
+        "mgu-updater": "0.8.28",
+        "mgu-render": "0.3.1"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/bcs-asia--app-store/apps/bcs_store",
+      "build": "unit"
+    },
+    {
+      "id": "bmw_hud_nav",
+      "kind": "app",
+      "title": "BMW HUD 路线提示",
+      "description": "在抬头显示上显示路线、转向和路口提示。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/bigfu-99--bmw-hud-nav/apps/bmw_hud_nav",
+      "build": "unit"
+    },
+    {
+      "id": "carplay_map_toggle",
+      "kind": "app",
+      "title": "CarPlay 仪表地图开关",
+      "description": "在车机上启动或关闭配套组件的仪表地图显示。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "carplay-map": "0.2.20",
+        "app-privacy": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Brusk-eng--carplay-map-cluster/apps/carplay_map_toggle",
+      "build": "unit"
+    },
+    {
+      "id": "dk_tetris",
+      "kind": "app",
+      "title": "方块堆叠",
+      "description": "驻车时用车机控制器旋转方块并完成消行。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/mistergahan--mgu-backgammon/apps/dk_tetris",
+      "build": "unit"
+    },
+    {
+      "id": "g21_hello",
+      "kind": "app",
+      "title": "G21 问候组件",
+      "description": "在车机应用页面显示中文问候与应用版本。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-deploy": "0.2.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/thexozzz--idrive7-apps/apps/g21_hello",
+      "build": "unit"
+    },
+    {
+      "id": "hicar7_app",
+      "kind": "app",
+      "title": "HiCar 车机互联",
+      "description": "配置兼容的华为 HiCar 连接与车机画面。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "hicar7-recv": "0.1.2"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/1031527554--id7HC/apps/hicar7_app",
+      "build": "unit"
+    },
+    {
+      "id": "iabadia_m_arcade",
+      "kind": "app",
+      "title": "M Arcade 驻车游戏",
+      "description": "在车机驻车界面选择并游玩街机小游戏。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-render": "0.6.9"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/iAbadia--idrive-games/apps/iabadia_m_arcade",
+      "build": "unit"
+    },
+    {
+      "id": "italo_telas_teste",
+      "kind": "app",
+      "title": "仪表显示测试",
+      "description": "测试兼容仪表的画面与显示区域。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/italomoraes--zelador-carro/apps/italo_telas_teste",
+      "build": "unit"
+    },
+    {
+      "id": "jap_waze_cluster",
+      "kind": "app",
+      "title": "JAP Waze 仪表版",
+      "description": "配置手机导航地图在仪表或 HUD 上的显示。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "jap-waze-on-cluster": "1.1.1"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/JustAnotherPU--waze-hud/apps/jap_waze_cluster",
+      "build": "unit"
+    },
+    {
+      "id": "marku_kaluga_cameras",
+      "kind": "app",
+      "title": "地区测速提示",
+      "description": "为指定地区提供测速摄像头提示和设置。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "waze-on-cluster": "0.9.0",
+        "marku-kaluga-cameras": "0.8.0",
+        "mgu-deploy": "0.7.11"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/istt1899--bmw-kaluga-cameras/apps/marku_kaluga_cameras",
+      "build": "unit"
+    },
+    {
+      "id": "mazzahaker_xdrive_remover",
+      "kind": "app",
+      "title": "xDrive 模式管理",
+      "description": "查看兼容车辆的前轴扭矩并管理上游提供的驱动配置。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/mazzahaker--idrive8-features/apps/mazzahaker_xdrive_remover",
+      "build": "unit"
+    },
+    {
+      "id": "parktoplay_console",
+      "kind": "app",
+      "title": "Park To Play 驻车控制台",
+      "description": "在驻车条件下启动并管理支持的媒体和游戏应用。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {},
+      "uninstallable": true,
+      "path": "sources/projects/cbcharlie--park-to-play/apps/parktoplay_console",
+      "build": "unit"
+    },
+    {
+      "id": "tailscale_qr",
+      "kind": "app",
+      "title": "Tailscale 配对二维码",
+      "description": "查看车机 Tailscale 状态并显示配对二维码。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-deploy": "0.7.5"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/marilykinson-glitch--mgu-tailscale-qr/apps/tailscale_qr",
+      "build": "unit"
+    },
+    {
+      "id": "adam-carlogs-d",
+      "kind": "tool",
+      "path": "sources/projects/pinguinooo--idrive7-apps/revisions/f61faf19b25b/native/adam-carlogs-d",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "Adam 车机日志组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {
+        "mgu-deploy": "0.7.11"
+      }
+    },
+    {
+      "id": "amn-sideview-cam",
+      "kind": "tool",
+      "path": "sources/projects/M850i-amn--idrive7-apps/native/amn-sideview-cam",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "转向侧向视图组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "cluster-render": "0.5.3"
+      }
+    },
+    {
+      "id": "carplay-map",
+      "kind": "tool",
+      "path": "sources/projects/Brusk-eng--carplay-map-cluster/native/carplay-map",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "CarPlay 仪表地图开关组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {
+        "mgu-deploy": "0.6.3",
+        "cluster-render": "0.2.0"
+      }
+    },
+    {
+      "id": "clucraft-halflife",
+      "kind": "tool",
+      "path": "sources/projects/clucraft--halflife-idrive/native/clucraft-halflife",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "Half-Life 驻车启动器组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {
+        "mgu-deploy": "0.7.0"
+      }
+    },
+    {
+      "id": "dex-drive-d",
+      "kind": "tool",
+      "path": "sources/projects/Zakh294--bmw-sugar-apps/native/dex_drive/prebuilt",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "Samsung DeX 投屏组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {
+        "mgu-deploy": "0.7.0"
+      }
+    },
+    {
+      "id": "mgu-ai-agent",
+      "kind": "tool",
+      "path": "sources/projects/NamelsMissing--mgu-chatgpt-bridge/native/mgu-ai-agent",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "MGU 分析助手入口组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-cluster-net",
+      "kind": "tool",
+      "path": "sources/projects/NamelsMissing--mgu-apps-beta/native/cluster-net",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "Blitzer 状态组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-equalizer-dsp",
+      "kind": "tool",
+      "path": "sources/projects/akakingj--mgu-apps/native/equalizer-dsp",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "MGU 视频中心组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-game-net",
+      "kind": "tool",
+      "path": "sources/projects/akakingj--mgu-apps/revisions/4f42fe4a1358/native/game-net",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "MGU 驻车游戏机组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-gamestation-audio",
+      "kind": "tool",
+      "path": "sources/projects/akakingj--mgu-apps/revisions/4f42fe4a1358/native/gamestation-audio",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "MGU 驻车游戏机组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-gamestation-retro",
+      "kind": "tool",
+      "path": "sources/projects/akakingj--mgu-apps/revisions/4f42fe4a1358/native/gamestation-retro",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "MGU 驻车游戏机组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-light-net",
+      "kind": "tool",
+      "path": "sources/projects/akakingj--mgu-apps/revisions/4f42fe4a1358/native/light-net",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "外部灯光展示组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-obd-adapter",
+      "kind": "tool",
+      "path": "sources/projects/NamelsMissing--mgu-apps-bimmerlink/native/hu-obd-adapter/prebuilt",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "OBD 诊断桥接组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {
+        "mgu-deploy": "0.4.0"
+      }
+    },
+    {
+      "id": "mgu-sound-mix",
+      "kind": "tool",
+      "path": "sources/projects/yarfer2021-prog--mgu-apps/native/sound-mix",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "Active Sound Drive组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-sound-net",
+      "kind": "tool",
+      "path": "sources/projects/akakingj--mgu-apps/revisions/4f42fe4a1358/native/sound-net",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "Active Sound Drive组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-sound-pcm",
+      "kind": "tool",
+      "path": "sources/projects/akakingj--mgu-apps/revisions/4f42fe4a1358/native/sound-pcm",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "Active Sound Drive组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-video-ffmpeg",
+      "kind": "tool",
+      "path": "sources/projects/akakingj--mgu-apps/revisions/4f42fe4a1358/native/video-ffmpeg",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "MGU 视频中心组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-video-net",
+      "kind": "tool",
+      "path": "sources/projects/88994--mgu-apps/native/video-net",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "MGU 视频中心组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "mgu-video-ytdlp",
+      "kind": "tool",
+      "path": "sources/projects/akakingj--mgu-apps/revisions/4f42fe4a1358/native/video-ytdlp",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "MGU 视频中心组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {
+        "mgu-python": "1.0.2"
+      }
+    },
+    {
+      "id": "ogni-net",
+      "kind": "tool",
+      "path": "sources/projects/sargsyanvlad--ogni/native/ogni-net",
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "Ogni 灯光组件",
+      "description": "来自原项目的运行组件。",
+      "requires": {}
+    },
+    {
+      "id": "p96_datalog",
+      "kind": "app",
+      "title": "车机数据记录（简中）",
+      "description": "记录选定车辆信号并查看历史数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "p96-renderd": "0.3.7",
+        "idrive7-renderd": "2.1.18"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Paget96--Paget96-Garage/apps/p96_datalog",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Paget96--Paget96-Garage/LICENSE",
+          "sources/projects/Paget96--Paget96-Garage/NOTICE",
+          "sources/projects/Paget96--Paget96-Garage/TRADEMARKS.md",
+          "sources/projects/Paget96--Paget96-Garage/kit",
+          "sources/projects/Paget96--Paget96-Garage/lib",
+          "sources/projects/Paget96--Paget96-Garage/tools"
+        ],
+        "sdk": "sources/projects/Paget96--Paget96-Garage/oap-sdk"
+      }
+    },
+    {
+      "id": "p96_electric",
+      "kind": "app",
+      "title": "车机电驱数据（简中）",
+      "description": "查看电驱功率、电池和充电数据。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "p96-renderd": "0.3.7",
+        "idrive7-renderd": "2.1.18"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Paget96--Paget96-Garage/apps/p96_electric",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Paget96--Paget96-Garage/LICENSE",
+          "sources/projects/Paget96--Paget96-Garage/NOTICE",
+          "sources/projects/Paget96--Paget96-Garage/TRADEMARKS.md",
+          "sources/projects/Paget96--Paget96-Garage/kit",
+          "sources/projects/Paget96--Paget96-Garage/lib",
+          "sources/projects/Paget96--Paget96-Garage/tools"
+        ],
+        "sdk": "sources/projects/Paget96--Paget96-Garage/oap-sdk"
+      }
+    },
+    {
+      "id": "p96_exhaust",
+      "kind": "app",
+      "title": "车机排气状态（简中）",
+      "description": "查看兼容车辆的排气和发动机状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "p96-renderd": "0.3.7",
+        "idrive7-renderd": "2.1.18"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Paget96--Paget96-Garage/apps/p96_exhaust",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Paget96--Paget96-Garage/LICENSE",
+          "sources/projects/Paget96--Paget96-Garage/NOTICE",
+          "sources/projects/Paget96--Paget96-Garage/TRADEMARKS.md",
+          "sources/projects/Paget96--Paget96-Garage/kit",
+          "sources/projects/Paget96--Paget96-Garage/lib",
+          "sources/projects/Paget96--Paget96-Garage/tools"
+        ],
+        "sdk": "sources/projects/Paget96--Paget96-Garage/oap-sdk"
+      }
+    },
+    {
+      "id": "p96_health",
+      "kind": "app",
+      "title": "车机健康面板（简中）",
+      "description": "集中查看车辆状态和诊断信息。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "p96-renderd": "0.3.7",
+        "idrive7-renderd": "2.1.18"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Paget96--Paget96-Garage/apps/p96_health",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Paget96--Paget96-Garage/LICENSE",
+          "sources/projects/Paget96--Paget96-Garage/NOTICE",
+          "sources/projects/Paget96--Paget96-Garage/TRADEMARKS.md",
+          "sources/projects/Paget96--Paget96-Garage/kit",
+          "sources/projects/Paget96--Paget96-Garage/lib",
+          "sources/projects/Paget96--Paget96-Garage/tools"
+        ],
+        "sdk": "sources/projects/Paget96--Paget96-Garage/oap-sdk"
+      }
+    },
+    {
+      "id": "p96_hud",
+      "kind": "app",
+      "title": "车机抬头显示（简中）",
+      "description": "在抬头显示上查看驾驶数据及相关提示。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "p96-renderd": "0.3.7",
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0",
+        "cluster-render": "0.8.18"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Paget96--Paget96-Garage/apps/p96_hud",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Paget96--Paget96-Garage/LICENSE",
+          "sources/projects/Paget96--Paget96-Garage/NOTICE",
+          "sources/projects/Paget96--Paget96-Garage/TRADEMARKS.md",
+          "sources/projects/Paget96--Paget96-Garage/kit",
+          "sources/projects/Paget96--Paget96-Garage/lib",
+          "sources/projects/Paget96--Paget96-Garage/tools"
+        ],
+        "sdk": "sources/projects/Paget96--Paget96-Garage/oap-sdk"
+      }
+    },
+    {
+      "id": "p96_lights",
+      "kind": "app",
+      "title": "车机灯光面板（简中）",
+      "description": "查看并管理兼容车型的灯光设置。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "p96-renderd": "0.3.7",
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Paget96--Paget96-Garage/apps/p96_lights",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Paget96--Paget96-Garage/LICENSE",
+          "sources/projects/Paget96--Paget96-Garage/NOTICE",
+          "sources/projects/Paget96--Paget96-Garage/TRADEMARKS.md",
+          "sources/projects/Paget96--Paget96-Garage/kit",
+          "sources/projects/Paget96--Paget96-Garage/lib",
+          "sources/projects/Paget96--Paget96-Garage/tools"
+        ],
+        "sdk": "sources/projects/Paget96--Paget96-Garage/oap-sdk"
+      }
+    },
+    {
+      "id": "p96_roadconditions",
+      "kind": "app",
+      "title": "车机路况面板（简中）",
+      "description": "查看车辆的道路、车轮及行驶状态。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "p96-renderd": "0.3.7",
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Paget96--Paget96-Garage/apps/p96_roadconditions",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Paget96--Paget96-Garage/LICENSE",
+          "sources/projects/Paget96--Paget96-Garage/NOTICE",
+          "sources/projects/Paget96--Paget96-Garage/TRADEMARKS.md",
+          "sources/projects/Paget96--Paget96-Garage/kit",
+          "sources/projects/Paget96--Paget96-Garage/lib",
+          "sources/projects/Paget96--Paget96-Garage/tools"
+        ],
+        "sdk": "sources/projects/Paget96--Paget96-Garage/oap-sdk"
+      }
+    },
+    {
+      "id": "p96_standby",
+      "kind": "app",
+      "title": "车机待机面板（简中）",
+      "description": "在车机上显示上游提供的待机界面。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "p96-renderd": "0.3.7",
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Paget96--Paget96-Garage/apps/p96_standby",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Paget96--Paget96-Garage/LICENSE",
+          "sources/projects/Paget96--Paget96-Garage/NOTICE",
+          "sources/projects/Paget96--Paget96-Garage/TRADEMARKS.md",
+          "sources/projects/Paget96--Paget96-Garage/kit",
+          "sources/projects/Paget96--Paget96-Garage/lib",
+          "sources/projects/Paget96--Paget96-Garage/tools"
+        ],
+        "sdk": "sources/projects/Paget96--Paget96-Garage/oap-sdk"
+      }
+    },
+    {
+      "id": "p96_video",
+      "kind": "app",
+      "title": "车机驻车视频（简中）",
+      "description": "驻车时浏览上游支持的视频来源。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "p96-renderd": "0.3.7",
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/Paget96--Paget96-Garage/apps/p96_video",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/Paget96--Paget96-Garage/LICENSE",
+          "sources/projects/Paget96--Paget96-Garage/NOTICE",
+          "sources/projects/Paget96--Paget96-Garage/TRADEMARKS.md",
+          "sources/projects/Paget96--Paget96-Garage/kit",
+          "sources/projects/Paget96--Paget96-Garage/lib",
+          "sources/projects/Paget96--Paget96-Garage/tools"
+        ],
+        "sdk": "sources/projects/Paget96--Paget96-Garage/oap-sdk"
+      }
+    },
+    {
+      "id": "over9",
+      "kind": "app",
+      "title": "OVER 9 联系方式",
+      "description": "查看 OVER 9 汽车服务的联系方式和社交平台二维码。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/ytx9i--over9-sport/apps/over9",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/ytx9i--over9-sport/LICENSE",
+          "sources/projects/ytx9i--over9-sport/kit",
+          "sources/projects/ytx9i--over9-sport/kit-o9",
+          "sources/projects/ytx9i--over9-sport/scripts",
+          "sources/projects/ytx9i--over9-sport/shared",
+          "sources/projects/ytx9i--over9-sport/tools"
+        ],
+        "sdk": "sources/projects/ytx9i--over9-sport/oap-sdk"
+      }
+    },
+    {
+      "id": "over9_reaction",
+      "kind": "app",
+      "title": "OVER 9 反应测试",
+      "description": "驻车时测试对显示提示的反应速度。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/ytx9i--over9-sport/apps/over9_reaction",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/ytx9i--over9-sport/LICENSE",
+          "sources/projects/ytx9i--over9-sport/kit",
+          "sources/projects/ytx9i--over9-sport/kit-o9",
+          "sources/projects/ytx9i--over9-sport/scripts",
+          "sources/projects/ytx9i--over9-sport/shared",
+          "sources/projects/ytx9i--over9-sport/tools"
+        ],
+        "sdk": "sources/projects/ytx9i--over9-sport/oap-sdk"
+      }
+    },
+    {
+      "id": "over9_scenes",
+      "kind": "app",
+      "title": "OVER 9 放松场景",
+      "description": "选择用于驻车休息的车机场景。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/ytx9i--over9-sport/apps/over9_scenes",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/ytx9i--over9-sport/LICENSE",
+          "sources/projects/ytx9i--over9-sport/kit",
+          "sources/projects/ytx9i--over9-sport/kit-o9",
+          "sources/projects/ytx9i--over9-sport/scripts",
+          "sources/projects/ytx9i--over9-sport/shared",
+          "sources/projects/ytx9i--over9-sport/tools"
+        ],
+        "sdk": "sources/projects/ytx9i--over9-sport/oap-sdk"
+      }
+    },
+    {
+      "id": "onur_bmw_id_cockpit_tube",
+      "kind": "app",
+      "title": "CockpitTube",
+      "description": "在驻车时浏览并播放支持的 YouTube 内容。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "jap-ridetube-d": "0.3.9",
+        "mgu-render": "0.6.11",
+        "cluster-render": "0.4.0",
+        "mgu-inputgate": "1.0.0"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/onurciner--bmw-id-cockpit-tube/apps/onur_bmw_id_cockpit_tube",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/onurciner--bmw-id-cockpit-tube/LICENSE",
+          "sources/projects/onurciner--bmw-id-cockpit-tube/THIRD_PARTY_LICENSES",
+          "sources/projects/onurciner--bmw-id-cockpit-tube/kit",
+          "sources/projects/onurciner--bmw-id-cockpit-tube/tools"
+        ],
+        "sdk": "sources/projects/onurciner--bmw-id-cockpit-tube/oap-sdk"
+      }
+    },
+    {
+      "id": "fitviewer_dashcam",
+      "kind": "app",
+      "title": "Fit Viewer 行车录像",
+      "description": "浏览支持的行车录像和摄像头画面。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "fitviewer-local": "0.4.17",
+        "mgu-render": "0.6.11"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/jmwhelan--Fitviewer/apps/fitviewer_dashcam",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/jmwhelan--Fitviewer/LICENSE",
+          "sources/projects/jmwhelan--Fitviewer/THIRD_PARTY_LICENSES",
+          "sources/projects/jmwhelan--Fitviewer/THIRD_PARTY_NOTICES.md",
+          "sources/projects/jmwhelan--Fitviewer/kit",
+          "sources/projects/jmwhelan--Fitviewer/package-lock.json",
+          "sources/projects/jmwhelan--Fitviewer/tools",
+          "sources/projects/jmwhelan--Fitviewer/vendor"
+        ],
+        "sdk": "sources/projects/jmwhelan--Fitviewer/oap-sdk"
+      }
     }
   ]
 }

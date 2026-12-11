@@ -1,0 +1,12 @@
+{
+  "repo": "BMWEnthusiastUK/mgu-storage-monitor",
+  "commit": "6ab59c638fc4296e4fefede4e01de9aaa13e3f12",
+  "files": 4,
+  "size": 1231763,
+  "sha256": "02a21440349e745678387572891ee61e37bafa23a18c1dd0d11d73cc67336484",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/ab_storage"
+  ],
+  "upstreamVersion": "1.4.0"
+}

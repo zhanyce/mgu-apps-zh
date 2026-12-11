@@ -1,0 +1,22 @@
+[Unit]
+Description=Ogni phone port: TCP 18930 on the car hotspot, only while Ogni answers
+After=oapcontroller.service
+RequiresMountsFor=/var/opt
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/node /var/opt/ogni-net/current/server.js
+ExecStopPost=-/usr/bin/node /var/opt/ogni-net/current/firewall.js close
+User=root
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+NoNewPrivileges=yes
+LimitCORE=1
+CPUQuota=10%
+MemoryLimit=48M
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target

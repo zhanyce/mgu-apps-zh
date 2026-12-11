@@ -1,0 +1,12 @@
+{
+  "repo": "Brusk-eng/carplay-map-cluster",
+  "commit": "e823e7dbc11eb0811f26a3c6290cfcf575d527fe",
+  "sha256": "62f2d12968876d20eda0e3e4478d02e36b829d490d274d52f64c09612ad478e3",
+  "size": 223698,
+  "files": 22,
+  "excludedSDK": 0,
+  "upstreamVersion": "0.1.1",
+  "archivePaths": [
+    "app/carplay_map_toggle"
+  ]
+}

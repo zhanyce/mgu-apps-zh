@@ -1,0 +1,1225 @@
+{
+ "schemaVersion": 2,
+ "name": "Dark Moon",
+ "author": "vucko-adv",
+ "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
+ "packWaste": 1.5,
+ "theme": "dark_moon",
+ "wantsWeather": true,
+ "noNightDim": true,
+ "_about": "Dark Moon: a sunrise seen from orbit drawn in code (cluster-design/darkmoon/orbit_scene.js, its pixels moved with Theme position: space and stars, the sun behind the top of a dark moon rising over the Earth's limb; BMW's black box on black space), the speed and km/h in the middle in the moon's disc, the selector letter and the drive mode on the right, on the left the weather, mirroring them: an icon for the day, the outside temperature from the car, the day's weather in words and its high / low / chance of rain (shared/weather.js: Open-Meteo, for where the internet connection is, through the Store's Internet uplink; setting \"weather\"); range with a fuel bar and the coolant temperature with its bar at the bottom, mirrored. Barlow Medium (OFL); speed and selector in the Map theme's fonts. Widget reference: shared/hud.js header. Zeiger 0.51.0 (cluster-design/dmphotos/build.html): Mist and Underpass are its photos (darkMoonPhoto, each in its own palette), the speed and the selector letter in one of four fonts (darkMoonFont: barlow, clean, retro, motor), the bottom middle the clock or the M badge (darkMoonMid), and the speed limit the camera reads with the next limit and no overtaking right of the speed, as Ember shows them.",
+ "widgets": [
+  {
+   "id": "bg",
+   "type": "picture",
+   "picture": "dark_moon_bg",
+   "own": true,
+   "followsShift": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "darkMoonPhoto=dark_moon"
+  },
+  {
+   "id": "bg_mist",
+   "type": "picture",
+   "picture": "mist_bg",
+   "own": true,
+   "followsShift": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "darkMoonPhoto=mist"
+  },
+  {
+   "id": "bg_underpass",
+   "type": "picture",
+   "picture": "underpass_bg",
+   "own": true,
+   "followsShift": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "darkMoonPhoto=underpass"
+  },
+  {
+   "id": "fuel_still",
+   "type": "picture",
+   "picture": "dark_moon_fuel_still",
+   "own": false,
+   "class": "content",
+   "z": 2,
+   "x": 134,
+   "y": 612,
+   "w": 196,
+   "h": 40
+  },
+  {
+   "id": "cool_still",
+   "type": "picture",
+   "picture": "dark_moon_cool_still",
+   "own": false,
+   "class": "content",
+   "z": 2,
+   "x": 1590,
+   "y": 612,
+   "w": 200,
+   "h": 40
+  },
+  {
+   "id": "fuel_bar",
+   "type": "segments",
+   "own": false,
+   "picture": "dark_moon_fuel_bar",
+   "measure": "fuel",
+   "class": "content",
+   "z": 3,
+   "x": 175,
+   "y": 640,
+   "w": 150,
+   "h": 8,
+   "segs": [
+    [
+     0,
+     0,
+     3,
+     8
+    ],
+    [
+     3,
+     0,
+     3,
+     8
+    ],
+    [
+     6,
+     0,
+     3,
+     8
+    ],
+    [
+     9,
+     0,
+     3,
+     8
+    ],
+    [
+     12,
+     0,
+     3,
+     8
+    ],
+    [
+     15,
+     0,
+     3,
+     8
+    ],
+    [
+     18,
+     0,
+     3,
+     8
+    ],
+    [
+     21,
+     0,
+     3,
+     8
+    ],
+    [
+     24,
+     0,
+     3,
+     8
+    ],
+    [
+     27,
+     0,
+     3,
+     8
+    ],
+    [
+     30,
+     0,
+     3,
+     8
+    ],
+    [
+     33,
+     0,
+     3,
+     8
+    ],
+    [
+     36,
+     0,
+     3,
+     8
+    ],
+    [
+     39,
+     0,
+     3,
+     8
+    ],
+    [
+     42,
+     0,
+     3,
+     8
+    ],
+    [
+     45,
+     0,
+     3,
+     8
+    ],
+    [
+     48,
+     0,
+     3,
+     8
+    ],
+    [
+     51,
+     0,
+     3,
+     8
+    ],
+    [
+     54,
+     0,
+     3,
+     8
+    ],
+    [
+     57,
+     0,
+     3,
+     8
+    ],
+    [
+     60,
+     0,
+     3,
+     8
+    ],
+    [
+     63,
+     0,
+     3,
+     8
+    ],
+    [
+     66,
+     0,
+     3,
+     8
+    ],
+    [
+     69,
+     0,
+     3,
+     8
+    ],
+    [
+     72,
+     0,
+     3,
+     8
+    ],
+    [
+     75,
+     0,
+     3,
+     8
+    ],
+    [
+     78,
+     0,
+     3,
+     8
+    ],
+    [
+     81,
+     0,
+     3,
+     8
+    ],
+    [
+     84,
+     0,
+     3,
+     8
+    ],
+    [
+     87,
+     0,
+     3,
+     8
+    ],
+    [
+     90,
+     0,
+     3,
+     8
+    ],
+    [
+     93,
+     0,
+     3,
+     8
+    ],
+    [
+     96,
+     0,
+     3,
+     8
+    ],
+    [
+     99,
+     0,
+     3,
+     8
+    ],
+    [
+     102,
+     0,
+     3,
+     8
+    ],
+    [
+     105,
+     0,
+     3,
+     8
+    ],
+    [
+     108,
+     0,
+     3,
+     8
+    ],
+    [
+     111,
+     0,
+     3,
+     8
+    ],
+    [
+     114,
+     0,
+     3,
+     8
+    ],
+    [
+     117,
+     0,
+     3,
+     8
+    ],
+    [
+     120,
+     0,
+     3,
+     8
+    ],
+    [
+     123,
+     0,
+     3,
+     8
+    ],
+    [
+     126,
+     0,
+     3,
+     8
+    ],
+    [
+     129,
+     0,
+     3,
+     8
+    ],
+    [
+     132,
+     0,
+     3,
+     8
+    ],
+    [
+     135,
+     0,
+     3,
+     8
+    ],
+    [
+     138,
+     0,
+     3,
+     8
+    ],
+    [
+     141,
+     0,
+     3,
+     8
+    ],
+    [
+     144,
+     0,
+     3,
+     8
+    ],
+    [
+     147,
+     0,
+     3,
+     8
+    ]
+   ],
+   "steps": [
+    0.01,
+    0.03,
+    0.05,
+    0.07,
+    0.09,
+    0.11,
+    0.13,
+    0.15,
+    0.17,
+    0.19,
+    0.21,
+    0.23,
+    0.25,
+    0.27,
+    0.29,
+    0.31,
+    0.33,
+    0.35,
+    0.37,
+    0.39,
+    0.41,
+    0.43,
+    0.45,
+    0.47,
+    0.49,
+    0.51,
+    0.53,
+    0.55,
+    0.57,
+    0.59,
+    0.61,
+    0.63,
+    0.65,
+    0.67,
+    0.69,
+    0.71,
+    0.73,
+    0.75,
+    0.77,
+    0.79,
+    0.81,
+    0.83,
+    0.85,
+    0.87,
+    0.89,
+    0.91,
+    0.93,
+    0.95,
+    0.97,
+    0.99
+   ]
+  },
+  {
+   "id": "cool_bar",
+   "type": "segments",
+   "own": false,
+   "picture": "dark_moon_cool_bar",
+   "measure": "coolant",
+   "class": "content",
+   "z": 3,
+   "x": 1595,
+   "y": 640,
+   "w": 150,
+   "h": 8,
+   "segs": [
+    [
+     0,
+     0,
+     3,
+     8
+    ],
+    [
+     3,
+     0,
+     3,
+     8
+    ],
+    [
+     6,
+     0,
+     3,
+     8
+    ],
+    [
+     9,
+     0,
+     3,
+     8
+    ],
+    [
+     12,
+     0,
+     3,
+     8
+    ],
+    [
+     15,
+     0,
+     3,
+     8
+    ],
+    [
+     18,
+     0,
+     3,
+     8
+    ],
+    [
+     21,
+     0,
+     3,
+     8
+    ],
+    [
+     24,
+     0,
+     3,
+     8
+    ],
+    [
+     27,
+     0,
+     3,
+     8
+    ],
+    [
+     30,
+     0,
+     3,
+     8
+    ],
+    [
+     33,
+     0,
+     3,
+     8
+    ],
+    [
+     36,
+     0,
+     3,
+     8
+    ],
+    [
+     39,
+     0,
+     3,
+     8
+    ],
+    [
+     42,
+     0,
+     3,
+     8
+    ],
+    [
+     45,
+     0,
+     3,
+     8
+    ],
+    [
+     48,
+     0,
+     3,
+     8
+    ],
+    [
+     51,
+     0,
+     3,
+     8
+    ],
+    [
+     54,
+     0,
+     3,
+     8
+    ],
+    [
+     57,
+     0,
+     3,
+     8
+    ],
+    [
+     60,
+     0,
+     3,
+     8
+    ],
+    [
+     63,
+     0,
+     3,
+     8
+    ],
+    [
+     66,
+     0,
+     3,
+     8
+    ],
+    [
+     69,
+     0,
+     3,
+     8
+    ],
+    [
+     72,
+     0,
+     3,
+     8
+    ],
+    [
+     75,
+     0,
+     3,
+     8
+    ],
+    [
+     78,
+     0,
+     3,
+     8
+    ],
+    [
+     81,
+     0,
+     3,
+     8
+    ],
+    [
+     84,
+     0,
+     3,
+     8
+    ],
+    [
+     87,
+     0,
+     3,
+     8
+    ],
+    [
+     90,
+     0,
+     3,
+     8
+    ],
+    [
+     93,
+     0,
+     3,
+     8
+    ],
+    [
+     96,
+     0,
+     3,
+     8
+    ],
+    [
+     99,
+     0,
+     3,
+     8
+    ],
+    [
+     102,
+     0,
+     3,
+     8
+    ],
+    [
+     105,
+     0,
+     3,
+     8
+    ],
+    [
+     108,
+     0,
+     3,
+     8
+    ],
+    [
+     111,
+     0,
+     3,
+     8
+    ],
+    [
+     114,
+     0,
+     3,
+     8
+    ],
+    [
+     117,
+     0,
+     3,
+     8
+    ],
+    [
+     120,
+     0,
+     3,
+     8
+    ],
+    [
+     123,
+     0,
+     3,
+     8
+    ],
+    [
+     126,
+     0,
+     3,
+     8
+    ],
+    [
+     129,
+     0,
+     3,
+     8
+    ],
+    [
+     132,
+     0,
+     3,
+     8
+    ],
+    [
+     135,
+     0,
+     3,
+     8
+    ],
+    [
+     138,
+     0,
+     3,
+     8
+    ],
+    [
+     141,
+     0,
+     3,
+     8
+    ],
+    [
+     144,
+     0,
+     3,
+     8
+    ],
+    [
+     147,
+     0,
+     3,
+     8
+    ]
+   ],
+   "steps": [
+    40.9,
+    42.7,
+    44.5,
+    46.3,
+    48.1,
+    49.9,
+    51.7,
+    53.5,
+    55.3,
+    57.1,
+    58.9,
+    60.7,
+    62.5,
+    64.3,
+    66.1,
+    67.9,
+    69.7,
+    71.5,
+    73.3,
+    75.1,
+    76.9,
+    78.7,
+    80.5,
+    82.3,
+    84.1,
+    85.9,
+    87.7,
+    89.5,
+    91.3,
+    93.1,
+    94.9,
+    96.7,
+    98.5,
+    100.3,
+    102.1,
+    103.9,
+    105.7,
+    107.5,
+    109.3,
+    111.1,
+    112.9,
+    114.7,
+    116.5,
+    118.3,
+    120.1,
+    121.9,
+    123.7,
+    125.5,
+    127.3,
+    129.1
+   ]
+  },
+  {
+   "id": "speed",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speed}}",
+   "font": "m_big",
+   "color": "fg",
+   "align": "center",
+   "x": 750,
+   "y": 242,
+   "w": 420,
+   "h": 143,
+   "toggle": "darkMoonFont=barlow"
+  },
+  {
+   "id": "speed_clean",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speed}}",
+   "font": "dmc_speed",
+   "color": "fg",
+   "align": "center",
+   "x": 750,
+   "y": 245,
+   "w": 420,
+   "h": 141,
+   "toggle": "darkMoonFont=clean"
+  },
+  {
+   "id": "speed_retro",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speed}}",
+   "font": "dmr_speed",
+   "color": "fg",
+   "align": "center",
+   "x": 750,
+   "y": 228,
+   "w": 420,
+   "h": 158,
+   "toggle": "darkMoonFont=retro"
+  },
+  {
+   "id": "speed_motor",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speed}}",
+   "font": "dms_speed",
+   "color": "fg",
+   "align": "center",
+   "x": 750,
+   "y": 220,
+   "w": 420,
+   "h": 166,
+   "toggle": "darkMoonFont=motor"
+  },
+  {
+   "id": "unit",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "km/h",
+   "font": "s_small",
+   "color": "dim",
+   "align": "center",
+   "x": 880,
+   "y": 386,
+   "w": 160,
+   "h": 38
+  },
+  {
+   "id": "gear",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{stage}}",
+   "font": "m_gear",
+   "color": "fg",
+   "align": "center",
+   "x": 1602,
+   "y": 242,
+   "w": 220,
+   "h": 129,
+   "toggle": "darkMoonFont=barlow"
+  },
+  {
+   "id": "gear_clean",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{stage}}",
+   "font": "dmc_gear",
+   "color": "fg",
+   "align": "center",
+   "x": 1602,
+   "y": 244,
+   "w": 220,
+   "h": 128,
+   "toggle": "darkMoonFont=clean"
+  },
+  {
+   "id": "gear_retro",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{stage}}",
+   "font": "dmr_gear",
+   "color": "fg",
+   "align": "center",
+   "x": 1602,
+   "y": 226,
+   "w": 220,
+   "h": 149,
+   "toggle": "darkMoonFont=retro"
+  },
+  {
+   "id": "gear_motor",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{stage}}",
+   "font": "dms_gear",
+   "color": "fg",
+   "align": "center",
+   "x": 1602,
+   "y": 224,
+   "w": 220,
+   "h": 147,
+   "toggle": "darkMoonFont=motor"
+  },
+  {
+   "id": "mode",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{modeShort}}",
+   "font": "s_small",
+   "color": "dim",
+   "align": "center",
+   "x": 1607,
+   "y": 386,
+   "w": 210,
+   "h": 38
+  },
+  {
+   "id": "wx_icon",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{wxIcon}}",
+   "font": "s_icon",
+   "color": "fg",
+   "align": "left",
+   "x": 74,
+   "y": 236,
+   "w": 112,
+   "h": 92
+  },
+  {
+   "id": "outside",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{ambientN}}°",
+   "font": "s_mid",
+   "color": "fg",
+   "align": "left",
+   "x": 190,
+   "y": 229,
+   "w": 250,
+   "h": 106
+  },
+  {
+   "id": "wx_text",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{wxText}}",
+   "font": "s_small",
+   "color": "fg",
+   "align": "center",
+   "x": 8,
+   "y": 350,
+   "w": 400,
+   "h": 38
+  },
+  {
+   "id": "wx_line",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{wxLine}}",
+   "font": "s_small",
+   "color": "dim",
+   "align": "center",
+   "x": 8,
+   "y": 386,
+   "w": 400,
+   "h": 38
+  },
+  {
+   "id": "range",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{range}} km",
+   "font": "s_small",
+   "color": "fg",
+   "align": "left",
+   "x": 175,
+   "y": 602,
+   "w": 200,
+   "h": 38
+  },
+  {
+   "id": "coolant",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{coolant}}°",
+   "font": "s_small",
+   "color": "fg",
+   "align": "right",
+   "x": 1625,
+   "y": 602,
+   "w": 120,
+   "h": 38
+  },
+  {
+   "id": "clock",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{time}}",
+   "font": "s_small",
+   "color": "dim",
+   "align": "center",
+   "x": 860,
+   "y": 602,
+   "w": 200,
+   "h": 38,
+   "toggle": "darkMoonMid=clock"
+  },
+  {
+   "id": "nopassend_ring",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_nopassend",
+   "measure": "noPassEnd",
+   "segs": [
+    [
+     0,
+     0,
+     68,
+     68
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 462,
+   "y": 592,
+   "w": 68,
+   "h": 68
+  },
+  {
+   "id": "next_ring",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_next",
+   "measure": "nextLimitOn",
+   "segs": [
+    [
+     0,
+     0,
+     48,
+     48
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 400,
+   "y": 559,
+   "w": 48,
+   "h": 48
+  },
+  {
+   "id": "next",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{nextLimit}}",
+   "font": "p_next",
+   "color": "fg",
+   "align": "center",
+   "x": 403,
+   "y": 570,
+   "w": 42,
+   "h": 19
+  },
+  {
+   "id": "nopass_ring",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_nopass",
+   "measure": "noPassing",
+   "segs": [
+    [
+     0,
+     0,
+     68,
+     68
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 462,
+   "y": 592,
+   "w": 68,
+   "h": 68
+  },
+  {
+   "id": "limit_ring",
+   "type": "segments",
+   "own": false,
+   "picture": "ember_limit",
+   "measure": "speedLimit",
+   "segs": [
+    [
+     0,
+     0,
+     68,
+     68
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 3,
+   "x": 390,
+   "y": 592,
+   "w": 68,
+   "h": 68
+  },
+  {
+   "id": "limit",
+   "type": "text",
+   "class": "content",
+   "z": 4,
+   "conn": 1,
+   "text": "{{speedLimit}}",
+   "font": "p_lim",
+   "color": "fg",
+   "align": "center",
+   "x": 394,
+   "y": 614,
+   "w": 60,
+   "h": 26
+  },
+  {
+   "id": "mbadge",
+   "type": "picture",
+   "picture": "ember_mbadge",
+   "own": false,
+   "toggle": "darkMoonMid=mbadge",
+   "class": "content",
+   "z": 3,
+   "conn": 1,
+   "x": 905,
+   "y": 604,
+   "w": 110,
+   "h": 42
+  }
+ ],
+ "themeBy": {
+  "setting": "darkMoonPhoto",
+  "themes": {
+   "dark_moon": "dark_moon",
+   "mist": "mist",
+   "underpass": "underpass"
+  }
+ }
+}

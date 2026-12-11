@@ -1,0 +1,19 @@
+{
+  "id": "ogni-net",
+  "kind": "tool",
+  "version": "0.1.1",
+  "license": "MIT",
+  "title": "Ogni phone port",
+  "description": "Opens TCP 18930 on the car's Wi-Fi hotspot for Ogni's phone remote, only while Ogni answers; closes it otherwise",
+  "mguHmi": ["ID7"],
+  "uninstallable": true,
+  "files": [
+    { "path": "server.js", "mode": "0644" },
+    { "path": "firewall.js", "mode": "0644" },
+    { "path": "LICENSE", "mode": "0644" }
+  ],
+  "units": [{ "name": "ogni-net.service", "from": "ogni-net.service" }],
+  "enable": [{ "unit": "ogni-net.service", "target": "multi-user.target" }],
+  "recmgr": ["ogni-net"],
+  "restart": ["ogni-net.service"]
+}

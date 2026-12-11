@@ -1,0 +1,10 @@
+MGU Home — Dorin Dumitras, 2026.
+
+Includes the MIT-licensed iDrive 7 custom-app kit by cauliflowermossgrape,
+derived from idrive7-apps commit 422957a85461826c1e8654d37c8ec66a94849f9c,
+with the Home-widget packaging/lifecycle adaptations in Ambient Drive 0.2.7.
+The kit copyright and license are retained in LICENSE.kit and source files.
+
+The BMW SDK and native libraries are not distributed. The installed application
+links the SDK supplied on the owner's unit through MGU Store. No firmware,
+extracted OEM artwork, private keys or unit captures are included.

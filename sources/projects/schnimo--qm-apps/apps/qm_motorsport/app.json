@@ -1,0 +1,3051 @@
+{
+  "id": "qm_motorsport",
+  "title": "QLD Motorsport",
+  "description": "The official Queensland Motorsport app for BMW iDrive 7 and iDrive 8. A full-screen race dash with live boost, lambda and temperatures; exhaust flap and MHD map control; a 20-channel datalogger with USB export; automatic pull grading with a ghost of your best run; a tune analyser; a fault code reader and clearer; a custom cluster widget (on iDrive 7 a whole QM cluster design), F1-style shift lights over the map, a HUD; any-colour cabin lighting by zone, with breathing, rainbow, cycle, flashing and boost-reactive modes; and, for private property, light shows set to music.",
+  "version": "1.0.10",
+  "vendor": "Queensland Motorsport",
+  "loggingId": "QM01",
+  "iconGlyph": "gauge",
+  "mguHmi": [
+    "ID7",
+    "ID8"
+  ],
+  "signals": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car locked and left: the diagnostic link sends nothing, so it can sleep (kit/runtime/condition.js)",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "fuel tank range (fuel mix page)",
+      "statusRangeTankStatus": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "_optional": "g-forces (g-meter, braking bar)",
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "_optional": "the car's display units; tyre pressures / temperatures are then guessed from their values",
+      "statusNewCurrentUnitsStatusExt": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs",
+      "statusVehiclePartType": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "boost, power and torque from the sport display (boost then comes from the engine unit)",
+      "statusSwitchDriveDynamicSport2": "rs",
+      "statusVehicleDynamicEngine": "rs",
+      "statusActualValueTorque2": "rs"
+    },
+    "de.bmw.infrastructure.analytics.BasicDataSet": {
+      "_optional": "gearbox oil temperature; the xDrive split then comes from the transfer case or the drive mode",
+      "basicDataSet": "s"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "_optional": "outside temperature",
+      "ExteriorTemperature": "s",
+      "UnitBN2020": "rs"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "_optional": "tyre pressures and temperatures (Chassis page)",
+      "statusTyreTemperature": "rs",
+      "statusTyrePressure": "rs",
+      "statusTargetTyrePressure": "rs"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "_optional": "S / M next to the gear",
+      "statusMSystem": "rs",
+      "dataDisplayGearbox": "s"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "the gear from the gearbox (else estimated from rpm and speed)",
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.powertrain.AcceleratorPedal": {
+      "_optional": "the throttle bar from the pedal (else read from the engine unit)",
+      "AngleAcceleratorPedal": "rs"
+    },
+    "de.bmw.chassis.VehicleStabilizationManagement": {
+      "_optional": "brake on / off on the braking bar",
+      "StabilizationManagement": "rs"
+    },
+    "de.bmw.infotainment.misc.ComfortFunctionIuK": {
+      "_optional": "the boost light (the ambient light following boost)",
+      "statusAmbientLightInteriorColour": "rs",
+      "ambientLightInteriorColour": "w"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Queensland Motorsport",
+      "buttons": [
+        [
+          "BTN_PAGE",
+          "Next page"
+        ],
+        [
+          "BTN_PREV",
+          "Previous page"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "page",
+      "label": "Start page",
+      "type": "choice",
+      "default": "qm",
+      "options": [
+        [
+          "qm",
+          "Dash"
+        ],
+        [
+          "exhaust",
+          "Exhaust & Tune"
+        ],
+        [
+          "live",
+          "Live view"
+        ],
+        [
+          "thermal",
+          "Thermals"
+        ],
+        [
+          "fuel",
+          "Fuel & ignition"
+        ],
+        [
+          "logger",
+          "Datalogger"
+        ],
+        [
+          "tune",
+          "Tune Analyser"
+        ],
+        [
+          "faults",
+          "Fault codes"
+        ]
+      ]
+    },
+    {
+      "key": "flexBlend",
+      "label": "Fuel mix page: E85 blend calculator",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "tankSize",
+      "label": "Fuel tank size",
+      "type": "number",
+      "unit": "l",
+      "default": 60,
+      "steps": [
+        40,
+        42,
+        45,
+        50,
+        52,
+        55,
+        57,
+        59,
+        60,
+        63,
+        65,
+        68,
+        70,
+        74,
+        78,
+        80,
+        85,
+        90,
+        100
+      ],
+      "when": {
+        "flexBlend": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "e85Share",
+      "label": "Ethanol in the station's E85",
+      "type": "number",
+      "unit": "%",
+      "default": 85,
+      "steps": [
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90,
+        95,
+        100
+      ],
+      "when": {
+        "flexBlend": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "pumpShare",
+      "label": "Ethanol in the pump fuel",
+      "type": "choice",
+      "default": "10",
+      "options": [
+        [
+          "0",
+          "None (E0)"
+        ],
+        [
+          "5",
+          "E5"
+        ],
+        [
+          "10",
+          "E10"
+        ],
+        [
+          "15",
+          "E15"
+        ]
+      ],
+      "when": {
+        "flexBlend": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "mixNow",
+      "label": "Ethanol in the tank now",
+      "type": "number",
+      "unit": "%",
+      "default": 10,
+      "hidden": true
+    },
+    {
+      "key": "mixTarget",
+      "label": "Target ethanol",
+      "type": "number",
+      "unit": "%",
+      "default": 30,
+      "hidden": true
+    },
+    {
+      "key": "tempUnit",
+      "label": "Temperature unit",
+      "type": "choice",
+      "default": "c",
+      "options": [
+        [
+          "c",
+          "Celsius"
+        ],
+        [
+          "f",
+          "Fahrenheit"
+        ]
+      ],
+      "aliases": {
+        "C": "c",
+        "F": "f"
+      }
+    },
+    {
+      "key": "pressUnit",
+      "label": "Pressure unit",
+      "type": "choice",
+      "default": "psi",
+      "options": [
+        [
+          "bar",
+          "bar"
+        ],
+        [
+          "psi",
+          "psi"
+        ],
+        [
+          "kpa",
+          "kPa"
+        ]
+      ]
+    },
+    {
+      "key": "boostMax",
+      "label": "Boost gauge max",
+      "type": "choice",
+      "default": "2.55",
+      "options": [
+        [
+          "2.55",
+          "2.55 bar / 37 psi"
+        ],
+        [
+          "2.0",
+          "2.0 bar / 30 psi"
+        ],
+        [
+          "2.5",
+          "2.5 bar / 36 psi"
+        ],
+        [
+          "3.0",
+          "3.0 bar / 44 psi"
+        ],
+        [
+          "3.5",
+          "3.5 bar / 50 psi"
+        ]
+      ]
+    },
+    {
+      "key": "coldZone",
+      "label": "Cold engine: rpm bar faded yellow from the cold limit to the redline",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "speedUnit",
+      "label": "Speed unit",
+      "type": "choice",
+      "default": "kmh",
+      "options": [
+        [
+          "kmh",
+          "km/h"
+        ],
+        [
+          "mph",
+          "mph"
+        ]
+      ]
+    },
+    {
+      "key": "engine",
+      "label": "Engine",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (from the car)"
+        ],
+        [
+          "diesel",
+          "Diesel"
+        ],
+        [
+          "petrol",
+          "Petrol"
+        ]
+      ]
+    },
+    {
+      "key": "redline",
+      "label": "Redline",
+      "type": "number",
+      "unit": "rpm",
+      "default": 0,
+      "labels": {
+        "0": "Auto"
+      },
+      "reset": 1,
+      "steps": [
+        0,
+        4000,
+        4500,
+        5000,
+        5500,
+        5800,
+        6000,
+        6200,
+        6500,
+        6800,
+        7000,
+        7200,
+        7500,
+        7800,
+        8000,
+        8500,
+        9000
+      ]
+    },
+    {
+      "key": "rpmScale",
+      "label": "Rev scale up to",
+      "type": "number",
+      "unit": "rpm",
+      "default": 0,
+      "labels": {
+        "0": "Auto"
+      },
+      "steps": [
+        0,
+        5000,
+        6000,
+        7000,
+        8000,
+        9000,
+        10000
+      ]
+    },
+    {
+      "key": "maxPower",
+      "label": "Max power (100% on sport display)",
+      "type": "number",
+      "unit": "kW",
+      "unitBy": "powerUnit",
+      "units": {
+        "hp": {
+          "unit": "hp",
+          "mul": 1.34102
+        },
+        "ps": {
+          "unit": "PS",
+          "mul": 1.35962
+        }
+      },
+      "default": 215,
+      "steps": [
+        100,
+        120,
+        135,
+        140,
+        150,
+        160,
+        170,
+        185,
+        190,
+        200,
+        215,
+        230,
+        240,
+        250,
+        260,
+        275,
+        285,
+        300,
+        320,
+        340,
+        360,
+        375,
+        390,
+        405,
+        420,
+        450,
+        460,
+        480,
+        500,
+        530,
+        550,
+        600
+      ]
+    },
+    {
+      "key": "maxTorqueKgm",
+      "label": "Torque gauge max",
+      "type": "number",
+      "unit": "kgm",
+      "default": 100,
+      "steps": [
+        20,
+        25,
+        30,
+        40,
+        50,
+        60,
+        80,
+        100
+      ],
+      "when": {
+        "torqueUnit": "kgm"
+      }
+    },
+    {
+      "key": "powerUnit",
+      "label": "Power unit",
+      "type": "choice",
+      "default": "kw",
+      "options": [
+        [
+          "kw",
+          "kW"
+        ],
+        [
+          "hp",
+          "hp"
+        ],
+        [
+          "ps",
+          "PS"
+        ]
+      ]
+    },
+    {
+      "key": "torqueUnit",
+      "label": "Torque unit",
+      "type": "choice",
+      "default": "nm",
+      "options": [
+        [
+          "nm",
+          "Nm"
+        ],
+        [
+          "lbft",
+          "lb-ft"
+        ],
+        [
+          "kgm",
+          "kgm"
+        ]
+      ]
+    },
+    {
+      "key": "powerSource",
+      "label": "Power from",
+      "type": "choice",
+      "default": "sport",
+      "options": [
+        [
+          "sport",
+          "Sport display"
+        ],
+        [
+          "calc",
+          "Torque x rpm"
+        ]
+      ]
+    },
+    {
+      "key": "oilWarn",
+      "label": "Oil temp warning",
+      "type": "number",
+      "unit": "°C",
+      "unitBy": "tempUnit",
+      "units": {
+        "f": {
+          "unit": "°F",
+          "mul": 1.8,
+          "add": 32
+        }
+      },
+      "default": 125,
+      "steps": [
+        110,
+        115,
+        120,
+        125,
+        130,
+        135
+      ]
+    },
+    {
+      "key": "flipLong",
+      "label": "G-force circle: swap accel / brake (brake on top)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "programSteady",
+      "label": "M-Track (or similar) module: S while S / M flickers",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "peaks",
+      "label": "Show peak markers",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "peakHold",
+      "label": "Peak hold",
+      "type": "number",
+      "unit": "s",
+      "default": 15,
+      "steps": [
+        5,
+        10,
+        15,
+        30,
+        60
+      ]
+    },
+    {
+      "key": "xdrive",
+      "label": "xDrive card",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide (RWD)"
+        ]
+      ]
+    },
+    {
+      "key": "showBoost",
+      "label": "Boost",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "boostSource",
+      "label": "Boost from",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (first that works)"
+        ],
+        [
+          "fes",
+          "Sport display"
+        ],
+        [
+          "dme",
+          "Engine unit (OBD)"
+        ]
+      ]
+    },
+    {
+      "key": "showGearbox",
+      "label": "Gearbox oil temperature",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "showEgs",
+      "label": "Gearbox temperature (EGS)",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "showIat",
+      "label": "Intake air temperature",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "showHpfp",
+      "label": "High pressure fuel",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "showLpfp",
+      "label": "Low pressure fuel",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "showTiming",
+      "label": "Ignition timing",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "showBoostCtl",
+      "label": "Boost target vs actual",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "showLoad",
+      "label": "Air charge req. vs actual",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "showMisfire",
+      "label": "Misfire counter",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "showTyres",
+      "label": "Tyre card",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "showTyreTemp",
+      "label": "Tyre temperatures",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Show"
+        ],
+        [
+          "off",
+          "Hide"
+        ]
+      ],
+      "group": "Tiles"
+    },
+    {
+      "key": "advanced",
+      "label": "Show all settings (also the rarely used ones)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "dashFull",
+      "label": "Use the whole screen (Dash full width, side panels on the other pages)",
+      "type": "bool",
+      "default": true,
+      "group": "Screen"
+    },
+    {
+      "key": "sideNav",
+      "label": "Page menu down the left with the logo (off: tabs along the top)",
+      "type": "bool",
+      "default": true,
+      "group": "Screen"
+    },
+    {
+      "key": "logoSweep",
+      "label": "Logo glow sweep in the page menu",
+      "type": "bool",
+      "default": true,
+      "group": "Screen"
+    },
+    {
+      "key": "arm",
+      "label": "Exhaust flap",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Disarmed · simulated (safe)"
+        ],
+        [
+          "on",
+          "Armed · moves the real flap"
+        ]
+      ],
+      "group": "Exhaust & Tune"
+    },
+    {
+      "key": "platform",
+      "label": "Tune on the engine unit",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Stock / detect"
+        ],
+        [
+          "mhd",
+          "MHD flash (flap through MHD, holds while driving)"
+        ]
+      ],
+      "group": "Exhaust & Tune"
+    },
+    {
+      "key": "obdShare",
+      "label": "Share the engine unit with a tool on the OBD port (MHD, BM3 adapter)",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto · read less once another tool is seen"
+        ],
+        [
+          "on",
+          "Always share · read gently"
+        ],
+        [
+          "off",
+          "Never · read at full speed"
+        ]
+      ],
+      "group": "Exhaust & Tune"
+    },
+    {
+      "key": "obdStopOthers",
+      "label": "While an OBD tool uses the engine unit: stop the other apps' car work",
+      "type": "choice",
+      "default": "on",
+      "options": [
+        [
+          "on",
+          "On · other apps pause, QM goes on gently"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ],
+      "group": "Exhaust & Tune",
+      "when": {
+        "obdShare": [
+          "auto",
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "stopAll",
+      "label": "Stop all apps (press again to resume)",
+      "type": "bool",
+      "default": false,
+      "group": "Running on the car",
+      "action": true,
+      "button": "STOP ALL"
+    },
+    {
+      "key": "hold",
+      "label": "Hold Open / Close",
+      "type": "choice",
+      "default": "on",
+      "options": [
+        [
+          "on",
+          "On · sent again every 15 s"
+        ],
+        [
+          "off",
+          "Off · the car takes over after ~20 s"
+        ]
+      ],
+      "group": "Exhaust & Tune",
+      "when": {
+        "arm": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "flapHandback",
+      "label": "Changing the car's driving mode gives the flap back to the car",
+      "type": "choice",
+      "default": "on",
+      "options": [
+        [
+          "on",
+          "On · OPEN / CLOSE end at a mode change"
+        ],
+        [
+          "off",
+          "Off · OPEN / CLOSE stay until OEM"
+        ]
+      ],
+      "group": "Exhaust & Tune",
+      "when": {
+        "arm": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "closeLimit",
+      "label": "Close: hand back to the car above",
+      "type": "choice",
+      "default": "4000",
+      "options": [
+        [
+          "2500",
+          "2,500 rpm"
+        ],
+        [
+          "3000",
+          "3,000 rpm"
+        ],
+        [
+          "3500",
+          "3,500 rpm"
+        ],
+        [
+          "4000",
+          "4,000 rpm"
+        ],
+        [
+          "4500",
+          "4,500 rpm"
+        ],
+        [
+          "5000",
+          "5,000 rpm"
+        ],
+        [
+          "5500",
+          "5,500 rpm"
+        ],
+        [
+          "off",
+          "Never (not recommended)"
+        ]
+      ],
+      "group": "Exhaust & Tune",
+      "when": {
+        "arm": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "tuner",
+      "label": "Tuning software (MHD map, Max Cooling)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off · nothing is sent (safe)"
+        ],
+        [
+          "mhd",
+          "MHD · map switch, Max Cooling"
+        ]
+      ],
+      "group": "Exhaust & Tune"
+    },
+    {
+      "key": "wheelHold",
+      "label": "Hold the cruise Cancel key to switch the exhaust or the MHD map",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On"
+        ],
+        [
+          "learn",
+          "Learn the key (if On doesn't react)"
+        ]
+      ],
+      "group": "Steering wheel"
+    },
+    {
+      "key": "wheelAction",
+      "label": "What holding Cancel does",
+      "type": "choice",
+      "default": "flap",
+      "options": [
+        [
+          "flap",
+          "Exhaust open / back to the car"
+        ],
+        [
+          "flapClose",
+          "Exhaust closed / back to the car"
+        ],
+        [
+          "flapCycle",
+          "Exhaust car → open → closed"
+        ],
+        [
+          "map",
+          "MHD map A / map B"
+        ]
+      ],
+      "group": "Steering wheel",
+      "when": {
+        "wheelHold": [
+          "on",
+          "learn"
+        ]
+      }
+    },
+    {
+      "key": "wheelHoldMs",
+      "label": "How long to hold",
+      "type": "choice",
+      "default": "2000",
+      "options": [
+        [
+          "2000",
+          "2 s"
+        ],
+        [
+          "3000",
+          "3 s"
+        ],
+        [
+          "4000",
+          "4 s"
+        ]
+      ],
+      "group": "Steering wheel",
+      "when": {
+        "wheelHold": [
+          "on",
+          "learn"
+        ]
+      }
+    },
+    {
+      "key": "wheelMapA",
+      "label": "MHD map A",
+      "type": "choice",
+      "default": "1",
+      "options": [
+        [
+          "1",
+          "Map 1"
+        ],
+        [
+          "2",
+          "Map 2"
+        ],
+        [
+          "3",
+          "Map 3"
+        ],
+        [
+          "4",
+          "Map 4"
+        ]
+      ],
+      "group": "Steering wheel",
+      "when": {
+        "wheelAction": [
+          "map"
+        ]
+      }
+    },
+    {
+      "key": "wheelMapB",
+      "label": "MHD map B",
+      "type": "choice",
+      "default": "2",
+      "options": [
+        [
+          "1",
+          "Map 1"
+        ],
+        [
+          "2",
+          "Map 2"
+        ],
+        [
+          "3",
+          "Map 3"
+        ],
+        [
+          "4",
+          "Map 4"
+        ]
+      ],
+      "group": "Steering wheel",
+      "when": {
+        "wheelAction": [
+          "map"
+        ]
+      }
+    },
+    {
+      "key": "lightsEnable",
+      "label": "Light show (private property only, parked)",
+      "type": "bool",
+      "default": false,
+      "group": "Exhaust & Tune"
+    },
+    {
+      "key": "lightsRest",
+      "label": "Light show: rest after each run",
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "normal",
+          "As long as the run (10-30 s)"
+        ],
+        [
+          "medium",
+          "Up to 20 s"
+        ],
+        [
+          "short",
+          "10 s"
+        ]
+      ],
+      "group": "Exhaust & Tune",
+      "when": {
+        "lightsEnable": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "lightsBudget",
+      "label": "Light show: most flashing in 10 minutes",
+      "type": "choice",
+      "default": "2",
+      "options": [
+        [
+          "2",
+          "2 min (safest)"
+        ],
+        [
+          "3",
+          "3 min"
+        ],
+        [
+          "4",
+          "4 min"
+        ],
+        [
+          "5",
+          "5 min"
+        ]
+      ],
+      "group": "Exhaust & Tune",
+      "when": {
+        "lightsEnable": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "logAuto",
+      "label": "Auto-record pulls",
+      "type": "bool",
+      "default": false,
+      "group": "Datalogger"
+    },
+    {
+      "key": "logAutoRpm",
+      "label": "Auto-record above (at full throttle)",
+      "type": "choice",
+      "default": "4000",
+      "options": [
+        [
+          "3000",
+          "3,000 rpm"
+        ],
+        [
+          "3500",
+          "3,500 rpm"
+        ],
+        [
+          "4000",
+          "4,000 rpm"
+        ],
+        [
+          "4500",
+          "4,500 rpm"
+        ],
+        [
+          "5000",
+          "5,000 rpm"
+        ]
+      ],
+      "group": "Datalogger",
+      "when": {
+        "logAuto": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "pullCoach",
+      "label": "Pull Report: grade every full-throttle pull",
+      "type": "bool",
+      "default": true,
+      "group": "Pull Report"
+    },
+    {
+      "key": "pullPopup",
+      "label": "Show the report on the cluster after a pull",
+      "type": "bool",
+      "default": true,
+      "group": "Pull Report",
+      "when": {
+        "pullCoach": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "pullGhost",
+      "label": "Ghost: race your best pull in each gear",
+      "type": "bool",
+      "default": true,
+      "group": "Pull Report",
+      "when": {
+        "pullCoach": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "pullReset",
+      "label": "Clear my best pulls",
+      "type": "bool",
+      "default": false,
+      "group": "Pull Report"
+    },
+    {
+      "key": "portInjection",
+      "label": "Port injection (Live view, Port tab)",
+      "type": "choice",
+      "default": "none",
+      "options": [
+        [
+          "none",
+          "Not fitted · direct injection only"
+        ],
+        [
+          "fitted",
+          "Fitted · a port injection kit (ReFlex, read through MHD)"
+        ]
+      ],
+      "group": "Live view"
+    },
+    {
+      "key": "clusterWidget",
+      "label": "Cluster widget (QM Boost)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On"
+        ]
+      ],
+      "group": "Cluster & HUD"
+    },
+    {
+      "key": "clusterMode",
+      "label": "Cluster widget shows",
+      "type": "choice",
+      "default": "always",
+      "options": [
+        [
+          "always",
+          "By itself · stays after drive mode changes"
+        ],
+        [
+          "menu",
+          "When picked in the cluster's widget menu"
+        ]
+      ],
+      "group": "Cluster & HUD",
+      "when": {
+        "clusterWidget": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "clusterSize",
+      "label": "Cluster widget size",
+      "type": "choice",
+      "default": "compact",
+      "options": [
+        [
+          "compact",
+          "Compact · the middle only"
+        ],
+        [
+          "wide",
+          "Wide · a third bigger (experimental)"
+        ],
+        [
+          "big",
+          "Big · all the space between the gauges"
+        ]
+      ],
+      "group": "Cluster & HUD",
+      "when": {
+        "clusterWidget": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "clusterLayout",
+      "label": "Cluster layout (where the big widget sits)",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto · follows the driving mode (Sport: the sport layout)"
+        ],
+        [
+          "normal",
+          "Always the normal layout"
+        ],
+        [
+          "sport",
+          "Always the sport / M layout"
+        ]
+      ],
+      "group": "Cluster & HUD",
+      "when": {
+        "clusterSize": [
+          "big"
+        ]
+      }
+    },
+    {
+      "key": "clusterBg",
+      "label": "Cluster background behind the widget (test: needs the QM cluster backgrounds tool from the Store)",
+      "type": "choice",
+      "default": "default",
+      "options": [
+        [
+          "default",
+          "As now"
+        ],
+        [
+          "art",
+          "The cluster's artwork"
+        ],
+        [
+          "black1",
+          "Black 1"
+        ],
+        [
+          "black4",
+          "Black 4"
+        ],
+        [
+          "black5",
+          "Black 5"
+        ],
+        [
+          "black6",
+          "Black 6"
+        ]
+      ],
+      "group": "Cluster & HUD",
+      "when": {
+        "clusterWidget": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "clusterTheme7",
+      "label": "iDrive 7: the whole cluster in QM's design",
+      "type": "choice",
+      "default": "qm",
+      "options": [
+        [
+          "qm",
+          "QM race dash · tacho and data rows"
+        ],
+        [
+          "ring",
+          "QM ring · rev ring, boost and throttle arcs"
+        ],
+        [
+          "dials",
+          "QM dials · gold speed and rev dials"
+        ],
+        [
+          "car",
+          "The car's own cluster"
+        ]
+      ],
+      "group": "Cluster & HUD"
+    },
+    {
+      "key": "clusterDesign",
+      "label": "Cluster widget design",
+      "type": "choice",
+      "default": "classic",
+      "options": [
+        [
+          "classic",
+          "Classic · boost bar (as it came)"
+        ],
+        [
+          "gauge",
+          "Round gauge"
+        ],
+        [
+          "digital",
+          "Digital · big number"
+        ],
+        [
+          "race",
+          "Race · big gear, shift lights"
+        ]
+      ],
+      "group": "Cluster & HUD",
+      "when": {
+        "clusterWidget": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "clusterGuide",
+      "label": "Cluster top strip (over the map): QM shift lights",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "shift",
+          "Shift lights only (when revving)"
+        ],
+        [
+          "full",
+          "Full: shift lights, boost, oil, intake, QM (with the widget off)"
+        ]
+      ],
+      "group": "Cluster & HUD"
+    },
+    {
+      "key": "hud",
+      "label": "Head-up display (experimental)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On"
+        ],
+        [
+          "test",
+          "Test grid"
+        ]
+      ],
+      "group": "Cluster & HUD"
+    },
+    {
+      "key": "hudShift",
+      "label": "HUD: RPM bar (shift light)",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD",
+      "when": {
+        "hud": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "hudBoost",
+      "label": "HUD: boost (bar and number)",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD",
+      "when": {
+        "hud": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "hudTemps",
+      "label": "HUD: oil / coolant / gearbox",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD",
+      "when": {
+        "hud": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "hudLogo",
+      "label": "HUD: Queensland Motorsport logo",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD",
+      "when": {
+        "hud": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "hudGrow",
+      "label": "HUD: logo text grows with boost",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD",
+      "when": {
+        "hud": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "boostFx",
+      "label": "Boost effects (glow, shake, blow-off)",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD",
+      "when": {
+        "clusterWidget": [
+          "on"
+        ]
+      }
+    },
+    {
+      "key": "popupStart",
+      "label": "Cluster: QM logo at start-up",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD"
+    },
+    {
+      "key": "popups",
+      "label": "Cluster: warnings",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD"
+    },
+    {
+      "key": "popupBoost",
+      "label": "Warning: overboost",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD",
+      "when": {
+        "popups": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "popupHot",
+      "label": "Warning: oil / coolant hot",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD",
+      "when": {
+        "popups": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "popupWarmup",
+      "label": "Warning: revving with cold oil",
+      "type": "bool",
+      "default": true,
+      "group": "Cluster & HUD",
+      "when": {
+        "popups": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "ambientBoost",
+      "label": "Boost light (ambient light follows boost)",
+      "type": "bool",
+      "default": false,
+      "group": "Ambient light"
+    },
+    {
+      "key": "ambientShift",
+      "label": "Boost light: peak colour at the shift point",
+      "type": "bool",
+      "default": true,
+      "group": "Ambient light",
+      "when": {
+        "ambientBoost": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "ambientFrom",
+      "label": "Boost colour from",
+      "type": "choice",
+      "default": "50",
+      "options": [
+        [
+          "15",
+          "15 % of the boost gauge (about 5 psi)"
+        ],
+        [
+          "25",
+          "25 % (about 9 psi)"
+        ],
+        [
+          "35",
+          "35 % (about 13 psi)"
+        ],
+        [
+          "50",
+          "Half (about 18 psi)"
+        ],
+        [
+          "65",
+          "65 % (about 24 psi)"
+        ]
+      ],
+      "group": "Ambient light",
+      "when": {
+        "ambientBoost": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "ambientBoostColour",
+      "label": "Boost colour (number in the car's ambient menu)",
+      "type": "choice",
+      "default": "2",
+      "options": [
+        [
+          "1",
+          "Colour 1"
+        ],
+        [
+          "2",
+          "Colour 2"
+        ],
+        [
+          "3",
+          "Colour 3"
+        ],
+        [
+          "4",
+          "Colour 4"
+        ],
+        [
+          "5",
+          "Colour 5"
+        ],
+        [
+          "6",
+          "Colour 6"
+        ],
+        [
+          "7",
+          "Colour 7"
+        ],
+        [
+          "8",
+          "Colour 8"
+        ],
+        [
+          "9",
+          "Colour 9"
+        ],
+        [
+          "10",
+          "Colour 10"
+        ],
+        [
+          "11",
+          "Colour 11"
+        ],
+        [
+          "12",
+          "Colour 12"
+        ]
+      ],
+      "group": "Ambient light",
+      "when": {
+        "ambientBoost": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "ambientPeakColour",
+      "label": "Peak / shift colour (number in the car's ambient menu)",
+      "type": "choice",
+      "default": "3",
+      "options": [
+        [
+          "1",
+          "Colour 1"
+        ],
+        [
+          "2",
+          "Colour 2"
+        ],
+        [
+          "3",
+          "Colour 3"
+        ],
+        [
+          "4",
+          "Colour 4"
+        ],
+        [
+          "5",
+          "Colour 5"
+        ],
+        [
+          "6",
+          "Colour 6"
+        ],
+        [
+          "7",
+          "Colour 7"
+        ],
+        [
+          "8",
+          "Colour 8"
+        ],
+        [
+          "9",
+          "Colour 9"
+        ],
+        [
+          "10",
+          "Colour 10"
+        ],
+        [
+          "11",
+          "Colour 11"
+        ],
+        [
+          "12",
+          "Colour 12"
+        ]
+      ],
+      "group": "Ambient light",
+      "when": {
+        "ambientBoost": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "theme",
+      "label": "Colour theme",
+      "type": "choice",
+      "default": "qm_gold",
+      "options": [
+        [
+          "qm_gold",
+          "QM Gold"
+        ],
+        [
+          "m_red",
+          "M Red"
+        ],
+        [
+          "m_tricolour",
+          "M Tricolour"
+        ],
+        [
+          "ice",
+          "Ice White"
+        ],
+        [
+          "amber",
+          "Night Amber"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "speedRate",
+      "label": "Speed display rate",
+      "type": "number",
+      "unit": "fps",
+      "default": 10,
+      "reset": 1,
+      "markDefault": true,
+      "steps": [
+        3,
+        5,
+        10,
+        15,
+        30,
+        60
+      ],
+      "when": {
+        "advanced": true
+      }
+    },
+    {
+      "key": "layout",
+      "label": "Screen layout",
+      "type": "choice",
+      "default": "full",
+      "options": [
+        [
+          "full",
+          "Full screen"
+        ],
+        [
+          "standard",
+          "Standard"
+        ]
+      ]
+    },
+    {
+      "key": "renderer",
+      "label": "Renderer",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "GPU 60 fps (default)"
+        ],
+        [
+          "software",
+          "Software"
+        ]
+      ]
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Always"
+        ],
+        [
+          "off",
+          "Never"
+        ]
+      ]
+    },
+    {
+      "key": "cabinMode",
+      "label": "Cabin light (any colour on the ambient light)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off · the car's own"
+        ],
+        [
+          "solid",
+          "One colour"
+        ],
+        [
+          "zones",
+          "Zones: dash, doors, floor, console"
+        ],
+        [
+          "breathing",
+          "Breathing"
+        ],
+        [
+          "rainbow",
+          "Rainbow"
+        ],
+        [
+          "cycle",
+          "Colour cycle"
+        ],
+        [
+          "fade",
+          "Fade colour 1 to 2"
+        ],
+        [
+          "wave",
+          "Colour wave"
+        ],
+        [
+          "flash",
+          "Flashing"
+        ],
+        [
+          "police",
+          "Police (parked)"
+        ],
+        [
+          "boost",
+          "Boost: colour 1 to red"
+        ]
+      ],
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinBright",
+      "label": "Cabin light brightness",
+      "type": "choice",
+      "default": "100",
+      "options": [
+        [
+          "25",
+          "25 %"
+        ],
+        [
+          "50",
+          "50 %"
+        ],
+        [
+          "75",
+          "75 %"
+        ],
+        [
+          "100",
+          "100 %"
+        ]
+      ],
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinSpeed",
+      "label": "Cabin light speed (moving modes)",
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "slow",
+          "Slow"
+        ],
+        [
+          "normal",
+          "Normal"
+        ],
+        [
+          "fast",
+          "Fast"
+        ]
+      ],
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinShift",
+      "label": "Boost mode: red flash at the shift point",
+      "type": "bool",
+      "default": true,
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinXmas",
+      "label": "Christmas easter egg: cabin light red and white",
+      "type": "bool",
+      "default": true,
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinOrder",
+      "label": "Cabin light colour order (if red shows as blue)",
+      "type": "choice",
+      "default": "rgb",
+      "options": [
+        [
+          "rgb",
+          "Normal (red, green, blue)"
+        ],
+        [
+          "bgr",
+          "Swapped (blue, green, red)"
+        ]
+      ],
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinColour",
+      "label": "Colour 1",
+      "type": "choice",
+      "default": "1",
+      "options": [
+        [
+          "1",
+          "QM Gold"
+        ],
+        [
+          "2",
+          "Red"
+        ],
+        [
+          "3",
+          "Orange"
+        ],
+        [
+          "4",
+          "Yellow"
+        ],
+        [
+          "5",
+          "Lime"
+        ],
+        [
+          "6",
+          "Green"
+        ],
+        [
+          "7",
+          "Cyan"
+        ],
+        [
+          "8",
+          "Ice blue"
+        ],
+        [
+          "9",
+          "Blue"
+        ],
+        [
+          "10",
+          "Purple"
+        ],
+        [
+          "11",
+          "Pink"
+        ],
+        [
+          "12",
+          "White"
+        ]
+      ],
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinColour2",
+      "label": "Colour 2 (fade)",
+      "type": "choice",
+      "default": "9",
+      "options": [
+        [
+          "1",
+          "QM Gold"
+        ],
+        [
+          "2",
+          "Red"
+        ],
+        [
+          "3",
+          "Orange"
+        ],
+        [
+          "4",
+          "Yellow"
+        ],
+        [
+          "5",
+          "Lime"
+        ],
+        [
+          "6",
+          "Green"
+        ],
+        [
+          "7",
+          "Cyan"
+        ],
+        [
+          "8",
+          "Ice blue"
+        ],
+        [
+          "9",
+          "Blue"
+        ],
+        [
+          "10",
+          "Purple"
+        ],
+        [
+          "11",
+          "Pink"
+        ],
+        [
+          "12",
+          "White"
+        ]
+      ],
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinDash",
+      "label": "Zone: dash",
+      "type": "choice",
+      "default": "1",
+      "options": [
+        [
+          "1",
+          "QM Gold"
+        ],
+        [
+          "2",
+          "Red"
+        ],
+        [
+          "3",
+          "Orange"
+        ],
+        [
+          "4",
+          "Yellow"
+        ],
+        [
+          "5",
+          "Lime"
+        ],
+        [
+          "6",
+          "Green"
+        ],
+        [
+          "7",
+          "Cyan"
+        ],
+        [
+          "8",
+          "Ice blue"
+        ],
+        [
+          "9",
+          "Blue"
+        ],
+        [
+          "10",
+          "Purple"
+        ],
+        [
+          "11",
+          "Pink"
+        ],
+        [
+          "12",
+          "White"
+        ]
+      ],
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinDoors",
+      "label": "Zone: doors",
+      "type": "choice",
+      "default": "9",
+      "options": [
+        [
+          "1",
+          "QM Gold"
+        ],
+        [
+          "2",
+          "Red"
+        ],
+        [
+          "3",
+          "Orange"
+        ],
+        [
+          "4",
+          "Yellow"
+        ],
+        [
+          "5",
+          "Lime"
+        ],
+        [
+          "6",
+          "Green"
+        ],
+        [
+          "7",
+          "Cyan"
+        ],
+        [
+          "8",
+          "Ice blue"
+        ],
+        [
+          "9",
+          "Blue"
+        ],
+        [
+          "10",
+          "Purple"
+        ],
+        [
+          "11",
+          "Pink"
+        ],
+        [
+          "12",
+          "White"
+        ]
+      ],
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinFloor",
+      "label": "Zone: floor (footwells, pockets)",
+      "type": "choice",
+      "default": "2",
+      "options": [
+        [
+          "1",
+          "QM Gold"
+        ],
+        [
+          "2",
+          "Red"
+        ],
+        [
+          "3",
+          "Orange"
+        ],
+        [
+          "4",
+          "Yellow"
+        ],
+        [
+          "5",
+          "Lime"
+        ],
+        [
+          "6",
+          "Green"
+        ],
+        [
+          "7",
+          "Cyan"
+        ],
+        [
+          "8",
+          "Ice blue"
+        ],
+        [
+          "9",
+          "Blue"
+        ],
+        [
+          "10",
+          "Purple"
+        ],
+        [
+          "11",
+          "Pink"
+        ],
+        [
+          "12",
+          "White"
+        ]
+      ],
+      "group": "Cabin light"
+    },
+    {
+      "key": "cabinConsole",
+      "label": "Zone: console",
+      "type": "choice",
+      "default": "7",
+      "options": [
+        [
+          "1",
+          "QM Gold"
+        ],
+        [
+          "2",
+          "Red"
+        ],
+        [
+          "3",
+          "Orange"
+        ],
+        [
+          "4",
+          "Yellow"
+        ],
+        [
+          "5",
+          "Lime"
+        ],
+        [
+          "6",
+          "Green"
+        ],
+        [
+          "7",
+          "Cyan"
+        ],
+        [
+          "8",
+          "Ice blue"
+        ],
+        [
+          "9",
+          "Blue"
+        ],
+        [
+          "10",
+          "Purple"
+        ],
+        [
+          "11",
+          "Pink"
+        ],
+        [
+          "12",
+          "White"
+        ]
+      ],
+      "group": "Cabin light"
+    },
+    {
+      "key": "statsShare",
+      "label": "Share an anonymous install count with QM (only the version and iDrive 7 / 8, once a day)",
+      "type": "choice",
+      "default": "on",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off · nothing is sent"
+        ]
+      ],
+      "group": "Running on the car"
+    }
+  ],
+  "config": {
+    "comment": "raw -> value*factor + offset. CDS/CDS2/Vehicle2/ambient factors are BMW's own (M Laptimer's TypeConverters). FES boost and BasicDataSet scalings are best guesses: calibrate here against a known reading.",
+    "scaling": {
+      "rpm": {
+        "factor": 0.25,
+        "offset": 0,
+        "invalid": 65535
+      },
+      "speed": {
+        "factor": 0.015625,
+        "offset": 0,
+        "invalid": 65535
+      },
+      "accel": {
+        "factor": 0.002,
+        "offset": -65,
+        "invalid": 65535
+      },
+      "ambient": {
+        "factor": 0.5,
+        "offset": -40,
+        "invalid": 255
+      },
+      "engineTemp": {
+        "factor": 1,
+        "offset": -48,
+        "invalid": 255
+      },
+      "gearboxTemp": {
+        "factor": 1,
+        "offset": -48,
+        "invalid": 255,
+        "note": "a value that never changes is shown as no data (some cars don't fill this field); raw values go to the log ('raw gearbox oil')"
+      },
+      "boost": {
+        "factor": 0.01,
+        "offset": 0,
+        "invalid": 255,
+        "note": "sport display boost; raw values go to the log ('raw FES boost')"
+      },
+      "torque": {
+        "factor": 0.5,
+        "offset": -1023.5,
+        "invalid": 65535,
+        "invalidFrom": 4095,
+        "note": "12 bit, 0.5 Nm per bit, 0 Nm at raw 2047 (negative = engine braking), 4095 = no value. With factor 1 a running engine read as ~2047 Nm."
+      },
+      "tyreTemp": {
+        "factor": 1,
+        "offset": -40,
+        "invalid": 65535,
+        "note": "degrees + 40, in the car's temperature unit (deg F on a car set to Fahrenheit: main.js converts it): a G05 PHEV sent raw 53-57 on a ~10 deg C day (2.8.0 log), not deci-Kelvin. Values outside -40..150 deg C are shown as no data; the raw values go to the log ('raw tyre temperature')"
+      },
+      "torqueSplitRear": {
+        "factor": 0.01,
+        "offset": 0,
+        "invalid": 65535
+      },
+      "tyrePress": {
+        "factor": 0.1,
+        "offset": 0,
+        "invalidFrom": 65532,
+        "note": "0.1 per bit in the car's pressure unit (bar / kPa / psi, from Vehicle.statusNewCurrentUnitsStatusExt; main.js converts it to bar). BMW x_call: raw * 0.1, valid up to 530; a car in bar sent raw 22-25 = 2.2-2.5 bar, a car in psi about 410 = 41 psi. Read as 0.1 kPa before, every tyre came out at 0.02 bar and was hidden."
+      },
+      "sportPct": {
+        "factor": 1,
+        "offset": 0,
+        "invalid": 255,
+        "note": "sport display power / torque in % of the car maximum; calibrate if the raw value is not 0-100"
+      }
+    },
+    "xdrive": {
+      "comment": "xDrive split straight from the transfer case unit (LMV, address 0x19), read on the Chassis page when the car's own split signal has nothing. LMV_MOMENT (22 DB32): actual torque to the front axle, signed, Nm = raw / 4 (bytes 0-1); qualifier bytes 2-3, target torque 4-5 (layout from BMW's LMV_G11 description). Split % = front torque / (engine torque x gear ratio): an estimate (no converter multiplication, no losses).",
+      "front": [
+        {
+          "ecu": 25,
+          "did": "DB32",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.25,
+          "signed": true,
+          "min": -200,
+          "max": 2500,
+          "note": "LMV_MOMENT.ISTMOMENT, actual torque to the front axle"
+        }
+      ],
+      "gearRatios": [
+        5.0,
+        3.2,
+        2.143,
+        1.72,
+        1.313,
+        1.0,
+        0.823,
+        0.64
+      ],
+      "gearRatiosNote": "ZF 8HP, 1st..8th"
+    },
+    "dme": {
+      "comment": "Intake / fuel values from the engine unit (DME, ecu 18 = 0x12) with UDS 0x22. F4xx = the standard OBD PIDs (F40F = PID 0x0F); a candidate with \"obd\" instead of \"did\" asks for the same PID with OBD service 01 (some engine units refuse the F4xx identifiers with NRC 31). Candidates are tried in order; the first plausible one wins. value = raw * factor + offset (bar / deg C). If a tile says 'not available from this DME', add your engine's BMW-specific DID here. boost: tried in order when the sport display sends no boost (setting 'Boost from'); absolute pressure in kPa, the outside air pressure (baro) is subtracted. boostTarget / boostActual: boost pressure setpoint and actual (absolute kPa, baro subtracted), BMW DIDs first, then OBD PID 0x70; the tile only shows when the target answers. loadTarget / loadActual: requested and actual relative air charge in %. timing: OBD PID 0x0E, degrees before top dead centre. misfire: OBD service 06 monitor results (MID A2 = cylinder 1, A3 = cylinder 2 ...), tid 0C = misfires this driving cycle (0B = average of the last 10 cycles); engine units that only speak UDS are asked 0x22 F6A2... egs: gearbox temperature from the gearbox unit (EGS); give each candidate its \"ecu\". lambda: OBD PID 0x24 / 0x34 wide-range O2 sensor 1 equivalence ratio (the Dash page). throttle: accelerator pedal (PID 0x49), else throttle plate (PID 0x11), %.",
+      "ecu": 18,
+      "iat": [
+        {
+          "did": "F40F",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": -40,
+          "min": -40,
+          "max": 150
+        },
+        {
+          "did": "F477",
+          "bytes": 1,
+          "at": 1,
+          "factor": 1,
+          "offset": -40,
+          "min": -40,
+          "max": 150,
+          "note": "charge air cooler temperature, bank 1 sensor 1"
+        },
+        {
+          "obd": "0F",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": -40,
+          "min": -40,
+          "max": 150,
+          "note": "the same PID with OBD service 01, for engine units that refuse F40F with NRC 31"
+        }
+      ],
+      "hpfp": [
+        {
+          "did": "F423",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.1,
+          "offset": 0,
+          "min": 0,
+          "max": 500,
+          "note": "fuel rail gauge pressure (direct injection), 10 kPa per bit"
+        },
+        {
+          "did": "F459",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.1,
+          "offset": -1,
+          "min": 0,
+          "max": 500,
+          "note": "fuel rail absolute pressure, 10 kPa per bit"
+        },
+        {
+          "obd": "23",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.1,
+          "offset": 0,
+          "min": 0,
+          "max": 500,
+          "note": "OBD service 01 PID 0x23 (same as F423)"
+        }
+      ],
+      "lpfp": [
+        {
+          "did": "F40A",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.03,
+          "offset": 0,
+          "min": 0.5,
+          "max": 8,
+          "note": "fuel pressure (gauge), 3 kPa per bit"
+        },
+        {
+          "did": "F422",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.00079,
+          "offset": 0,
+          "min": 0.5,
+          "max": 15,
+          "note": "fuel rail pressure relative to manifold, 0.079 kPa per bit"
+        },
+        {
+          "obd": "0A",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.03,
+          "offset": 0,
+          "min": 0.5,
+          "max": 8,
+          "note": "OBD service 01 PID 0x0A (same as F40A)"
+        },
+        {
+          "obd": "22",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.00079,
+          "offset": 0,
+          "min": 0.5,
+          "max": 15,
+          "note": "OBD service 01 PID 0x22 (same as F422)"
+        }
+      ],
+      "oil": [
+        {
+          "obd": "5C",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": -40,
+          "min": -40,
+          "max": 170,
+          "note": "engine oil temperature, OBD service 01 PID 0x5C - only read while the car's own signal (CDS) sends none"
+        },
+        {
+          "did": "F45C",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": -40,
+          "min": -40,
+          "max": 170
+        }
+      ],
+      "boost": [
+        {
+          "did": "F470",
+          "bytes": 2,
+          "at": 3,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD PID 0x70 boost pressure control: actual boost pressure sensor A (absolute), 1/32 kPa"
+        },
+        {
+          "did": "F487",
+          "bytes": 2,
+          "at": 1,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD PID 0x87 intake manifold absolute pressure sensor A, 1/32 kPa"
+        },
+        {
+          "did": "F40B",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 20,
+          "max": 255,
+          "note": "OBD PID 0x0B intake manifold absolute pressure, kPa (max 255 = 1.5 bar boost)"
+        },
+        {
+          "obd": "0B",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 20,
+          "max": 255,
+          "note": "OBD service 01 PID 0x0B (same as F40B)"
+        }
+      ],
+      "baro": [
+        {
+          "did": "F433",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 50,
+          "max": 115,
+          "note": "OBD PID 0x33 barometric pressure, kPa (101.3 when not available)"
+        },
+        {
+          "obd": "33",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 50,
+          "max": 115,
+          "note": "OBD service 01 PID 0x33 (same as F433)"
+        }
+      ],
+      "boostTarget": [
+        {
+          "did": "4AB0",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.00390625,
+          "offset": 0,
+          "min": 20,
+          "max": 400,
+          "note": "BMW boost pressure setpoint (absolute), hPa = raw * 10 / 256"
+        },
+        {
+          "did": "F470",
+          "bytes": 2,
+          "at": 1,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD PID 0x70: commanded boost pressure A (absolute), 1/32 kPa"
+        },
+        {
+          "obd": "70",
+          "bytes": 2,
+          "at": 1,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD service 01 PID 0x70 (same as F470)"
+        }
+      ],
+      "boostActual": [
+        {
+          "did": "580B",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.00390625,
+          "offset": 0,
+          "min": 20,
+          "max": 400,
+          "note": "BMW boost pressure actual (absolute), hPa = raw * 10 / 256"
+        },
+        {
+          "did": "F470",
+          "bytes": 2,
+          "at": 3,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD PID 0x70: boost pressure sensor A (absolute), 1/32 kPa"
+        },
+        {
+          "obd": "70",
+          "bytes": 2,
+          "at": 3,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD service 01 PID 0x70 (same as F470)"
+        }
+      ],
+      "loadTarget": [
+        {
+          "did": "480C",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.0234375,
+          "offset": 0,
+          "min": 0,
+          "max": 250,
+          "note": "BMW requested relative air charge, % = raw * 0.75 / 32"
+        }
+      ],
+      "loadActual": [
+        {
+          "did": "5813",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.75,
+          "offset": 0,
+          "min": 0,
+          "max": 191.25,
+          "note": "BMW actual relative air charge, % = raw * 0.75"
+        }
+      ],
+      "timing": [
+        {
+          "obd": "0E",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.5,
+          "offset": -64,
+          "min": -64,
+          "max": 63.5,
+          "note": "OBD service 01 PID 0x0E timing advance, degrees before TDC (cylinder 1)"
+        },
+        {
+          "did": "F40E",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.5,
+          "offset": -64,
+          "min": -64,
+          "max": 63.5,
+          "note": "the same PID over UDS 0x22"
+        }
+      ],
+      "misfire": {
+        "tid": "0C",
+        "note": "set to {} to switch off; \"ecu\" to ask another unit"
+      },
+      "egs": [
+        {
+          "ecu": 24,
+          "did": "6000",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": -40,
+          "min": -40,
+          "max": 160,
+          "note": "ZF 8HP (GSZFBCE) _GETRIEBEOELTEMPERATUR, deg C + 40 (idrive7-apps PR #29, read on a G22)"
+        },
+        {
+          "ecu": 24,
+          "did": "DA12",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": -48,
+          "min": -40,
+          "max": 160,
+          "note": "gearbox unit (EGS, 0x18) transmission oil temperature, deg C + 48 (from a forum report, not confirmed on a car: only shown once it changes; the replies go to the log, \"raw EGS\")"
+        }
+      ],
+      "lambda": [
+        {
+          "did": "F424",
+          "bytes": 2,
+          "at": 0,
+          "factor": 3.05176e-05,
+          "offset": 0,
+          "min": 0.5,
+          "max": 1.6,
+          "note": "OBD PID 0x24: O2 sensor 1 (wide range) equivalence ratio = lambda, 2/65536 per bit"
+        },
+        {
+          "obd": "24",
+          "bytes": 2,
+          "at": 0,
+          "factor": 3.05176e-05,
+          "offset": 0,
+          "min": 0.5,
+          "max": 1.6,
+          "note": "same over OBD service 01"
+        },
+        {
+          "did": "F434",
+          "bytes": 2,
+          "at": 0,
+          "factor": 3.05176e-05,
+          "offset": 0,
+          "min": 0.5,
+          "max": 1.6,
+          "note": "OBD PID 0x34: O2 sensor 1 (wide range, current) equivalence ratio"
+        },
+        {
+          "obd": "34",
+          "bytes": 2,
+          "at": 0,
+          "factor": 3.05176e-05,
+          "offset": 0,
+          "min": 0.5,
+          "max": 1.6,
+          "note": "same over OBD service 01"
+        }
+      ],
+      "throttle": [
+        {
+          "did": "F449",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.392157,
+          "offset": 0,
+          "min": 0,
+          "max": 100,
+          "note": "OBD PID 0x49 accelerator pedal position D, %"
+        },
+        {
+          "obd": "49",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.392157,
+          "offset": 0,
+          "min": 0,
+          "max": 100,
+          "note": "same over OBD service 01"
+        },
+        {
+          "did": "F411",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.392157,
+          "offset": 0,
+          "min": 0,
+          "max": 100,
+          "note": "OBD PID 0x11 throttle position, %"
+        },
+        {
+          "obd": "11",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.392157,
+          "offset": 0,
+          "min": 0,
+          "max": 100,
+          "note": "same over OBD service 01"
+        }
+      ]
+    }
+  },
+  "author": "Queensland Motorsport",
+  "internet": true
+}

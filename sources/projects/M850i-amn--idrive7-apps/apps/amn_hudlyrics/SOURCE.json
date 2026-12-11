@@ -1,0 +1,12 @@
+{
+  "repo": "M850i-amn/idrive7-apps",
+  "commit": "0dfa583151e0c59ba8d2a8d9272a1d8685b66d2a",
+  "files": 19,
+  "size": 6440515,
+  "sha256": "5e101aff881a83cb06bd4be9caeb46d29919081cc47c84b8f3be3bfb3ba3a78a",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/amn_hudlyrics"
+  ],
+  "upstreamVersion": "0.7.2"
+}

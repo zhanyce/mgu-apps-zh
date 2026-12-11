@@ -1,0 +1,12 @@
+{
+  "repo": "thexozzz/idrive7-apps",
+  "commit": "c05e0b8879e0be63eb1f97d9e85fdd1cd081199b",
+  "sha256": "a3bc202d6829f9034842652135011223f13bf35ed6478f335f3792d81ad6b64b",
+  "size": 71069732,
+  "files": 20,
+  "excludedSDK": 0,
+  "upstreamVersion": "0.1.3",
+  "archivePaths": [
+    "apps/g21_hello"
+  ]
+}

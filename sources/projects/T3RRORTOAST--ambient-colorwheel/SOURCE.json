@@ -1,0 +1,14 @@
+{
+  "repo": "T3RRORTOAST/ambient-colorwheel",
+  "commit": "48f023716f3deea6aacf6346e9f800f9b09d6f17",
+  "files": 66,
+  "size": 1004787,
+  "sha256": "38c7c78b3d50d13252a9d028676d35247d077c2c610949db319300c6375ea447",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/gs_ambient",
+    "kit"
+  ],
+  "upstreamVersion": "0.1.10"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "clucraft_halflife",
+  "version": "0.1.1",
+  "upstreamVersion": "0.1.0",
+  "title": "Half-Life 驻车启动器",
+  "description": "驻车时启动兼容的 Half-Life 引擎，游戏数据由使用者提供。",
+  "license": "MIT",
+  "translations": {
+    "Half-Life": "Half-Life 驻车启动器",
+    "Play": "开始游戏",
+    "Save and end": "保存和结束",
+    "Status": "状态",
+    "Settings": "设置",
+    "Picture size (smaller is faster; the screen is 1920 x 720)": "图片大小( 较小的更快; 屏幕为 1920 x 720)",
+    "Sound (off: the game runs silent and leaves the speakers alone)": "声音( 关闭: 游戏运行无声, 并让扬声器独处)",
+    "Touch in the game's menus (off: a touch on the game leaves it)": "在游戏菜单中触摸(off: a touch on the game left it) 游戏菜单中触摸(off: a touch on the game left it) 游戏菜单中触摸(off: a touch on the game leave it) 游戏菜单中触摸(off)",
+    "Show frames a second, CPU and temperature over the game": "在游戏中显示帧、 CPU 和温度",
+    "Asking the service": "问服务",
+    "on Xash3D FWGS, with your own game data": "在Xash3D FWGS 上,并附带自己的游戏数据",
+    "The game takes the whole screen. Hold the controller down for a second to return here; the game then stands still.": "游戏将整个屏幕取走, 控制器按住这里返回的一秒钟;然后游戏就站稳了。",
+    "standing still": "站着别动",
+    "Half-Life (1998) running on the head unit itself, on the centre screen, while the car is parked: the Xash3D FWGS engine with your own game data. An unofficial port, not affiliated with Valve or BMW. No game data is included: copy the valve folder of your own copy of Half-Life to a USB stick and plug it in. The picture shows only while the car is parked (selector in P, standing); the game stands still the moment it is not. Sound plays on the car's speakers. The iDrive controller works the game's menus; playing needs a USB gamepad: an Xbox One or Series pad on a cable. Needs the Half-Life service and a GPU renderer from the Store.": "驻车时启动兼容的 Half-Life 引擎，游戏数据由使用者提供。"
+  },
+  "kit": "sources/projects/clucraft--halflife-idrive",
+  "preserveCredits": true,
+  "buildScript": "kit/tools/build.py"
+}

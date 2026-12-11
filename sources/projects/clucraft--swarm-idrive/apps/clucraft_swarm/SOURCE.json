@@ -1,0 +1,12 @@
+{
+  "repo": "clucraft/swarm-idrive",
+  "commit": "b4ce2af8e5cb8dff28137fda82bf7b0167da92c8",
+  "files": 10,
+  "size": 1435646,
+  "sha256": "c148c6060b9dbbfa5f7f43e9d2d558c44294b70004a442e40f725f71f6d0d434",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/clucraft_swarm"
+  ],
+  "upstreamVersion": "0.1.0"
+}

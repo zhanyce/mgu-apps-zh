@@ -1,0 +1,63 @@
+{
+  "id": "cristmas_cluster",
+  "title": "CristmasCluster",
+  "description": "Animated holiday lights on the whole instrument cluster, drawn like the cluster-themes apps: a fullscreen shader backdrop plus a stretched light layer (small upload, fullscreen display), and a thin glowing garland on the top edge while driving. Falls back automatically when the renderer is short on pixel memory. Pauses Maps on Cluster while the lights are on so the two apps do not fight over the cluster.",
+  "version": "1.4.0",
+  "vendor": "custom",
+  "loggingId": "CCL1",
+  "iconGlyph": "CC",
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "CristmasCluster",
+      "buttons": [
+        ["BTN_TOGGLE", "Lights: Off"],
+        ["BTN_RENDER_HELP", "Renderer status"],
+        ["BTN_SETTINGS", "Settings"]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "brightness",
+      "label": "Icon brightness",
+      "type": "choice",
+      "default": "normal",
+      "options": [["low", "Low"], ["normal", "Normal"], ["high", "High"]]
+    },
+    {
+      "key": "animation",
+      "label": "Light pattern",
+      "type": "choice",
+      "default": "chase",
+      "options": [["chase", "Garland chase"], ["twinkle", "Twinkle"]]
+    },
+    {
+      "key": "whileDriving",
+      "label": "While driving",
+      "type": "choice",
+      "default": "garland",
+      "options": [
+        ["garland", "Garland on the top edge (safe, recommended)"],
+        ["off", "Off - lights only while parked"]
+      ]
+    },
+    {
+      "key": "pauseMap",
+      "label": "Pause Maps on cluster while lights on",
+      "type": "bool",
+      "default": true
+    }
+  ],
+  "mguAppStartType": "autostart"
+}

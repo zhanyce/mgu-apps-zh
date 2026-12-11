@@ -1,0 +1,15 @@
+{
+  "repo": "ENJATZ/idrive7-apps",
+  "commit": "aebd7039052945459aeb3da23e9544622d78475b",
+  "files": 231,
+  "size": 7519101,
+  "sha256": "13823ebc983a16b958fcc9b48c883bb4dd82d0f5d8afbfe06d30466965ba7bb9",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.zh-CN.md",
+    "apps/m_drive",
+    "kit"
+  ],
+  "upstreamVersion": "1.0.1"
+}

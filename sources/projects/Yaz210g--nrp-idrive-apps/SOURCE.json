@@ -1,0 +1,15 @@
+{
+  "repo": "Yaz210g/nrp-idrive-apps",
+  "commit": "6f9dc9960a3f10a71936fba083abbafe554bfb31",
+  "files": 232,
+  "size": 7550497,
+  "sha256": "b25de8d5ecc3627ad8eb66035ba2b081f6b5455045e1b71f57521d829b48c157",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.zh-CN.md",
+    "apps/nrp_dash",
+    "kit"
+  ],
+  "upstreamVersion": "1.0.1"
+}

@@ -1,0 +1,112 @@
+{
+  "id": "hazway_music",
+  "title": "Hazway Music",
+  "description": "Hazway Music: what plays (Spotify through CarPlay, or the car's own sources) with its lyrics timed to the song, and with your Spotify linked: album art, play, pause and skip, and your playlists.",
+  "version": "1.2.1",
+  "vendor": "custom",
+  "loggingId": "HZM1",
+  "iconGlyph": "HZM",
+  "internet": true,
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+      "_instances": "HMI_CID",
+      "playerMetadata": "rs",
+      "trackProgress": "rs",
+      "_optional": "now playing (title, artist, position): what the car shows as playing"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Hazway Music",
+      "buttons": [
+        [
+          "BTN_SETTINGS",
+          "All settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "lyricsDriving",
+      "label": "Lyrics while driving",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "lyricsSize",
+      "label": "Lyrics size",
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "normal",
+          "Normal"
+        ],
+        [
+          "large",
+          "Large"
+        ]
+      ]
+    },
+    {
+      "key": "lyricsOffset",
+      "label": "Lyrics timing",
+      "type": "number",
+      "unit": "s",
+      "default": -0.5,
+      "steps": [
+        -3,
+        -2.5,
+        -2,
+        -1.75,
+        -1.5,
+        -1.25,
+        -1,
+        -0.75,
+        -0.5,
+        -0.25,
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        1.25,
+        1.5,
+        1.75,
+        2,
+        2.5,
+        3
+      ],
+      "reset": 1
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "auto",
+          "Auto (until the car sends data)"
+        ]
+      ]
+    }
+  ],
+  "config": {
+    "spotify": {
+      "clientId": "206b502839bb49b3bafcd490a03a97e4",
+      "pairPage": "https://inwoodharrison-cpu.github.io/Hazway-Cluster-/spotify/"
+    },
+    "_comment": "spotify.clientId: the owner's Spotify app (developer.spotify.com, Web API, redirect URI = pairPage). Not a secret (PKCE). pairPage: docs/spotify/index.html on GitHub Pages."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "repo": "trnaslan/flexfuel-idrive8",
+  "commit": "8dac05db0706869c9b90e629d236473f19ba72ce",
+  "files": 332,
+  "size": 8484277,
+  "sha256": "c45204e7d1f4c8611befaa44a526f22a17efdfde0563fd32cb180a88b71c18f1",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.md",
+    "apps/flex_fuel",
+    "kit"
+  ],
+  "upstreamVersion": "0.2.2"
+}

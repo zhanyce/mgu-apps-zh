@@ -1,0 +1,17 @@
+{
+  "repo": "JustG20/g20-sport-plus-cluster",
+  "commit": "9780750ebc6d00c880088fbac34e52395b4c286c",
+  "files": 195,
+  "size": 9420003,
+  "sha256": "6d10d42a5310a0eaac5ddfa7a542a94242bfa82c5912b8d137fb85426f0370a0",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/justg20_m340i_track",
+    "kit",
+    "scripts",
+    "shared",
+    "tools"
+  ],
+  "upstreamVersion": "0.19.12"
+}

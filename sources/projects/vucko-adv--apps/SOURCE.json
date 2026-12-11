@@ -1,0 +1,18 @@
+{
+  "repo": "vucko-adv/apps",
+  "commit": "1b57959cc96a7e5253e5daf4c0d88fac5f8a9f2b",
+  "files": 698,
+  "size": 38967375,
+  "sha256": "5fd41f7d9b56cf67f33de1b8c42c67c9174e4e4312a27a7aecbfc019ddd623af",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/blitzer",
+    "apps/zeiger",
+    "kit",
+    "scripts",
+    "shared",
+    "tools"
+  ],
+  "upstreamVersion": "0.8.0"
+}
