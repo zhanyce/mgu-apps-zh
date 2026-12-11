@@ -1,6 +1,6 @@
 {
   "id": "dtc_scanner",
-  "version": "2.15.11",
+  "version": "2.15.12",
   "upstreamVersion": "2.15.9",
   "title": "故障码",
   "description": "读取控制单元故障记录和车辆检查信息，可执行清除操作。",

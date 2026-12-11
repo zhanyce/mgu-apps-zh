@@ -1,6 +1,6 @@
 {
   "id": "brake_test",
-  "version": "1.5.2110",
+  "version": "1.5.2111",
   "upstreamVersion": "1.5.34",
   "title": "制动测试",
   "description": "记录制动距离、峰值减速度和连续制动表现。",

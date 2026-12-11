@@ -178,13 +178,13 @@
       "id": "mgu-deploy",
       "kind": "tool",
       "title": "安装部署组件",
-      "version": "0.8.41",
+      "version": "0.8.42",
       "description": "在车机上准备和安装软件包。",
       "artifact": {
-        "name": "mgu-deploy@0.8.41.tgz",
-        "size": 208259,
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.41/mgu-deploy%400.8.41.tgz",
-        "sha256": "144a16354ab4b264214e8084193fd5335848155bda9b587e830c45628d460efd"
+        "name": "mgu-deploy@0.8.42.tgz",
+        "size": 208920,
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.42/mgu-deploy%400.8.42.tgz",
+        "sha256": "84b858664fd4e5ab772bf966f4eb2233812b6dabfb638ea5b035d7fb5175ab0a"
       },
       "requires": {}
     },
@@ -254,17 +254,17 @@
       "id": "mgu-updater",
       "kind": "tool",
       "title": "更新组件",
-      "version": "0.8.67",
+      "version": "0.8.73",
       "requires": {
-        "mgu-deploy": "0.8.4",
+        "mgu-deploy": "0.8.42",
         "mgu-python": "1.0.2"
       },
       "description": "检查软件源并下载更新。",
       "artifact": {
-        "name": "mgu-updater@0.8.67.tgz",
-        "size": 184333,
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.67/mgu-updater%400.8.67.tgz",
-        "sha256": "4741e93de4bf31ff4f6b197dbcf1e47234f18a2a6e69b903362531322746ecee"
+        "name": "mgu-updater@0.8.73.tgz",
+        "size": 4064292,
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.73/mgu-updater%400.8.73.tgz",
+        "sha256": "209d98b7cac7c1c9c69c19a87fd0c3f1b8473edc544d6ebc7512ea65651aaed6"
       }
     },
     {

@@ -1,6 +1,6 @@
 {
   "id": "draggy",
-  "version": "2.7.14",
+  "version": "2.7.15",
   "upstreamVersion": "2.7.14",
   "title": "加速计时",
   "description": "记录分段加速用时和四分之一英里成绩。",
