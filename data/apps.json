@@ -4,1705 +4,1153 @@
     "category": "座舱",
     "title": "M Track 仪表",
     "description": "在兼容仪表上显示 M Track 风格布局，默认关闭覆盖显示。",
-    "author": "pinguinooo",
+    "version": "0.1.705",
     "project": "https://github.com/pinguinooo/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/pinguinooo-suite-zh-2026-11-23/pinguinooo-idrive7-apps-zh-source.zip",
-    "version": "0.1.702",
-    "upstreamVersion": "0.1.7",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/pinguinooo/idrive7-apps/tree/82bea95add762c03d97070d2bd462bfd5fac429c",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
       "cluster-render": "0.5.1",
-      "mgu-deploy": "0.8.27"
+      "mgu-deploy": "0.8.27",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "pinguinooo--idrive7-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "adam_shiftlights",
     "category": "驾驶",
     "title": "换挡灯",
     "description": "按驾驶模式和发动机温度设置换挡提醒。",
-    "author": "pinguinooo",
+    "version": "0.4.506",
     "project": "https://github.com/pinguinooo/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/pinguinooo-suite-zh-2026-11-23/pinguinooo-idrive7-apps-zh-source.zip",
-    "version": "0.4.503",
-    "upstreamVersion": "0.4.5",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/pinguinooo/idrive7-apps/tree/82bea95add762c03d97070d2bd462bfd5fac429c",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
       "cluster-render": "0.5.1",
-      "mgu-deploy": "0.8.27"
+      "mgu-deploy": "0.8.27",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "pinguinooo--idrive7-apps.txt",
-    "menuRevision": "2026-11-26",
-    "menuMode": "patch"
+    "sourceOnly": true
   },
   {
     "id": "adam_vitals",
     "category": "诊断",
     "title": "动力仪表",
     "description": "同时查看油温、变速箱温度、增压与挡位。",
-    "author": "pinguinooo",
+    "version": "0.2.5",
     "project": "https://github.com/pinguinooo/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/pinguinooo-suite-zh-2026-11-23/pinguinooo-idrive7-apps-zh-source.zip",
-    "version": "0.2.3",
-    "upstreamVersion": "0.2.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/pinguinooo/idrive7-apps/tree/82bea95add762c03d97070d2bd462bfd5fac429c",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "pinguinooo--idrive7-apps.txt",
-    "settingsRevision": "2026-11-26"
+    "sourceOnly": true
   },
   {
     "id": "adas_feature_probe",
     "category": "诊断",
     "title": "驾驶辅助状态",
     "description": "读取驾驶辅助功能的可用状态与控制单元反馈。",
-    "author": "alexp50",
+    "version": "0.1.5",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/zh-translation-credit-2026-11-23/mgu-id7-catalog-100-zh-source.zip",
-    "version": "0.1.3",
-    "upstreamVersion": "0.1.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "ambient_config",
     "category": "座舱",
     "title": "氛围灯设置",
     "description": "按驾驶模式选择车内氛围灯颜色和效果。",
-    "author": "cauliflowermossgrape",
+    "version": "2.8.14",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "2.7.1302",
-    "upstreamVersion": "2.7.13",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/0a06fd85908dbe6139d96ba1b423d171d119ce77",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.18",
+      "mgu-inputgate": "1.1.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "ambient_studio_full",
     "category": "座舱",
     "title": "氛围灯工作室",
     "description": "在全屏界面编辑驾驶模式配色和灯光提醒。",
-    "author": "alexp50",
+    "version": "0.1.506",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.1.503",
-    "upstreamVersion": "0.1.5",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "aref_carcare",
     "category": "出行",
     "title": "养护记录",
     "description": "记录车辆养护项目和周期，在首页查看提醒。",
-    "author": "arefahmad",
+    "version": "0.2.313",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/aref-idrive7-apps-cn/tree/31283f4035b7065904948699afc913d77c330fb6",
-    "version": "0.2.304",
-    "upstreamVersion": "0.2.3",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/54cbce13692710f2cb5a6bd38457acf43ec08171",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "arefahmad--idrive7-apps.txt",
-    "menuRevision": "2026-11-26",
-    "menuMode": "patch"
+    "sourceOnly": true
   },
   {
     "id": "aref_carlyrics",
     "category": "娱乐",
     "title": "车载歌词",
     "description": "根据当前播放的曲目获取并显示歌词。",
-    "author": "arefahmad",
+    "version": "0.25.4",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/aref-idrive7-apps-cn/tree/31283f4035b7065904948699afc913d77c330fb6",
-    "version": "0.5.703",
-    "upstreamVersion": "0.5.7",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/829827bcf4a6d40ecb15aaf1b6d06e5124a2a737",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "mgu-uplink": "0.7.3"
+      "mgu-uplink": "0.7.3",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "arefahmad--idrive7-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "aref_carwatch",
     "category": "诊断",
     "title": "行车监测",
     "description": "记录行程、故障和发动机失火事件。",
-    "author": "arefahmad",
+    "version": "0.1.312",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/aref-idrive7-apps-cn/tree/31283f4035b7065904948699afc913d77c330fb6",
-    "version": "0.1.303",
-    "upstreamVersion": "0.1.3",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/54cbce13692710f2cb5a6bd38457acf43ec08171",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "arefahmad--idrive7-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "aref_eta",
     "category": "出行",
     "title": "预计到达时间",
     "description": "在车机组件查看 Apple Maps 的预计到达时间。",
-    "author": "arefahmad",
+    "version": "1.39.9",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/aref-idrive7-apps-cn/tree/31283f4035b7065904948699afc913d77c330fb6",
-    "version": "1.20.103",
-    "upstreamVersion": "1.20.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/829827bcf4a6d40ecb15aaf1b6d06e5124a2a737",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
       "cluster-render": "0.4.2",
-      "mgu-uplink": "0.7.3"
+      "mgu-uplink": "0.7.3",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "arefahmad--idrive7-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "aref_explorer",
     "category": "诊断",
     "title": "车机接口目录",
     "description": "浏览车机公开的导航、媒体、空调和车身服务。",
-    "author": "arefahmad",
+    "version": "0.2.412",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/zh-translation-credit-2026-11-23/mgu-id7-catalog-100-zh-source.zip",
-    "version": "0.2.403",
-    "upstreamVersion": "0.2.4",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/54cbce13692710f2cb5a6bd38457acf43ec08171",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "arefahmad--idrive7-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "aref_tires",
     "category": "诊断",
     "title": "轮胎设置",
     "description": "查看已识别轮胎和目标压力，配置变更受驻车条件限制。",
-    "author": "arefahmad",
+    "version": "0.2.112",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/zh-translation-credit-2026-11-23/mgu-id7-catalog-100-zh-source.zip",
-    "version": "0.2.103",
-    "upstreamVersion": "0.2.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/54cbce13692710f2cb5a6bd38457acf43ec08171",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "arefahmad--idrive7-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "benspa_vitals",
     "category": "诊断",
     "title": "Mon Vitals",
     "description": "集中显示发动机温度、增压与底盘数据。",
-    "author": "benspa900",
+    "version": "0.9.606",
     "project": "https://github.com/benspa900/mon-vitals-idrive7",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/zh-translation-credit-2026-11-23/mgu-id7-catalog-100-zh-source.zip",
-    "version": "0.9.604",
-    "upstreamVersion": "0.9.6",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/benspa900/mon-vitals-idrive7/tree/c4866d566e73f8a9778dcbb2c04467bbb0da7ac0",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "benspa900--mon-vitals-idrive7.txt",
-    "settingsRevision": "2026-11-26"
+    "sourceOnly": true
   },
   {
     "id": "boostline_cn",
     "category": "诊断",
     "title": "增压仪表",
     "description": "查看 ECU 的增压和发动机实时参数。",
-    "author": "giuseppesalatino-boop",
+    "version": "1.2.0",
     "project": "https://github.com/giuseppesalatino-boop/mgu-apps",
-    "source": "https://github.com/JackieZ123430/mgu-apps/tree/aff3a09776b9acbef9177decacea73e62583a982",
-    "version": "1.0.102",
-    "upstreamVersion": "1.0.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/892b3f573de335ba85161561859d7cbc1d725f97",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "mgu-deploy": "0.8.19"
+      "mgu-deploy": "0.8.19",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "giuseppesalatino-boop--mgu-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "brake_test",
     "category": "驾驶",
     "title": "制动测试",
     "description": "记录制动距离、峰值减速度和连续制动表现。",
-    "author": "cauliflowermossgrape",
+    "version": "1.5.2111",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "1.5.2102",
-    "upstreamVersion": "1.5.21",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.18",
+      "mgu-inputgate": "1.1.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "car_vitals",
     "category": "诊断",
     "title": "车辆仪表",
     "description": "查看发动机、进气、燃油和底盘的实时读数。",
-    "author": "cauliflowermossgrape",
+    "version": "2.28.9",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "2.27.902",
-    "upstreamVersion": "2.27.9",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.18",
+      "mgu-inputgate": "1.1.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "cluster_lyrics",
     "category": "娱乐",
     "title": "仪表歌词",
     "description": "根据 Spotify 曲目获取同步歌词，在兼容仪表中显示。",
-    "author": "NamelsMissing",
+    "version": "0.1.405",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/five-cn-apps-2026-11-23/namels-source.zip",
-    "version": "0.1.402",
-    "upstreamVersion": "0.1.4",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/c35bea5583c9c2919cc02c1cbe35188d7098ae33",
     "requires": {
       "idrive7-renderd": "2.1.6",
       "mgu-inputgate": "1.0.0",
       "cluster-render": "0.4.0",
       "mgu-uplink": "0.7.3",
-      "mgu-deploy": "0.8.27"
+      "mgu-deploy": "0.8.27",
+      "mgu-python": "1.0.2"
     },
-    "license": "GPL-3.0",
-    "notice": "NamelsMissing--mgu-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "cluster_nav_card",
     "category": "出行",
     "title": "仪表导航卡片",
     "description": "在兼容仪表上查看下一转向、车道和距离。",
-    "author": "tjmodsss",
+    "version": "0.9.206",
     "project": "https://github.com/tjmodsss/tjm-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/zh-translation-credit-2026-11-23/mgu-id7-catalog-100-zh-source.zip",
-    "version": "0.9.203",
-    "upstreamVersion": "0.9.2",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/tjmodsss/tjm-apps/tree/75d188b92dcea4c54f74117cb75179a2bd9f83cb",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "cluster-render": "0.5.0"
+      "cluster-render": "0.5.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "tjmodsss--tjm-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "cluster_themes",
     "category": "座舱",
     "title": "仪表主题",
     "description": "选择仪表布局、配色和换挡提示样式。",
-    "author": "bimmer-lab",
+    "version": "0.19.12",
     "project": "https://github.com/bimmer-lab/apps",
-    "source": "https://github.com/JackieZ123430/bimmer-lab-apps-cn/tree/e9a96c470b9389b827bfc9662e4b37103e36e22d",
-    "version": "0.19.3",
-    "upstreamVersion": "0.19.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/bimmer-lab/apps/tree/bfecc14c23053159a461fe39f8977fa9686d66bf",
     "requires": {
-      "cluster-render": "0.5.1"
+      "cluster-render": "0.5.1",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "bimmer-lab--apps.txt",
-    "menuRevision": "2026-11-26",
-    "menuMode": "patch"
+    "sourceOnly": true
   },
   {
     "id": "dimon_battery",
     "category": "诊断",
     "title": "12 V 电池",
     "description": "查看低压电池的电压、电流、温度与荷电状态。",
-    "author": "DimonPrograms",
+    "version": "1.0.5",
     "project": "https://github.com/DimonPrograms/dimonprograms-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/zh-translation-credit-2026-11-23/mgu-id7-catalog-100-zh-source.zip",
-    "version": "1.0.3",
-    "upstreamVersion": "1.0.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/DimonPrograms/dimonprograms-apps/tree/5031c0287c4e90e7c8bdff076b594bbfd3897dee",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "DimonPrograms--dimonprograms-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "dimon_track_mode",
     "category": "驾驶",
     "title": "赛道计圈",
     "description": "在封闭赛道记录圈速、分段成绩和实时差值。",
-    "author": "DimonPrograms",
+    "version": "1.0.5",
     "project": "https://github.com/DimonPrograms/dimonprograms-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/zh-translation-credit-2026-11-23/mgu-id7-catalog-100-zh-source.zip",
-    "version": "1.0.3",
-    "upstreamVersion": "1.0.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/DimonPrograms/dimonprograms-apps/tree/5031c0287c4e90e7c8bdff076b594bbfd3897dee",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "DimonPrograms--dimonprograms-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "dk_backgammon",
     "category": "娱乐",
     "title": "西洋双陆棋",
     "description": "选择长局或短局，进行本地双人或人机对局。",
-    "author": "mistergahan",
+    "version": "0.1.104",
     "project": "https://github.com/mistergahan/mgu-backgammon",
     "source": "https://github.com/mistergahan/mgu-backgammon/tree/24ceba2cdce04dcc31a48ec3590b2412784f7320",
-    "version": "0.1.104",
-    "upstreamVersion": "0.1.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "build": "unit",
-    "uninstallable": true,
     "requires": {
       "mgu-deploy": "0.8.27"
     },
-    "license": "GPL-3.0",
-    "notice": "mistergahan--mgu-backgammon.txt",
-    "sourceBuild": {
-      "repo": "mistergahan/mgu-backgammon",
-      "commit": "24ceba2cdce04dcc31a48ec3590b2412784f7320",
-      "size": 201542,
-      "sha256": "e484131db2b6d6b81f76e1ae48ea4ecc9902c7bdf095e2224287251c12fdd7cf",
-      "path": "apps/dk_backgammon",
-      "format": "unit"
-    }
+    "sourceOnly": true
   },
   {
     "id": "doom",
     "category": "娱乐",
     "title": "Freedoom",
     "description": "使用 iDrive 旋钮操控游戏，支持存档。",
-    "author": "cauliflowermossgrape",
+    "version": "1.7.2210",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "1.7.2202",
-    "upstreamVersion": "1.7.22",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.18",
+      "mgu-inputgate": "1.1.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "GPL-2.0",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "dpf_id7_cn",
     "category": "诊断",
     "title": "DPF 仪表",
     "description": "查看柴油颗粒捕集器再生状态和相关发动机读数。",
-    "author": "giuseppesalatino-boop",
+    "version": "1.2.1",
     "project": "https://github.com/giuseppesalatino-boop/mgu-apps",
-    "source": "https://github.com/JackieZ123430/mgu-apps/tree/aff3a09776b9acbef9177decacea73e62583a982",
-    "version": "1.1.102",
-    "upstreamVersion": "1.1.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/35c61cd031e78d7dc7b09caf12f858d46f458b56",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "mgu-deploy": "0.8.19"
+      "mgu-deploy": "0.8.19",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "giuseppesalatino-boop--mgu-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "dpf_monitor",
     "category": "诊断",
     "title": "柴油颗粒捕集器",
     "description": "查看颗粒捕集器的积碳、压差、温度和再生记录。",
-    "author": "alexp50",
+    "version": "0.4.5",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.4.3",
-    "upstreamVersion": "0.4.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "draggy",
     "category": "驾驶",
     "title": "加速计时",
     "description": "记录分段加速用时和四分之一英里成绩。",
-    "author": "cauliflowermossgrape",
+    "version": "2.7.15",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "2.6.2",
-    "upstreamVersion": "2.6.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.18",
+      "mgu-inputgate": "1.1.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "drive_hud_full",
     "category": "座舱",
     "title": "HUD 显示设置",
     "description": "配置抬头显示中的导航提示、挡位与暖机信息。",
-    "author": "alexp50",
+    "version": "0.1.605",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.1.603",
-    "upstreamVersion": "0.1.6",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "cluster-render": "0.3.10"
+      "cluster-render": "0.3.10",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "dtc_scanner",
     "category": "诊断",
     "title": "故障码",
     "description": "读取控制单元故障记录和车辆检查信息，可执行清除操作。",
-    "author": "cauliflowermossgrape",
+    "version": "2.15.12",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "2.9.803",
-    "upstreamVersion": "2.9.8",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.18",
+      "mgu-inputgate": "1.1.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "dyno",
     "category": "驾驶",
     "title": "虚拟马力机",
     "description": "根据行驶数据估算功率和扭矩，绘制输出曲线。",
-    "author": "cauliflowermossgrape",
+    "version": "1.6.311",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "1.6.302",
-    "upstreamVersion": "1.6.3",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.15",
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "edrive",
     "category": "诊断",
     "title": "eDrive 仪表",
     "description": "查看电驱系统、动力电池和能量流数据。",
-    "author": "cauliflowermossgrape",
+    "version": "2.11.21",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/8b2c940a85f5158f04dafd912891c9ac79c31c7c",
-    "version": "2.11.3",
-    "upstreamVersion": "2.11.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/c4e1a7f2aeb12c642860d852d4816c11c8cf8267",
     "requires": {
       "mgu-deploy": "0.3.2",
-      "idrive7-renderd": "2.1.15"
+      "idrive7-renderd": "2.1.15",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "eldrive",
     "category": "诊断",
     "title": "elDrive 充电仪表",
     "description": "查看纯电车型的电量、续航、充电记录和低压电池状态。",
-    "author": "beele",
+    "version": "1.1.5",
     "project": "https://github.com/beele/eldrive",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/zh-translation-credit-2026-11-23/mgu-id7-catalog-100-zh-source.zip",
-    "version": "1.1.3",
-    "upstreamVersion": "1.1.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/beele/eldrive/tree/64d66ce6e0c89567b443c8715bab3675a0286a65",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "beele--eldrive.txt"
+    "sourceOnly": true
   },
   {
     "id": "f44_traffic_diag",
     "category": "诊断",
     "title": "F44 交通标志诊断",
     "description": "检查本车交通标志和信号灯识别接口。",
-    "author": "benspa900",
+    "version": "0.1.5",
     "project": "https://github.com/benspa900/mon-vitals-idrive7",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/zh-translation-credit-2026-11-23/mgu-id7-catalog-100-zh-source.zip",
-    "version": "0.1.3",
-    "upstreamVersion": "0.1.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/benspa900/mon-vitals-idrive7/tree/c4866d566e73f8a9778dcbb2c04467bbb0da7ac0",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "benspa900--mon-vitals-idrive7.txt"
+    "sourceOnly": true
   },
   {
     "id": "front_camera_cluster",
     "category": "座舱",
     "title": "仪表摄像头",
     "description": "在兼容仪表中查看夜视或泊车摄像头画面。",
-    "author": "alexp50",
+    "version": "0.2.105",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.2.103",
-    "upstreamVersion": "0.2.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "front-camera-cluster-helper": "0.2.1"
+      "front-camera-cluster-helper": "0.2.1",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "g21_wheelheat",
     "category": "座舱",
     "title": "G21 加热控制",
     "description": "查看方向盘与座椅加热状态，配置兼容设备。",
-    "author": "NamelsMissing",
+    "version": "0.5.406",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/five-cn-apps-2026-11-23/namels-source.zip",
-    "version": "0.5.402",
-    "upstreamVersion": "0.5.4",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/c35bea5583c9c2919cc02c1cbe35188d7098ae33",
     "requires": {
       "idrive7-renderd": "2.1.6",
       "mgu-inputgate": "1.0.0",
-      "mgu-deploy": "0.8.27"
+      "mgu-deploy": "0.8.27",
+      "mgu-python": "1.0.2"
     },
-    "license": "GPL-3.0",
-    "notice": "NamelsMissing--mgu-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "gforce",
     "category": "驾驶",
     "title": "加速度仪",
     "description": "显示纵向和横向加速度，记录峰值。",
-    "author": "cauliflowermossgrape",
+    "version": "1.7.10",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "1.6.2202",
-    "upstreamVersion": "1.6.22",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.15",
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "gif_home",
     "category": "娱乐",
     "title": "GIF 首页组件",
     "description": "将自选 GIF 动画显示在首页。",
-    "author": "NamelsMissing",
+    "version": "0.4.2",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/JackieZ123430/namelsmissing-mgu-apps-cn/tree/659245da1b57fa0b44f06001513212d520dd6be0",
-    "version": "0.3.103",
-    "upstreamVersion": "0.3.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/c35bea5583c9c2919cc02c1cbe35188d7098ae33",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-gif-net": "0.1.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "GPL-3.0",
-    "notice": "NamelsMissing--mgu-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "green_light_alert",
     "category": "驾驶",
     "title": "绿灯提醒",
     "description": "根据前视摄像头识别的信号灯状态提示起步。",
-    "author": "alexp50",
+    "version": "0.2.505",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.2.503",
-    "upstreamVersion": "0.2.5",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "hotspot_studio",
     "category": "系统",
     "title": "车载热点",
     "description": "管理车机热点、网络代理和限时 ENET 转发。",
-    "author": "alexp50",
+    "version": "0.1.505",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.1.503",
-    "upstreamVersion": "0.1.5",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "hotspot-studio-helper": "0.1.7"
+      "hotspot-studio-helper": "0.1.7",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "idrive_hud_widgets",
     "category": "座舱",
     "title": "HUD 小组件",
     "description": "在兼容的抬头显示器中组合挡位、温度与换挡灯。",
-    "author": "bimmer-lab",
+    "version": "0.15.806",
     "project": "https://github.com/bimmer-lab/apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/five-cn-apps-2026-11-23/hud-source.zip",
-    "version": "0.15.803",
-    "upstreamVersion": "0.15.8",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/bimmer-lab/apps/tree/bfecc14c23053159a461fe39f8977fa9686d66bf",
     "requires": {
       "idrive7-renderd": "2.1.6",
       "mgu-inputgate": "1.0.0",
-      "cluster-render": "0.5.1"
+      "cluster-render": "0.5.1",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "bimmer-lab--apps.txt",
-    "menuRevision": "2026-11-26",
-    "settingsRevision": "2026-11-26",
-    "menuMode": "patch"
+    "sourceOnly": true
   },
   {
     "id": "idv7lol",
     "category": "座舱",
     "title": "idv7lol 仪表",
     "description": "预览和切换自定义仪表，可从 U 盘导入主题。",
-    "author": "ALMSTRA",
+    "version": "0.2.2705",
     "project": "https://github.com/ALMSTRA/idv7lol",
-    "source": "https://github.com/ALMSTRA/idv7lol/tree/0dc76e2148354ff95f808d1426a115790be62276",
-    "version": "0.2.2701",
-    "upstreamVersion": "0.2.27",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/ALMSTRA/idv7lol/tree/a98cb70b7008259503bba07b6e17d1f966b6e9bb",
     "requires": {
       "cluster-render": "0.8.7",
-      "mgu-deploy": "0.8.27"
+      "mgu-deploy": "0.8.27",
+      "mgu-python": "1.0.2"
     },
-    "license": "GPL-3.0",
-    "notice": "ALMSTRA--idv7lol.txt",
-    "menuRevision": "2026-11-27"
+    "sourceOnly": true
   },
   {
     "id": "jap_ridetube",
     "category": "娱乐",
     "title": "RideTube",
     "description": "浏览 YouTube 频道和视频，默认在驻车时显示画面。",
-    "author": "JustAnotherPU",
+    "version": "0.7.2",
     "project": "https://github.com/JustAnotherPU/ridetube",
-    "source": "https://github.com/JackieZ123430/ridetube-cn/tree/6d19c89c85ac5b3be7cfe86c2f523f211607e434",
-    "version": "0.4.503",
-    "upstreamVersion": "0.4.5",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/JustAnotherPU/ridetube/tree/cad4a9b48996f5770949e2a9d8802cb42cea880a",
     "requires": {
-      "jap-ridetube-d": "0.4.2",
+      "jap-ridetube-d": "0.5.12",
       "mgu-render": "0.6.11",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "GPL-3.0",
-    "notice": "JustAnotherPU--ridetube.txt"
+    "sourceOnly": true
   },
   {
     "id": "jap_sysmon",
     "category": "系统",
     "title": "资源监视器",
     "description": "查看处理器、交换空间、图形频率和应用内存用量。",
-    "author": "JustAnotherPU",
+    "version": "1.0.608",
     "project": "https://github.com/JustAnotherPU/mgu-apps",
-    "source": "https://github.com/JustAnotherPU/mgu-apps/tree/e69a71330b09650c4d21f51af63068799de88ba9",
-    "version": "1.0.605",
-    "upstreamVersion": "1.0.6",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/JustAnotherPU/mgu-apps/tree/4cf52efa072dcdbe3415df40f7bb00491265d13a",
     "requires": {
       "mgu-render": "0.6.11",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "JustAnotherPU--mgu-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "live_adjustments",
     "category": "诊断",
     "title": "发动机配置",
     "description": "查看并调整兼容发动机标定提供的参数。",
-    "author": "cauliflowermossgrape",
+    "version": "0.9.1012",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "0.9.1002",
-    "upstreamVersion": "0.9.10",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/c4e1a7f2aeb12c642860d852d4816c11c8cf8267",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.18",
+      "mgu-inputgate": "1.1.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "live_data",
     "category": "诊断",
     "title": "实时数据",
     "description": "从车辆信号中选择需要观察的数据。",
-    "author": "cauliflowermossgrape",
+    "version": "1.2.17",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/8b2c940a85f5158f04dafd912891c9ac79c31c7c",
-    "version": "1.0.1803",
-    "upstreamVersion": "1.0.18",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
       "mgu-deploy": "0.3.2",
       "idrive7-renderd": "2.1.18",
-      "mgu-inputgate": "1.1.0"
+      "mgu-inputgate": "1.1.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "m_copilot",
     "category": "驾驶",
     "title": "M-Copilot",
     "description": "在行车界面查看驾驶提示与车辆状态。",
-    "author": "hexlay",
+    "version": "2.0.2",
     "project": "https://github.com/hexlay/idrive7-custom-apps",
-    "source": "https://github.com/hexlay/idrive7-custom-apps/tree/b91159bbb0fcec583191cb17cb536a31c1734ba4",
-    "version": "1.0.3703",
-    "upstreamVersion": "1.0.37",
-    "mguHmi": [
-      "ID7"
-    ],
-    "additionalSources": [
-      "https://github.com/hexlay/idrive7-custom-apps/tree/e8bfc9236a56a3cf38009c14aa53e46a98cacca6"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/hexlay/idrive7-custom-apps/tree/190168b5c6b6d1ef4c8ed7d566c3fda9abc0fe01",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "mgu-uplink": "0.7.3"
+      "mgu-uplink": "0.7.3",
+      "mgu-python": "1.0.2"
     },
-    "license": "GPL-3.0",
-    "notice": "hexlay--idrive7-custom-apps.txt",
-    "menuRevision": "2026-11-26",
-    "menuMode": "patch"
+    "sourceOnly": true
   },
   {
     "id": "mgu_browser",
     "category": "系统",
     "title": "车机浏览器",
     "description": "用 iDrive 浏览网页，管理书签和历史记录。",
-    "author": "pllanaio",
+    "version": "0.16.106",
     "project": "https://github.com/pllanaio/mgu-browser",
-    "source": "https://github.com/JackieZ123430/mgu-browser/tree/fcbd6f70341636f3eaa493c363c67c70eeb3f71f",
-    "version": "0.16.103",
-    "upstreamVersion": "0.16.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/pllanaio/mgu-browser/tree/fe5398a284e701a14a2cc2e13217e3c1a5467ee3",
     "requires": {
       "mgu-browser": "0.16.1",
       "mgu-browser-engine": "0.1.0",
       "mgu-uplink": "0.7.3",
       "mgu-render": "0.6.11",
-      "mgu-deploy": "0.7.17"
+      "mgu-deploy": "0.7.17",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "pllanaio--mgu-browser.txt"
+    "sourceOnly": true
   },
   {
     "id": "parking_clearance",
     "category": "驾驶",
     "title": "泊车距离",
     "description": "显示泊车雷达距离、转向轨迹和车身姿态。",
-    "author": "alexp50",
+    "version": "0.1.805",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.1.803",
-    "upstreamVersion": "0.1.8",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
-  },
-  {
-    "id": "ram_mic_calibration",
-    "category": "诊断",
-    "title": "RAM 麦克风校准",
-    "description": "查看 RAM01 状态并执行麦克风校准。",
-    "author": "JackieZ123430",
-    "project": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/tree/32ac73b03aa86201083f188d619c9955f96a602d",
-    "version": "0.4.1",
-    "upstreamVersion": "0.4.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
-    "license": "MIT",
-    "notice": "JackieZ123430--MGU-CN-XIAOBAI.txt"
+    "sourceOnly": true
   },
   {
     "id": "rear_comfort",
     "category": "座舱",
     "title": "后排舒适控制",
     "description": "操作兼容 G12 后排座椅、空调与遮阳设备。",
-    "author": "alexp50",
+    "version": "0.5.605",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.5.603",
-    "upstreamVersion": "0.5.6",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "redline",
     "category": "驾驶",
     "title": "换挡提示",
     "description": "显示当前转速和挡位，在设定转速提示换挡。",
-    "author": "cauliflowermossgrape",
+    "version": "2.1.17",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "2.0.4504",
-    "upstreamVersion": "2.0.45",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.15",
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md",
-    "menuRevision": "2026-11-26",
-    "menuMode": "patch"
+    "sourceOnly": true
   },
   {
     "id": "ride_height",
     "category": "座舱",
     "title": "空气悬架",
     "description": "查看并调整兼容车辆的空气悬架高度。",
-    "author": "alexp50",
+    "version": "0.6.5",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.6.3",
-    "upstreamVersion": "0.6.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "road_trip_computer",
     "category": "驾驶",
     "title": "行程电脑",
     "description": "汇总行程、油耗和燃油费用，显示海拔与续航。",
-    "author": "alexp50",
+    "version": "1.0.8",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/42f3a2c58ec098d26b2e4f25ab1687b8533e66ea",
-    "version": "1.0.5",
-    "upstreamVersion": "1.0.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt",
-    "menuRevision": "2026-11-26",
-    "menuMode": "patch"
+    "sourceOnly": true
   },
   {
     "id": "robertn_store",
     "category": "系统",
     "title": "MGU Store",
     "description": "管理软件源，安装和更新车机应用与组件。",
-    "author": "robertnisipeanu",
+    "version": "0.9.53",
     "project": "https://github.com/robertnisipeanu/mgu-store",
-    "source": "https://github.com/robertnisipeanu/mgu-store/tree/554d8072096a860d5c20d19c71062220bc40a2a5",
-    "base": {
-      "name": "robertn_store@0.9.46.tgz",
-      "size": 4361404,
-      "sha256": "1cbc3e31e761926194c3132f00eecb2f55a91da5077e75561ebd53198fda410f",
-      "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/robertn_store%400.9.46/robertn_store%400.9.46.tgz"
-    },
-    "version": "0.9.46",
-    "upstreamVersion": "0.9.46",
-    "mguHmi": [
-      "ID7",
-      "ID8"
-    ],
-    "build": "unit",
+    "source": "https://github.com/robertnisipeanu/mgu-store/tree/6ae0ddd6e035eb0642c23f849d56a33a2f9fe6ea",
     "requires": {
-      "mgu-deploy": "0.8.12",
-      "mgu-updater": "0.8.28",
+      "mgu-deploy": "0.8.42",
+      "mgu-updater": "0.8.73",
       "mgu-render": "0.3.1"
     },
-    "external": true,
-    "license": "GPL-3.0"
+    "sourceOnly": true
   },
   {
     "id": "rubenrios_gearhud",
     "category": "座舱",
     "title": "HUD 挡位显示",
     "description": "在仪表和抬头显示中区分常规、运动及手动挡位。",
-    "author": "RubenRios",
+    "version": "1.0.5",
     "project": "https://github.com/RubenRios/GearHUD",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/zh-translation-credit-2026-11-23/mgu-id7-catalog-100-zh-source.zip",
-    "version": "1.0.3",
-    "upstreamVersion": "1.0.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/RubenRios/GearHUD/tree/472b8057598e7c1ec009f959889c771cef001ba4",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "cluster-render": "0.6.0"
+      "cluster-render": "0.6.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "RubenRios--GearHUD.txt"
+    "sourceOnly": true
   },
   {
     "id": "service",
     "category": "诊断",
     "title": "保养信息",
     "description": "查看车辆的保养项目和到期状态。",
-    "author": "cauliflowermossgrape",
+    "version": "1.7.11",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "1.6.302",
-    "upstreamVersion": "1.6.3",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.15",
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "speed_limit",
     "category": "出行",
     "title": "格鲁吉亚限速提示",
     "description": "使用格鲁吉亚地区的数据提示道路限速。",
-    "author": "hexlay",
+    "version": "1.0.1007",
     "project": "https://github.com/hexlay/idrive7-custom-apps",
-    "source": "https://github.com/hexlay/idrive7-custom-apps/tree/b91159bbb0fcec583191cb17cb536a31c1734ba4",
-    "version": "1.0.1003",
-    "upstreamVersion": "1.0.10",
-    "mguHmi": [
-      "ID7"
-    ],
-    "additionalSources": [
-      "https://github.com/hexlay/idrive7-custom-apps/tree/e8bfc9236a56a3cf38009c14aa53e46a98cacca6"
-    ],
-    "uninstallable": true,
-    "license": "GPL-3.0",
-    "notice": "hexlay--idrive7-custom-apps.txt",
-    "menuRevision": "2026-11-25"
+    "source": "https://github.com/hexlay/idrive7-custom-apps/tree/190168b5c6b6d1ef4c8ed7d566c3fda9abc0fe01",
+    "requires": {
+      "mgu-python": "1.0.2"
+    },
+    "sourceOnly": true
   },
   {
     "id": "spotify",
     "category": "娱乐",
     "title": "Spotify Connect",
     "description": "与手机上的 Spotify 配对，在车机查看曲目和播放设备。",
-    "author": "hexlay",
+    "version": "2.0.2",
     "project": "https://github.com/hexlay/idrive7-custom-apps",
-    "source": "https://github.com/hexlay/idrive7-custom-apps/tree/b91159bbb0fcec583191cb17cb536a31c1734ba4",
-    "version": "1.0.3402",
-    "upstreamVersion": "1.0.34",
-    "mguHmi": [
-      "ID7"
-    ],
-    "additionalSources": [
-      "https://github.com/hexlay/idrive7-custom-apps/tree/e8bfc9236a56a3cf38009c14aa53e46a98cacca6"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/hexlay/idrive7-custom-apps/tree/190168b5c6b6d1ef4c8ed7d566c3fda9abc0fe01",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "mgu-uplink": "0.7.3"
+      "mgu-uplink": "0.7.3",
+      "mgu-python": "1.0.2"
     },
-    "license": "GPL-3.0",
-    "notice": "hexlay--idrive7-custom-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "spritmonitor",
     "category": "出行",
     "title": "加油记录",
     "description": "记录燃油与 AdBlue 加注量，可同步到 Spritmonitor。",
-    "author": "dzooky",
+    "version": "0.1.4507",
     "project": "https://github.com/dzooky/bmrmodz",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/five-cn-apps-2026-11-23/fuel-source.zip",
-    "version": "0.1.4504",
-    "upstreamVersion": "0.1.45",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/dzooky/bmrmodz/tree/02081e0039c389e9cbaaee531c73e0bb3702f823",
     "requires": {
       "idrive7-renderd": "2.1.19",
       "mgu-inputgate": "1.2.1",
-      "mgu-uplink": "0.7.3"
+      "mgu-uplink": "0.7.3",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "dzooky--bmrmodz.txt",
-    "menuRevision": "2026-11-26",
-    "menuMode": "patch"
+    "sourceOnly": true
   },
   {
     "id": "start_stop_insight",
     "category": "诊断",
     "title": "自动启停记录",
     "description": "查看自动启停受限原因与近期记录。",
-    "author": "alexp50",
+    "version": "0.1.306",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.1.303",
-    "upstreamVersion": "0.1.3",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "telemetry_studio",
     "category": "诊断",
     "title": "车辆遥测",
     "description": "按系统查看动力、热管理、空调和底盘数据。",
-    "author": "alexp50",
+    "version": "0.2.5",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.2.3",
-    "upstreamVersion": "0.2.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "true_time_cn",
     "category": "驾驶",
     "title": "加减速计时",
     "description": "使用 DSC 加速度信号补偿坡度影响。",
-    "author": "giuseppesalatino-boop",
+    "version": "1.2.0",
     "project": "https://github.com/giuseppesalatino-boop/mgu-apps",
-    "source": "https://github.com/JackieZ123430/mgu-apps/tree/aff3a09776b9acbef9177decacea73e62583a982",
-    "version": "1.0.2",
-    "upstreamVersion": "1.0.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/892b3f573de335ba85161561859d7cbc1d725f97",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "mgu-deploy": "0.8.19"
+      "mgu-deploy": "0.8.19",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "giuseppesalatino-boop--mgu-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "tyrewatch",
     "category": "诊断",
     "title": "胎压仪表",
     "description": "对照四轮胎压、胎温和目标压力。",
-    "author": "suhailpatel",
+    "version": "0.1.504",
     "project": "https://github.com/suhailpatel/id7-apps",
-    "source": "https://github.com/JackieZ123430/MGU-CN-XIAOBAI/releases/download/five-cn-apps-2026-11-23/tyre-source.zip",
-    "version": "0.1.502",
-    "upstreamVersion": "0.1.5",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/suhailpatel/id7-apps/tree/5f844a553e4bf789c42215bf036d17538e208b98",
     "requires": {
       "idrive7-renderd": "2.1.6",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "suhailpatel--id7-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "vehicle_health",
     "category": "诊断",
     "title": "车辆健康",
     "description": "汇总轮胎、油液、保养和故障状态。",
-    "author": "alexp50",
+    "version": "0.1.905",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.1.903",
-    "upstreamVersion": "0.1.9",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "vehicle_network",
     "category": "系统",
     "title": "车载网络",
     "description": "查看车机网络接口、车辆网络设备和 IPv4 配置。",
-    "author": "alexp50",
+    "version": "0.1.306",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.1.303",
-    "upstreamVersion": "0.1.3",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "vehicle-network-observer": "0.1.2"
+      "vehicle-network-observer": "0.1.2",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "vizualyse_cast",
     "category": "娱乐",
     "title": "Vizualyse 投屏",
     "description": "将手机选择的流媒体投送到兼容车载屏幕。",
-    "author": "Vizualyse",
+    "version": "0.4.104",
     "project": "https://github.com/Vizualyse/idrive-apps",
-    "source": "https://github.com/JackieZ123430/vizualyse-idrive-apps-cn/tree/f9183801aeeb9fc09c16bd9566ce8b65fe8a644a",
-    "version": "0.4.102",
-    "upstreamVersion": "0.4.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "build": "unit",
-    "uninstallable": true,
+    "source": "https://github.com/Vizualyse/idrive-apps/tree/9766d42b9c1250c7e78461ea070194fcd2ec6461",
     "requires": {
       "vizualyse-cast": "0.4.1"
     },
-    "license": "GPL-3.0",
-    "notice": "Vizualyse--idrive-apps.txt",
-    "translationNotice": "JackieZ123430--vizualyse-idrive-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "vizualyse_chromium",
     "category": "系统",
     "title": "Vizualyse Chromium",
     "description": "在车机中使用 Chromium 浏览器。",
-    "author": "Vizualyse",
+    "version": "0.3.104",
     "project": "https://github.com/Vizualyse/idrive-apps",
-    "source": "https://github.com/JackieZ123430/vizualyse-idrive-apps-cn/tree/f9183801aeeb9fc09c16bd9566ce8b65fe8a644a",
-    "version": "0.3.102",
-    "upstreamVersion": "0.3.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "build": "unit",
-    "uninstallable": true,
+    "source": "https://github.com/Vizualyse/idrive-apps/tree/9766d42b9c1250c7e78461ea070194fcd2ec6461",
     "requires": {
       "vizualyse-chromium": "0.3.1"
     },
-    "license": "GPL-3.0",
-    "notice": "Vizualyse--idrive-apps.txt",
-    "translationNotice": "JackieZ123430--vizualyse-idrive-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "vizualyse_cluster",
     "category": "座舱",
     "title": "Vizualyse 仪表",
     "description": "在兼容仪表上应用自定义主题。",
-    "author": "Vizualyse",
+    "version": "0.3.104",
     "project": "https://github.com/Vizualyse/idrive-apps",
-    "source": "https://github.com/JackieZ123430/vizualyse-idrive-apps-cn/tree/f9183801aeeb9fc09c16bd9566ce8b65fe8a644a",
-    "version": "0.3.102",
-    "upstreamVersion": "0.3.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "build": "unit",
-    "uninstallable": true,
+    "source": "https://github.com/Vizualyse/idrive-apps/tree/9766d42b9c1250c7e78461ea070194fcd2ec6461",
     "requires": {
       "vizualyse-cluster": "0.4.1"
     },
-    "license": "GPL-3.0",
-    "notice": "Vizualyse--idrive-apps.txt",
-    "translationNotice": "JackieZ123430--vizualyse-idrive-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "vizualyse_moonlight",
     "category": "娱乐",
     "title": "Moonlight 串流",
     "description": "驻车时连接运行 Sunshine 的电脑进行串流。",
-    "author": "Vizualyse",
+    "version": "0.3.104",
     "project": "https://github.com/Vizualyse/idrive-apps",
-    "source": "https://github.com/JackieZ123430/vizualyse-idrive-apps-cn/tree/f9183801aeeb9fc09c16bd9566ce8b65fe8a644a",
-    "version": "0.3.102",
-    "upstreamVersion": "0.3.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "build": "unit",
-    "uninstallable": true,
+    "source": "https://github.com/Vizualyse/idrive-apps/tree/9766d42b9c1250c7e78461ea070194fcd2ec6461",
     "requires": {
       "vizualyse-moonlight": "0.3.1"
     },
-    "license": "GPL-3.0",
-    "notice": "Vizualyse--idrive-apps.txt",
-    "translationNotice": "JackieZ123430--vizualyse-idrive-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "vizualyse_steam",
     "category": "娱乐",
     "title": "Steam 客户端",
     "description": "在兼容车机上启动 Steam 环境。",
-    "author": "Vizualyse",
+    "version": "0.2.104",
     "project": "https://github.com/Vizualyse/idrive-apps",
-    "source": "https://github.com/JackieZ123430/vizualyse-idrive-apps-cn/tree/f9183801aeeb9fc09c16bd9566ce8b65fe8a644a",
-    "version": "0.2.102",
-    "upstreamVersion": "0.2.1",
-    "mguHmi": [
-      "ID7"
-    ],
-    "build": "unit",
-    "uninstallable": true,
+    "source": "https://github.com/Vizualyse/idrive-apps/tree/9766d42b9c1250c7e78461ea070194fcd2ec6461",
     "requires": {
       "vizualyse-steam": "0.4.0"
     },
-    "license": "GPL-3.0",
-    "notice": "Vizualyse--idrive-apps.txt",
-    "translationNotice": "JackieZ123430--vizualyse-idrive-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "warmup",
     "category": "驾驶",
     "title": "暖机助手",
     "description": "根据机油和冷却液温度估算暖机时间。",
-    "author": "cauliflowermossgrape",
+    "version": "1.12.15",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "1.9.3",
-    "upstreamVersion": "1.9.0",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.15",
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "xdrive_studio",
     "category": "诊断",
     "title": "xDrive 仪表",
     "description": "观察扭矩分配、车轮滑差和分动箱状态。",
-    "author": "alexp50",
+    "version": "0.1.505",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/JackieZ123430/alexp50-bmw-apps-cn/tree/c308de8f79116450285ba2c4edfd4c9853b18cd3",
-    "version": "0.1.503",
-    "upstreamVersion": "0.1.5",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/alexp50/bmw-apps/tree/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "alexp50--bmw-apps.txt"
+    "sourceOnly": true
   },
   {
     "id": "xiaobai_sys_monitor",
     "category": "系统",
     "title": "系统监视器",
     "description": "显示 CPU、内存、温度和进程信息。",
-    "author": "hexlay",
+    "version": "1.0.809",
     "project": "https://github.com/hexlay/idrive7-system-monitor",
-    "source": "https://github.com/hexlay/idrive7-system-monitor/tree/ace9212e61dc26c0fda2f70a70ca39b1d6b40f2c",
-    "version": "1.0.806",
-    "upstreamVersion": "1.0.8",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/hexlay/idrive7-system-monitor/tree/145ca1f72b1e3e13ea9b2fb33ab3300700378077",
     "requires": {
       "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "mgu-inputgate": "1.0.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "GPL-3.0",
-    "notice": "hexlay--idrive7-system-monitor.txt"
+    "sourceOnly": true
   },
   {
     "id": "zf8hp",
     "category": "诊断",
     "title": "ZF 8HP 变速箱",
     "description": "查看兼容 8HP 变速箱的数据与可用设置。",
-    "author": "cauliflowermossgrape",
+    "version": "1.5.811",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/JackieZ123430/idrive7-apps-cn/tree/a148da8f1371b15f91b5a2ccdc34efe96f18e543",
-    "version": "1.5.802",
-    "upstreamVersion": "1.5.8",
-    "mguHmi": [
-      "ID7"
-    ],
-    "uninstallable": true,
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
     "requires": {
-      "idrive7-renderd": "2.1.7",
-      "mgu-inputgate": "1.0.0"
+      "idrive7-renderd": "2.1.18",
+      "mgu-inputgate": "1.1.0",
+      "mgu-python": "1.0.2"
     },
-    "license": "MIT",
-    "notice": "cauliflowermossgrape--idrive7-apps.txt",
-    "translationNotice": "JackieZ123430--idrive7-apps-cn--NOTICE.zh-CN.md"
+    "sourceOnly": true
   },
   {
     "id": "id7_cockpit_plus",
+    "category": "出行",
     "title": "Cockpit+ 驾驶舱增强",
     "description": "在兼容的 ID7 仪表和 HUD 上显示全屏导航、转向提示和车辆数据。",
-    "author": "Hyperionism",
-    "mguHmi": [
-      "ID7"
-    ],
+    "version": "0.9.26",
+    "project": "https://github.com/Hyperionism/idrive7-cockpit-plus",
+    "source": "https://github.com/Hyperionism/idrive7-cockpit-plus/tree/acdd9e698fd013801b2c8ab3e2d1958a47ca26bf",
     "requires": {
       "cluster-render": "2.9.9",
-      "waze-on-cluster": "2.9.5",
+      "waze-on-cluster": "2.9.7",
       "cockpit-fullview": "1.1.0"
     },
-    "uninstallable": true,
-    "category": "出行",
-    "project": "https://github.com/Hyperionism/idrive7-cockpit-plus",
-    "source": "https://github.com/Hyperionism/idrive7-cockpit-plus/tree/bae7cef06e6cf1e1da2260a200e90f649d028cd1",
-    "version": "0.9.23",
-    "upstreamVersion": "0.9.22",
-    "license": "GPL-3.0-only",
     "sourceOnly": true
   },
   {
     "id": "cluster_layouts",
+    "category": "座舱",
     "title": "仪表布局",
     "description": "切换全仪表布局、配色和中央显示内容。",
-    "author": "eroobeeroo",
-    "mguHmi": [
-      "ID7"
-    ],
+    "version": "0.31.3",
+    "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
+    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/f3942272c9dcc790bda5eeec170bc10177e66e9d",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
       "cluster-render": "0.8.0"
     },
-    "uninstallable": true,
-    "category": "座舱",
-    "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
-    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/316ad6c033916d0d3dc4fe9f14791a22fce9192a",
-    "version": "0.31.2",
-    "upstreamVersion": "0.31.1",
-    "license": "PolyForm-Noncommercial-1.0.0",
     "sourceOnly": true
   },
   {
     "id": "cluster_centre",
+    "category": "座舱",
     "title": "仪表中央数据",
     "description": "保留原车仪表外圈，在中央显示动力、温度、暖机和涡轮冷却等数据。",
-    "author": "eroobeeroo",
-    "mguHmi": [
-      "ID7"
-    ],
+    "version": "0.12.3",
+    "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
+    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/f3942272c9dcc790bda5eeec170bc10177e66e9d",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
       "cluster-render": "0.8.0"
     },
-    "uninstallable": true,
-    "category": "座舱",
-    "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
-    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/316ad6c033916d0d3dc4fe9f14791a22fce9192a",
-    "version": "0.12.2",
-    "upstreamVersion": "0.12.1",
-    "license": "PolyForm-Noncommercial-1.0.0",
     "sourceOnly": true
   },
   {
     "id": "cluster_info",
+    "category": "座舱",
     "title": "仪表信息叠加",
     "description": "在仪表地图或 HUD 上叠加温度、电量等数据及转向灯提示。",
-    "author": "eroobeeroo",
-    "mguHmi": [
-      "ID7"
-    ],
+    "version": "1.6.12",
+    "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
+    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/f3942272c9dcc790bda5eeec170bc10177e66e9d",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0"
     },
-    "uninstallable": true,
-    "category": "座舱",
-    "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
-    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/f3942272c9dcc790bda5eeec170bc10177e66e9d",
-    "version": "1.6.12",
-    "upstreamVersion": "1.6.11",
-    "license": "PolyForm-Noncommercial-1.0.0",
     "sourceOnly": true
   },
   {

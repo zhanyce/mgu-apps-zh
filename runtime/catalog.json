@@ -148,29 +148,6 @@
       }
     },
     {
-      "id": "idrive7-renderd",
-      "kind": "tool",
-      "title": "应用 GPU 渲染器",
-      "version": "2.1.19",
-      "mguHmi": [
-        "ID7",
-        "ID8"
-      ],
-      "optional": true,
-      "uninstallable": true,
-      "requires": {
-        "mgu-deploy": "0.6.1"
-      },
-      "mguProvides": "renderer",
-      "description": "为车机应用绘制实时图形。",
-      "artifact": {
-        "name": "idrive7-renderd@2.1.19.tgz",
-        "size": 96247,
-        "sha256": "49a7095cf26718e58ab73ed002cb5bce5bc58e7f1741a30204c0a4604995c866",
-        "url": "https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/packages/components/idrive7-renderd@2.1.19.tgz"
-      }
-    },
-    {
       "id": "jap-node22",
       "kind": "tool",
       "title": "Node.js 22 运行组件",
@@ -330,29 +307,6 @@
         "sha256": "84b858664fd4e5ab772bf966f4eb2233812b6dabfb638ea5b035d7fb5175ab0a"
       },
       "requires": {}
-    },
-    {
-      "id": "mgu-inputgate",
-      "kind": "tool",
-      "title": "旋钮输入组件",
-      "version": "1.2.1",
-      "mguHmi": [
-        "ID7",
-        "ID8"
-      ],
-      "optional": false,
-      "uninstallable": true,
-      "requires": {},
-      "mguNeeds": [
-        "renderer"
-      ],
-      "description": "将 iDrive 旋钮事件交给当前应用。",
-      "artifact": {
-        "name": "mgu-inputgate@1.2.1.tgz",
-        "size": 8554,
-        "sha256": "d424e6e7b63351579be3abe675886420f71cbad497c994ab0e6b2aa9583b224a",
-        "url": "https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/packages/components/mgu-inputgate@1.2.1.tgz"
-      }
     },
     {
       "id": "mgu-python",

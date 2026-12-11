@@ -7923,6 +7923,40 @@
         ],
         "sdk": "sources/projects/jmwhelan--Fitviewer/oap-sdk"
       }
+    },
+    {
+      "id": "idrive7-renderd",
+      "kind": "tool",
+      "title": "应用 GPU 渲染器",
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ],
+      "optional": true,
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.6.1"
+      },
+      "mguProvides": "renderer",
+      "description": "为车机应用绘制实时图形。",
+      "path": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/f54fc279d309/kit/renderd/prebuilt"
+    },
+    {
+      "id": "mgu-inputgate",
+      "kind": "tool",
+      "title": "旋钮输入组件",
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ],
+      "optional": false,
+      "uninstallable": true,
+      "requires": {},
+      "mguNeeds": [
+        "renderer"
+      ],
+      "description": "将 iDrive 旋钮事件交给当前应用。",
+      "path": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/f54fc279d309/kit/renderd/inputgate/tool"
     }
   ]
 }

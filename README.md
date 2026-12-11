@@ -1,6 +1,6 @@
 # MGU 中文应用源
 
-面向 BMW iDrive 7 的免费 MGU Store 软件源。[应用目录](APPS.md)收录 241 款应用，其中 240 款可由 MGU Store 在车机上从源码构建。RAM 麦克风校准目前仅有历史安装包。
+面向 BMW iDrive 7 的免费 MGU Store 软件源。[应用目录](APPS.md)收录 240 款应用，由 MGU Store 在车机上从源码构建。
 
 > Based on Paget96 Garage by Danijel Markov (Paget96) - github.com/Paget96/Paget96-Garage
 
@@ -14,13 +14,11 @@ https://github.com/zhanyce/mgu-apps-zh/tree/main
 
 选择应用后，商店会读取该应用的源码。需要 BMW `oap-sdk` 时，商店会使用车机已有的 SDK，再构建和安装。安装需要车机能够访问 GitHub。
 
-部分应用依赖渲染器、Python、媒体后台等运行组件。商店里缺少依赖时，可用同一个入口添加配套运行组件源。
+应用 GPU 渲染器和旋钮输入组件由 GitHub 分支源提供。Python、媒体后台等运行组件通过配套组件源从原项目下载，可用同一个入口添加。
 
 ```text
 https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
 ```
-
-旧的 [catalog.json](https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/catalog.json) 继续提供已发布的版本，包含 RAM 麦克风校准。后续应用更新发布到 GitHub 源码源。
 
 ### Cockpit+ 全屏仪表地图
 
@@ -158,8 +156,6 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [ytx9i/over9-sport](https://github.com/ytx9i/over9-sport) | 3 | OVER 9 反应测试、OVER 9 放松场景、OVER 9 联系方式 |
 | [Zakh294/bmw-sugar-apps](https://github.com/Zakh294/bmw-sugar-apps) | 2 | Samsung DeX 投屏、道路摄像头提醒 |
 
-RAM 麦克风校准通过旧版软件源提供，安装包来自小白仓库。[历史安装包来源](https://github.com/JackieZ123430/MGU-CN-XIAOBAI/tree/32ac73b03aa86201083f188d619c9955f96a602d)
-
 ## 维护
 
 | 路径 | 内容 |
@@ -168,8 +164,7 @@ RAM 麦克风校准通过旧版软件源提供，安装包来自小白仓库。[
 | [sources/projects/](sources/projects/) | 按原项目归档的源码，`SOURCE.json` 记录原项目提交和归档 SHA-256 |
 | [sources/zh/](sources/zh/) | 共用简体中文词条和字库 |
 | 各应用的 `store-source.json` 或 `mgu-app.json` | 源码版本、中文译文或车机链接所需的模块 |
-| [runtime/catalog.json](runtime/catalog.json) | 配套运行组件的版本、下载地址和 SHA-256 |
-| [data/source-exceptions.json](data/source-exceptions.json) | 仅提供历史安装包的应用及原因 |
+| [runtime/catalog.json](runtime/catalog.json) | 上游发布的配套运行组件版本、下载地址和 SHA-256 |
 
 更新应用时固定到原项目的完整 Git 提交，维护中文界面用词，并核对它需要的运行组件。应用使用独立的三段版本号。更新源码或译文时提高相应版本，再更新目录和检查清单。
 
@@ -185,7 +180,7 @@ python3 tools/check_source_repo.py
 
 ## 来源与许可
 
-应用从各原项目的源码构建，保留上游版权和许可证。已在原项目合入的社区译文与本仓库维护的译文一起使用。暖机助手和制动测试等历史安装包可追溯到小白仓库，该仓库也供历史来源核对。[小白仓库（MGU-CN-XIAOBAI）](https://github.com/JackieZ123430/MGU-CN-XIAOBAI)
+应用从各原项目的源码构建，保留上游版权和许可证。已在原项目合入的社区译文与本仓库维护的译文一起使用。小白仓库的目录用于发现应用及查找原项目。[参考目录（MGU-CN-XIAOBAI）](https://github.com/JackieZ123430/MGU-CN-XIAOBAI)
 
 本仓库原创的目录说明和构建工具采用 MIT 许可证。应用、字体和运行组件适用各自的许可证。公开源码包含构建所需的代码、配置和可分发资源。BMW 原厂 SDK 由车机提供。[构建工具许可证](LICENSE) · [上游许可证目录](licenses/)
 

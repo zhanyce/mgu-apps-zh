@@ -1,4 +1,4 @@
-"""检查 MGU Store 源码源、运行组件和已登记的迁移例外。"""
+"""检查 MGU Store 源码源及所需的运行组件。"""
 
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
@@ -93,7 +93,7 @@ def main():
             source_apps.add(app_id)
         elif entry["kind"] == "tool":
             spec = read_json(folder / "component.json")
-            for group in ("files", "units"):
+            for group in ("files", "units", "dropins"):
                 for row in spec.get(group, []):
                     repo_path(row.get("from") or row.get("path") or row["name"], folder)
         else:
@@ -124,17 +124,15 @@ def main():
                 raise ValueError(f"{entry['id']} 需要 {dep} >= {needed}")
     app_data = read_json(ROOT / "data/apps.json")
     apps = {app["id"] for app in app_data}
-    exceptions = read_json(ROOT / "data/source-exceptions.json")
-    if source_apps & exceptions.keys() or source_apps | exceptions.keys() != apps:
+    if len(apps) != len(app_data) or source_apps != apps:
         raise ValueError("源码源与登记的应用范围不符")
-    if any(app.get("sourceOnly") and app["id"] not in source_apps for app in app_data):
-        raise ValueError("仅从源码发布的应用缺少构建清单")
+    for app in app_data:
+        require_build_url(app["source"])
     for file in (ROOT / "sources/projects").rglob("*"):
         parts = file.relative_to(ROOT).parts
         if file.is_symlink() or {"oap-sdk", "node_modules"} & set(parts) or file.suffix in (".tgz", ".mgu"):
             raise ValueError(f"源码目录包含不应发布的文件 {file.relative_to(ROOT)}")
-    print(f"{len(source_apps)} 款源码应用，{len(versions) - len(source_apps)} 个运行组件，"
-          f"{len(exceptions)} 款仅有历史安装包")
+    print(f"{len(source_apps)} 款源码应用，{len(versions) - len(source_apps)} 个运行组件")
 
 
 def version_tuple(text):

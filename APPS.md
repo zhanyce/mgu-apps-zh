@@ -88,7 +88,6 @@
 | [F44 交通标志诊断](https://github.com/benspa900/mon-vitals-idrive7) | 检查本车交通标志和信号灯识别接口。 | `0.1.5` | [车机从源码构建](sources/projects/benspa900--mon-vitals-idrive7/apps/f44_traffic_diag/) |
 | [发动机配置](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看并调整兼容发动机标定提供的参数。 | `0.9.1012` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/live_adjustments/) |
 | [实时数据](https://github.com/cauliflowermossgrape/idrive7-apps) | 从车辆信号中选择需要观察的数据。 | `1.2.17` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/live_data/) |
-| [RAM 麦克风校准](https://github.com/JackieZ123430/MGU-CN-XIAOBAI) | 查看 RAM01 状态并执行麦克风校准。 | `0.4.1` | [历史安装包](data/source-exceptions.json) |
 | [保养信息](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看车辆的保养项目和到期状态。 | `1.7.11` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/service/) |
 | [自动启停记录](https://github.com/alexp50/bmw-apps) | 查看自动启停受限原因与近期记录。 | `0.1.306` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/start_stop_insight/) |
 | [车辆遥测](https://github.com/alexp50/bmw-apps) | 按系统查看动力、热管理、空调和底盘数据。 | `0.2.5` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/telemetry_studio/) |
