@@ -1,6 +1,6 @@
-# MGU 中文应用源
+# BMW iDrive 7 中文应用源码合集
 
-面向 BMW iDrive 7 的免费 MGU Store 软件源。[应用目录](APPS.md)收录 240 款应用，由 MGU Store 在车机上从源码构建。
+收录 BMW iDrive 7 的应用和小组件源码，维护简体中文译文与 MGU Store 构建配置。[应用目录](APPS.md)
 
 > Based on Paget96 Garage by Danijel Markov (Paget96) - github.com/Paget96/Paget96-Garage
 
@@ -12,7 +12,7 @@
 https://github.com/zhanyce/mgu-apps-zh/tree/main
 ```
 
-选择应用后，商店会读取该应用的源码。需要 BMW `oap-sdk` 时，商店会使用车机已有的 SDK，再构建和安装。安装需要车机能够访问 GitHub。
+安装应用时，MGU Store 从 GitHub 获取对应的源码和构建配置，在车机上构建并安装。需要 BMW `oap-sdk` 的应用使用车机已有的 SDK。车机需能访问 GitHub。
 
 应用 GPU 渲染器和旋钮输入组件由 GitHub 分支源提供。Python、媒体后台等运行组件通过配套组件源从原项目下载，可用同一个入口添加。
 
@@ -176,14 +176,12 @@ python3 tools/build.py check
 python3 tools/check_source_repo.py
 ```
 
-欢迎提交新应用和译文修订。新增应用请附原项目、源码许可证、适用的 iDrive 版本和所需的运行组件。反馈显示问题时，请注明应用 ID、版本、界面位置和车机型号。
+欢迎提交新应用和译文修订。新增应用请注明原仓库地址、源码许可证、适用的 iDrive 版本和所需的运行组件。反馈显示问题时，请注明应用 ID、版本、界面位置和车机型号。
 
 ## 来源与许可
 
-应用从各原项目的源码构建，保留上游版权和许可证。已在原项目合入的社区译文与本仓库维护的译文一起使用。小白仓库的目录用于发现应用及查找原项目。[参考目录（MGU-CN-XIAOBAI）](https://github.com/JackieZ123430/MGU-CN-XIAOBAI)
+各应用的源码保留原项目的版权声明、许可证与署名，简体中文译文随源码维护。应用、字体和运行组件适用各自的许可证。本仓库原创的目录说明和构建工具采用 MIT 许可证。[构建工具许可证](LICENSE) · [上游许可证目录](licenses/)
 
-本仓库原创的目录说明和构建工具采用 MIT 许可证。应用、字体和运行组件适用各自的许可证。公开源码包含构建所需的代码、配置和可分发资源。BMW 原厂 SDK 由车机提供。[构建工具许可证](LICENSE) · [上游许可证目录](licenses/)
-
-Cockpit+ 源码保留 GPL-3.0 许可证。仪表布局、仪表中央数据和仪表信息叠加沿用上游的 PolyForm Noncommercial 1.0.0 许可证，供非商业使用，源码和安装包均保留上游许可及署名。[Cockpit+ 许可证](sources/projects/Hyperionism--idrive7-cockpit-plus/LICENSE) · [仪表应用许可证](sources/projects/eroobeeroo--idrive7-cluster-info/LICENSE)
+Cockpit+ 源码采用 GPL-3.0 许可证。仪表布局、仪表中央数据和仪表信息叠加采用上游的 PolyForm Noncommercial 1.0.0 许可证，供非商业使用。[Cockpit+ 许可证](sources/projects/Hyperionism--idrive7-cockpit-plus/LICENSE) · [仪表应用许可证](sources/projects/eroobeeroo--idrive7-cluster-info/LICENSE)
 
 Freedoom 使用的 WebAssembly 引擎及其构建脚本对应的源码随仓库提供。[Doom 引擎源码](sources/doomgeneric.tar.gz)
