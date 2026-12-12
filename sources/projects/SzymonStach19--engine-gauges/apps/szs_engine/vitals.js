@@ -9,6 +9,9 @@
  *   decodeSoc(v, S)           Efficiencytainment2.statusChargeOfBatteryHybrid -> HV charge 0..100 %, or null; the raw value
  *                             is 0..255 (S.soc: raw x 100 / 255; on the car raw 115 with 21 km electric range)
  *   decodeHvTemp(v, S)        Efficiencytainment2.statusBatteryTemperature -> deg C, or null
+ *   decodeTripAvg(v)          KombiIF.statusBordcomputerAverage -> the trip computer's average consumption, l/100 km
+ *                             (consumptionAverage1BC1, 0.1 steps in the car's unit; as M Hybrid Cluster reads it), or null
+ *   decodeTripKm(v)           KombiIF.statusBordcomputerTravelData -> the trip's distance (wayPassed, km), or null
  *   powerKw(torque, rpm)      the engine's power from crankshaft torque (Nm) and rpm, kW (never negative), or null
  *   decodeDriveMode(v)        FES.statusFESVehicleDynamicSwitchHMI -> the mode's name (PHEV_SPORT_PLUS, PHEV_HYBRID_ECO, ...)
  *                             or null (wire numbers as Eco Quest reads them; PHEV_HYBRID_ECO seen on the car)
@@ -62,6 +65,21 @@ function decodeSoc(v, S) {
 function decodeHvTemp(v, S) {
     const raw = v && typeof v === 'object' ? v.actualValueTemperatureHighVoltageStorage : v, t = scale(S.batteryTemp, raw);
     return isNum(t) && t > -40 && t < 85 ? t : null;
+}
+
+// the trip computer's consumption unit (statusUnitOfMeasurementConsumptionBC, a number or its name) -> l/100 km
+const CONS_L100 = { 1: (x) => x, 2: (x) => 282.481 / x, 3: (x) => 235.215 / x, 4: (x) => 100 / x,
+    VERBRAUCH_IN_L_S_100KM: (x) => x, VERBRAUCH_IN_MPG_UK: (x) => 282.481 / x, VERBRAUCH_IN_MPG_US: (x) => 235.215 / x, VERBRAUCH_IN_KM_S_L: (x) => 100 / x };
+function decodeTripAvg(v) {
+    const c = v && v.consumptionAverage1BC1, u = v && v.statusUnitOfMeasurementConsumptionBC;
+    const f = CONS_L100[u === undefined || u === null ? 1 : u];
+    if (!f || !isNum(c) || c <= 0 || c >= 65535) return null;
+    const l = f(c * 0.1);
+    return isNum(l) && l >= 0 && l < 100 ? l : null;
+}
+function decodeTripKm(v) {
+    const w = v && v.wayPassed;
+    return isNum(w) && w >= 0 && w < 65535 ? w : null;
 }
 
 function powerKw(torque, rpm) {
@@ -131,4 +149,4 @@ function gauge(kind, v, cfg) {
     return { f, level: 'ok', text: 'w normie' };
 }
 
-module.exports = { decodeDriveMode, themeOf, scale, decodeTemps, decodeBoost, decodeSoc, decodeHvTemp, powerKw, createStore, readiness, gauge, PSI_PER_BAR };
+module.exports = { decodeDriveMode, themeOf, scale, decodeTemps, decodeBoost, decodeSoc, decodeHvTemp, decodeTripAvg, decodeTripKm, powerKw, createStore, readiness, gauge, PSI_PER_BAR };

@@ -36,9 +36,7 @@ const stageOf = (x) => STAGES[x];
 // 5 = WOHNEN (living, no ignition), 7 = PRUEFEN_ANALYSE_DIAGNOSE (ignition on), 8 = drive
 // readiness starting, 10 = FAHREN (drive-ready / READY, also with the engine off on a hybrid),
 // 12 = drive readiness ending; 15 = no value.
-const CONDITIONS = { PARKEN_BN_NIO: 1, PARKEN_BN_IO: 2, STANDFUNKTIONEN_KUNDE_NICHT_IM_FZG: 3, WOHNEN: 5,
-    PRUEFEN_ANALYSE_DIAGNOSE: 7, FAHRBEREITSCHAFT_HERSTELLEN: 8, FAHREN: 10, FAHRBEREITSCHAFT_BEENDEN: 12 };
-const conditionOf = (x) => { const n = typeof x === 'number' ? x : CONDITIONS[x]; return n >= 1 && n <= 12 ? n : undefined; };
+const { conditionOf } = require('./condition');   // the one table, shared with the sleep guard
 /**
  * DataPowerTrain2.statusGearSelectionDrive: P / R / N and the engaged gear in one enum, names or
  * wire numbers (N = 1, R = 2, P = 3, NP = 4, _1 = 5 ... _9 = 13) -> { stage, gear } or undefined.
@@ -139,21 +137,34 @@ class Car {
         Object.keys(watches).forEach((iface) => ctx.signals.watch(iface, '1', watches[iface], this.log)
             .then((s) => { this.subs.push(s); this.log.info('signal ' + iface.split('.').pop() + (s.error ? ' error: ' + s.error : ' subscribed')); }));
 
-        // demo feed (20 Hz) - also keeps the sim warm so switching is seamless. On a busy or
-        // slow CPU the timer fires late; replay every missed 50 ms step (up to 3 s) with its own
-        // timestamp, so timers, dyno and brake maths see the same data on any machine.
-        let simT = Date.now();
-        setInterval(() => {
+        // demo feed (20 Hz), only while the demo is on; with the car's data it looks once a second whether the demo is
+        // wanted (no timer 20 times a second in the background on a car; from upstream 613e839). On a busy or slow CPU
+        // the timer fires late; replay every missed 50 ms step (up to 3 s) with its own timestamp, so timers, dyno and
+        // brake maths see the same data on any machine.
+        let simT = Date.now(), timer = null;
+        const step = () => {
             const now = Date.now();
-            if (now - simT > 3000) simT = now - 3000;
             const d = this._wantDemo();
-            if (d !== this.demoActive) { this.demoActive = d; this.log.info(d ? 'demo data on' : 'live car data'); this.listeners.forEach((l) => l.reset && l.reset()); }
-            while (simT + 50 <= now) {
-                simT += 50;
-                this.simData = this.sim.sample(simT);
-                if (d) this._emit(this.simData, simT);
+            if (d !== this.demoActive) {
+                this.demoActive = d; this.log.info(d ? 'demo data on' : 'live car data');
+                if (d) { simT = now - 50; this.simData = this.sim.sample(simT); }
+                this.listeners.forEach((l) => l.reset && l.reset());
             }
-        }, 50);
+            if (d) {
+                if (now - simT > 3000) simT = now - 3000;
+                else if (now < simT) simT = now - 50;      // the clock set back: carry on from now (KB-ANY-204)
+                while (simT + 50 <= now) {
+                    simT += 50;
+                    this.simData = this.sim.sample(simT);
+                    this._emit(this.simData, simT);
+                }
+            }
+            timer = setTimeout(step, d ? 50 : 1000);
+            if (!d && timer.unref) timer.unref();
+        };
+        timer = setTimeout(step, 50);
+        // the demo setting changed: seen at once, not at the next 1 s check (M Track drops its cover on demo data)
+        if (typeof ctx.settings.onChange === 'function') ctx.settings.onChange((k) => { if (k === 'demo') { clearTimeout(timer); step(); } });
     }
 
     /** Has the car answered: a value arrived, or a signal's provider is available. */

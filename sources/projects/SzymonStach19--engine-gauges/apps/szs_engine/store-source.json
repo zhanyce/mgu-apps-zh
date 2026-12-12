@@ -1,7 +1,7 @@
 {
   "id": "szs_engine",
-  "version": "0.1.501",
-  "upstreamVersion": "0.1.5",
+  "version": "0.1.502",
+  "upstreamVersion": "0.1.6",
   "title": "SZS 发动机仪表",
   "description": "显示发动机油温、水温、负荷和动力数据。",
   "license": "MIT",
@@ -14,17 +14,32 @@
     "bold": "粗体显示",
     "center": "中间",
     "label": "标签",
-    "kW": "千瓦",
+    "kW": "kW",
     "left": "左侧",
     "right": "右侧",
     "Gotowy": "哥多维",
     "poczekaj": "波切卡伊语Name",
     "OK": "正常",
     "ograniczona": "奥格拉尼佐纳",
-    "cofnięty": "科弗尼特语Name"
+    "cofnięty": "科弗尼特语Name",
+    "DOŁADOWANIE": "增压",
+    "OLEJ": "机油",
+    "MOC": "功率",
+    "PŁYN CHŁ.": "冷却液",
+    "BATERIA HV": "高压电池",
+    "DOLOT": "进气",
+    "SKRZYNIA": "变速箱",
+    "TEMP. BATERII": "电池温度",
+    "TURBO": "涡轮",
+    "SPALANIE": "油耗",
+    "od startu": "自启动以来"
   },
   "kit": "sources/projects/SzymonStach19--engine-gauges",
   "preserveCredits": true,
   "startType": "autostart",
-  "buildScript": "kit/tools/build.py"
+  "buildScript": "kit/tools/build.py",
+  "displayTemplates": {
+    "norma {0} °C": "正常范围 {0} °C",
+    "ciepło {0} %": "暖机进度 {0}%"
+  }
 }

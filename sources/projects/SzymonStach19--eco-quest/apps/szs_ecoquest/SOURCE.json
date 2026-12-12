@@ -1,12 +1,12 @@
 {
   "repo": "SzymonStach19/eco-quest",
-  "commit": "5fc1ab5a88e640f77274051014ecc128a5fe6479",
-  "files": 20,
-  "size": 2503985,
-  "sha256": "dd976931b1b47439fd0cbe80d3ed011daeafc43c97a44f994e011f85f2f53e62",
+  "commit": "df972dc9f97b359c8aa4397f777458a6025c9ae6",
+  "files": 100,
+  "size": 2503070,
+  "sha256": "3a033538999c01a29d0d6456068a6a00a80ae725bc1d2a1a89fa2f5f65275971",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/szs_ecoquest"
   ],
-  "upstreamVersion": "0.2.1"
+  "upstreamVersion": "0.3.0"
 }

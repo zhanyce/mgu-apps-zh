@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "Lighter on the head unit: the engine unit is asked for boost and fuel use only while the theme shows them (VFD asked for boost 4 times a second on any BC page) and not at all with the engine off; the engine speed is read 25 times a second for the needles instead of 50.",
-  "version": "0.83.5",
+  "whatsNew": "减少静止页面的后台刷新，降低车机渲染负担。",
+  "version": "0.83.6",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -1045,12 +1045,30 @@
       "type": "choice",
       "default": "range",
       "options": [
-        ["range", "Range"],
-        ["consAvg", "Fuel average"],
-        ["consNow", "Fuel now"],
-        ["avgSpeed", "Average speed"],
-        ["boost", "Boost"],
-        ["power", "Power"]
+        [
+          "range",
+          "Range"
+        ],
+        [
+          "consAvg",
+          "Fuel average"
+        ],
+        [
+          "consNow",
+          "Fuel now"
+        ],
+        [
+          "avgSpeed",
+          "Average speed"
+        ],
+        [
+          "boost",
+          "Boost"
+        ],
+        [
+          "power",
+          "Power"
+        ]
       ]
     },
     {
@@ -1059,11 +1077,26 @@
       "type": "choice",
       "default": "mint",
       "options": [
-        ["mint", "Mint"],
-        ["ice", "Ice"],
-        ["blue", "Blue"],
-        ["white", "White"],
-        ["green", "Green"]
+        [
+          "mint",
+          "Mint"
+        ],
+        [
+          "ice",
+          "Ice"
+        ],
+        [
+          "blue",
+          "Blue"
+        ],
+        [
+          "white",
+          "White"
+        ],
+        [
+          "green",
+          "Green"
+        ]
       ]
     },
     {

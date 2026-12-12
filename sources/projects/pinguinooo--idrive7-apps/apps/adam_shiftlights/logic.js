@@ -41,7 +41,7 @@ const DEFAULTS = {
         stock: { palette: 'yoC', reds: 1, fill: 'inward', lean: 'mirror', stage: true, perSide: 1, slat: 40, pitch: 40, inner: 205.3, centre: 0, h: 92, shear: 50.6, cx: 960, cy: 185, glow: 14, dim: 0 },
     },
     hudStyles: {
-        bar: { palette: 'aaaaaaaacc', reds: 2, fill: 'inward', lean: 'mirror', perSide: 10, slat: 14.04, pitch: 16.74, inner: 32.4, centre: 0, h: 74.52, shear: 26.829, cx: 400, cy: 106.74, glow: 13, dim: 0.2, idle: true },
+        bar: { palette: 'aaaaaaaacc', reds: 2, fill: 'inward', lean: 'mirror', perSide: 10, slat: 14.04, pitch: 16.74, inner: 32.4, centre: 0, h: 74.52, shear: 26.829, cx: 400, cy: 106.74, glow: 13, dim: 0 },
         cells: { palette: 'yyyyyoor', reds: 1, gap: 0.14, pad: 1.8 },
         smallBar: 0.7,
         bracket: {
@@ -50,6 +50,22 @@ const DEFAULTS = {
             redzone: { yellow: 6000, red: 6500 },
             gear: { x: 400, y: 237, h: 27.6 },
         },
+        gauges: {
+            x0: 476, x1: 596, slots: { boost: 198, oil: 250 }, icon: { w: 20, h: 14 }, unitBase: 15, bar: { y: 20, h: 4 }, tick: { w: 3.12, h: 3 },
+            labelTop: 30, text: { h: 13.2, wide: 0.9, sw: 3.12, gapU: 0.667 }, mark: { top: 303, right: 596 }, trackDim: 0.3, dash: { on: 6, off: 6 },
+            boostMaxPsi: 30, oilF: [120, 300], oilAmberF: 265, oilRedF: 275,
+        },
+    },
+    heatSoak: {
+        pedalOnPct: 95, settleMs: 800, rpmMin: 2500, rpmMax: 6500, runRpm: 300, gearMin: 2, kmhMin: 15, warmOilC: 90, latGMax: 0.35, ratioTol: 0.1,
+        rpmFallTol: 40, bandRpm: 500, smoothMs: 300, refDecayPerMin: 0.2, refMinMs: 1000, sagOn: 0.15, onHoldMs: 2000, sagOff: 0.07, clearHoldMs: 1500,
+        idleClearMs: 120000, minOnMs: 10000, offResetMs: 600000, speedStaleMs: 2000,
+    },
+    boostBar: { tauMs: 50, snap: 0.005, minStepMs: 40 },
+    scaling: {
+        boost: { factor: 0.01, offset: 0, invalid: 255 },
+        pedal: { factor: 0.025, offset: 0, invalid: 65535, min: -2, max: 102 },
+        accel: { factor: 0.002, offset: -65, invalid: 65535 },
     },
     safety: { errorLimit: 5, errorWindowMs: 10000, killFile: 'DISABLE', killPollMs: 1000 },
     hudCheck: { statusMs: 30000, verifyMs: 5000, gapMs: 3500, maxAuto: 2, wakeGapMs: 30000, manualCooldownMs: 10000, backoffMs: 60000 },
@@ -199,6 +215,7 @@ function validateConfig(input) {
         if (p) return p;
         return G.bracket({ bracket: B, bar: out.hudStyles.bar, cells: out.hudStyles.cells }).fits ? null : 'does not fit the hud';
     }, DEFAULTS.hudStyles.bracket);
+    out.hudStyles.gauges = check('hudStyles.gauges', hs.gauges, gaugesProblem, DEFAULTS.hudStyles.gauges);
     // the HUD art at size 100 with no nudge must fit the scene in every style
     take('hud', (v) => {
         if (!isObj(v) || !num(v.centerX) || !num(v.anchorY)) return 'centerX and anchorY must be numbers';
@@ -220,6 +237,19 @@ function validateConfig(input) {
         const bad = Object.keys(R).filter((k) => !isInt(h[k], R[k][0], R[k][1]));
         return bad.length ? bad.map((k) => k + ' must be a whole number ' + R[k][0] + ' to ' + R[k][1]).join(', ') : null;
     });
+    take('heatSoak', (h) => {
+        if (!isObj(h) || !Object.keys(DEFAULTS.heatSoak).every((k) => num(h[k]) && h[k] >= 0)) return 'every value must be a number >= 0';
+        if (!(h.rpmMin < h.rpmMax && h.sagOff < h.sagOn && h.sagOn < 1 && h.pedalOnPct <= 100)) return 'rpmMin < rpmMax, sagOff < sagOn < 1 and pedalOnPct <= 100';
+        if (!(h.smoothMs > 0 && h.bandRpm > 0 && h.refDecayPerMin < 100)) return 'smoothMs and bandRpm must be > 0, refDecayPerMin < 100';
+        return null;
+    });
+    take('boostBar', (b) => (!isObj(b) || !(num(b.tauMs) && b.tauMs > 0 && b.tauMs <= 1000) || !(num(b.snap) && b.snap >= 0 && b.snap <= 0.1) || !isInt(b.minStepMs, 10, 1000)
+        ? 'tauMs must be > 0 and <= 1000, snap 0 to 0.1, minStepMs a whole number 10 to 1000' : null));
+    take('scaling', (sc) => {
+        if (!isObj(sc) || !['boost', 'pedal', 'accel'].every((k) => isObj(sc[k]) && num(sc[k].factor) && sc[k].factor > 0 && num(sc[k].offset) && num(sc[k].invalid))) return 'boost, pedal and accel need factor > 0, offset and invalid numbers';
+        if (!(num(sc.pedal.min) && num(sc.pedal.max) && sc.pedal.min < sc.pedal.max)) return 'pedal needs min < max';
+        return null;
+    });
     take('rpm', (r) => {
         if (!isObj(r) || !Object.keys(DEFAULTS.rpm).every((k) => num(r[k]) && r[k] > 0 || k === 'leadMs')) return 'every value must be a number > 0';
         if (LEAD_STEPS.indexOf(r.leadMs) < 0) return 'leadMs must be one of ' + LEAD_STEPS.join(', ');
@@ -231,6 +261,23 @@ function validateConfig(input) {
         return null;
     });
     return { cfg: out, errors };
+}
+
+/** hudStyles.gauges (0.4.7): numbers in range, the scales in order, and the column inside the HUD's visible box at size 100. */
+function gaugesProblem(g) {
+    if (!isObj(g)) return 'missing';
+    const pos = (v) => num(v) && v > 0;
+    if (!(num(g.x0) && num(g.x1) && g.x0 < g.x1)) return 'x0 < x1 must be numbers';
+    if (!isObj(g.slots) || !num(g.slots.boost) || !num(g.slots.oil)) return 'slots needs boost and oil numbers';
+    const parts = [g.icon && g.icon.w, g.icon && g.icon.h, g.unitBase, g.bar && g.bar.h, g.tick && g.tick.w, g.tick && g.tick.h, g.labelTop,
+        g.text && g.text.h, g.text && g.text.wide, g.text && g.text.sw, g.text && g.text.gapU, g.dash && g.dash.on, g.dash && g.dash.off, g.boostMaxPsi];
+    if (!parts.every(pos) || !isObj(g.bar) || !num(g.bar.y)) return 'icon, unitBase, bar, tick, labelTop, text, dash and boostMaxPsi must be numbers > 0';
+    if (!isObj(g.mark) || !num(g.mark.top) || !num(g.mark.right)) return 'mark needs top and right numbers';
+    if (!(num(g.trackDim) && g.trackDim > 0 && g.trackDim <= 1)) return 'trackDim must be > 0 and <= 1';
+    const F = g.oilF;
+    if (!(Array.isArray(F) && F.length === 2 && F.every(num) && F[0] < g.oilAmberF && g.oilAmberF < g.oilRedF && g.oilRedF <= F[1])) return 'oilF [lo, hi] with lo < oilAmberF < oilRedF <= hi';
+    const ink = G.gauges(g, null, 1, { boost: true, oil: true, soak: true }).ink, T = TARGETS.hud;
+    return ink.x0 >= 0 && ink.y0 >= 0 && ink.x1 <= T[0] && ink.y1 <= T[1] ? null : 'does not fit the hud';
 }
 
 function modePairProblem(start, shift, E) {
@@ -379,8 +426,77 @@ function readStyle(cfg, get, which, carNight) {
     const nudge = w === 'hud' ? cfg.nudge : cfg.clusterNudge;
     out.x = pick(w + 'X', nudge.x, D.x);
     out.y = pick(w + 'Y', nudge.y, D.y);
-    if (w === 'hud') out.barX = pick('hudBarX', cfg.nudge.barX, D.barX);   // the shift bar's own move, on top of x
+    if (w === 'hud') {
+        out.barX = pick('hudBarX', cfg.nudge.barX, D.barX);   // the shift bar's own move, on top of x
+        out.gauges = readGauges(get);                          // 0.4.7: the three Gauges toggles
+        out.gauges.warnings.forEach((x) => warnings.push(x));
+    }
     return out;
+}
+
+// 0.4.7: the HUD page's Gauges toggles (app.json bool settings, default on)
+const GAUGE_KEYS = { boost: 'hudBoost', oil: 'hudOil', soak: 'hudSoak' };
+/**
+ * The three Gauges toggles: { boost, oil, soak, warnings }. Never saved, or saved true: on; saved false: off; anything else
+ * (a typo, null, a number): on, with a warning naming the key. Never throws.
+ */
+function readGauges(get) {
+    const g = safeGet(get), out = { warnings: [] };
+    Object.keys(GAUGE_KEYS).forEach((k) => {
+        const key = GAUGE_KEYS[k], v = g(key);
+        if (v !== undefined && typeof v !== 'boolean') out.warnings.push(key + ': ' + JSON.stringify(v) + ' is not true or false (using true)');
+        out[k] = v !== false;
+    });
+    return out;
+}
+
+const PSI_PER_BAR = 14.5038;
+/**
+ * The FES sport-display boost (displayBoostPressure x 0.01, read as bar) in bar. A car set to psi sends it in its own unit,
+ * 0.1 psi a step (M Track c52998b, Engine Vitals): raw 200 is 20.0 psi, not 2.0 bar. carPress: the car's pressure unit
+ * ('PSI' | 'BAR' | 'KPA' | null: unknown, read as bar as both apps do); only PSI converts. null for no value.
+ */
+const fesBoostBar = (b, carPress) => (!num(b) ? null : carPress === 'PSI' ? b * 10 / PSI_PER_BAR : b);
+
+/**
+ * The gauges' fills from the car's values: { boost, oil, zone }. boost: psi / boostMaxPsi, oil: (F - oilF lo) / span, each 0..1
+ * (a vacuum or oil under the scale: 0, over it: 1), null for no value (oil at or under -40 C is the car's raw 0: start-stop or
+ * asleep, KB-ANY-231). zone: the oil's 0 normal, 1 amber, 2 red, decided in C (never from a rounded F). G: cfg.hudStyles.gauges.
+ */
+function gaugeFractions(G, boostBar, oilC) {
+    const F = G.oilF, toC = (f) => (f - 32) / 1.8;
+    const boost = num(boostBar) ? clamp(boostBar * PSI_PER_BAR / G.boostMaxPsi, 0, 1) : null;
+    const okOil = num(oilC) && oilC > -40;
+    const oil = okOil ? clamp((oilC * 1.8 + 32 - F[0]) / (F[1] - F[0]), 0, 1) : null;
+    const zone = !okOil ? 0 : oilC >= toC(G.oilRedF) ? 2 : oilC >= toC(G.oilAmberF) ? 1 : 0;
+    return { boost, oil, zone };
+}
+
+/**
+ * 0.4.7 (M Track 0.1.8's): the boost gauge's fill, eased toward its target (a share of the bar, 0..1) so it moves smoothly
+ * between the car's boost updates: y += (target - y)(1 - e^(-dt/tauMs)), the same up and down, so it never passes the target
+ * (no overshoot) and trails a steady rise by under tauMs. It jumps to the target within snap, on the first call and when the
+ * time went back; a null target is null at once (no reading is never eased). Shift Lights: one step counts at most minStepMs
+ * of easing, so a new target after a quiet spell eases in over a few steps (main.js steps it every minStepMs until it lands)
+ * instead of jumping as M Track's did (its frames came at the rpm rate).
+ * A new value at most every minStepMs (the same value is returned in between). follow(target, tMs) -> the fill, or null;
+ * tMs monotonic. follow.settled() -> true when the last value is the target (nothing left to ease).
+ */
+function makeFollower(B) {
+    let y = null, at = null, want = null;
+    const follow = function follow(target, tMs) {
+        want = num(target) ? target : null;
+        if (!num(target)) { y = null; at = null; return null; }
+        const dt = at === null ? Infinity : tMs - at;
+        if (dt >= 0 && dt < B.minStepMs) return y;
+        at = tMs;
+        // a step counts at most minStepMs: after a quiet spell (nothing called it) a new target still eases in, not jumps
+        y = y === null || dt < 0 ? target : y + (target - y) * (1 - Math.exp(-Math.min(dt, B.minStepMs) / B.tauMs));
+        if (Math.abs(target - y) <= B.snap) y = target;
+        return y;
+    };
+    follow.settled = () => y === want;
+    return follow;
 }
 
 /**
@@ -535,4 +651,5 @@ module.exports = {
     rawState, step, flashOn, fieldColor, readStyle, lightsOf, levelOf, fillLit, readDisplays, migrateSettings, driveModeOf,
     effectiveMode, holdForSportPlus, LEAD_STEPS, makeLead, readLead, MIN_SPAN, SHIFT_STEP, shiftRpm, gearGlyph,
     NIGHT_MODES, FLASH_MODES, OLD_DEFAULTS, dayNightOf, dayNightRaw, nightStep, readFlashMode,
+    GAUGE_KEYS, readGauges, fesBoostBar, gaugeFractions, makeFollower, PSI_PER_BAR,
 };

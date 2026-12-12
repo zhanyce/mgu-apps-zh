@@ -466,6 +466,13 @@ const TILES = {
         figure(cv, v === null ? '--' : String(Math.round(v)), '°C', x + 18, y + TILE_V, 44, col, font);
         bar(cv, x, y, w, h, v === null ? 0 : (v - T.bar[0]) / (T.bar[1] - T.bar[0]));
     },
+    /** the fuel used since the trip started: the trip computer's average, l/100 km, and the trip's km */
+    fuel(cv, x, y, w, h, m, font) {
+        const gs = m.gauges || {}, e = gs.fuel, k = gs.tripkm, v = e && isNum(e.v) ? e.v : null, km = k && isNum(k.v) ? k.v : null;
+        tile(cv, x, y, w, h, 'Spalanie', km === null ? 'od startu' : 'od startu · ' + Math.round(km) + ' km');
+        figure(cv, v === null ? '--' : dec(v), 'l/100', x + 18, y + TILE_V, 44, v === null ? C.faint : C.text, font);
+        bar(cv, x, y, w, h, v === null ? 0 : v / m.cfg.fuelBar);
+    },
     /** the HV battery's charge (what the electric motor can still add) */
     soc(cv, x, y, w, h, m, font) {
         const e = (m.gauges || {}).soc, v = e && isNum(e.v) ? e.v : null;

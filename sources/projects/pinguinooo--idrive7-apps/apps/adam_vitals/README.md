@@ -15,8 +15,14 @@ Built for a 2024 X3 M40i (G01 LCI, B58).
 ## Status
 
 0.1.0 ran on Adam's G01 (2026-11-04): boost, power, torque, oil, coolant and the warm-up view worked. 0.2.0 has
-run only in the upstream idrive7-apps emulator (manual and demo signals) and in Node 8 unit tests. What only the
-car can prove:
+run only in the upstream idrive7-apps emulator (manual and demo signals) and in Node 8 unit tests. 0.2.1 adds the
+kit's sleep guard (engine and gearbox reads stop 60 s after the head unit is switched off or the car is locked and
+left, and resume when the car is used again), boost in psi on a car set to psi (it read about 45 % high), and
+upstream's misfire colours; the guard is proven in unit tests only. What only the car can prove:
+
+- The sleep guard: the log shows `sleep guard: the head unit ...` and `sleep guard: the car's state ...` lines, then
+  `sleep guard: requests stopped (...) so the car can sleep` about a minute after switching the head unit off and
+  `sleep guard: requests resumed (N held)` when it comes back on (docs/CAR-DAY-SAFETY.md, Engine Vitals 0.2.1).
 
 - The transmission temperature: whether this G01's gearbox unit answers `22 6000` (the log shows
   `raw EGS 6000: ...` lines and `gearbox unit identification (22 F150): ...` once). Without an answer the
@@ -160,6 +166,8 @@ A bad saved value goes back to its default once, with a line in the log.
 
 - It reads only. The only active traffic is M Vitals' read-only engine unit poll (UDS 22, OBD 01 / 06) and the
   gearbox unit's temperature (UDS 22 6000 every 5 s, F150 once). Nothing goes to the cluster or the HUD.
+- The kit's sleep guard (0.2.1) stops all of it 60 s after the head unit is switched off or the car is locked and
+  left, so the car can sleep; it resumes when the head unit comes on, the ignition goes on or someone gets in.
 - Kill switches, fastest first: Transmission temp (EGS) Hide stops the gearbox reads; a `DISABLE` file in the
   app's data folder (`<dataDir>/DISABLE`, its path is in the log at start) stops all engine and gearbox unit reads
   within 2 s, and the screen says so; Remove in the Store.
@@ -178,6 +186,11 @@ A bad saved value goes back to its default once, with a line in the log.
 
 ## Changes
 
+- 0.2.1 (2026-12-09): the kit's sleep guard (from upstream 91a8036): no engine or gearbox request goes out once the head unit
+  has been off, or the car locked and left, for 60 s (never while the ignition is on or the engine runs, so an auto
+  start-stop stop changes nothing); boost from the sport display in psi on a car set to psi (0.1 psi a step, was read
+  as 0.01 bar: about 45 % high; upstream 422957a); misfire totals yellow from 100 and red from 500, a cylinder marked
+  from 50 (were 1, 20 and 1; upstream 79b616a).
 - 0.2.0 (2026-11-04): oil and coolant ready at 220 °F (were 176 °F), transmission temperature (gearbox unit
   22 6000) on Main, Warm-up, Thermals and Cool down and in the warm-up (setting), colour zones on every
   temperature gauge, oil warning 275 °F (was 257 °F), coolant red from 260 °F (was 234 °F), 0.1.0 settings moved

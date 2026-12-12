@@ -35,11 +35,13 @@ module.exports = Object.freeze({
     fallback: { gearbox: 'timing' },
     // the gearbox oil counts only once it moved this much from its first value (some cars send a fixed number)
     gearboxMoveC: 1,
-    // the bottom row of tiles: [kind, width units] (kinds: ready, cool, power, rpm, soc, hvtemp, hvv) and their scales
+    // the bottom row of tiles: [kind, width units] (kinds: ready, cool, turbo, power, rpm, soc, hvtemp, hvv, timing, fuel) and their scales
     // 't:<kind>': a temperature tile (oil, coolant, iat, gearbox, hvtemp)
     // also: turbo (its heat, OK or the seconds to wait), energy (kWh in the HV battery), avail (the kW the battery can give now: also the orange tick on the power
     // dial's inner ring), timing (ignition, DME)
-    tiles: [['t:iat', 1], ['t:gearbox', 1], ['t:hvtemp', 1], ['turbo', 1], ['timing', 1]],
+    tiles: [['t:iat', 1], ['t:gearbox', 1], ['t:hvtemp', 1], ['turbo', 1], ['fuel', 1]],
+    // the fuel tile's bar: l/100 km at its end
+    fuelBar: 15,
     // the HV battery: usable energy at 100 % [U] (X5 45e: ~24 kWh gross, ~21 usable); the available-power tile's scale
     battery: { usableKwh: 21, availKw: 100 },
     // B58 in the 45e: 210 kW, redline ~6500; the electric motor 83 kW (eKw: the right half of the power dial)

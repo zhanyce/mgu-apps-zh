@@ -11,8 +11,21 @@
  *
  * A functional (0xDF) request gets one reply per ECU; BMW collects them until
  * nothing arrives for a while. 0x7F xx 0x78 = "response pending" (wait longer).
+ *
+ * Sleep guard (adapted from cauliflowermossgrape/idrive7-apps 91a8036): once the head unit has said nobody is
+ * using it (its power mode off: every *_USER_OFF mode, sleep delay, power down) or the car has said the customer
+ * is not in it (locked and left: its state 1-3, the state field only; kit/runtime/condition.js), for GRACE_MS,
+ * nothing is sent: physical() answers null, functional() an empty Map. Requests to a car going to sleep keep it
+ * awake (the body module's sleep errors, standby current over its limit), so this holds for every app on the link
+ * (readonly-diag.js too). The head unit off while the car's state is 7 or more (ignition on, starting, driving)
+ * stops nothing, and the grace starts again when the ignition goes off. Neither said: as before. The clock is
+ * monotonic (Diag.clock), so a wall-clock jump never lifts a hold. Logged: each state and power change, the first
+ * held request ("sleep guard: requests stopped") and the count held when it lifts ("requests resumed (N held)").
  */
 const EventEmitter = require('events');
+const { watchCondition, isParked, watchPower } = require('./condition');
+const GRACE_MS = 60000;
+const GUARD_LINES = 40;               // sleep guard state lines logged per start, at most
 
 const IFACE = 'com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu';
 const INSTANCE = 'SystemFunctionsInternalTasuInst1';
@@ -44,9 +57,53 @@ class Diag extends EventEmitter {
         this.busyMs = 1000;           // pause before a retry when the transport is busy (x 1, 2, 3, 4)
         this.busyLog = true;          // log each busy verdict (false: only count them in .busy)
         this.busy = 0;
+        this.carState = undefined;    // the car's own state, 1..12 (condition.js), undefined: not said
+        this.offAt = 0;               // when the head unit said nobody is using it (0: in use, or not said)
+        this.parkedAt = 0;            // when the car said locked and left (0: not, or not said)
+        this.held = 0;                // requests not sent since the hold began
+        this.guardLines = 0;
+    }
+
+    _guardLog(line) {
+        if (this.guardLines++ < GUARD_LINES) this.log.info('sleep guard: ' + line);
+    }
+
+    /** Why nothing may be sent now ('' = send). */
+    parked() {
+        const now = Diag.clock();
+        const ignition = this.carState !== undefined && this.carState >= 7;
+        if (this.offAt && !ignition && now - this.offAt >= GRACE_MS) return 'the head unit is off';
+        if (this.parkedAt && now - this.parkedAt >= GRACE_MS) return 'the car is locked and left';
+        return '';
+    }
+
+    _hold() {
+        const why = this.parked();
+        if (why) {
+            if (!this.held++) this.log.info('sleep guard: requests stopped (' + why + ') so the car can sleep');
+            return true;
+        }
+        if (this.held) { this.log.info('sleep guard: requests resumed (' + this.held + ' held)'); this.held = 0; }
+        return false;
+    }
+
+    _watchGuard() {
+        watchCondition(this.signals, this.log, (n) => {
+            const was = this.carState;
+            this.carState = n;
+            this._guardLog('the car\'s state ' + n);
+            if (isParked(n)) { if (!this.parkedAt) this.parkedAt = Diag.clock(); } else this.parkedAt = 0;
+            // the ignition going off with the head unit already off: the full grace from now
+            if (this.offAt && was >= 7 && n < 7) this.offAt = Diag.clock();
+        }, { strict: true });
+        watchPower(this.signals, this.log, (on, raw) => {
+            this._guardLog('the head unit ' + raw);
+            if (!on) { if (!this.offAt) this.offAt = Diag.clock(); } else this.offAt = 0;
+        });
     }
 
     async init() {
+        this._watchGuard();
         try {
             this.p = await this.signals.proxy(IFACE, INSTANCE);
             await this.signals.on(this.p, 'sendTasuResponse', (v) => this._onResponse(v), this.log);
@@ -104,6 +161,7 @@ class Diag extends EventEmitter {
      * once no reply arrived for idleMs (BMW waits up to 10 s per reply).
      */
     async functional(sid, data, opts) {
+        if (this._hold()) return new Map();    // sleep guard
         const idleMs = (opts && opts.idleMs) || 4000, maxMs = (opts && opts.maxMs) || 25000;
         const replies = new Map();
         let idle, hard, onFrame, onErr, finish, kick;
@@ -135,6 +193,7 @@ class Diag extends EventEmitter {
      * talking to the same ECU at the same time.
      */
     async physical(target, sid, data, timeoutMs, accept, opts) {
+        if (this._hold()) return null;    // sleep guard
         let t, hardTimer, onFrame, finish, done = false;
         const got = new Promise((resolve) => {
             finish = (v) => {
@@ -162,6 +221,10 @@ class Diag extends EventEmitter {
         return got;
     }
 }
+
+/** Monotonic ms for the sleep guard (tests replace it); never Date.now, which the car's clock can move. */
+Diag.clock = () => { const t = process.hrtime(); return t[0] * 1e3 + t[1] / 1e6; };
+Diag.GRACE_MS = GRACE_MS;
 
 // Request bytes a positive reply echoes after sid + 0x40: sub-function (10 / 11 / 27), DID (22 / 2E), DID + control
 // parameter (2F: 6F 60FD 03 .. is OPEN's answer, not OEM's 6F 60FD 00), sub-function + RID (31).

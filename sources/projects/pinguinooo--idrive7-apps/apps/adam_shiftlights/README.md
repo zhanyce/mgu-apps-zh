@@ -5,7 +5,8 @@
 RPM shift lights for BMW iDrive 7 (MGU) on the instrument cluster and the HUD, as an app for the
 [mgu-store](https://github.com/robertnisipeanu/mgu-store). OEM-style M slats light up from the outside in,
 amber then red, with their own thresholds per drive mode and a lower limit while the engine is cold. The HUD shows the
-same M slats as the cluster (0.4.3), and both can dim at night on the car's own day / night signal.
+same M slats as the cluster (0.4.3), and both can dim at night on the car's own day / night signal. Since 0.4.7 the
+HUD also shows a boost gauge, an oil temperature gauge and a HEAT SOAK mark under the rev bracket, bottom right.
 The centre screen holds the settings on six pages (Home, HUD, Cluster, Behavior, About, Check). It draws only when
 something changes: there is no live preview, so nothing on that screen competes with the rpm updates.
 
@@ -16,10 +17,16 @@ shift flash turned the bar red but did not flash; 0.4.3 switches the flash from 
 0.4.3's HUD is unconfirmed on the car: one report (2026-11-07) had the app say "Showing" with nothing on the HUD.
 0.4.4 makes "Showing" come from the renderer's own read-back and adds the Check tab (see What Showing means).
 0.4.5: on 2026-11-09 the car's HUD sat at "target hud idle, holder none" and Reset HUD drawing changed nothing. The
-likely cause is cluster-render's mapping guard (0.4.0 and later), which turns the HUD off after two display drops within
+likely cause is cluster-render's mapping guard (0.4.0 to 0.5.11; 0.5.12 removed it), which turns the HUD off after two display drops within
 10 s of showing it. The app now reads the guard and the display link from the renderer's status: the verdict says
 "Blocked: the renderer turned the HUD off", the self-heal stops rebuilding a target the renderer will not show, and the
 whole status text goes to the log (see Check tab: Renderer guard).
+0.4.6: cluster-render 0.5.12 and later have no mapping guard (the car runs 0.9.1), so the Renderer guard row says so
+when the status has no guard line.
+0.4.7: boost and oil gauges and a HEAT SOAK mark on the HUD (see Boost, oil and heat soak); the HUD bar's unlit slats
+are no longer drawn, so nothing faint shows at idle. Built and checked in tests
+and the emulator only: whether the HUD draws at all on the car, the pedal signal, the boost unit and rate, and the look
+on the glass are car-day checks (CAR-DAY-SAFETY 0f in the iDrive-Apps repo).
 Read the Safety section before you install it.
 
 ## Requirements
@@ -58,6 +65,7 @@ Every page fits one screen, the Check tab too. The pill in colour is the value i
 | HUD | Move left / right | 100 px left to 100 px right, steps of 10 | 80 px left |
 | HUD | Move up / down | 60 px up to 60 px down, steps of 10 | 60 px down |
 | HUD | Shift bar left / right | 100 px left to 100 px right of the HUD, steps of 5 (Large and Bar only) | Same as the HUD |
+| HUD | Gauges: Boost, Oil, Heat soak | each on / off; not in Bar only (0.4.7) | all on |
 | HUD | Reset HUD to defaults | size, both moves and the shift bar move back to the defaults (press twice: the first press asks) | |
 | Cluster | Style | Large, Small (M slats), Centre row (12 lights), Stock (one block per dial) | Large |
 | Cluster | Size, Brightness, Night dim | as on the HUD page | |
@@ -112,14 +120,67 @@ flash, so the first frame is lit. If the link to the renderer is backed up it sk
 Large: the shift bar over the rev bracket and gear. Small (0.4.2): the same layout with the shift bar at 70 % of its size
 (`hudStyles.smallBar` in config.js), on the same base line and centred over the bracket; before 0.4.2 Small drew small
 shift cells inside the bracket. Bar only: the shift bar alone. Bracket: the rev bracket and gear alone.
+The 0.4.7 gauges show in Large, Small and Bracket, identically: all three draw the rev bracket in the same place, and the
+gauges hang under its right end. Bar only has no rev bracket to sit under and is the minimal style, so it shows none.
 
 Since 0.4.3 the HUD's shift bar is the cluster's Large M slats: 10 slats a side leaning toward the middle, 8 amber then 2
 red, a gap in the middle, the same colours, and at the shift point the whole shape red and flashing. It is drawn at 90 %
 of the cluster's pixel size (394 x 75 px at 100 %), the largest that stays inside the HUD's visible area at every size
 with the default 60 px down. What still differs from the cluster: the glow is 13 px, not 30 (more would spill over the
-rev bracket 8 px under it); the unlit slats show dimly at idle (the cluster shows them only once one is lit); the HUD
-also has the rev bracket and gear; and on the HUD black is see-through. Before 0.4.3 the HUD bar was BMW's own HUD
+rev bracket 8 px under it); on the HUD an unlit slat is not drawn at all (0.4.7; the cluster shows unlit slats dim once
+one is lit), so at idle the glass shows none of the bar and the slats appear one by one as the rpm reaches them (Bar
+only shows nothing at all at idle; the Check tab still says whether the renderer drew it); the HUD also has the rev
+bracket and gear; and on the HUD black is see-through. Before 0.4.3 the HUD bar was BMW's own HUD
 design: 15 slats all leaning one way, yellow, orange and a red centre.
+
+### Boost, oil and heat soak (0.4.7)
+
+**Where.** One column under the rev bracket's right end, below the numerals 5 to 7: the boost gauge on top, the oil gauge
+under it, the HEAT SOAK mark at the bottom (under both, so it never reads as an oil warning). It follows the HUD's Size,
+Move, Brightness and Night dim; at every Size and Move step it stays inside the HUD's visible area (tests check all 1,638
+combinations in each style; at 120 %, 100 px right and 60 px down its ink ends at x 735, y 389 of the 740 x 390 limit).
+Look and scale come from a photo of an M boost bar (no timestamp, a reference only, no claim that it matches BMW's): a turbo
+icon, "psi", a thin bar with a middle tick and 0 / 15 / 30 under it. Oil: an oil can, a degree mark and "F", 120 / 210 /
+300, with the tach's yellow and red zone marks on the track from 265 F and 275 F. Labels are US units only; the app keeps
+the car's own units (bar, C) everywhere else. Each gauge switches off on its own (HUD > Gauges) and leaves its slot empty.
+
+**What they show.** The fill takes the whole bar's colour: cream for boost and normal oil, amber from 265 F, red from 275
+F (decided in C, as Engine Vitals does). No reading yet (or the car's raw "invalid", or oil at -40 C or under, which is
+what a sleeping or start-stop engine sends) shows dashes on the track, so it never looks like 0 psi or a cold engine.
+A vacuum or oil under 120 F is an empty track; over the scale, a full bar. There is no number on the glass.
+
+**Boost unit.** The car's sport display boost (FES `displayBoostPressure`) is raw x 0.01 bar, except on a car set to psi,
+which sends its own unit, 0.1 psi a step: raw 200 is 20.0 psi there, not 2.0 bar. The app reads the car's pressure unit
+(`Vehicle.statusNewCurrentUnitsStatusExt`) and converts only for PSI; an unknown unit reads as bar (as M Track and Engine
+Vitals do). The first 10 distinct raw values go to the log with the unit (`boost: raw 200, car pressure PSI`), and the unit
+as `car units: pressure PSI, temperature F`.
+
+**Smooth boost bar.** The fill eases toward the boost (`logic.makeFollower`, `boostBar` in config.js): each step moves
+1 - e^(-dt/50 ms) of the way, the same up and down, so it never passes the boost, and lands on it within 0.5 % of the bar.
+A step comes on every boost notification and rpm sample, and every 40 ms on its own until it lands, at most every 40 ms
+(25 a second); one step counts at most 40 ms of easing, so a value after a quiet spell eases in rather than jumps. It is
+drawn by the effect layer's shader from one uniform with a 1 px anti-aliased leading edge, so a move under a pixel still
+shows. No renderer animation is used (the car's KOMBI does not play them in step). Simulated (`follower_sim.test.js`, a
+0 to 20 psi ramp in 1.5 s): the fill reaches 50 % and 90 % of it 60 / 40 ms after the fed value does at 10 Hz boost
+updates, 70 / 70 ms at 20 Hz, 40 / 40 ms at 5 Hz; in the emulator (10 Hz feed) 56 to 79 / 41 to 64 ms, sends at least 40 ms
+apart, never above the fed value.
+
+**HEAT SOAK** means the car pulling power back on a hard pull, as Adam asked: never hot oil or coolant. The car sends no
+"torque limited" flag, and intake air temperature needs the diagnostic link, which this app never uses, so the rule
+(`heatsoak.js`, the one M Track 0.1.8 built and tested, moved here) compares the crank torque the car reports with this
+drive's own earlier pulls: torque 15 % or more under the best seen in the same gear and 500 rpm band, on every qualifying
+sample for 2 s, at 95 % pedal or more. It never counts a shift, a lift, part throttle, a corner or DSC cut (lateral g), wheel
+spin, an auto start-stop stop, a cold engine (oil under 90 C), the first pull of a drive (a band needs 1 s of reference
+pulls first) or a missing reading. It stays at least 10 s and goes off after a pull back within 7 % for 1.5 s, or after
+2 minutes with no hard pull; 10 minutes with the engine off forgets the drive. It cannot tell heat from any other cause of
+a power cut: any pull-back reads HEAT SOAK. Every on and off is logged with its numbers: `heat soak: on (power pull-back:
+torque 251 of 332 lb-ft (76 %), boost 13.1 of 17.4 psi, gear 3, 4800 rpm, pedal 100 %, oil 228 F, held 2.0 s)`. The mark is
+small, static and amber, never blinks, and never shows on demo data.
+
+**The pedal.** Without the car's accelerator pedal signal (`AcceleratorPedal.AngleAcceleratorPedal`) the mark can never
+show. The log has the first 10 raw pedal values (`pedal: raw ...`); 60 s after a start with no value it says once `pedal: no
+value from the car (the HEAT SOAK mark cannot show without it)`, and the HUD page's Gauges line says "pedal signal: seen",
+"not seen yet" or "this car sends none, so it cannot show". Its x0.025 % scale is a guess until a car day.
 
 ### HUD and cluster together
 
@@ -200,7 +261,7 @@ card, the HUD and Cluster notes and the **Check** tab say what the service read 
 | Off / On, paused | the setting is off, or Only in Sport+, the kill file or a safety stop holds it (Home says which) |
 | Demo data: nothing is sent | the car has not answered, so no layer exists |
 | Not sent: no renderer link | no connection to the service yet (or a self-heal is rebuilding the layers) |
-| Blocked: the renderer turned the HUD off | cluster-render's mapping guard disabled the target (0.4.5; see Check tab: Renderer guard) |
+| Blocked: the renderer turned the HUD off | cluster-render's mapping guard disabled the target (cluster-render 0.4.0 to 0.5.11 only; see Check tab: Renderer guard) |
 | Blocked: M Track Cluster holds the scene | another app has layers on the panel or HUD; they share one scene id, so only one shows |
 | Sent, the renderer says waiting / parked | the service took the layer but the target waits (scene id in use) or sits behind stock content |
 | Sent, not shown yet | the target or a layer is not shown |
@@ -232,12 +293,13 @@ waits 60 s after the first (`backoffMs`), none runs while the renderer reports t
 all (Reset HUD drawing included) while the guard has the target off, and a restart of the service (a guard-reset or a
 Store update of Cluster renderer) opens a new window, like a wake.
 
-**Check tab: Renderer guard (0.4.5).** cluster-render 0.4.0 and later strike the HUD's mapping when the display link
+**Check tab: Renderer guard (0.4.5).** cluster-render 0.4.0 to 0.5.11 strike the HUD's mapping when the display link
 (Dcsm2) drops within 10 s of asking for it; two strikes disable the HUD in `/var/opt/cluster-render/state/guard.txt`.
 A disabled mapping is never asked for again, however often our layers come and go, so the target stays idle with no
 holder and no reason. Restarting the head unit does not clear it. Only a new cluster-render version (Store, Cluster
-renderer, Update) or `cluster-render guard-reset` does. The row reads `no strikes`, `1 strike of 2`, or
-`HUD off after 2 strikes`; **Display link** gives when Dcsm2 came up (or went down) and the last slot table. The log
+renderer, Update) or `cluster-render guard-reset` does. cluster-render 0.5.12 removed the guard (upstream `0534f04`): drops are only logged and
+no guard line is sent. The row reads `no strikes (cluster-render 0.5.12 and later have no guard)` when the status has
+no guard line (0.4.6; an older renderer with no strikes sends none either), `1 strike of 2`, or `HUD off after 2 strikes`; **Display link** gives when Dcsm2 came up (or went down) and the last slot table. The log
 gets the guard lines in `cluster-render status:` and the whole status text as `cluster-render status (full):` (on the
 first status after each connect and on any guard or link change, 30 a start at most); `tools/car-logs.sh` collects
 the renderer's own guard lines. The car-side steps are CAR-DAY-SAFETY 0e in the iDrive-Apps repo.
@@ -246,12 +308,23 @@ the renderer's own guard lines. The car-side steps are CAR-DAY-SAFETY 0e in the 
 
 | Change | Could it blank the HUD? |
 |---|---|
-| Night dim Auto became the default (`nightDim` 0.35): at night the bracket at 35 %, idle slats at 0.2 x 0.35 | dimmer, not blank; the Check tab shows the brightness in use |
+| Night dim Auto became the default (`nightDim` 0.35): at night the lit slats and the bracket at 35 % (0.4.7: unlit HUD slats are not drawn) | dimmer, not blank; the Check tab shows the brightness in use |
 | HUD bar geometry: the cluster's M slats x 0.9 (394 x 75 at 203,69) | no: inside the visible box at every size (tests) |
 | `migrateSettings` v4 moves an old default size and move once | no: size and moves only |
 | New optional signal `Vehicle.statusDayNightChangeOver` | no: optional, the installer drops it where it is missing |
 | Shift flash App (the app sends `u_on`) | no: `u_on` 1 is sent when a layer is made, so an idle bar is never blanked |
 | The output path (`geom.layersFor`), the client and the target names | unchanged |
+
+0.4.6 to 0.4.7, the changes that touch the HUD (`git diff fix/vitals-sleep-guard feat/shiftlights-hud-gauges -- apps/adam_shiftlights`):
+
+| Change | Could it blank the HUD? |
+|---|---|
+| Two new HUD layers, gauges image (z 3) and gauges fill (z 4), after 0.4.6's three; on by default in Large, Small, Bracket | not by design: the bar and bracket layers are unchanged and made first; with the three Gauges toggles off the renderer gets exactly 0.4.6's ops (test). Car check 0f step 1 starts with them off |
+| Renderer memory: the gauges image 139 x 140 at 110 % (77,840 bytes), 151 x 152 at 120 % (91,808); the fill holds no pixels | the bracket image is 465 x 131 (243,660 bytes) at 110 %, so the HUD's image memory grows about a third |
+| Messages: the fill's `u_st` only when boost or oil changes, at most 25 a second, skipped while the socket is backed up; the mark one pixels op on its box per change | more traffic on a pull: in the emulator the same fed pull sent 16.3 messages a second with the gauges off (0.4.6's count) and 32.5 with them on (the gauge fill 16.3); a mark change is one frame of 10,500 bytes at 110 %; never an animation |
+| New optional signals (FES torque and boost, the pedal, CDS2 lateral g, the car's units) | no: subscriptions only, optional, the installer drops what is missing |
+| The HUD bar's unlit slats are no longer drawn (`hudStyles.bar` dim 0, Adam: "not show them until that light turns on for rpm") | no: the bar layer is still made and mapped; Large, Small and Bracket show the bracket at idle, Bar only shows nothing until the first light |
+| The output path (`geom.layersFor`), the client and the target names | unchanged for 0.4.6's layers |
 
 M Track Cluster draws on `panel`, which shares the HUD's scene id. If its Cover is on, the HUD cannot show. Turn the
 Cover off in M Track when the Check tab says it holds the scene.
@@ -280,6 +353,9 @@ From the idrive7-apps emulator (the 1920 x 720 centre screen, scaled down; 0.4.4
   that. Demo data never reaches the cluster or the HUD.
 - The day / night signal is optional: a head unit without it still installs the app (Night dim Auto then stays at full
   brightness). If a Store update ever names `statusDayNightChangeOver` as refused, the old version stays installed.
+- 0.4.7 adds car signal subscriptions only, never a diagnostic request: FES boost and torque, the accelerator pedal, CDS2
+  lateral g and the car's units, each optional (a unit without one still installs the app; the gauge shows dashes or the
+  mark never shows). `emufeed.js` is emulator only: it loads only with `SHIFTLIGHTS_EMU_FEED` set, which a car never sets.
 
 ## Latency
 

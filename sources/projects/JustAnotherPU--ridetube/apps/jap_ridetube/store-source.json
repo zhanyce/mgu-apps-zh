@@ -1,14 +1,15 @@
 {
   "id": "jap_ridetube",
-  "version": "0.7.2",
-  "upstreamVersion": "0.7.1",
+  "version": "0.7.3",
+  "upstreamVersion": "0.7.2",
   "title": "RideTube",
   "description": "浏览 YouTube 频道和视频，默认在驻车时显示画面。",
   "translations": {
     "RideTube": "RideTube",
     "Use the Proxy configured in MGU Store (Store: Settings → Proxy; off: connect directly)": "使用 MGU Store 中的代理（设置 → 代理；关闭时直连）",
     "Use the MGU Store's proxy when one is set there (Settings → Proxy in the Store; off: direct)": "使用 MGU Store 设置中的代理。关闭时直连。",
-    "For the full width, install Full-width touch from the MGU Store": "如需全宽触控，请在 MGU Store 安装全宽触控组件。"
+    "For the full width, install Full-width touch from the MGU Store": "如需全宽触控，请在 MGU Store 安装全宽触控组件。",
+    "Live videos can't be played yet": "暂不支持播放直播"
   },
   "kit": "sources/projects/JustAnotherPU--ridetube"
 }

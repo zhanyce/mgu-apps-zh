@@ -22,6 +22,11 @@ const PLURAL_RULES = {
         if (mod10 === 1) return 0;
         return mod10 >= 2 && mod10 <= 4 ? 1 : 2;
     },
+    pl: (n) => { // one | few | many
+        const mod100 = Math.abs(n) % 100, mod10 = mod100 % 10;
+        if (n === 1) return 0;
+        return mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14) ? 1 : 2;
+    },
     'zh-CN': () => 0,
     ko: () => 0,   // Korean: one form for every count, as Chinese
     fr: (n) => (n === 0 || n === 1 ? 0 : 1),   // French: 0 and 1 take the singular (de, nl, es, it, pt: English's rule)

@@ -74,6 +74,7 @@ const FULL = {
     src: { x: 12, y: 38, w: 1576, h: 482 },
 };
 const LAYOUTS = ['full', 'standard'];
+const CTL_RETRIES = 3, CTL_RETRY_MS = 30000;   // connecting again for the controller (_ctlRetry)
 
 // the HMI's page animation when a screen opens (the picture shows after it)
 const SHOW_DELAY_MS = 350;
@@ -162,7 +163,7 @@ class Display {
         // mgu-render/1 for every app that draws no pixel images (Doom: "chrome": false)
         const native = this.screen.chrome !== false && process.env.MGU_RENDERD_PROTO !== 'upstream';
         const gpu = this.gpu = new RenderClient(this.spec.id, this.log, Object.assign({ native }, file ? { file } : {}));
-        gpu.on('ready', () => { if (this.gpu !== gpu) return; this._place(); this._syncVisible(); this._grab(); });
+        gpu.on('ready', () => { if (this.gpu !== gpu) return; this._place(); this._syncVisible(); this._grab(); this._reclaim(); });
         gpu.on('tick', () => { if (this.gpu === gpu) { this.tickT = Date.now(); this.tickHandlers.forEach((fn) => fn()); } });
         gpu.on('close', () => { if (this.gpu === gpu) { clearTimeout(this.frontTimer); this.blocked = false; this._lost(); } });
         gpu.on('stats', (s) => { this.gpuStats = s; });
@@ -173,6 +174,8 @@ class Display {
             if (this.gpu !== gpu) return;
             clearTimeout(this.frontTimer);
             if (st.front) {
+                this._ctlRetry(gpu);
+                this._reclaim();
                 if (this.blocked) { this.blocked = false; this.log.info('display: renderer has the app in front again'); this.lastWords = null; this._syncVisible(); this._grab(); this._hmiBar(); }
                 return;
             }
@@ -192,6 +195,20 @@ class Display {
         G.onLayerDrop((id) => { if (this.gpu) this.gpu.dropLayer(id); });
         gpu.connect();
         if (this.grabbing) gpu.grab(true);
+    }
+
+    /**
+     * In front without the controller: the renderer offers it only if no other renderer held it when this app
+     * connected (the Store's open while this app restarts after its update: seen on upstream's cars, the controller
+     * then never reached the app). Connected again, at most CTL_RETRIES times, CTL_RETRY_MS apart, so it asks again.
+     * Adapted from cauliflowermossgrape/idrive7-apps 183ff79; a clock set back counts as due (KB-ANY-204).
+     */
+    _ctlRetry(gpu) {
+        const now = Date.now(), since = now - (this.ctlTryT || 0);
+        if (!gpu.native || !gpu.info || gpu.info.controller || !this.ownable() || (this.ctlTries || 0) >= CTL_RETRIES) return;
+        if (since >= 0 && since < CTL_RETRY_MS) return;
+        this.ctlTries = (this.ctlTries || 0) + 1; this.ctlTryT = now;
+        if (gpu.reconnect()) this.log.info('display: in front without the controller, connecting to the renderer again (' + this.ctlTries + '/' + CTL_RETRIES + ')');
     }
 
     /** the iDrive controller to this app alone while on (GPU renderer + mgu-inputgate.so needed) */
@@ -608,7 +625,12 @@ class Display {
             return;
         }
         this.gpu.show(on);
-        if (on) this.lastWords = null;
+        if (on) { this.lastWords = null; this._reclaim(); }
+    }
+
+    /** The last frame's claims again (claim() sends only a change, and a new connection none yet; 744d226). */
+    _reclaim() {
+        if (this.claims && this.gpu && this.gpu.ready && this.place) this.claims();
     }
 
     /** GPU path usable for this screen right now? */
@@ -673,9 +695,11 @@ class Display {
                 out = this._compose();
             } else { this.app = null; this._reach(r.extraUsed); }
             this._send(name, out, softImage, false);
-            if (this.place.full && r.chrome) this._claimTabs(this.chromeRec.tabRects, null);
-            else if (this.own()) this._claimTabs(null, null);
-            else this._claimTabs(r.tabRects, r);
+            // the claims of this frame, sent again when the renderer connects or shows the app (_reclaim): an app that
+            // draws only on changes sends no frame then, and a new connection starts without claims
+            this.claims = this.place.full && r.chrome ? () => this._claimTabs(this.chromeRec.tabRects, null)
+                : this.own() ? () => this._claimTabs(null, null) : () => this._claimTabs(r.tabRects, r);
+            this.claims();
             // the HMI's own image under the renderer's surface: a plain background, once
             const t = this.theme();
             if (this.bgShown !== t.bg) {

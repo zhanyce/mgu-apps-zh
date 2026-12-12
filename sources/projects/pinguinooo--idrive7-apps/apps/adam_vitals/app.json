@@ -2,7 +2,7 @@
   "id": "adam_vitals",
   "title": "Engine Vitals",
   "description": "Boost, power, torque, gear, oil, coolant and transmission temperatures, with a warm-up guide and turbo cool-down",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "vendor": "custom",
   "loggingId": "OAD2",
   "iconGlyph": "gauge",
@@ -48,6 +48,11 @@
     "de.bmw.infrastructure.VehicleInformation": {
       "statusGearboxDrive": "s",
       "DataPowerTrain2": "s"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car locked and left: engine and gearbox reads stop so the car can sleep (without it they stop on the head unit's power mode only)",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
     },
     "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
       "_instances": "SystemFunctionsInternalTasuInst1",

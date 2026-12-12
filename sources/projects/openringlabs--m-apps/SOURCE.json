@@ -1,0 +1,15 @@
+{
+  "repo": "openringlabs/m-apps",
+  "commit": "7738350fe5487c1b70a120ce2a95a4522230461c",
+  "files": 98,
+  "size": 3233041,
+  "sha256": "1bdff54bd793b1647050247b86a8909d3c1e3a0a866db192079ae5b24a57712d",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/gear_overlay",
+    "kit/runtime",
+    "kit/platform",
+    "kit/tools",
+    "LICENSE"
+  ]
+}

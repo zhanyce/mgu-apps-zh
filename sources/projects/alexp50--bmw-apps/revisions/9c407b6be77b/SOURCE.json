@@ -1,0 +1,16 @@
+{
+  "repo": "alexp50/bmw-apps",
+  "commit": "9c407b6be77bc57217f0d217a061d0b0bab50e69",
+  "files": 371,
+  "size": 88593234,
+  "sha256": "4731c69194ce9e2bd3444f1ea6b763313d9fc5e5bf6605889d80e1adbbc99774",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/alexp50_store_update_reader",
+    "kit/runtime",
+    "kit/platform",
+    "kit/tools",
+    "LICENSE"
+  ],
+  "upstreamVersion": "0.1.2"
+}

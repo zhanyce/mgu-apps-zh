@@ -74,10 +74,12 @@ function stepper(cv, t, controls, value, x, y, enabled, act) {
 
 /** One settings row: label, one-line description under it, the control on the right. */
 function drawRow(cv, t, r, x, y, w, act, h) {
-    const rh = h || ROW_H, d = rh - ROW_H;      // a short row (the HUD page has seven) lifts its text by d
+    const rh = h || ROW_H, d = rh - ROW_H;      // a short row (the HUD page has eight) lifts its text by d
     cv.roundRect(x, y, w, rh, 14, withAlpha('#ffffff', 0.05));
-    txt(cv, r.label, x + 24, y + 28 + Math.round(d / 2), 24, r.enabled ? t.text : t.dim);
-    txt(cv, r.desc, x + 24, y + 51 + d, 18, t.dim);
+    // the eight-row HUD page (48 px rows, 0.4.7): a 22 px label 1 px higher and the line 2 px lower, so they never touch
+    const tight = rh < 54 ? 1 : 0;
+    txt(cv, r.label, x + 24, y + 28 + Math.round(d / 2) - tight, tight ? 22 : 24, r.enabled ? t.text : t.dim);
+    txt(cv, r.desc, x + 24, y + 51 + d + 2 * tight, 18, t.dim);
     control(cv, t, r, x + w - 18, y + rh / 2, act);
     if (r.kind === 'toggle' && r.enabled && cv.own) cv.target(x, y, w, rh, act(r.controls[0].writes), r.controls[0].key, 14);
 }
@@ -126,7 +128,8 @@ function homePage(cv, t, v, act, own) {
 
 function displayPage(cv, t, v, act, arm) {
     noteLine(cv, t, v, act, arm);
-    const n = v.rows.length, h = n > 6 ? 54 : ROW_H, pitch = n > 6 ? 60 : PITCH;   // seven rows (HUD) must still end above the screen's bottom
+    // seven rows (0.4.6 HUD), eight (0.4.7: Gauges) must still end above the screen's bottom (520): 92 + 7 x 53 + 48 = 511
+    const n = v.rows.length, h = n > 7 ? 48 : n > 6 ? 54 : ROW_H, pitch = n > 7 ? 53 : n > 6 ? 60 : PITCH;
     v.rows.forEach((r, i) => drawRow(cv, t, r, X0, ROW_Y + i * pitch, W, act, h));
 }
 
@@ -167,6 +170,14 @@ function aboutPage(cv, t, v, act) {
     txt(cv, v.rowsNote, rx + 4, ROW_Y + 44 + v.rows.length * PITCH + 14, 18, t.dim);
 }
 
+/** s cut in the middle ('...') to fit w px at size, both ends kept (0.4.7: five layers made Last written lose its time). */
+function fitMid(cv, s, size, w) {
+    if (cv.textWidth(s, size) <= w) return s;
+    let a = Math.floor(s.length / 2), b = a;
+    while (a > 0 && cv.textWidth(s.slice(0, a) + '...' + s.slice(b), size) > w) { a--; if (b < s.length) b++; }
+    return s.slice(0, a) + '...' + s.slice(b);
+}
+
 /** The Check tab (0.4.4): the verdict, its detail, the proof as label / value lines, the buttons at the verdict's right. */
 function checkPage(cv, t, v, act) {
     txt(cv, v.note, X0 + 4, NOTE_Y, 26, toneOf(t, v.noteTone), { font: 'bold' });
@@ -182,7 +193,7 @@ function checkPage(cv, t, v, act) {
     v.lines.forEach((l, i) => {
         const y = top + 32 + i * pitch;
         txt(cv, l[0], X0 + 24, y, 20, t.dim, { font: 'bold' });
-        txt(cv, l[1], X0 + 300, y, 20, t.text);
+        txt(cv, fitMid(cv, String(l[1]), 20, W - 324), X0 + 300, y, 20, t.text);
     });
     txt(cv, v.foot, X0 + 4, top + v.lines.length * pitch + 56, 18, t.dim);
 }

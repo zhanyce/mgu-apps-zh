@@ -1,7 +1,7 @@
 {
   "id": "adam_shiftlights",
-  "version": "0.4.506",
-  "upstreamVersion": "0.4.5",
+  "version": "0.4.507",
+  "upstreamVersion": "0.4.7",
   "title": "换挡灯",
   "description": "按驾驶模式和发动机温度设置换挡提醒。",
   "translations": {
@@ -19,7 +19,7 @@
     "Cluster up / down": "仪表纵向位置",
     "Comfort first light": "舒适模式首灯转速",
     "Comfort shift": "舒适模式换挡转速",
-    "Drive mode fallback": "备用驾驶模式",
+    "Drive mode fallback": "驾驶模式备用设置",
     "Fast RPM": "高刷新率转速",
     "GPU (default)": "GPU（默认）",
     "HUD brightness": "HUD 亮度",
@@ -140,7 +140,12 @@
     "OFF: HUD and cluster are both off": "已关闭 HUD 和仪表换挡灯",
     "Drive mode: Sport, the fallback (the car sends none)": "车辆未发送驾驶模式，按 Sport 处理",
     "on": "开启",
-    "off": "关闭"
+    "off": "关闭",
+    "HUD boost gauge": "抬头显示增压表",
+    "HUD oil gauge": "抬头显示机油温度",
+    "HUD heat-soak warning": "抬头显示进气过热预警",
+    "Heat soak": "进气过热",
+    "Gauges": "仪表读数"
   },
   "kit": "sources/projects/pinguinooo--idrive7-apps",
   "startType": "autostart",

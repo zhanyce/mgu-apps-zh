@@ -1,7 +1,7 @@
 {
   "id": "adam_vitals",
-  "version": "0.2.5",
-  "upstreamVersion": "0.2.0",
+  "version": "0.2.6",
+  "upstreamVersion": "0.2.1",
   "title": "动力仪表",
   "description": "同时查看油温、变速箱温度、增压与挡位。",
   "translations": {

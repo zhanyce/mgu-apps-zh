@@ -315,6 +315,111 @@ def manifest_for(spec):
     return {'proxies': proxies, 'services': PLATFORM_SERVICES}
 
 
+# The interface catalog BMW's installer checks an app's SOME/IP manifest against (iDrive 7). The Store builds the
+# app on the head unit, where it exists; a PC build has none and nothing is taken out.
+# (pinguinooo/idrive7-apps: adapted from upstream 91c682b and f9b9ca9)
+UNIT_CATALOG = os.environ.get('MGU_SOMEIP_CATALOG', '/etc/oap/someip/someip-interfaces.json')
+ACCESS = {'r': 'getter', 's': 'notifier', 'w': 'setter'}
+
+
+def fit_to_unit(manifest, spec, catalog=None):
+    """Takes out of manifest (in place) what this unit's interface catalog lacks, so BMW's installer accepts the app:
+    it refuses the whole app for one field, method, broadcast or instance the firmware's interface lacks, or a field
+    asked for with an access it has no getter / notifier / setter for (upstream issue #145). Of any interface the
+    app.json signals name: missing fields, methods, broadcasts and instances go, and a field's r / s / w goes without
+    its getter / notifier / setter (the field with none left). An interface the unit lacks altogether goes when
+    app.json marks it "_optional" (any other is left for the installer to refuse). An interface left with nothing
+    to use, or no instance, goes too. Returns {what is missing: what the app loses}; {} without a readable catalog."""
+    path = catalog or UNIT_CATALOG
+    if not os.path.isfile(path):
+        return {}
+    try:
+        with open(path, encoding='utf-8') as f:
+            db = json.load(f)
+        have, instance_ids = db.get('interfaces'), db.get('instanceIDs')
+    except (OSError, ValueError, AttributeError):
+        return {}
+    if not isinstance(have, dict) or not have:
+        return {}
+    if not isinstance(instance_ids, dict):
+        instance_ids = None
+    signals = spec.get('signals', {})
+    reason = {i: f.get('_optional') for i, f in signals.items() if isinstance(f, dict) and f.get('_optional')}
+    proxies = manifest['proxies']
+    missing = {}
+
+    def names(x):
+        if isinstance(x, dict):
+            return set(x)
+        return {e.get('name') for e in (x or []) if isinstance(e, dict)}
+
+    for iface in list(signals):
+        entry = proxies.get(iface)
+        if entry is None:
+            continue
+        unit = have.get(iface)
+        if not isinstance(unit, dict):
+            if iface in reason:
+                del proxies[iface]
+                missing[iface] = reason[iface]
+            continue
+        if not isinstance(entry, dict):
+            continue
+        loses = reason.get(iface) or 'these signals'
+        gone = []
+        # instances by name ('*' and the app's own '${userId}' are not looked up)
+        inst = entry.get('instances')
+        if instance_ids is not None and inst not in (None, '*'):
+            known = instance_ids.get(iface)
+            asked = inst if isinstance(inst, list) else [inst]
+            lost = [n for n in asked if '${' not in str(n) and not (isinstance(known, dict) and known.get(str(n)))]
+            if lost:
+                gone += ['instance ' + str(n) for n in lost]
+                keep = [n for n in asked if n not in lost]
+                if not keep:
+                    del proxies[iface]
+                    missing[iface + ': ' + ', '.join(gone)] = loses
+                    continue
+                entry['instances'] = keep if isinstance(inst, list) else keep[0]
+        # a field's access: r needs its getter, s its notifier, w its setter
+        attrs = entry.get('attributes')
+        if isinstance(attrs, dict):
+            fields = unit.get('fields') if isinstance(unit.get('fields'), dict) else {}
+            for n, mode in list(attrs.items()):
+                f = fields.get(n)
+                if not isinstance(f, dict) or not isinstance(mode, str):
+                    continue
+                left = ''.join(c for c in mode if c not in ACCESS or ACCESS[c] in f)
+                if left != mode:
+                    gone.append('%s (%s)' % (n, ''.join(c for c in mode if c not in left)))
+                    if left:
+                        attrs[n] = left
+                    else:
+                        del attrs[n]
+            if not attrs:
+                del entry['attributes']
+        for key, part in (('attributes', 'fields'), ('methods', 'methods'), ('broadcasts', 'events')):
+            asked = entry.get(key)
+            if not asked:
+                continue
+            known = names(unit.get(part))
+            lost = [n for n in asked if n not in known]
+            if not lost:
+                continue
+            gone += lost
+            if isinstance(asked, dict):
+                entry[key] = {n: v for n, v in asked.items() if n in known}
+            else:
+                entry[key] = [n for n in asked if n in known]
+            if not entry[key]:
+                del entry[key]
+        if gone:
+            missing[iface + ': ' + ', '.join(gone)] = loses
+            if not any(entry.get(k) for k in ('attributes', 'methods', 'broadcasts')):
+                del proxies[iface]
+    return missing
+
+
 def make_icon(spec, out):
     src = os.path.join(APPS, spec['id'], 'icon.png')
     if os.path.exists(src):
@@ -383,6 +488,9 @@ def build(app_id, language='en'):
     os.makedirs(os.path.join(src, 'node_modules', 'oap-sdk'))
 
     manifest = manifest_for(json.loads(json.dumps(spec)))
+    missing = fit_to_unit(manifest, spec)
+    for what, loses in missing.items():
+        print('  this unit has no %s - built without it: %s' % (what, loses))
     xml, uidesc, strings, state_ids = build_ui(spec, language)
     unicode_resources(uidesc, strings, language)
     for lang, tbl in spec.get('strings', {}).items():
@@ -445,6 +553,9 @@ def build(app_id, language='en'):
             shutil.copytree(p, os.path.join(src, 'javascript', 'kit', f))
         else:
             shutil.copy(p, os.path.join(src, 'javascript', 'kit', f))
+    if missing:
+        # what fit_to_unit took out of the manifest on this unit
+        json.dump(missing, open(os.path.join(src, 'javascript', 'kit', 'missing-interfaces.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
     if language != 'ru':
         for name in ('ru.json', 'ru.tsv'):
             p = os.path.join(src, 'javascript', 'kit', 'locales', name)

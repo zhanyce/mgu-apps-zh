@@ -84,12 +84,13 @@ module.exports = Object.freeze({
     },
     hudStyles: {                // on the 800x480 HUD scene, centred on x 400 (moved to hud.centerX when drawn)
         // 0.4.3 (Adam: "i want it to look the same it looks on the IC"): the cluster's Large M slats (palette, 10 a side,
-        // mirrored lean, centre gap, dim) with every length x 0.9: the largest scale that keeps the bar inside the visible
+        // mirrored lean, centre gap) with every length x 0.9: the largest scale that keeps the bar inside the visible
         // box at every size step with the default 60 px down (at 120 % its top is at y 91.4). Its base stays 8 px over the
         // bracket (y 144). glow stays 13 (the cluster's is 30): more would cover the bracket under it.
-        // idle: the unlit slats always show at dim (an idle car shows the bar, not nothing)
+        // dim 0 (0.4.7, Adam: "not show them until that light turns on for rpm"): an unlit slat is not drawn, so a slat
+        // shows only once the rpm lights it; HUD black is see-through, so at idle the glass shows the bracket and nothing else
         bar: { palette: 'aaaaaaaacc', reds: 2, fill: 'inward', lean: 'mirror', perSide: 10, slat: 14.04, pitch: 16.74, inner: 32.4,
-            centre: 0, h: 74.52, shear: 26.829, cx: 400, cy: 106.74, glow: 13, dim: 0.2, idle: true },   // 394 x 75 at 203,69
+            centre: 0, h: 74.52, shear: 26.829, cx: 400, cy: 106.74, glow: 13, dim: 0 },   // 394 x 75 at 203,69
         // shortcut: no style draws these in-bracket cells since 0.4.2 (Small was them); pad still sizes the bracket's rect
         // and FS_BRACKET keeps its cell code unused, so the GPU program the car compiled is unchanged. Drop both with
         // the next FS_BRACKET change. gap = share of a cell, pad = u past the bar
@@ -102,6 +103,67 @@ module.exports = Object.freeze({
             redzone: { yellow: 6000, red: 6500 },
             gear: { x: 400, y: 237, h: 27.6 },     // scene px [U]; no speed or unit: the stock HUD shows the speed
         },
+        // 0.4.7: the boost and oil gauges and the HEAT SOAK mark, one column under the bracket's right end (numerals 5 to
+        // 7), in design units like the bracket (scene px at 100 %, before the HUD's size and move). Every point stays inside
+        // hud.visible at all 1,638 Size x Move combinations: x <= 600, y >= 168.4, y <= 318.3 (geom test). x0 476 keeps clear
+        // of the stock speed's assumed place [U]. t = a slot's top (the icon box top); a gauge switched off leaves its slot
+        // empty. Look and scale from Adam's photo of an M boost bar (no timestamp: a reference only, no OEM claim)
+        gauges: {
+            x0: 476, x1: 596,               // both bars: start, end (mid tick and mid label at 536)
+            slots: { boost: 198, oil: 250 },
+            icon: { w: 20, h: 14 },         // icon box at (x0, t)
+            unitBase: 15,                   // the unit's baseline at t + 15, right edge of its ink at x1
+            bar: { y: 20, h: 4 },           // track t+20..t+24, x0..x1
+            tick: { w: 3.12, h: 3 },        // under the bar: at x0, centred on the middle, at x1
+            labelTop: 30,                   // scale labels: cap top t+30
+            text: { h: 13.2, wide: 0.9, sw: 3.12, gapU: 0.667 },   // gauge glyphs (sw = the bracket numerals' at size 1.2)
+            mark: { top: 303, right: 596 }, // HEAT SOAK: cap top, ink right edge
+            trackDim: 0.3,                  // the empty track = colors.rail x this
+            dash: { on: 6, off: 6 },        // no reading: dashes on the track (an empty bar would read as 0 psi or cold)
+            boostMaxPsi: 30,                // boost scale 0 / 15 / 30 psi
+            oilF: [120, 300],               // oil scale 120 / 210 / 300 F
+            oilAmberF: 265, oilRedF: 275,   // oil zones (Engine Vitals'): amber from 265 F, red from 275 F
+        },
+    },
+    // 0.4.7: the HEAT SOAK mark (heatsoak.js, ported from M Track 0.1.8, job 12092035; HUD > Gauges > Heat soak): the car
+    // pulling power back on a hard pull, against this drive's own earlier pulls in the same gear and rpm band. Every value
+    // is ours [U], none BMW's: no car signal flags a torque limit, and intake air is not read (the diagnostic link only)
+    heatSoak: {
+        pedalOnPct: 95,         // a hard pull: the accelerator pedal at or above this (%; the pedal's scale is unproven) [U]
+        settleMs: 800,          // every gate held this long before a sample counts (turbo spool on tip-in) [U]
+        rpmMin: 2500,           // the power band: rpmMin <= rpm < rpmMax (rpm 0 at a start-stop stop never counts) [U]
+        rpmMax: 6500,
+        runRpm: 300,            // the engine runs at or above this (under it: stopped, or an auto start-stop stop)
+        gearMin: 2,             // 2nd gear and up [U]
+        kmhMin: 15,             // speed at or above this (kmh, the car's own unit; 9 mph) [U]
+        warmOilC: 90,           // oil at or above this (194 F): warm, so a cold engine's own limits never count [U]
+        latGMax: 0.35,          // |lateral g| at or under this when the car sends it (a corner, DSC) [U]
+        ratioTol: 0.1,          // rpm / speed within this share of the stretch's start (a shift, wheelspin; speed lags rpm) [U]
+        rpmFallTol: 40,         // rpm may fall at most this much between two samples (a shift cut) [U]
+        bandRpm: 500,           // one reference per gear and 500 rpm band [U]
+        smoothMs: 300,          // the torque is smoothed over this before it is compared or learned [U]
+        refDecayPerMin: 0.2,    // a reference loses this % a minute (a freak high reading fades) [U]
+        refMinMs: 1000,         // a band's reference counts after this much of qualifying samples (the first pull has none) [U]
+        sagOn: 0.15,            // on: torque 15 % or more under the reference ... [U]
+        onHoldMs: 2000,         // ... on every qualifying sample for this long [U]
+        sagOff: 0.07,           // off (after minOnMs): within 7 % of the reference ... [U]
+        clearHoldMs: 1500,      // ... for this long, or [U]
+        idleClearMs: 120000,    // no hard pull for this long [U]
+        minOnMs: 10000,         // the mark stays at least this long [U]
+        offResetMs: 600000,     // no rpm >= runRpm this long (a real stop, not start-stop) forgets every reference (KB-ANY-231)
+        speedStaleMs: 2000,     // a speed unchanged this long counts as no speed (main.js; the car notifies on change)
+    },
+    // 0.4.7: the boost gauge's fill follows the boost smoothly (logic.makeFollower, sent as the gauge layer's u_st)
+    boostBar: {
+        tauMs: 50,              // the fill's time constant: it trails a steady rise by about 40 to 70 ms in the emulator (README)
+        snap: 0.005,            // within this share of the bar (0.15 psi) the fill jumps to the value
+        minStepMs: 40,          // a new fill value at most this often (25 a second)
+    },
+    // 0.4.7: the car's raw values (BMW scalings, as M Track and Engine Vitals): value = raw x factor + offset; invalid = none
+    scaling: {
+        boost: { factor: 0.01, offset: 0, invalid: 255 },                          // FES displayBoostPressure (bar, or 0.1 psi on a psi car)
+        pedal: { factor: 0.025, offset: 0, invalid: 65535, min: -2, max: 102 },    // % (upstream Live Data's scale, unproven) [U]
+        accel: { factor: 0.002, offset: -65, invalid: 65535 },                     // m/s2 (the kit's own), lateral g = this / 9.80665
     },
     safety: {
         errorLimit: 5,          // this many caught errors ...

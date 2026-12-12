@@ -4,9 +4,9 @@
     "category": "座舱",
     "title": "M Track 仪表",
     "description": "在兼容仪表上显示 M Track 风格布局，默认关闭覆盖显示。",
-    "version": "0.1.705",
+    "version": "0.1.706",
     "project": "https://github.com/pinguinooo/idrive7-apps",
-    "source": "https://github.com/pinguinooo/idrive7-apps/tree/82bea95add762c03d97070d2bd462bfd5fac429c",
+    "source": "https://github.com/pinguinooo/idrive7-apps/tree/660d132592dd32afcca9ee9325d7e481bfd39f06",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -21,9 +21,9 @@
     "category": "驾驶",
     "title": "换挡灯",
     "description": "按驾驶模式和发动机温度设置换挡提醒。",
-    "version": "0.4.506",
+    "version": "0.4.507",
     "project": "https://github.com/pinguinooo/idrive7-apps",
-    "source": "https://github.com/pinguinooo/idrive7-apps/tree/82bea95add762c03d97070d2bd462bfd5fac429c",
+    "source": "https://github.com/pinguinooo/idrive7-apps/tree/660d132592dd32afcca9ee9325d7e481bfd39f06",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -38,9 +38,9 @@
     "category": "诊断",
     "title": "动力仪表",
     "description": "同时查看油温、变速箱温度、增压与挡位。",
-    "version": "0.2.5",
+    "version": "0.2.6",
     "project": "https://github.com/pinguinooo/idrive7-apps",
-    "source": "https://github.com/pinguinooo/idrive7-apps/tree/82bea95add762c03d97070d2bd462bfd5fac429c",
+    "source": "https://github.com/pinguinooo/idrive7-apps/tree/660d132592dd32afcca9ee9325d7e481bfd39f06",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -113,9 +113,9 @@
     "category": "娱乐",
     "title": "车载歌词",
     "description": "根据当前播放的曲目获取并显示歌词。",
-    "version": "0.25.4",
+    "version": "0.25.5",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/829827bcf4a6d40ecb15aaf1b6d06e5124a2a737",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/7c1024e74d2632c528d89879fd2e5a4ab75aa943",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -144,9 +144,9 @@
     "category": "出行",
     "title": "预计到达时间",
     "description": "在车机组件查看 Apple Maps 的预计到达时间。",
-    "version": "1.39.9",
+    "version": "1.39.10",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/829827bcf4a6d40ecb15aaf1b6d06e5124a2a737",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/7c1024e74d2632c528d89879fd2e5a4ab75aa943",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -620,11 +620,11 @@
     "category": "娱乐",
     "title": "RideTube",
     "description": "浏览 YouTube 频道和视频，默认在驻车时显示画面。",
-    "version": "0.7.2",
+    "version": "0.7.3",
     "project": "https://github.com/JustAnotherPU/ridetube",
-    "source": "https://github.com/JustAnotherPU/ridetube/tree/cad4a9b48996f5770949e2a9d8802cb42cea880a",
+    "source": "https://github.com/JustAnotherPU/ridetube/tree/bf651a023fc8abb305d9990c482e262adc95f3d8",
     "requires": {
-      "jap-ridetube-d": "0.5.12",
+      "jap-ridetube-d": "0.5.13",
       "mgu-render": "0.6.11",
       "mgu-inputgate": "1.0.0",
       "mgu-python": "1.0.2"
@@ -1384,9 +1384,9 @@
     "category": "座舱",
     "title": "Horology 腕表仪表",
     "description": "在仪表上显示腕表风格的车速、转速和温度数据。",
-    "version": "0.2.301",
+    "version": "0.3.0",
     "project": "https://github.com/SzymonStach19/horology-cluster",
-    "source": "https://github.com/SzymonStach19/horology-cluster/tree/75f49073e4fb1aebcbc84404701ddf9e1affd66e",
+    "source": "https://github.com/SzymonStach19/horology-cluster/tree/47a51b8a374416304d21f04d51e5ecd209caa001",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -1520,9 +1520,9 @@
     "category": "座舱",
     "title": "Aref 座舱氛围灯",
     "description": "管理座舱氛围灯颜色、亮度和预设。",
-    "version": "0.4.1",
+    "version": "0.4.2",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/829827bcf4a6d40ecb15aaf1b6d06e5124a2a737",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/7c1024e74d2632c528d89879fd2e5a4ab75aa943",
     "requires": {},
     "sourceOnly": true
   },
@@ -1575,9 +1575,9 @@
     "category": "出行",
     "title": "Blitzer 道路提醒",
     "description": "在兼容仪表上显示测速摄像头等道路提醒。",
-    "version": "0.8.1",
+    "version": "0.8.2",
     "project": "https://github.com/vucko-adv/apps",
-    "source": "https://github.com/vucko-adv/apps/tree/1b57959cc96a7e5253e5daf4c0d88fac5f8a9f2b",
+    "source": "https://github.com/vucko-adv/apps/tree/fab786494fed38fcd41c28c5dea060c5164a77bc",
     "requires": {},
     "sourceOnly": true
   },
@@ -1586,9 +1586,9 @@
     "category": "座舱",
     "title": "Zeiger 仪表主题",
     "description": "提供复古液晶和照片等多种仪表主题。",
-    "version": "0.83.501",
+    "version": "0.83.502",
     "project": "https://github.com/vucko-adv/apps",
-    "source": "https://github.com/vucko-adv/apps/tree/1b57959cc96a7e5253e5daf4c0d88fac5f8a9f2b",
+    "source": "https://github.com/vucko-adv/apps/tree/fab786494fed38fcd41c28c5dea060c5164a77bc",
     "requires": {},
     "sourceOnly": true
   },
@@ -2633,9 +2633,9 @@
     "category": "驾驶",
     "title": "Eco Quest 节能驾驶",
     "description": "查看行程能耗并体验上游提供的节能评分。",
-    "version": "0.2.101",
+    "version": "0.3.0",
     "project": "https://github.com/SzymonStach19/eco-quest",
-    "source": "https://github.com/SzymonStach19/eco-quest/tree/5fc1ab5a88e640f77274051014ecc128a5fe6479",
+    "source": "https://github.com/SzymonStach19/eco-quest/tree/df972dc9f97b359c8aa4397f777458a6025c9ae6",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -2648,9 +2648,9 @@
     "category": "驾驶",
     "title": "SZS 发动机仪表",
     "description": "显示发动机油温、水温、负荷和动力数据。",
-    "version": "0.1.501",
+    "version": "0.1.502",
     "project": "https://github.com/SzymonStach19/engine-gauges",
-    "source": "https://github.com/SzymonStach19/engine-gauges/tree/5832b725c9d35a367e5e56b167a8277bc25c1137",
+    "source": "https://github.com/SzymonStach19/engine-gauges/tree/2fdcfb1cc8f4ebf43df8500e60d697e3328ea9bc",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0"
@@ -3265,6 +3265,37 @@
     "requires": {
       "fitviewer-local": "0.4.17",
       "mgu-render": "0.6.11"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "gear_overlay",
+    "category": "座舱",
+    "title": "仪表挡位叠加",
+    "description": "在原车仪表中央叠加可调位置、大小和样式的挡位显示。",
+    "version": "1.0.3",
+    "project": "https://github.com/openringlabs/m-apps",
+    "source": "https://github.com/openringlabs/m-apps/tree/7738350fe5487c1b70a120ce2a95a4522230461c",
+    "requires": {
+      "idrive7-renderd": "2.1.18",
+      "mgu-inputgate": "1.1.0",
+      "cluster-render": "0.9.4"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "alexp50_store_update_reader",
+    "category": "系统",
+    "title": "商店更新日志",
+    "description": "查看已安装应用和组件的可用更新，以及 GitHub 发布的版本说明。",
+    "version": "0.1.3",
+    "project": "https://github.com/alexp50/bmw-apps",
+    "source": "https://github.com/alexp50/bmw-apps/tree/9c407b6be77bc57217f0d217a061d0b0bab50e69",
+    "requires": {
+      "idrive7-renderd": "2.1.7",
+      "mgu-inputgate": "1.0.0",
+      "mgu-updater": "0.8.73",
+      "mgu-deploy": "0.8.42"
     },
     "sourceOnly": true
   }

@@ -2,7 +2,7 @@
   "id": "szs_engine",
   "title": "Silnik",
   "description": "Najważniejsze wskaźniki silnika spalinowego X5 xDrive45e (B58): temperatura oleju i płynu chłodzącego, doładowanie turbo i podpowiedź, ile sekund silnik ma jeszcze popracować przed wyłączeniem po mocnej jeździe. Tylko odczyt",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "mguAppStartType": "autostart",
   "vendor": "custom",
   "loggingId": "OAEG",
@@ -25,6 +25,11 @@
       "statusChargeOfBatteryHybrid": "rs",
       "statusBatteryTemperature": "rs",
       "_optional": "the HV battery's charge and temperature tiles"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "statusBordcomputerAverage": "rs",
+      "statusBordcomputerTravelData": "rs",
+      "_optional": "the trip computer: the fuel tile (average consumption since the start, the trip's km)"
     },
     "de.bmw.infrastructure.analytics.BasicDataSet": {
       "basicDataSet": "s",

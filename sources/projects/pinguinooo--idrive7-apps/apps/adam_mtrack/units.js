@@ -53,6 +53,12 @@ const DST = (km, u) => (!isNum(km) ? null : u.dist === 'mi' ? km / KM_PER_MI : k
 /** l/100km -> mpg (US) or itself; 0 or less: no value (mpg would be infinite). */
 const CONS = (l100, u) => (!isNum(l100) || l100 <= 0 ? null : u.cons === 'mpg' ? MPG_L100 / l100 : l100);
 
+/**
+ * The FES sport-display boost (displayBoostPressure x 0.01, read as bar) in bar. A car set to psi sends it in its own
+ * unit, 0.1 psi a step (upstream idrive-apps #186 / 422957a; Engine Vitals dbc838d): raw 200 is 20.0 psi, not 2.0 bar.
+ * carPress: the car's pressure unit ('PSI' | 'BAR' | 'KPA' | null); only PSI converts. null for no value.
+ */
+const fesBoostBar = (b, carPress) => (!isNum(b) ? null : carPress === 'PSI' ? b * 10 / PSI_PER_BAR : b);
 /** Boost bar scale; segBar labels count from min, so min sits on a label. */
 function boostScale(u) {
     return u.press === 'psi'
@@ -68,5 +74,5 @@ function tempScale(kind, u) {
 
 module.exports = {
     US, METRIC, isNum, resolve, cToF, fToC, dCToF, barToPsi, psiToBar, kwToHp, hpToKw, nmToLbft, lbftToNm,
-    T, dT, P, PW, TQ, tU, SPD, DST, CONS, KM_PER_MI, boostScale, tempScale,
+    T, dT, P, PW, TQ, tU, SPD, DST, CONS, KM_PER_MI, boostScale, tempScale, fesBoostBar,
 };

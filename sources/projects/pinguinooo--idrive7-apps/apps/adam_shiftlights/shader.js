@@ -9,6 +9,9 @@
  *   FS_BRACKET   the HUD bracket's cream fill up to the rpm (1000-rpm cells, red while flashing); its shift-cell code
  *                is unused since 0.4.2 (u_cells count 0; config.js hudStyles.cells says why it stays); the rail,
  *                ticks and numerals are a static image (hudart.js).
+ *   FS_GAUGE     0.4.7: the boost and oil gauges' fills (the frames, tracks and labels are a static image, hudart.js): each
+ *                bar up to its share with a 1 px anti-aliased leading edge (a move under a pixel still shows), the oil's
+ *                colour by its zone, dashes for no reading. Never flashes (no u_on).
  *
  * Sent only when they change: u_st (lit, flash, brightness, ...). While the flash is on, u_on 1 shows the flash and 0
  * shows nothing: the app sends it every half cycle (Flash mode App, the default since 0.4.3) or the renderer steps it
@@ -138,10 +141,36 @@ const FS_BRACKET = [
     '}',
 ].join('\n');
 
+const FS_GAUGE = [
+    'precision highp float;',
+    'varying vec2 v_uv;',
+    'uniform vec4 u_rect;       // rect w, h (px); the no-reading dashes: period, length on (px)',
+    'uniform vec4 u_boost;      // the boost bar in the rect: x0, y0, x1, y1 (px); x1 <= x0: not shown',
+    'uniform vec4 u_oil;        // the oil bar, the same',
+    'uniform vec4 u_st;         // boost fill, oil fill (0..1; < 0: no reading), brightness, oil zone (0 normal, 1 amber, 2 red)',
+    'uniform vec4 u_cream;',
+    'uniform vec4 u_amber;',
+    'uniform vec4 u_red;',
+    'uniform vec4 u_dash;',
+    'vec4 fill(vec2 p, vec4 b, float f, vec3 c) {',
+    '    if (b.z <= b.x || p.x < b.x || p.x > b.z || p.y < b.y || p.y > b.w) return vec4(0.0);',
+    '    float x = p.x - b.x;',
+    '    if (f < 0.0) return mod(x, u_rect.z) < u_rect.w ? vec4(u_dash.rgb * u_st.z, 1.0) : vec4(0.0);',
+    '    float a = clamp(f * (b.z - b.x) - x + 0.5, 0.0, 1.0);   // the share of this pixel the fill covers',
+    '    return a > 0.0 ? vec4(c * u_st.z, a) : vec4(0.0);',
+    '}',
+    'void main() {',
+    '    vec2 p = vec2(v_uv.x * u_rect.x, v_uv.y * u_rect.y);',
+    '    vec3 oc = u_st.w > 1.5 ? u_red.rgb : u_st.w > 0.5 ? u_amber.rgb : u_cream.rgb;',
+    '    vec4 o = fill(p, u_oil, u_st.y, oc);',
+    '    gl_FragColor = o.a > 0.0 ? o : fill(p, u_boost, u_st.x, u_cream.rgb);',
+    '}',
+].join('\n');
+
 const rgb = (hex) => [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) / 255 * 10000) / 10000);
 const r2 = (v) => Math.round(v * 100) / 100;
 
-/** u_st.w for a slat style: its dim alpha, negative for an `idle` style (the unlit slats show at idle too). */
+/** u_st.w for a slat style: its dim alpha, negative for an `idle` style (the unlit slats show at idle too; no style sets `idle` since 0.4.7). */
 const unlitAlpha = (st) => (st.idle ? -st.dim : st.dim);
 
 /** The static uniforms of a slats layer (geom.layersFor spec): [[name, values, opts]], for ClusterRender.uniform. */
@@ -195,4 +224,24 @@ function bracketUniforms(spec, colors, level, th, cellsCfg) {
     ];
 }
 
-module.exports = { FS_SLATS, FS_BRACKET, slatUniforms, bracketUniforms, cellUniform, rgb, unlitAlpha };
+/**
+ * The static uniforms of a gaugesFill layer (0.4.7; spec.geom = geom.gauges): the bars' boxes in the rect (a gauge that is off:
+ * none), the dash pattern x the size, the colours (boost and normal oil cream, amber and red the shift bar's, dashes rail x 0.6).
+ * u_st starts at no reading; output.js sends the values.
+ */
+function gaugeUniforms(spec, colors, level) {
+    const g = spec.geom, R = spec.rect, D = g.G.dash;
+    const box = (b) => (b ? [r2(b.x0 - R.x), r2(b.y0 - R.y), r2(b.x1 - R.x), r2(b.y1 - R.y)] : [0, 0, 0, 0]);
+    return [
+        ['u_rect', [R.w, R.h, r2((D.on + D.off) * g.k), r2(D.on * g.k)]],
+        ['u_boost', box(g.bars.boost)],
+        ['u_oil', box(g.bars.oil)],
+        ['u_st', [-1, -1, level, 0]],
+        ['u_cream', rgb(colors.cream).concat([1])],
+        ['u_amber', rgb(colors.a).concat([1])],
+        ['u_red', rgb(colors.c).concat([1])],
+        ['u_dash', rgb(colors.rail).map((v) => Math.round(v * 0.6 * 10000) / 10000).concat([1])],
+    ];
+}
+
+module.exports = { FS_SLATS, FS_BRACKET, FS_GAUGE, slatUniforms, bracketUniforms, gaugeUniforms, cellUniform, rgb, unlitAlpha };

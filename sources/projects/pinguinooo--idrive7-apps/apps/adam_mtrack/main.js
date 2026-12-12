@@ -141,6 +141,16 @@ mgu.run({
                 gearSeen[k] = true; gearCount++;
                 log.info('gearbox: ' + k); diag('gearbox: ' + k);
             };
+            // 0.1.8: the car's raw FES boost values with its pressure unit, the first 10 distinct ones (the unit is unproven on a car)
+            const boostSeen = Object.create(null);
+            let boostCount = 0;
+            const boostLog = (raw) => {
+                const k = String(raw).slice(0, 40);
+                if (boostCount >= 10 || boostSeen[k]) return;
+                boostSeen[k] = true; boostCount++;
+                const msg = 'boost: raw ' + k + ', car pressure ' + (carUnits.press || '?');
+                log.info(msg); diag(msg);
+            };
             const signals = ctx.signals && Object.assign({}, ctx.signals, {
                 watch(iface, inst, handlers, lg, opts) {
                     const h = {};
@@ -183,7 +193,7 @@ mgu.run({
                         log.info('car drive mode ' + JSON.stringify(raw) + ' -> ' + (m || 'none'));
                         coverTick(); changed();
                     }),
-                    statusSwitchDriveDynamicSport2: guard('boost', (x) => { vals.boost = sc('boost', x && x.displayBoostPressure); }),
+                    statusSwitchDriveDynamicSport2: guard('boost', (x) => { const raw = x && x.displayBoostPressure; boostLog(raw); vals.boost = sc('boost', raw); }),
                 },
                 [TPMS]: {
                     statusTyrePressure: guard('tyre pressure', (x) => { vals.tyres.p = ['FLH', 'FRH', 'RLH', 'RRH'].map((w) => tyreP(x && x['actualValuePressureTyre' + w])); }),
@@ -296,6 +306,8 @@ mgu.run({
                 const now = new Date();
                 return Object.assign({}, vals, {
                     coolant: d.coolant, oil: d.oil, torque: d.torque, gLat: d.gLat, gLong: d.gLong, mode: carMode,
+                    // converted here, not when it arrives: a units signal that comes after the boost still corrects it
+                    boost: U.fesBoostBar(vals.boost, carUnits.press),
                     kw: isNum(d.torque) && isNum(d.rpm) ? Math.max(0, d.torque * d.rpm / 9549) : null,
                     clock: { h: now.getHours(), m: now.getMinutes() },
                 });

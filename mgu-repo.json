@@ -1482,7 +1482,7 @@
     },
     {
       "requires": {
-        "jap-ridetube-d": "0.5.12",
+        "jap-ridetube-d": "0.5.13",
         "mgu-render": "0.6.11",
         "mgu-inputgate": "1.0.0",
         "mgu-python": "1.0.2"
@@ -7957,6 +7957,75 @@
       ],
       "description": "将 iDrive 旋钮事件交给当前应用。",
       "path": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/f54fc279d309/kit/renderd/inputgate/tool"
+    },
+    {
+      "id": "gear_overlay",
+      "kind": "app",
+      "path": "sources/projects/openringlabs--m-apps/apps/gear_overlay",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/openringlabs--m-apps/kit/runtime",
+          "sources/projects/openringlabs--m-apps/kit/platform",
+          "sources/projects/openringlabs--m-apps/kit/tools",
+          "sources/projects/openringlabs--m-apps/LICENSE"
+        ],
+        "sdk": "sources/projects/openringlabs--m-apps/oap-sdk"
+      },
+      "title": "仪表挡位叠加",
+      "description": "在原车仪表中央叠加可调位置、大小和样式的挡位显示。",
+      "requires": {
+        "idrive7-renderd": "2.1.18",
+        "mgu-inputgate": "1.1.0",
+        "cluster-render": "0.9.4"
+      },
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true
+    },
+    {
+      "id": "alexp50_store_update_reader",
+      "kind": "app",
+      "path": "sources/projects/alexp50--bmw-apps/revisions/9c407b6be77b/apps/alexp50_store_update_reader",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/alexp50--bmw-apps/revisions/9c407b6be77b/kit/runtime",
+          "sources/projects/alexp50--bmw-apps/revisions/9c407b6be77b/kit/platform",
+          "sources/projects/alexp50--bmw-apps/revisions/9c407b6be77b/kit/tools",
+          "sources/projects/alexp50--bmw-apps/revisions/9c407b6be77b/LICENSE"
+        ],
+        "sdk": "sources/projects/alexp50--bmw-apps/revisions/9c407b6be77b/oap-sdk"
+      },
+      "title": "商店更新日志",
+      "description": "查看已安装应用和组件的可用更新，以及 GitHub 发布的版本说明。",
+      "requires": {
+        "idrive7-renderd": "2.1.7",
+        "mgu-inputgate": "1.0.0",
+        "mgu-updater": "0.8.73",
+        "mgu-deploy": "0.8.42"
+      },
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true
     }
   ]
 }

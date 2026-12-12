@@ -9,12 +9,14 @@
  *   night = { night (the car's day / night after its hold: true / false / null), raw (its last value), sub: 'waiting' |
  *   'present' | 'missing' (this unit has no such signal) } from main.js; none: nothing seen.
  *   proof = output.status().proof, heal = hudcheck.healStep's state, now = Date.now() (0.4.4: "Showing" and the Check tab
- *   come from the renderer's read-back through hudcheck.verdict, never from the settings alone).
+ *   come from the renderer's read-back through hudcheck.verdict, never from the settings alone). pedal (0.4.7): the car's pedal
+ *   signal for the HEAT SOAK mark, 'seen' | 'wait' | 'none' (main.js pedalState).
  * A control: { key (stable focus key '<page>:<setting>[:<option>|:-|:+]'), text, on, end, writes [, confirm, busy, cmd] }
  *   cmd: a command main.js runs instead of a setting (the Check tab: 'hudReset', 'refresh')
  *   writes = [[setting, value], ...] what pressing it saves; [] = nothing to change (a stepper at its end). confirm: the first
  *   press only asks (ui.js); busy: drawn dimmed, nothing to press.
- * A row: { id, kind: 'toggle' | 'pills' | 'stepper', label, desc, value, enabled, controls }
+ * A row: { id, kind: 'toggle' | 'pills' | 'stepper', label, desc, value, enabled, controls [, keys] } (keys: the settings a row of
+ *   toggle pills writes, one a control, when its id is not one setting: 0.4.7's Gauges)
  */
 const L = require('./logic');
 const G = require('./geom');
@@ -22,6 +24,9 @@ const HC = require('./hudcheck');
 
 const PAGES = ['Home', 'HUD', 'Cluster', 'Behavior', 'About', 'Check'];
 const IDS = ['home', 'hud', 'cluster', 'behavior', 'about', 'check'];
+// no guard line: zero strikes on cluster-render 0.4.0-0.5.11 (a line only once a mapping has one), or 0.5.12 and later,
+// which have no guard (upstream 0534f04, released in 0.5.12)
+const NO_GUARD = 'no strikes (cluster-render 0.5.12 and later have no guard)';
 const MODE_NAME = { comfort: 'Comfort', sport: 'Sport', sportplus: 'Sport+' };
 const SHORT = {
     bothMode: { hud: 'HUD', cluster: 'Cluster', map: 'Both' },
@@ -169,8 +174,9 @@ function display(m, which) {
             stepper(m, page, 'hudBarX', s.barX), { value: stepLabel(m, 'hudBarX', s.barX) });
         bar.enabled = on && barStyle;
         rows.push(bar);
+        rows.push(gaugesRow(m, s, on));
     }
-    rows.forEach((r) => { if (r.id !== 'hudBarX') r.enabled = on; });
+    rows.forEach((r) => { if (r.id !== 'hudBarX' && r.id !== 'hudGauges') r.enabled = on; });
     let action = on ? null : { key: page + ':turnon', text: 'Turn ' + D.name + ' on', writes: [[k('On'), true]] };
     if (on && which === 'hud') {
         // size, move and the bar's move back to app.json's defaults; the first press asks (ui.js), dimmed when they are already
@@ -178,6 +184,23 @@ function display(m, which) {
         action = { key: 'hud:reset', text: 'Reset HUD to defaults', writes, confirm: true, busy: !writes.length };
     }
     return { id: page, rows, note, noteTone: !on ? 'warn' : held || !shown || (v && v.code !== 'ok') ? 'warn' : 'dim', noteAction: action };
+}
+
+const GAUGES_DESC = 'Boost and oil under the rev bracket, bottom right';
+const PEDAL_WORDS = { seen: 'seen', wait: 'not seen yet', none: 'this car sends none, so it cannot show' };
+/**
+ * 0.4.7: the HUD page's Gauges row: three toggles (Boost, Oil, Heat soak; each its own bool setting). Off in Bar only (no rev
+ * bracket to sit under). With Heat soak on, the line says what HEAT SOAK means and whether the car's pedal signal came.
+ */
+function gaugesRow(m, s, on) {
+    const g = s.gauges || L.readGauges(m.get), bar = s.style === 'bar';
+    const t = (key, text, v) => ({ key: 'hud:' + key, text, on: v, writes: [[key, !v]] });
+    const desc = bar ? 'Not in Bar only: it has no rev bracket to sit under'
+        : on && g.soak ? 'HEAT SOAK = the car cutting power on a full pull (pedal signal: ' + (PEDAL_WORDS[m.pedal] || PEDAL_WORDS.wait) + ')' : GAUGES_DESC;
+    const r = row('hudGauges', 'pills', 'Gauges', desc, [t('hudBoost', 'Boost', g.boost), t('hudOil', 'Oil', g.oil), t('hudSoak', 'Heat soak', g.soak)],
+        { value: ['Boost', 'Oil', 'Heat soak'].filter((x, i) => [g.boost, g.oil, g.soak][i]).join(', ') || 'None', keys: ['hudBoost', 'hudOil', 'hudSoak'] });
+    r.enabled = on && !bar;
+    return r;
 }
 
 function behavior(m) {
@@ -247,7 +270,8 @@ const RENDER_WORDS = { rendered: 'rendered', unsubscribed: 'renderer not subscri
  * The Check tab (0.4.4): the verdict for the shown display and the proof under it, every time absolute (HH:MM:SS) so the
  * page changes only when the renderer says something new. Buttons: Reset HUD drawing (dimmed with nothing shown, within
  * the cooldown after the last rebuild, or while the renderer's guard has the target off) and Refresh (asks the renderer's
- * status now). 0.4.5: the Renderer guard and Display link rows (crstatus.js guard and dcsm).
+ * status now). 0.4.5: the Renderer guard and Display link rows (crstatus.js guard and dcsm). 0.4.6: no guard line also names
+ * cluster-render 0.5.12 and later, which have no guard.
  */
 function check(m) {
     const ds = L.readDisplays(m.get), which = ds.display === 'cluster' ? 'cluster' : 'hud', v = verdictOf(m, which);
@@ -260,7 +284,7 @@ function check(m) {
     const lastAt = mine.reduce((a, l) => Math.max(a, l.lastSentAt || 0), 0);
     const g = st && st.guard ? st.guard[name] : null, dc = st ? st.dcsm : null;
     // the HUD's strike limit is 2 (cluster-render holds.cpp hud_rules); other targets' limits are not shown
-    const guardRow = !st ? '-' : !g ? 'no strikes' : g.disabled ? (name === 'hud' ? 'HUD' : name) + ' off after ' + g.strikes + ' strikes: Store > Cluster renderer > Update, or guard-reset'
+    const guardRow = !st ? '-' : !g ? NO_GUARD : g.disabled ? (name === 'hud' ? 'HUD' : name) + ' off after ' + g.strikes + ' strikes: Store > Cluster renderer > Update, or guard-reset'
         : g.strikes + ' strike' + (g.strikes === 1 ? '' : 's') + (name === 'hud' ? ' of 2' : '') + ' (a display restart soon after showing it)';
     // absolute times like every row (no relative ones: the page changes only when the renderer says something new); up
     // since about the Read-back time on every Refresh = Dcsm2 keeps coming up again (the renderer never settles)

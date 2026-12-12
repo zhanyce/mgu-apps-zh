@@ -7,6 +7,9 @@
  * self-heal (hudcheck.healStep) runs on the 1 s tick, on every output change and on a wake (a wall-clock gap). "HUD" and
  * "Instrument cluster" are two on/off settings; each shows its own style, live.
  * The drive mode comes from the car (FES drive experience) when it sends one, else from the setting.
+ * 0.4.7: the boost and oil gauges and the HEAT SOAK mark on the HUD (HUD > Gauges): car signal subscriptions only (FES boost and
+ * torque, the accelerator pedal, lateral g, the car's units), never a diagnostic request. The boost fill eases toward the boost
+ * (logic.makeFollower, a step at most every boostBar.minStepMs while it moves); heatsoak.js judges a power pull-back.
  * Tunables: config.js. Pure maths: logic.js, geom.js. Every callback goes through safety.guard: nothing may throw
  * out of the main loop (the kit exits on an uncaught exception, and the car wipes then uninstalls an app
  * that crashes). Kill switches: both on/off settings off, or the kill file whose path is logged at start.
@@ -23,11 +26,18 @@ const { Canvas } = require('./kit/canvas');
 const { createUi } = require('./ui');
 const HC = require('./hudcheck');
 const P = require('./pages');
+const HS = require('./heatsoak');
 
 const RATE_LOG_MS = 30000;
 const FES = 'de.bmw.infotainment.drivingexcitement.FES';
 const CDS = 'de.bmw.infotainment.vehicle.CDS';
 const VEHICLE = 'de.bmw.infotainment.vehicle.Vehicle';     // statusDayNightChangeOver: the car's day / night (Night dim Auto)
+const PEDAL = 'de.bmw.powertrain.AcceleratorPedal';         // 0.4.7: the HEAT SOAK rule's full-pedal gate
+const CDS2 = 'de.bmw.infotainment.vehicle.CDS2';            // 0.4.7: lateral g (a corner never counts as a power pull-back)
+const PRESS_UNITS = { 1: 'BAR', 2: 'KPA', 3: 'PSI', BAR: 'BAR', KPA: 'KPA', PSI: 'PSI' }, TEMP_UNITS = { 1: 'C', 2: 'F', C: 'C', F: 'F' };
+const RAW_LOG_N = 10;           // 'boost: raw' / 'pedal: raw' lines: the first this many distinct values (their scales are unproven)
+const PEDAL_WAIT_MS = 60000;    // no pedal value this long after the start: 'this car sends none' (the HEAT SOAK mark cannot show)
+const NM_TO_LBFT = 0.737562;
 const DN_LOG_MAX = 50;
 const VERDICT_LOG_MAX = 200;    // 'hud check: <verdict>' lines at most a start (one per new verdict; car-logs.sh collects them)      // day / night log lines at most (one per new value)
 
@@ -61,7 +71,7 @@ mgu.run({
             const pages = createUi(() => changed());
             let drawQueued = false, drawnKey = '';
             const model = () => ({ get, schema: settings.schema || (ctx.spec && ctx.spec.settings) || [], cfg, carMode, offReason: offReason(), version: (ctx.spec && ctx.spec.version) || '',
-                night: nightInfo(), proof: output.status().proof, heal: heal || {}, now: Date.now() });
+                night: nightInfo(), proof: output.status().proof, heal: heal || {}, now: Date.now(), pedal: pedalState() });
             // what the shown page says: a renderer event redraws only when it changes that (not every layer event or status reply)
             const viewKey = () => { try { return JSON.stringify(P.view(pages.page(), model())); } catch (e) { return String(Date.now()); } };
             const draw = guard('draw', () => {
@@ -131,19 +141,64 @@ mgu.run({
             }
             const carNight = () => (dn.st ? dn.st.night : null);
             const nightInfo = () => ({ night: carNight(), raw: dn.raw, sub: !dn.sub ? 'waiting' : dn.sub.error ? 'missing' : 'present' });
+            // 0.4.7: the car's values the gauges and the HEAT SOAK rule read that Car does not keep (boost: raw x 0.01, in the car's
+            // pressure unit; pedal %; lateral g), the car's units, what the 30 s line counts, the pedal's watch result and seen state
+            const sc = (k, raw) => {
+                const c = cfg.scaling[k];
+                if (!c || typeof raw !== 'number' || !isFinite(raw) || raw === c.invalid) return null;
+                return raw * c.factor + c.offset;
+            };
+            const vals = { boost: null, pedal: null, gLat: null }, carUnits = { press: null, temp: null };
+            const notified = { boost: 0, pedal: 0, torque: 0 }, rawSeen = { boost: Object.create(null), pedal: Object.create(null) }, rawCount = { boost: 0, pedal: 0 };
+            const pedal = { sub: null, seen: false, noneLogged: false };
+            /** 'boost: raw 200, car pressure PSI' / 'pedal: raw 4000': the first RAW_LOG_N distinct raw values of each. */
+            const rawLog = (what, raw, extra) => {
+                const k = String(raw).slice(0, 40);
+                if (rawCount[what] >= RAW_LOG_N || rawSeen[what][k]) return;
+                rawSeen[what][k] = true; rawCount[what]++;
+                log.info(what + ': raw ' + k + (extra || ''));
+            };
+            const started0 = process.hrtime();
+            /** Milliseconds since the start, monotonic (the follower's and heat soak's clock; a wall-clock jump never moves it). */
+            const upMs = () => { const t = process.hrtime(started0); return t[0] * 1e3 + t[1] / 1e6; };
+            /** The pedal signal for the HUD page: 'seen' (a valid value this run), 'none' (no such interface, or nothing in 60 s), 'wait'. */
+            const pedalState = () => (pedal.seen ? 'seen' : (pedal.sub && pedal.sub.error) || upMs() >= PEDAL_WAIT_MS ? 'none' : 'wait');
+            // emulator hooks (emufeed.js, only with SHIFTLIGHTS_EMU_FEED set, never on a car): the handlers each interface was watched with
+            const hooks = { handlers: Object.create(null) };
             const watched = [];
             const signals = ctx.signals && Object.assign({}, ctx.signals, {
                 watch(iface, inst, handlers, lg, opts) {
                     const own = iface === CDS && handlers && typeof handlers.statusEngineSpeed2 === 'function' ? handlers.statusEngineSpeed2 : null;
-                    const p = Promise.resolve(ctx.signals.watch(iface, inst, own ? Object.assign({}, handlers, { statusEngineSpeed2: poll.wrap(own) }) : handlers, lg, opts));
+                    let h = own ? Object.assign({}, handlers, { statusEngineSpeed2: poll.wrap(own) }) : handlers;
+                    if (iface === FES && h && typeof h.statusActualValueTorque2 === 'function') {
+                        const tq = h.statusActualValueTorque2;
+                        h = Object.assign({}, h, { statusActualValueTorque2: (x) => { notified.torque++; return tq(x); } });
+                    }
+                    (hooks.handlers[iface] = hooks.handlers[iface] || []).push(h);
+                    const p = Promise.resolve(ctx.signals.watch(iface, inst, h, lg, opts));
                     watched.push(p);
                     if (own) p.then(guard('rpm poll attach', (res) => poll.attach(res, own)), () => {});
                     if (iface === VEHICLE) p.then(guard('day night watch', (res) => { dn.sub = res || null; changed(); }), () => {});
+                    if (iface === PEDAL) {
+                        p.then(guard('pedal watch', (res) => {
+                            pedal.sub = res || null;
+                            if (res && res.error) log.warn('pedal: ' + res.error + ' (the HEAT SOAK mark cannot show without it)');
+                            changed();
+                        }), () => {});
+                    }
                     return p;
                 },
             });
-            const car = new Car(Object.assign({}, ctx, { signals }), ['rpm', 'temps', 'speed', 'gear'], {
+            const car = new Car(Object.assign({}, ctx, { signals }), ['rpm', 'temps', 'speed', 'gear', 'torque'], {
                 [FES]: {
+                    // 0.4.7: the sport display's boost (raw x 0.01, bar, or 0.1 psi a step on a psi car: logic.fesBoostBar)
+                    statusSwitchDriveDynamicSport2: guard('boost', (x) => {
+                        const raw = x && x.displayBoostPressure;
+                        notified.boost++;
+                        rawLog('boost', raw, ', car pressure ' + (carUnits.press || '?'));
+                        vals.boost = sc('boost', raw);
+                        refreshNow();
+                    }),
                     statusFESVehicleDynamicSwitchHMI: guard('drive mode', (v) => {
                         const m = L.driveModeOf(v && v.actualValueModeDrivingExperience);
                         if (m === carMode) return;
@@ -153,7 +208,30 @@ mgu.run({
                         changed();
                     }),
                 },
+                [PEDAL]: {
+                    AngleAcceleratorPedal: guard('pedal', (x) => {
+                        const raw = x && x.actualValueAngleAcceleratorPedal, v = sc('pedal', raw);
+                        notified.pedal++;
+                        rawLog('pedal', raw);
+                        vals.pedal = v !== null && v >= cfg.scaling.pedal.min && v <= cfg.scaling.pedal.max ? v : null;
+                        if (vals.pedal !== null && !pedal.seen) { pedal.seen = true; changed(); }
+                    }),
+                },
+                [CDS2]: {
+                    // stored only: the accel group would emit a sample on every longitudinal tick
+                    statusLateralAccelerationMassCenter: guard('lateral g', (x) => {
+                        const a = sc('accel', x && x.lateralAccelerationCentreOfGravity);
+                        vals.gLat = a === null ? null : a / 9.80665;
+                    }),
+                },
                 [VEHICLE]: {
+                    statusNewCurrentUnitsStatusExt: guard('car units', (x) => {
+                        const pr = PRESS_UNITS[x && x.unitOfMeasurementAirPressure] || null, te = TEMP_UNITS[x && x.unitOfMeasurementTemperature] || null;
+                        if (pr === carUnits.press && te === carUnits.temp) return;
+                        carUnits.press = pr; carUnits.temp = te;
+                        log.info('car units: pressure ' + (pr || '?') + ', temperature ' + (te || '?'));
+                        refreshNow();
+                    }),
                     statusDayNightChangeOver: guard('day night', (v) => {
                         const raw = L.dayNightRaw(v), seen = L.dayNightOf(v), txt = JSON.stringify(v);
                         dn.raw = raw === undefined ? null : raw;
@@ -169,6 +247,11 @@ mgu.run({
             let d = {}, mt = null, th = null, states = { cluster: null, hud: null }, killed = safety.pollKill(fs, killPath);
             let samples = 0, logged = {}, lastMtKey = '', sel = null, lastStyles = { cluster: '', hud: '' };
             let lead = L.makeLead(cfg.rpm), sampleT = null, litChanges = 0, refreshMs = [];
+            // 0.4.7: the boost fill's follower and its step timer (easeTimer: a refresh minStepMs on while it has not landed); the
+            // HEAT SOAK rule's state (monotonic time); soakWall: the last step's wall clock, so a head unit asleep past offResetMs
+            // (the monotonic clock stops then) also forgets it (KB-ANY-203); speedAt: when the speed last changed (kmh stale after)
+            let follow = L.makeFollower(cfg.boostBar), easeTimer = null, soak = null, soakWall = null, speedAt = null, lastSpeed;
+            let gaugeSendsAt = 0;
             const OFF = { lit: 0, red: false, flashing: false, flashT0: null }, warned = Object.create(null);
             // "Start with the car" off: the platform starts the app anyway, so nothing is sent until MAIN was shown
             let opened = ui.isVisible('MAIN');
@@ -212,6 +295,39 @@ mgu.run({
                 return d.demo ? 'DEMO DATA: nothing sent to the cluster' : '';
             };
 
+            /** The HUD shows gauges now: the HUD is the display (or both), the output active, and a gauge toggle on. */
+            const gaugesShown = () => {
+                const ds = L.readDisplays(get).display, g = sel && sel.hud.gauges;
+                return (ds === 'hud' || ds === 'both') && !offReason() && !!g && (g.boost || g.oil || g.soak) && sel.hud.style !== 'bar';
+            };
+            /** What output.apply draws in the gauges: the fills (boost through the follower), the oil zone, the mark. */
+            function gaugeView() {
+                const f = L.gaugeFractions(cfg.hudStyles.gauges, L.fesBoostBar(vals.boost, carUnits.press), d.oil);
+                const boost = follow(f.boost, upMs());
+                return { boost, oil: f.oil, zone: f.zone, soak: !!(sel.hud.gauges && sel.hud.gauges.soak && soak && soak.on && !d.demo) };
+            }
+            /** One HEAT SOAK step (heatsoak.js) from the latest values: on every sample and the 1 s tick. True when `on` changed. */
+            function soakStep(now) {
+                if (soakWall !== null && now - soakWall >= cfg.heatSoak.offResetMs) soak = null;
+                soakWall = now;
+                const kmh = typeof d.speed === 'number' && speedAt !== null && now - speedAt >= 0 && now - speedAt <= cfg.heatSoak.speedStaleMs ? d.speed : null;
+                const x = d.demo ? {} : { pedal: vals.pedal, rpm: d.rpm, torque: d.torque, boost: L.fesBoostBar(vals.boost, carUnits.press), gear: d.gear, kmh, oil: d.oil, gLat: vals.gLat };
+                const was = !!(soak && soak.on);
+                soak = HS.step(soak, x, upMs(), cfg.heatSoak);
+                if (soak.ev) log.info(soakLine(soak.ev));
+                return soak.on !== was;
+            }
+            /** heat soak: on (power pull-back: torque 251 of 332 lb-ft (76 %), boost 13.1 of 17.4 psi, gear 3, 4800 rpm, pedal 100 %, oil 228 F, held 2.0 s) */
+            function soakLine(e) {
+                const n = (a) => typeof a === 'number' && isFinite(a), r = (a, k) => (n(a) ? String(Math.round(a * (k || 1))) : '?');
+                const psi = (b) => (n(b) ? (b * L.PSI_PER_BAR).toFixed(1) : '?');
+                const pct = n(e.tq) && n(e.refTq) && e.refTq > 0 ? Math.round(100 * e.tq / e.refTq) + ' %' : '?';
+                const why = e.kind === 'on' ? 'power pull-back' : e.why === 'recovered' ? 'recovered' : 'no hard pull for ' + Math.round(e.heldMs / 1000) + ' s';
+                return 'heat soak: ' + e.kind + ' (' + why + ': torque ' + r(e.tq, NM_TO_LBFT) + ' of ' + r(e.refTq, NM_TO_LBFT) + ' lb-ft (' + pct + '), boost ' +
+                    psi(e.boost) + ' of ' + psi(e.refBoost) + ' psi, gear ' + r(e.gear) + ', ' + r(e.rpm) + ' rpm, pedal ' + r(e.pedal) + ' %, oil ' +
+                    (n(e.oil) ? Math.round(e.oil * 1.8 + 32) : '?') + ' F, held ' + (e.heldMs / 1000).toFixed(1) + ' s)';
+            }
+
             /** Thresholds, states and output from the latest sample and settings. */
             function refresh(now) {
                 mt = L.modeThresholds(cfg, get, eff().mode);
@@ -225,7 +341,12 @@ mgu.run({
                 if (!before.cluster || !before.hud || before.cluster.lit !== states.cluster.lit || before.hud.lit !== states.hud.lit) litChanges++;
                 const active = !offReason();
                 const display = L.readDisplays(get).display;
-                output.apply({ display, active, sel, states, rpm: p.rpm, th, gear: L.gearGlyph(d.stage, d.gear), flashMode: L.readFlashMode(get) });
+                const gauges = gaugeView();
+                output.apply({ display, active, sel, states, rpm: p.rpm, th, gear: L.gearGlyph(d.stage, d.gear), flashMode: L.readFlashMode(get), gauges });
+                // the boost fill has not landed: one more step minStepMs on, so it eases even when no sample comes
+                if (!follow.settled() && !easeTimer && gaugesShown() && sel.hud.gauges.boost) {
+                    easeTimer = setTimeout(guard('boost ease', () => { easeTimer = null; refresh(Date.now()); }), cfg.boostBar.minStepMs);
+                }
                 const s = states.cluster, h = states.hud;
                 // no lit counts here: a log line is a synchronous file write, and the lights change many times a second
                 const line = { cluster: sel.cluster.style, hud: sel.hud.style, red: s.red || h.red, flash: s.flashing || h.flashing, display, active };
@@ -236,11 +357,13 @@ mgu.run({
             safety.onTrip(() => { output.apply({ display: 'off', active: false, sel, states }); changed(); });
             car.onSample(guard('sample', (data, t) => {
                 d = data; samples++; sampleT = typeof t === 'number' ? t : null;
-                const t0 = process.hrtime();
-                refresh(Date.now());
+                const t0 = process.hrtime(), now = Date.now();
+                if (d.speed !== lastSpeed) { lastSpeed = d.speed; speedAt = now; }
+                soakStep(now);
+                refresh(now);
                 const dt = process.hrtime(t0);
                 if (refreshMs.length < 2000) refreshMs.push(dt[0] * 1e3 + dt[1] / 1e6);
-            }), guard('source', () => { states = { cluster: OFF, hud: OFF }; lead = L.makeLead(cfg.rpm); sampleT = null; changed(); }));
+            }), guard('source', () => { states = { cluster: OFF, hud: OFF }; lead = L.makeLead(cfg.rpm); follow = L.makeFollower(cfg.boostBar); sampleT = null; changed(); }));
             const ms = (v) => (v === null ? '-' : v.toFixed(v < 10 ? 1 : 0));
             setInterval(guard('rate', () => {
                 const r = poll.stats();
@@ -248,8 +371,11 @@ mgu.run({
                 log.info('rpm samples/s: ' + (samples * 1000 / RATE_LOG_MS).toFixed(1) + (d.demo ? ' (demo)' : '') +
                     ', notified/s ' + r.notified.toFixed(1) + ' gap p50/p90 ' + ms(r.gapP50) + '/' + ms(r.gapP90) + ' ms' +
                     ', polled/s ' + r.polled.toFixed(1) + ' rtt p50/max ' + ms(r.rttP50) + '/' + ms(r.rttMax) + ' ms, poll failures ' + r.fails +
-                    ', refresh p50/max ' + ms(pct(refreshMs, 0.5)) + '/' + ms(pct(refreshMs, 1)) + ' ms, lit changes ' + litChanges);
+                    ', refresh p50/max ' + ms(pct(refreshMs, 0.5)) + '/' + ms(pct(refreshMs, 1)) + ' ms, lit changes ' + litChanges +
+                    ', boost notified/s ' + (notified.boost * 1000 / RATE_LOG_MS).toFixed(1) + ', pedal notified/s ' + (notified.pedal * 1000 / RATE_LOG_MS).toFixed(1) +
+                    ', torque notified/s ' + (notified.torque * 1000 / RATE_LOG_MS).toFixed(1) + ', gauge sends/s ' + ((output.status().gauges.sends - gaugeSendsAt) * 1000 / RATE_LOG_MS).toFixed(1));
                 samples = 0; litChanges = 0; refreshMs = [];
+                notified.boost = 0; notified.pedal = 0; notified.torque = 0; gaugeSendsAt = output.status().gauges.sends;
             }), RATE_LOG_MS);
 
             const was = { hudOn: get('hudOn') === true, clusterOn: get('clusterOn') === true };
@@ -270,6 +396,13 @@ mgu.run({
                 const k = safety.pollKill(fs, killPath);
                 if (k !== killed) { killed = k; log.warn(k ? 'kill file found: output off' : 'kill file gone: output allowed'); refreshNow(); changed(); }
                 if (dn.st && dn.st.want !== null && dn.st.want !== dn.st.night) dayNight(null);    // Night dim Auto: a change that held
+                // 0.4.7: heat soak's idle and long-off rules run without samples (the boost fill's last value lands by the ease timer)
+                if (soakStep(now)) refreshNow();
+                if (!pedal.seen && !pedal.noneLogged && pedalState() === 'none') {
+                    pedal.noneLogged = true;
+                    log.warn('pedal: no value from the car (the HEAT SOAK mark cannot show without it)');
+                    changed();
+                }
             }), cfg.safety.killPollMs);
             ui.onClick('BTN_HUD', guard('hud on/off', () => settings.cycle('hudOn')));
             ui.onClick('BTN_CLUSTER', guard('cluster on/off', () => settings.cycle('clusterOn')));
@@ -282,11 +415,13 @@ mgu.run({
             if (ctx.onLayout) ctx.onLayout(guard('layout', changed));
             if (ui.onFocus) ui.onFocus(guard('focus', (name, on) => { if (name === 'MAIN' && on) changed(); }));
             Promise.all(watched).then(guard('rpm poll start', () => poll.start()), (e) => log.warn('rpm poll not started: ' + e));
+            if (process.env.SHIFTLIGHTS_EMU_FEED) require('./emufeed').start(process.env.SHIFTLIGHTS_EMU_FEED, hooks, log, guard);
             refreshNow();
             changed();
             const lr = readLead();
             const s0 = sel || readSel();
             log.info('started: show ' + L.readDisplays(get).display + ', mode ' + JSON.stringify(eff()) + ', cluster ' + s0.cluster.style + ', hud ' + s0.hud.style +
+                ', gauges boost ' + (s0.hud.gauges.boost ? 'on' : 'off') + ' oil ' + (s0.hud.gauges.oil ? 'on' : 'off') + ' heat soak ' + (s0.hud.gauges.soak ? 'on' : 'off') +
                 ', flash ' + L.readFlashMode(get) + ', night dim hud ' + s0.hud.nightMode + ' cluster ' + s0.cluster.nightMode +
                 ', lead ' + lr.leadMs + ' ms, rpm poll ' + (lr.poll ? 'on' : 'off') +
                 ', hudcheck verify ' + cfg.hudCheck.verifyMs + ' gap ' + cfg.hudCheck.gapMs + ' max ' + cfg.hudCheck.maxAuto + ' backoff ' + cfg.hudCheck.backoffMs);

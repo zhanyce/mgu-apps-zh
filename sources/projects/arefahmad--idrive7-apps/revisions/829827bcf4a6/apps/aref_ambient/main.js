@@ -21,6 +21,7 @@
  * light writes until that is off or Comfort is gone) and the Colour and Animations tabs say so in red and recommend uninstalling it.
  */
 const mgu = require('./kit/mgu');
+const { t: localize } = require('./kit/i18n');
 const G = require('./kit/gauges');
 const { withAlpha } = require('./kit/canvas');
 const { Diag } = require('./kit/diag');
@@ -437,7 +438,7 @@ mgu.run({
             [['upper', 'Upper', l.upper, 'Dash and door lines'], ['lower', 'Lower', l.lower, 'Footwells, door pockets and handles']].forEach(([k, n, v, where], i) => {
                 const y = 100 + i * 46;
                 legendMark(cv, k, x, y + 12, v.rgb);
-                cv.text(n + ': ' + nearest(v.rgb) + (bright ? ', ' + v.bright + '%' : ''), x + 40, y + 19, 20, t.text);
+                cv.text(n + ': ' + localize(nearest(v.rgb)) + (bright ? ', ' + v.bright + '%' : ''), x + 40, y + 19, 20, t.text);
                 cv.text(where, x + 40, y + 37, 15, t.dim);
             });
         }

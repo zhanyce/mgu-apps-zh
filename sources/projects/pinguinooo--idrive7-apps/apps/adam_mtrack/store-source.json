@@ -1,7 +1,7 @@
 {
   "id": "adam_mtrack",
-  "version": "0.1.705",
-  "upstreamVersion": "0.1.7",
+  "version": "0.1.706",
+  "upstreamVersion": "0.1.8",
   "title": "M Track 仪表",
   "description": "在兼容仪表上显示 M Track 风格布局，默认关闭覆盖显示。",
   "translations": {

@@ -1,4 +1,6 @@
 'use strict';
+/** A GPU page loop: unchanged this long after its last sent frame, it is looked at every IDLE_LOOK_MS. */
+const IDLE_AFTER_MS = 1000, IDLE_LOOK_MS = 100;
 /**
  * mgu.js - the MGU App Kit runtime. Sits on top of BMW's oap-sdk and gives an
  * app everything it needs in a few calls:
@@ -621,7 +623,7 @@ async function runInner(impl) {
          * when the GPU renderer shows it, else about `fps` times a second.
          */
         loop(stateName, fps, fn) {
-            let timer = null, on = false, running = false, frames = 0, spent = 0;
+            let timer = null, on = false, running = false, frames = 0, spent = 0, sentAt = 0;
             const gpuOn = () => display.active(stateName);
             const tick = async () => {
                 timer = null;
@@ -631,6 +633,7 @@ async function runInner(impl) {
                 try { await fn(); } catch (e) { log.error('loop ' + stateName, e); }
                 running = false;
                 const dt = Date.now() - t0;
+                if (display.gpu && display.gpu.waiting) sentAt = Date.now();
                 noteSlow('page frame', dt);
                 frames++; spent += dt;
                 // software frames allocate image and PNG buffers; Node 8 frees them lazily, which lets
@@ -648,8 +651,11 @@ async function runInner(impl) {
                 if (gpuOn()) {
                     // the renderer sends a tick when it can take the next frame; if this frame was
                     // not sent (unchanged), look again shortly
-                    // (a tick normally follows a sent frame; 250 ms is the safety net if none comes)
-                    timer = setTimeout(tick, display.gpu.waiting ? 250 : 16);
+                    // (a tick normally follows a sent frame; 250 ms is the safety net if none comes).
+                    // A page that has not changed for IDLE_AFTER_MS is looked at every IDLE_LOOK_MS (Zeiger 0.83.6:
+                    // a still page cost 5-6 ms of JS 40 times a second, a quarter of a core); a tap or a
+                    // setting kicks it at once
+                    timer = setTimeout(tick, display.gpu.waiting ? 250 : Date.now() - sentAt < IDLE_AFTER_MS ? 16 : IDLE_LOOK_MS);
                 } else timer = setTimeout(tick, Math.max(15, 1000 / fps - (dt || 0)));
             };
             display.onTick(() => {

@@ -25,3 +25,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Modified: 2026-12, 0.2.1: boost from the sport display in the car's pressure unit (from upstream 422957a), the
+misfire colour thresholds (from upstream 79b616a), and the VehicleCondition fields for the kit's sleep guard (from
+upstream 91a8036).

@@ -3,9 +3,10 @@
  * output.js - the cluster / HUD side: the cluster-render layers the display mode and the two styles want.
  *
  *   const out = createOutput({ ClusterRender, socketPath, log, cfg, guard, makeCanvas, timers?, checkTimers?, onChange?, onRebuildDue? });
- *   out.apply({ display, active, sel, states, rpm, th, gear, flashMode });   // on every sample or setting change;
+ *   out.apply({ display, active, sel, states, rpm, th, gear, flashMode, gauges });   // on every sample or setting change;
  *       // sel: { cluster, hud } (logic.readStyle), states: { cluster, hud } (logic.step for each style's count),
- *       // flashMode: 'app' (default) | 'renderer' (logic.readFlashMode)
+ *       // flashMode: 'app' (default) | 'renderer' (logic.readFlashMode), gauges (0.4.7): { boost, oil (fills 0..1 or null),
+ *       // zone (the oil's 0 / 1 / 2), soak (the HEAT SOAK mark shows) }
  *   out.status() -> { link: 'none' | 'connecting' | 'ready', layers: { 'target role': state }, targets: { name: state }, flash, proof }
  *   out.requestStatus()   ask the service for its status text now (the Check tab); out.rebuild(why) the self-heal (0.4.4)
  *
@@ -30,8 +31,12 @@
  * renderer plays, nothing sent per frame; on Adam's G01 it never ran (the KOMBI plays animations on its own clock), so
  * u_on kept its 1 and the bar stayed solid red.
  * The bracket image is drawn once (hudart.js) and sent whole; a gear change sends only the digit's box.
+ * 0.4.7 gauges: one image (frames, tracks, labels; drawn once, sent whole, opacity = brightness) and one effect layer (FS_GAUGE:
+ * both fills in one u_st, sent only when it changes, boost rounded to 0.002 of the bar and oil to 1 F, skipped while the socket
+ * is backed up so the next call sends the newest). The HEAT SOAK mark goes on and off as one pixels op on its box, restored
+ * from the plain art first, like the gear digit: never an opacity or an animation.
  */
-const { FS_SLATS, FS_BRACKET, slatUniforms, bracketUniforms, unlitAlpha } = require('./shader');
+const { FS_SLATS, FS_BRACKET, FS_GAUGE, slatUniforms, bracketUniforms, gaugeUniforms, unlitAlpha } = require('./shader');
 const geom = require('./geom');
 const hudart = require('./hudart');
 const L = require('./logic');
@@ -55,7 +60,7 @@ function createOutput(o) {
     const HCF = cfg.hudCheck || L.DEFAULTS.hudCheck;
     let cr = null, planKey = '[]', layers = [], linkState = 'none', ticker = null, phase = 1, skipped = 0;
     let madeAt = null, linkAt = null, holdFrom = 0, holdUntil = 0, lastStatus = null, statusLogged = 0, lastLines = '';
-    let restartedAt = null, rawLogged = 0, rawNext = false, lastRawKey = null;
+    let restartedAt = null, rawLogged = 0, rawNext = false, lastRawKey = null, gaugeSends = 0, gaugeSkips = 0;
     const timers = { verify: null, debounce: null, poll: null, rebuild: null };
     const layerStates = Object.create(null), targetStates = Object.create(null), warned = Object.create(null);
     const layerReasons = Object.create(null), targetInfo = Object.create(null);
@@ -139,6 +144,21 @@ function createOutput(o) {
         return out;
     };
     const validGear = hudart.glyphOf;   // '1'..'9', 'P', 'R', 'N' or ''
+    /** Rows of rect r restored from the plain art (the mark box before it is drawn again). */
+    const restore = (l, r) => {
+        for (let y = 0; y < r.h; y++) {
+            const i = ((r.y + y) * l.cv.w + r.x) * 4;
+            l.cv.d.set(l.plain.subarray(i, i + r.w * 4), i);
+        }
+    };
+    const soakOf = (a) => !!(a.gauges && a.gauges.soak);
+    /** The gauge fill's u_st: boost and oil fills (no reading -1), brightness, oil zone; rounded so a tiny change sends nothing. */
+    function gaugeSt(a, level) {
+        const g = a.gauges || {}, span = cfg.hudStyles.gauges.oilF[1] - cfg.hudStyles.gauges.oilF[0];
+        // to a step of the scale (boost 0.002, oil 1 F), then 4 decimals: the sent and logged text stays short (92 / 180 = 0.5111)
+        const f = (v, n) => (typeof v === 'number' && isFinite(v) ? Math.round(Math.round(Math.min(1, Math.max(0, v)) * n) / n * 1e4) / 1e4 : -1);
+        return [f(g.boost, 500), f(g.oil, span), level, g.zone === 1 || g.zone === 2 ? g.zone : 0];
+    }
 
     function make(spec, a) {
         const r = spec.rect, level = L.levelOf(cfg, a.sel[spec.which]);
@@ -154,6 +174,28 @@ function createOutput(o) {
             hudart.drawGear(cv, b, gear, cfg.colors.rail, -r.x, -r.y, 1);
             cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
             return Object.assign(base, { ref, cv, plain, gbox, gear, lastSent: 'opacity ' + level + ', gear ' + (gear || '-'), lastSentAt: Date.now() });
+        }
+        if (spec.role === 'gaugesImg') {
+            const cv = o.makeCanvas(r.w, r.h), g = spec.geom;
+            hudart.drawGauges(cv, g, cfg.colors, -r.x, -r.y);
+            const ref = cr.image({ target: r.target, klass: 'overlay', z: spec.z, x: r.x, y: r.y, w: r.w, h: r.h, opacity: level });
+            if (!ref) { log.error('cluster-render: gauges image refused by the client for ' + r.target); return null; }
+            const plain = new Uint8Array(cv.d);         // the art without the mark: the mark box is restored from it
+            const mbox = g.mark ? { x: g.mark.x - r.x, y: g.mark.y - r.y, w: g.mark.w, h: g.mark.h } : null;
+            const soak = !!mbox && soakOf(a);
+            if (soak) hudart.drawSoakMark(cv, g, cfg.colors.a, -r.x, -r.y);
+            cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+            log.info('cluster-render: gauges image ' + r.w + 'x' + r.h + ' (' + r.w * r.h * 4 + ' bytes), mark box ' + (mbox ? mbox.w + 'x' + mbox.h : 'none'));
+            return Object.assign(base, { ref, cv, plain, mbox, soak, lastSent: 'opacity ' + level + ', mark ' + (soak ? 'on' : 'off'), lastSentAt: Date.now() });
+        }
+        if (spec.role === 'gaugesFill') {
+            const ref = cr.effect({ target: r.target, x: r.x, y: r.y, w: r.w, h: r.h, fs: FS_GAUGE, klass: 'overlay', z: spec.z });
+            if (!ref) { log.error('cluster-render: gauges fill refused by the client for ' + r.target); return null; }
+            const u = gaugeUniforms(spec, cfg.colors, level);
+            u.forEach((x) => cr.uniform(ref, x[0], x[1], x[2]));
+            const st = u.filter((x) => x[0] === 'u_st')[0][1];
+            log.info('cluster-render: gauges fill ' + r.w + 'x' + r.h);
+            return Object.assign(base, { ref, st: st.join(' '), lastSent: 'u_st ' + st.join(' '), lastSentAt: Date.now() });
         }
         const isFill = spec.role === 'bracketFill';
         const ref = cr.effect({ target: r.target, x: r.x, y: r.y, w: r.w, h: r.h, fs: isFill ? FS_BRACKET : FS_SLATS, klass: 'overlay', z: spec.z });
@@ -210,6 +252,29 @@ function createOutput(o) {
     function update(l, a) {
         const s = a.sel[l.which], level = L.levelOf(cfg, s);
         const st = (a.states && a.states[l.which]) || { lit: 0, flashing: false };
+        if (l.role === 'gaugesImg') {
+            if (level !== l.level) { l.level = level; cr.set(l.ref, { opacity: level }); sent(l, 'opacity ' + level + ', mark ' + (l.soak ? 'on' : 'off')); }
+            const on = !!l.mbox && soakOf(a);
+            if (on !== l.soak) {
+                l.soak = on;
+                const r = l.spec.rect;
+                restore(l, l.mbox);
+                if (on) hudart.drawSoakMark(l.cv, l.spec.geom, cfg.colors.a, -r.x, -r.y);
+                cr.pixels(l.ref, [l.mbox], box(l.cv, l.mbox));
+                sent(l, 'opacity ' + l.level + ', mark ' + (on ? 'on' : 'off'));
+            }
+            return;
+        }
+        if (l.role === 'gaugesFill') {
+            l.level = level;
+            const v = gaugeSt(a, level);
+            if (v.join(' ') === l.st) return;
+            // the socket is backed up: skip, l.st keeps the old value so the next call sends the newest
+            if (cr.blocked) { gaugeSkips++; return; }
+            gaugeSends++;
+            sendSt(l, v);
+            return;
+        }
         if (l.role === 'bracketImg') {
             if (level !== l.level) { l.level = level; cr.set(l.ref, { opacity: level }); sent(l, 'opacity ' + level + ', gear ' + (l.gear || '-')); }
             const g = validGear(a.gear);
@@ -306,7 +371,7 @@ function createOutput(o) {
         layers.forEach((l) => { out[l.target + ' ' + l.role] = layerStates[l.ref] || 'sent'; });
         const targets = {};
         Object.keys(targetStates).forEach((k) => { targets[k] = targetStates[k]; });
-        return { link: linkState, layers: out, targets, flash: { ticking: !!ticker, skipped }, proof: proofOf() };
+        return { link: linkState, layers: out, targets, flash: { ticking: !!ticker, skipped }, gauges: { sends: gaugeSends, skips: gaugeSkips }, proof: proofOf() };
     }
 
     return { apply, status, rebuild, requestStatus: askStatus };

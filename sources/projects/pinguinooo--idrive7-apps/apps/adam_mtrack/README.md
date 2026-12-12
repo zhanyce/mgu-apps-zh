@@ -1,4 +1,4 @@
-# M Track Cluster (`adam_mtrack`) 0.1.7
+# M Track Cluster (`adam_mtrack`) 0.1.8
 
 An M Track style cover over the instrument cluster, drawn by the cluster-render service on its `panel` target
 (1920 x 720): two bracket tachs from 0 to 7 (x1000 rpm, the B58's 7,000 rpm limit), the gear over a line over the speed
@@ -12,6 +12,14 @@ running on the car (iDrive-Apps KB-ANY-213), so those "matches BMW" measurements
 stock M display is from another car (iDrive-Apps `docs/reference/mtrack/stock-bmw-m-other-car.jpg`: 0-8 scale, km/h,
 oblique and cropped); 0.1.7 is compared with it for structure only (iDrive-Apps `docs/emulator/mtrack-0.1.7/compare.md`).
 Adam's own Cover Off photo of the stock Sport+ view is still the reference to get.
+
+**0.1.8: boost in the right unit, nothing else.** A car set to psi sends the sport-display boost
+(`displayBoostPressure`) at 0.1 psi a step (upstream idrive-apps #186; Engine Vitals 0.2.1, unreleased, has the same
+fix), where M Track read 0.01 bar a step, so the side-panel Boost widget read about 45 % high on Adam's car. Now only a
+car whose pressure unit is PSI converts (raw 200 is 20.0 psi; on a bar car 2.0 bar; with no units signal yet, or kPa,
+as 0.1.7 read it), at read time, so a units signal after the boost still corrects it. The first 10 raw values are
+logged with the car's unit (`boost: raw 200, car pressure PSI`) [U]. If the raw value is 8-bit (255 is invalid), a psi
+car's boost tops out at 25.4 psi [U]. The look, the settings, the layers and the renderer memory are 0.1.7's.
 
 **0.1.7: the Codex-designed M display.** Adam saw a Codex design of the M display (ai-brain `codex-mdash-test/out/`)
 and said it looks a lot better than ours; 0.1.7 ports it with his two corrections.

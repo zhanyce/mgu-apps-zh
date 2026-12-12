@@ -21,6 +21,7 @@ const { createDme } = require('./dme');
 
 const CDS = 'de.bmw.infotainment.vehicle.CDS', FES = 'de.bmw.infotainment.drivingexcitement.FES';
 const BDS = 'de.bmw.infrastructure.analytics.BasicDataSet', EFF2 = 'de.bmw.infotainment.drivingexcitement.Efficiencytainment2';
+const KOMBI = 'de.bmw.infotainment.KombiIF';
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 
 mgu.run({
@@ -82,6 +83,11 @@ mgu.run({
                         else if (!gearboxMoved && Math.abs(t - gearboxFirst) >= cfg.gearboxMoveC) { gearboxMoved = true; log.info('gearbox oil: moving, shown'); }
                         if (gearboxMoved) put('gearbox', t, 'car');
                     }),
+                },
+                [KOMBI]: {
+                    // the trip computer: the average consumption and the distance since the trip started
+                    statusBordcomputerAverage: guard('trip average', (v) => { logRaw('trip average', v); put('fuel', V.decodeTripAvg(v), 'car'); }),
+                    statusBordcomputerTravelData: guard('trip data', (v) => { logRaw('trip data', v && v.wayPassed); put('tripkm', V.decodeTripKm(v), 'car'); }),
                 },
                 [FES]: {
                     // the driving mode: the screen's colours (sport reddish, hybrid as always, electric bluish)

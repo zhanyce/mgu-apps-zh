@@ -1,12 +1,12 @@
 {
   "repo": "SzymonStach19/engine-gauges",
-  "commit": "5832b725c9d35a367e5e56b167a8277bc25c1137",
-  "files": 10,
-  "size": 3172889,
-  "sha256": "e12755f46a7d27bad2b6b3b2b4c058ef767a5cbe1208bac9be483f0bcefa93e8",
+  "commit": "2fdcfb1cc8f4ebf43df8500e60d697e3328ea9bc",
+  "files": 93,
+  "size": 3181383,
+  "sha256": "54b324798b1c42d4a574fb365c458138c5293941ba8e1669ec9ce4ede1d4fd7a",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/szs_engine"
   ],
-  "upstreamVersion": "0.1.5"
+  "upstreamVersion": "0.1.6"
 }

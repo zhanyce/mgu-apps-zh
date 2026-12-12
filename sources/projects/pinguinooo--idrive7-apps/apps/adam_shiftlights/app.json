@@ -1,8 +1,8 @@
 {
   "id": "adam_shiftlights",
   "title": "Shift Lights",
-  "description": "RPM shift lights on the instrument cluster and HUD, with per-drive-mode thresholds and a cold-engine limit",
-  "version": "0.4.5",
+  "description": "RPM shift lights on the instrument cluster and HUD, with per-drive-mode thresholds and a cold-engine limit; boost and oil gauges and a heat-soak mark (the car pulling power back on a hard pull) on the HUD",
+  "version": "0.4.7",
   "mguAppStartType": "autostart",
   "vendor": "custom",
   "loggingId": "OAD1",
@@ -21,11 +21,22 @@
     },
     "de.bmw.infotainment.drivingexcitement.FES": {
       "statusFESVehicleDynamicSwitchHMI": "s",
-      "_optional": "the car's drive mode: the 'Drive mode fallback' setting is used instead"
+      "statusActualValueTorque2": "rs",
+      "statusSwitchDriveDynamicSport2": "rs",
+      "_optional": "the car's drive mode, boost and torque: the 'Drive mode fallback' setting is used instead, the boost gauge shows dashes and the HEAT SOAK mark never shows"
     },
     "de.bmw.infotainment.vehicle.Vehicle": {
       "statusDayNightChangeOver": "rs",
-      "_optional": "the car's day / night: Night dim Auto then stays at full brightness (On and Off still work)"
+      "statusNewCurrentUnitsStatusExt": "rs",
+      "_optional": "the car's day / night and units: Night dim Auto then stays at full brightness (On and Off still work), and the boost is read as bar"
+    },
+    "de.bmw.powertrain.AcceleratorPedal": {
+      "AngleAcceleratorPedal": "s",
+      "_optional": "the accelerator pedal: without it the HEAT SOAK mark never shows"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "statusLateralAccelerationMassCenter": "rs",
+      "_optional": "lateral g: without it a corner is not told apart from a power pull-back by the HEAT SOAK rule"
     }
   },
   "screens": [
@@ -54,6 +65,9 @@
     {"key": "hudX", "label": "HUD left / right", "type": "number", "default": -80, "markDefault": true, "steps": [-100, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], "labels": {"-100": "100 px left", "-90": "90 px left", "-80": "80 px left", "-70": "70 px left", "-60": "60 px left", "-50": "50 px left", "-40": "40 px left", "-30": "30 px left", "-20": "20 px left", "-10": "10 px left", "0": "Centre", "10": "10 px right", "20": "20 px right", "30": "30 px right", "40": "40 px right", "50": "50 px right", "60": "60 px right", "70": "70 px right", "80": "80 px right", "90": "90 px right", "100": "100 px right"}},
     {"key": "hudY", "label": "HUD up / down", "type": "number", "default": 60, "markDefault": true, "steps": [-60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60], "labels": {"-60": "60 px up", "-50": "50 px up", "-40": "40 px up", "-30": "30 px up", "-20": "20 px up", "-10": "10 px up", "0": "Centre", "10": "10 px down", "20": "20 px down", "30": "30 px down", "40": "40 px down", "50": "50 px down", "60": "60 px down"}},
     {"key": "hudBarX", "label": "HUD shift bar left / right", "type": "number", "default": 0, "markDefault": true, "steps": [-100, -95, -90, -85, -80, -75, -70, -65, -60, -55, -50, -45, -40, -35, -30, -25, -20, -15, -10, -5, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100], "labels": {"-100": "100 px left", "-95": "95 px left", "-90": "90 px left", "-85": "85 px left", "-80": "80 px left", "-75": "75 px left", "-70": "70 px left", "-65": "65 px left", "-60": "60 px left", "-55": "55 px left", "-50": "50 px left", "-45": "45 px left", "-40": "40 px left", "-35": "35 px left", "-30": "30 px left", "-25": "25 px left", "-20": "20 px left", "-15": "15 px left", "-10": "10 px left", "-5": "5 px left", "0": "Same as the HUD", "5": "5 px right", "10": "10 px right", "15": "15 px right", "20": "20 px right", "25": "25 px right", "30": "30 px right", "35": "35 px right", "40": "40 px right", "45": "45 px right", "50": "50 px right", "55": "55 px right", "60": "60 px right", "65": "65 px right", "70": "70 px right", "75": "75 px right", "80": "80 px right", "85": "85 px right", "90": "90 px right", "95": "95 px right", "100": "100 px right"}},
+    {"key": "hudBoost", "label": "HUD boost gauge", "type": "bool", "default": true},
+    {"key": "hudOil", "label": "HUD oil gauge", "type": "bool", "default": true},
+    {"key": "hudSoak", "label": "HUD heat-soak warning", "type": "bool", "default": true},
     {"key": "clusterStyle", "label": "Cluster style", "type": "choice", "default": "large",
      "options": [["large", "Large M slats"], ["classic", "Small M slats"], ["row", "Centre row (12 lights)"], ["stock", "Stock look (one block per dial)"]]},
     {"key": "clusterSize", "label": "Cluster size", "type": "number", "unit": "%", "default": 100, "markDefault": true, "steps": [70, 80, 90, 100, 110, 120]},

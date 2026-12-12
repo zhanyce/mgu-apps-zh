@@ -39,7 +39,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 
 ## 上游仓库与收录应用
 
-下表按原项目列出 112 个上游仓库及 240 款源码应用。应用说明、版本和源码入口见 [应用目录](APPS.md)。
+下表按原项目列出 113 个上游仓库及 242 款源码应用。应用说明、版本和源码入口见 [应用目录](APPS.md)。
 
 | 原仓库 | 应用数 | 收录应用 |
 | --- | ---: | --- |
@@ -49,7 +49,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [acrgroupja/Idrive7-rel](https://github.com/acrgroupja/Idrive7-rel) | 1 | ACR 性能面板 |
 | [ahmad-abuzeineh/x5-mgu-companion](https://github.com/ahmad-abuzeineh/x5-mgu-companion) | 2 | X5 驾驶与行程、X5 驾驶仪表 |
 | [alexarghir98/AAR](https://github.com/alexarghir98/AAR) | 1 | AAR 仪表主题 |
-| [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) | 17 | HUD 显示设置、xDrive 仪表、仪表摄像头、仪表灯光保持、后排舒适控制、柴油颗粒捕集器、氛围灯工作室、泊车距离、空气悬架、绿灯提醒、自动启停记录、行程电脑、车载热点、车载网络、车辆健康、车辆遥测、驾驶辅助状态 |
+| [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) | 18 | HUD 显示设置、xDrive 仪表、仪表摄像头、仪表灯光保持、后排舒适控制、柴油颗粒捕集器、氛围灯工作室、泊车距离、空气悬架、绿灯提醒、自动启停记录、行程电脑、车载热点、车载网络、车辆健康、车辆遥测、驾驶辅助状态、商店更新日志 |
 | [alexpereap/pereaperformance-idrive7-apps](https://github.com/alexpereap/pereaperformance-idrive7-apps) | 2 | Perea 乙醇燃料数据、Perea 仪表主题 |
 | [ALMSTRA/idv7lol](https://github.com/ALMSTRA/idv7lol) | 1 | idv7lol 仪表 |
 | [Alvis1337/mgu-ethanol](https://github.com/Alvis1337/mgu-ethanol) | 1 | 乙醇含量监测 |
@@ -118,6 +118,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [NamelsMissing/mgu-chatgpt-bridge](https://github.com/NamelsMissing/mgu-chatgpt-bridge) | 2 | MGU 分析助手入口、车辆数据总览 |
 | [onurciner/bmw-id-cockpit-tube](https://github.com/onurciner/bmw-id-cockpit-tube) | 1 | CockpitTube |
 | [onurciner/roi-cluster](https://github.com/onurciner/roi-cluster) | 1 | ROI 仪表主题 |
+| [openringlabs/m-apps](https://github.com/openringlabs/m-apps) | 1 | 仪表挡位叠加 |
 | [p0nyque/mgu-custom-obd-indicators](https://github.com/p0nyque/mgu-custom-obd-indicators) | 1 | F 系列仪表 |
 | [Paget96/Paget96-Garage](https://github.com/Paget96/Paget96-Garage) | 9 | 车机健康面板（简中）、车机待机面板（简中）、车机抬头显示（简中）、车机排气状态（简中）、车机数据记录（简中）、车机灯光面板（简中）、车机电驱数据（简中）、车机路况面板（简中）、车机驻车视频（简中） |
 | [PenguinDukeYDAuto/idrive7-EVAHUD](https://github.com/PenguinDukeYDAuto/idrive7-EVAHUD) | 1 | EVA 抬头显示 |

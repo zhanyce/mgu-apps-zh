@@ -7,9 +7,12 @@
  *   slatBar(st, scale, target)   a slat bar (config clusterStyles.* / hudStyles.bar) at size `scale`:
  *                                { rect, bar, polys: [{ i, pts }], hull, local: { cx, yb }, dims, style, fits }
  *   bracket(hud, T, k)           the HUD tach bracket: path, arc length, offsets, gear, gear box, rect (T: hudLayout's place)
- *   hudLayout(cfg, hudSel, warn) the HUD style's bar and bracket, centred on cfg.hud.centerX, sized and moved
+ *   gauges(Gc, T, k, on)         0.4.7: the boost and oil gauges and the HEAT SOAK mark under the bracket (T: hudLayout's place)
+ *   hudLayout(cfg, hudSel, warn) the HUD style's bar, bracket and gauges, centred on cfg.hud.centerX, sized and moved
  *   layersFor(cfg, display, sel, warn)   the layers a display mode and the two style selections want
  */
+const hudart = require('./hudart');
+
 const TARGETS = { panel: [1920, 720], map: [1088, 480], hud: [800, 480] };   // idrive-apps PROTOCOL.md, iDrive 7
 const ARC_PTS = 6;          // points inside the bracket's rounded knee (the path has 10 points: FS_BRACKET's u_path)
 const PAD = 6;              // px round the bracket's art in its layer rect
@@ -130,6 +133,37 @@ function bracket(hud, T, k) {
 }
 
 /**
+ * 0.4.7: the gauge column (config hudStyles.gauges, design units) placed by T (hudLayout's; none: as designed) with lengths x k.
+ * on = { boost, oil, soak } (logic.readGauges): a gauge that is off leaves its slot empty, the others never move. Every design
+ * point p lands at [ox + p.x k, oy + p.y k]. Returns, in scene px: { G, on, k, ox, oy, ink (the box every lit pixel lies in),
+ * rect (the image layer: the ink plus 2 px), bars: { boost, oil } (each bar's box, or null), fill (the effect layer: the bars
+ * plus 2 px, or null), mark (the HEAT SOAK box, whole px, or null) }.
+ */
+function gauges(Gc, T, k, on) {
+    const k1 = k || 1, place = T || ((p) => p), o = place([0, 0]), ox = o[0], oy = o[1], tx = Gc.text;
+    const P = (x, y) => [ox + x * k1, oy + y * k1];
+    const box = (x0, y0, x1, y1) => { const a = P(x0, y0), b = P(x1, y1); return { x0: a[0], y0: a[1], x1: b[0], y1: b[1] }; };
+    const slot = (t) => box(Gc.x0 - 1, t - 2, Gc.x1 + 1, t + Gc.labelTop + tx.h + tx.sw / 2);   // icon, unit, bar, ticks, labels
+    const bar = (t) => box(Gc.x0, t + Gc.bar.y, Gc.x1, t + Gc.bar.y + Gc.bar.h);
+    const parts = [], bars = { boost: null, oil: null };
+    ['boost', 'oil'].forEach((n) => { if (on[n]) { parts.push(slot(Gc.slots[n])); bars[n] = bar(Gc.slots[n]); } });
+    let mark = null;
+    if (on.soak) {
+        const w = hudart.textWidth('HEAT SOAK', tx), m = box(Gc.mark.right - w - tx.sw, Gc.mark.top - tx.sw / 2, Gc.mark.right, Gc.mark.top + tx.h + tx.sw / 2);
+        parts.push(m);
+        mark = { x: Math.floor(m.x0 - 1), y: Math.floor(m.y0 - 1) };
+        mark.w = Math.ceil(m.x1 + 1) - mark.x;
+        mark.h = Math.ceil(m.y1 + 1) - mark.y;
+    }
+    const union = (bs) => bs.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) }));
+    const ink = parts.length ? union(parts) : null, shown = [bars.boost, bars.oil].filter(Boolean);
+    const rect = ink ? rectOf(Math.min(ink.x0, mark ? mark.x : Infinity), Math.min(ink.y0, mark ? mark.y : Infinity),
+        Math.max(ink.x1, mark ? mark.x + mark.w : -Infinity), Math.max(ink.y1, mark ? mark.y + mark.h : -Infinity), 2, 'hud') : null;
+    const fill = shown.length ? (function () { const u = union(shown); return rectOf(u.x0, u.y0, u.x1, u.y1, 2, 'hud'); })() : null;
+    return { G: Gc, on: { boost: !!on.boost, oil: !!on.oil, soak: !!on.soak }, k: k1, ox, oy, ink, rect, bars, fill, mark };
+}
+
+/**
  * The shift that puts [a0, a1] (one axis) inside [lo + m, hi - m], as close to `want` as it can. Wider than the room:
  * centred in [lo, hi].
  */
@@ -149,6 +183,8 @@ function pull(a0, a1, lo, hi, m, want) {
  * held inside the visible box (cfg.hud.visible.x0 / x1, less cfg.hud.barMargin; left and right only: up / down is the HUD
  * move's job, and a bar pulled down would sit on the bracket): barShift = { x (px actually moved), asked, clamped }.
  * Art off the scene falls back to size 100, then to no move, each with one warn(text).
+ * 0.4.7 gauges: geom.gauges under the bracket (Large, Small, Bracket: Bar only has no bracket to sit under) when hudSel.gauges
+ * has one on, else null. Not part of fits: the config's column fits the visible box at every size and move (geom test).
  */
 function hudLayout(cfg, hudSel, warn) {
     const say = typeof warn === 'function' ? warn : () => {}, hs = hudSel.style, st = cfg.hudStyles.bar, H = cfg.hud;
@@ -168,7 +204,8 @@ function hudLayout(cfg, hudSel, warn) {
             barShift = { x: dx, asked: barX, clamped: Math.abs(dx - barX) > 0.01 };
         }
         const br = hs === 'large' || hs === 'classic' || hs === 'bracket' ? bracket(cfg.hudStyles, T, k) : null;
-        return { k, size, x, y, bar, bracket: br, barShift, fits: (!bar || bar.fits) && (!br || br.fits) };
+        const on = hudSel.gauges, ga = br && on && cfg.hudStyles.gauges && (on.boost || on.oil || on.soak) ? gauges(cfg.hudStyles.gauges, T, k, on) : null;
+        return { k, size, x, y, bar, bracket: br, gauges: ga, barShift, fits: (!bar || bar.fits) && (!br || br.fits) };
     };
     const x = hudSel.x || 0, y = hudSel.y || 0;
     let l = at(hudSel.size || 100, x, y);
@@ -212,8 +249,15 @@ function layersFor(cfg, display, sel, warn) {
             out.push({ key: 'hud:bracketImg', which: 'hud', role: 'bracketImg', target: 'hud', rect: b.rect, z: 0, geom: b, style: hs });
             out.push({ key: 'hud:bracketFill', which: 'hud', role: 'bracketFill', target: 'hud', rect: b.rect, z: 1, geom: b, style: hs });
         }
+        // 0.4.7, after 0.4.6's layers (hudcheck reads the first): a toggle in the style key rebuilds like a style switch
+        const ga = hl.gauges;
+        if (ga) {
+            const st = hs + '|b' + +ga.on.boost + 'o' + +ga.on.oil + 's' + +ga.on.soak;
+            out.push({ key: 'hud:gaugesImg', which: 'hud', role: 'gaugesImg', target: 'hud', rect: ga.rect, z: 3, geom: ga, style: st });
+            if (ga.fill) out.push({ key: 'hud:gaugesFill', which: 'hud', role: 'gaugesFill', target: 'hud', rect: ga.fill, z: 4, geom: ga, style: st });
+        }
     }
     return out;
 }
 
-module.exports = { TARGETS, HUD_CX, slatBar, toMap, bracket, hudLayout, layersFor, inside, pull };
+module.exports = { TARGETS, HUD_CX, slatBar, toMap, bracket, gauges, hudLayout, layersFor, inside, pull };
