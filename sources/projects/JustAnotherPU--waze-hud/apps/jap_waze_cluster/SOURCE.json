@@ -1,0 +1,12 @@
+{
+  "repo": "JustAnotherPU/waze-hud",
+  "commit": "da89649de210d0d6695225b14be8cb3e8f24a6a4",
+  "sha256": "c1710faa4fa5abdb545538c4374102d54390b60e957796f0025b3729e1f712d7",
+  "size": 1674686,
+  "files": 28,
+  "excludedSDK": 0,
+  "upstreamVersion": "1.0.2",
+  "archivePaths": [
+    "apps/jap_waze_cluster"
+  ]
+}

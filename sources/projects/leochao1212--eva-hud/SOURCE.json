@@ -1,0 +1,17 @@
+{
+  "repo": "leochao1212/eva-hud",
+  "commit": "e276bdfa72b61c9aa05f4a482c0627c26840ede4",
+  "files": 100,
+  "size": 12651569,
+  "sha256": "72ec1f4a1a070f9d74b5b55c908f5243a041a1f0fe1ebd5afd5a952ab0830dea",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/shadow_dash",
+    "kit",
+    "scripts",
+    "shared",
+    "tools"
+  ],
+  "upstreamVersion": "1.6.0"
+}

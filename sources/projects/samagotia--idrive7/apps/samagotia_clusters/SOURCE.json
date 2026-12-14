@@ -1,0 +1,12 @@
+{
+  "repo": "samagotia/idrive7",
+  "commit": "effcb874a6d51312be7c6b8553660ad3538627e1",
+  "files": 70,
+  "size": 8424697,
+  "sha256": "28b32a614b54a038c82da2ab53aa1f31b81ed14073c3fcd550795c10c68d20d9",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/samagotia_clusters"
+  ],
+  "upstreamVersion": "0.16.9"
+}

@@ -1,0 +1,16 @@
+{
+  "repo": "TheoneLT83/CarTube",
+  "commit": "3bf0a95a2262727b835d69ce77ca6b13b308dd2c",
+  "files": 71,
+  "size": 1662617,
+  "sha256": "f5ba6e35bd06c41d6c0a41c5af713fcc28db1ed531f1a9e906fee81e37891fb6",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "THIRD_PARTY_LICENSES",
+    "apps/cartube",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "1.0.10"
+}

@@ -1,0 +1,532 @@
+{
+  "schemaVersion": "1.3.0",
+  "containers": {
+    "1": {
+      "type": "state",
+      "name": "ST_OnlineApps_VizualyseCast",
+      "components": {
+        "10": {
+          "type": "title",
+          "name": "castTitle",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_CAST_TITLE",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "20": {
+          "type": "label",
+          "name": "castStatus",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0000",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "21": {
+          "type": "label",
+          "name": "castQr",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {}
+          ]
+        },
+        "22": {
+          "type": "label",
+          "name": "castLink",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "23": {
+          "type": "label",
+          "name": "castHint",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0001",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "30": {
+          "type": "button",
+          "name": "castStop",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0002",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "31": {
+          "type": "button",
+          "name": "castMap",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0003",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "32": {
+          "type": "button",
+          "name": "castHud",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0004",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "33": {
+          "type": "button",
+          "name": "castConsole",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0005",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "34": {
+          "type": "button",
+          "name": "castQrToggle",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0006",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "35": {
+          "type": "button",
+          "name": "castEnable",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0007",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "36": {
+          "type": "button",
+          "name": "castCarplayMap",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0008",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "37": {
+          "type": "button",
+          "name": "castCarplayHud",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0009",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "38": {
+          "type": "button",
+          "name": "castCarplayOn",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0010",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "39": {
+          "type": "button",
+          "name": "castCarplayDirections",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0011",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "40": {
+          "type": "label",
+          "name": "castInfo",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "41": {
+          "type": "button",
+          "name": "castCarplayCentre",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0012",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "42": {
+          "type": "button",
+          "name": "castCarplayHudAlt",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0013",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "43": {
+          "type": "button",
+          "name": "castCarplayEta",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0014",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "44": {
+          "type": "button",
+          "name": "castCarplayZoomIn",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0015",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "45": {
+          "type": "button",
+          "name": "castCarplayZoomOut",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0016",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "46": {
+          "type": "button",
+          "name": "castTouch",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0017",
+                "type": "StringId"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "2": {
+      "type": "state",
+      "name": "ST_OnlineApps_VizualyseCastScreen",
+      "components": {
+        "50": {
+          "type": "title",
+          "name": "castScreenTitle",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_CAST_TITLE",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "51": {
+          "type": "label",
+          "name": "castScreenNote",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_VIZ_LABEL_0018",
+                "type": "StringId"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

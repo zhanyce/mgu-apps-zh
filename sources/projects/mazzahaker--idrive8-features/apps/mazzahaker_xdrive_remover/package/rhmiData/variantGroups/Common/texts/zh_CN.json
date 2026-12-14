@@ -1,0 +1,22 @@
+{
+  "SID_XD_TITLE": "xDriveRemover",
+  "SID_XD_TAB_DRIVE": "当前选项卡：驾驶",
+  "SID_XD_AUTHOR": "作者：mazzahaker",
+  "SID_XD_MODE": "驾驶模式：未知",
+  "SID_XD_TORQUE": "前轴扭矩：暂无数据",
+  "SID_XD_STATUS": "等待诊断数据",
+  "SID_XD_UPDATED": "Last successful read: —",
+  "SID_XD_REFRESH": "Refresh Data",
+  "SID_XD_DIAGNOSTICS": "诊断",
+  "SID_XD_IDENTITY": "DSC: —   LMV: —",
+  "SID_XD_FUNCTION": "DSC DBE1: —",
+  "SID_XD_QUALIFIERS": "LMV DB32 qualifiers: —",
+  "SID_XD_RAW": "LMV DB32 response: —",
+  "SID_XD_DRIVE": "行程",
+  "SID_XD_SIGNAL_HINT": "Vehicle Signals · Read only · Age since received",
+  "SID_XD_SIGNAL_IGNITION": "Ignition: Waiting for data",
+  "SID_XD_SIGNAL_RPM": "Engine: Waiting for data",
+  "SID_XD_SIGNAL_SPEED": "Speed: Waiting for data",
+  "SID_XD_SIGNAL_GEAR_DIAGNOSTIC": "Selector PT2: Waiting for data",
+  "SID_XD_SIGNAL_BRAKE": "Parking brake: Waiting for data"
+}

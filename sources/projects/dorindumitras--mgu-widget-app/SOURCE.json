@@ -1,0 +1,16 @@
+{
+  "repo": "dorindumitras/mgu-widget-app",
+  "commit": "12cca3301f9ea6963e923ac4ba692ba63495fba6",
+  "files": 56,
+  "size": 938202,
+  "sha256": "bc39bcdbaf26fcd0fbeddee03e8105004fdbb15b41fa074e1aff6f22ff5e20f6",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE",
+    "apps/dorin_mguhome",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.2.9"
+}

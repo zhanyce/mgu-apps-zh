@@ -1,0 +1,12 @@
+{
+  "repo": "pinguinooo/idrive7-apps",
+  "commit": "660d132592dd32afcca9ee9325d7e481bfd39f06",
+  "files": 470,
+  "size": 59315979,
+  "sha256": "f064034a680ce2c52427a493a2f4db101ccfdfe35eb7d265388fa795b49d01c4",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.2.1",
+  "archivePaths": [
+    "apps/adam_vitals"
+  ]
+}

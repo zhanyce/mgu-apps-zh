@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.3.0",
+  "application": {
+    "uuid": "fc703a63-08cc-5450-a4b0-bfb56ecfcdee",
+    "type": "OnlineApp",
+    "name": "parktoplay_console",
+    "vendor": "Park To Play contributors",
+    "version": "0.4.201",
+    "defaultLanguage": "en_GB",
+    "stringBundleUuid": "857f5fa6-2500-5072-a7cd-3fab90d66c9a",
+    "resourceBundleUuid": "2dc2e383-3202-58db-98b3-94efb4d2b4ae",
+    "entryPoints": [
+      {
+        "name": "PARKTOPLAY_CONSOLE_ENTRY",
+        "uuid": "60ffad67-152d-50de-8ba6-8214081a8d92",
+        "textId": "SID_PARKTOPLAY_CONSOLE_TITLE",
+        "icon": "parktoplay_console.png",
+        "insertionStateId": 20974,
+        "insertionFocusId": 2,
+        "insertionMode": "INSERT_BELOW",
+        "insertionOrder": 0,
+        "insertionPriority": 0,
+        "previewType": "NONE",
+        "bookmarkable": true,
+        "private": false,
+        "appearance": "DEFAULT",
+        "isGroupHeader": false,
+        "insertionGroup": 0
+      }
+    ],
+    "uiDescriptions": [
+      {
+        "applicationFilePath": "./uiDescriptions/ID7/application.xml",
+        "uiDescriptionFilePath": "./uiDescriptions/ID7/uiDescription.json",
+        "hmi": [
+          "ID7"
+        ]
+      }
+    ],
+    "variantGroups": [
+      {
+        "stringsPath": "./variantGroups/Common/texts",
+        "resourcesPath": "./variantGroups/Common/images",
+        "hmi": [
+          "ID7"
+        ],
+        "brands": [
+          "BMW"
+        ]
+      }
+    ]
+  }
+}

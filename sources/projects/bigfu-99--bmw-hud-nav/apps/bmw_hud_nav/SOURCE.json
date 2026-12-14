@@ -1,0 +1,13 @@
+{
+  "repo": "bigfu-99/bmw-hud-nav",
+  "commit": "e4eb1d2c5ff5b577db54862b6438ed7f4d614d31",
+  "sha256": "6a23b266e35751ed81925452d817c7797c265a2c6ad94307e3d9ec3448db35c2",
+  "size": 255994,
+  "files": 66,
+  "excludedSDK": 0,
+  "upstreamVersion": "2.4.9",
+  "archivePaths": [
+    ".",
+    "data"
+  ]
+}

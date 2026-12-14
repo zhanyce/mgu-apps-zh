@@ -1,0 +1,116 @@
+{
+  "id": "x5_drive",
+  "title": "X5 Drive",
+  "description": "A customizable speed dashboard and a small private trip log for the BMW X5 xDrive45e (iDrive 7)",
+  "version": "1.0.4",
+  "vendor": "X5 Drive contributors",
+  "loggingId": "OX51",
+  "iconGlyph": "gauge",
+  "autostart": true,
+  "mguHmi": ["ID7"],
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": ["sendTasuRequest"],
+      "_broadcasts": ["sendTasuResponse"]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "X5 Drive",
+      "buttons": [
+        ["BTN_PAGE", "Next page"],
+        ["BTN_PREV", "Previous page"],
+        ["BTN_SETTINGS", "Settings"]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "speedStyle",
+      "label": "Speed display",
+      "type": "choice",
+      "default": "horizon",
+      "options": [
+        ["radial", "Sport dial"],
+        ["needle", "Classic needle"],
+        ["digital", "Large digital"],
+        ["ring", "Circular ring"],
+        ["bar", "Sport bar"],
+        ["segments", "Segmented bar"],
+        ["clean", "Clean arc"],
+        ["horizon", "Horizon scale"],
+        ["vertical", "Vertical scale"],
+        ["minimal", "Minimal digital"]
+      ]
+    },
+    {
+      "key": "speedUnit",
+      "label": "Speed unit",
+      "type": "choice",
+      "default": "kmh",
+      "options": [
+        ["kmh", "km/h"],
+        ["mph", "mph"]
+      ]
+    },
+    {
+      "key": "maxSpeed",
+      "label": "Dial scale (km/h before unit conversion)",
+      "type": "number",
+      "unit": "km/h",
+      "default": 260,
+      "steps": [180, 220, 260, 300]
+    },
+    {
+      "key": "theme",
+      "label": "Colour theme",
+      "type": "choice",
+      "default": "m_tricolour",
+      "options": [
+        ["m_tricolour", "M Tricolour"],
+        ["m_red", "M Red"],
+        ["ice", "Ice White"],
+        ["amber", "Night Amber"]
+      ]
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "hidden": true,
+      "default": "off",
+      "options": [
+        ["off", "Never"],
+        ["on", "Always (marked DEMO)"]
+      ]
+    }
+  ],
+  "config": {
+    "scaling": {
+      "speed": {
+        "factor": 0.015625,
+        "offset": 0,
+        "invalid": 65535
+      }
+    },
+    "battery": {
+      "ecu": 7,
+      "soc": [
+        {
+          "did": "DDBC",
+          "bytes": 2,
+          "factor": 0.1,
+          "min": 0.5,
+          "max": 100,
+          "timeoutMs": 1200
+        }
+      ]
+    }
+  }
+}

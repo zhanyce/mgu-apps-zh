@@ -1,0 +1,27 @@
+{
+  "repo": "arefahmad/idrive7-apps",
+  "commit": "829827bcf4a6d40ecb15aaf1b6d06e5124a2a737",
+  "files": 354,
+  "size": 13165527,
+  "sha256": "c68e22be5461bf902d3dd01465f317b932b64c033e5a3b6a96f6e949ef33191b",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/aref_ambient",
+    "apps/aref_apps",
+    "apps/aref_carlyrics/art/artwork.js",
+    "apps/aref_carlyrics/car/nowplaying.js",
+    "apps/aref_carlyrics/net/http.js",
+    "apps/aref_carlyrics/stage/lyrics.js",
+    "apps/aref_carlyrics/vendor/jpeg_decoder.js",
+    "apps/aref_carwatch",
+    "apps/aref_eta",
+    "apps/aref_hub",
+    "apps/aref_hud",
+    "apps/aref_startclimate",
+    "kit",
+    "kit-cmg",
+    "tools"
+  ],
+  "upstreamVersion": "0.4.0"
+}

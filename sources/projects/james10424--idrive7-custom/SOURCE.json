@@ -1,0 +1,17 @@
+{
+  "repo": "james10424/idrive7-custom",
+  "commit": "0357d1e8e4b1d16fbd4629007900c00d24617a6e",
+  "files": 222,
+  "size": 5993522,
+  "sha256": "cabaf0119f31f71f82b8f1bc88f7b868e61ce543fddac712b264ae7460f9aeea",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/custom_hud",
+    "kit",
+    "scripts",
+    "shared",
+    "tools"
+  ],
+  "upstreamVersion": "0.1.78"
+}

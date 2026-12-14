@@ -1,0 +1,19 @@
+{
+  "SID_TEMP_EMPTY": "",
+  "SID_TSQR_TITLE": "Tailscale 配对二维码",
+  "SID_TSQR_ACTIVATE_QR": "立即激活并显示二维码",
+  "SID_TSQR_TAILSCALE_QR": "正在读取车机的 Tailscale 状态…",
+  "SID_TSQR_FORCE_NEW_QR": "重新认证并生成二维码",
+  "SID_TSQR_MANAGE_AND_DIAGNOSTICS": "车机名称管理和诊断",
+  "SID_TSQR_MANAGE_TAILSCALE": "Tailscale 管理和诊断",
+  "SID_TSQR_DIAGNOSTICS": "正在读取诊断信息…",
+  "SID_TSQR_SET_NAME_BMW_MGU": "将车机名称设为 bmw-mgu",
+  "SID_TSQR_SET_NAME_MGU_CAR": "将车机名称设为 mgu-car",
+  "SID_TSQR_RESET_DEFAULT_NAME": "恢复默认名称 mgu",
+  "SID_TSQR_DISCONNECT_OR_CONNECT": "暂时断开／重新连接",
+  "SID_TSQR_LOG_OUT": "退出 Tailnet…",
+  "SID_TSQR_BACK": "返回二维码界面",
+  "SID_TSQR_LOG_OUT_Q": "退出 Tailnet？",
+  "SID_TSQR_CONFIRM_LOG_OUT": "确认退出",
+  "SID_TSQR_CANCEL": "取消"
+}

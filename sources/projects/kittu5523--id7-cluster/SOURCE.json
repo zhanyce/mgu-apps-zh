@@ -1,0 +1,18 @@
+{
+  "repo": "kittu5523/id7-cluster",
+  "commit": "13312628e124e7dc6efbf89583b5478d6cb97be5",
+  "files": 185,
+  "size": 2601544,
+  "sha256": "165b8e5460b3df853745619a71db9abc29964de0f132ff08f053721fde5bbe7b",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "kit/LICENSE",
+    "apps/kluster",
+    "shared",
+    "kit/runtime",
+    "kit/platform",
+    "kit/tools"
+  ],
+  "upstreamVersion": "0.4.0"
+}

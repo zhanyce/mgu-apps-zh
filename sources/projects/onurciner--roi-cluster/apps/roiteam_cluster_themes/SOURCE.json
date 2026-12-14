@@ -1,0 +1,12 @@
+{
+  "repo": "onurciner/roi-cluster",
+  "commit": "ebff7bf2852f949815c2c2a5e5625229163cec6b",
+  "files": 111,
+  "size": 10530835,
+  "sha256": "0c1622edc361cc746ae0aadc718383ee1bc74475e8a882b9a552323b6a243f49",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/roiteam_cluster_themes"
+  ],
+  "upstreamVersion": "0.67.0"
+}

@@ -1,0 +1,676 @@
+{
+ "schemaVersion": 2,
+ "name": "Horizon",
+ "author": "vucko-adv",
+ "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
+ "packWaste": 1.5,
+ "theme": "horizon",
+ "noNightDim": true,
+ "_about": "Horizon (Zeiger 0.66 test): a background (night peaks by Luca Tettamanti, Unsplash License; bordeaux; black) behind three white rings: the rev counter big in the middle with the gear, the drive mode and the clock, a smaller speedometer left with the speed and the camera's limit, and a ring right with coolant and fuel pointers, the range and the coolant temperature. cluster-design/horizon/build.html. Krona One, Barlow Semi Condensed (OFL).",
+ "widgets": [
+  {
+   "id": "bg_pk",
+   "type": "picture",
+   "picture": "horizon_bg_pk",
+   "own": true,
+   "followsShift": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "horizonPhoto=peaks"
+  },
+  {
+   "id": "bg_rd",
+   "type": "glowbg",
+   "followsShift": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "glow": {
+    "base": [
+     5,
+     5,
+     6
+    ],
+    "r": 1050,
+    "squash": 0.85,
+    "shade": [
+     0.55,
+     0.7
+    ],
+    "stops": [
+     [
+      92,
+      14,
+      30,
+      0.72
+     ],
+     [
+      76,
+      11,
+      25,
+      0.52
+     ],
+     [
+      52,
+      7,
+      17,
+      0.28
+     ],
+     [
+      30,
+      4,
+      10,
+      0.1
+     ],
+     [
+      16,
+      0,
+      5,
+      0
+     ]
+    ]
+   },
+   "toggle": "horizonPhoto=bordeaux"
+  },
+  {
+   "id": "bg_bk",
+   "type": "fill",
+   "color": [
+    0,
+    0,
+    0,
+    255
+   ],
+   "followsShift": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "horizonPhoto=black"
+  },
+  {
+   "id": "glow_t",
+   "type": "ringtint",
+   "mode": "glow",
+   "class": "content",
+   "z": 1,
+   "r0": 302,
+   "r1": 352,
+   "alpha": 0.6,
+   "x": 606,
+   "y": 8,
+   "w": 708,
+   "h": 708
+  },
+  {
+   "id": "ring_tb_white",
+   "type": "picture",
+   "picture": "horizon_ring_tb_white",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 624,
+   "y": 24,
+   "w": 672,
+   "h": 672,
+   "toggle": "horizonTach=white"
+  },
+  {
+   "id": "ring_tb_black",
+   "type": "picture",
+   "picture": "horizon_ring_tb_black",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 624,
+   "y": 24,
+   "w": 672,
+   "h": 672,
+   "toggle": "horizonTach=black"
+  },
+  {
+   "id": "ring_tb_red",
+   "type": "picture",
+   "picture": "horizon_ring_tb_red",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 624,
+   "y": 24,
+   "w": 672,
+   "h": 672,
+   "toggle": "horizonTach=red"
+  },
+  {
+   "id": "tint_ts",
+   "type": "ringtint",
+   "colors": [
+    [
+     255,
+     190,
+     0
+    ],
+    [
+     255,
+     120,
+     0
+    ],
+    [
+     255,
+     255,
+     255
+    ]
+   ],
+   "class": "content",
+   "z": 2,
+   "r0": 172,
+   "r1": 312,
+   "alpha": 0.9,
+   "x": 646,
+   "y": 48,
+   "w": 628,
+   "h": 628,
+   "toggle": "horizonTach=red"
+  },
+  {
+   "id": "tint_t",
+   "type": "ringtint",
+   "class": "content",
+   "z": 2,
+   "r0": 172,
+   "r1": 312,
+   "alpha": 0.85,
+   "x": 646,
+   "y": 48,
+   "w": 628,
+   "h": 628,
+   "toggle": "horizonTach=white|black"
+  },
+  {
+   "id": "ring_t_white",
+   "type": "picture",
+   "picture": "horizon_ring_t_white",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 624,
+   "y": 24,
+   "w": 672,
+   "h": 672,
+   "toggle": "horizonTach=white"
+  },
+  {
+   "id": "ring_t_black",
+   "type": "picture",
+   "picture": "horizon_ring_t_black",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 624,
+   "y": 24,
+   "w": 672,
+   "h": 672,
+   "toggle": "horizonTach=black"
+  },
+  {
+   "id": "ring_t_red",
+   "type": "picture",
+   "picture": "horizon_ring_t_red",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 624,
+   "y": 24,
+   "w": 672,
+   "h": 672,
+   "toggle": "horizonTach=red"
+  },
+  {
+   "id": "ring_s",
+   "type": "picture",
+   "picture": "horizon_ring_s",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 84,
+   "y": 124,
+   "w": 492,
+   "h": 492
+  },
+  {
+   "id": "ring_g",
+   "type": "picture",
+   "picture": "horizon_ring_g",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 1344,
+   "y": 124,
+   "w": 492,
+   "h": 492
+  },
+  {
+   "id": "needle_rpm",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "horizon_ptr_t",
+   "measure": "rpm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     8000,
+     489.6
+    ]
+   ],
+   "x": 934,
+   "y": 26,
+   "w": 52,
+   "h": 336,
+   "pivot": [
+    26,
+    336
+   ],
+   "toggle": "horizonTach=white|black"
+  },
+  {
+   "id": "needle_rpm_s",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "horizon_ptr_tw",
+   "measure": "rpm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     8000,
+     489.6
+    ]
+   ],
+   "x": 934,
+   "y": 26,
+   "w": 52,
+   "h": 336,
+   "pivot": [
+    26,
+    336
+   ],
+   "toggle": "horizonTach=red"
+  },
+  {
+   "id": "zone_y",
+   "type": "arc",
+   "class": "content",
+   "z": 2,
+   "signal": "zoneYellow",
+   "min": 8000,
+   "max": 0,
+   "start": 489.6,
+   "sweep": -259.2,
+   "width": 12,
+   "cap": "butt",
+   "color": [
+    255,
+    190,
+    0
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 650,
+   "y": 52,
+   "w": 620,
+   "h": 620
+  },
+  {
+   "id": "zone_r",
+   "type": "arc",
+   "class": "content",
+   "z": 2,
+   "signal": "zoneRed",
+   "min": 8000,
+   "max": 0,
+   "start": 489.6,
+   "sweep": -259.2,
+   "width": 12,
+   "cap": "butt",
+   "color": [
+    225,
+    34,
+    42
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 650,
+   "y": 52,
+   "w": 620,
+   "h": 620,
+   "toggle": "horizonTach=white|black"
+  },
+  {
+   "id": "zone_rs",
+   "type": "arc",
+   "class": "content",
+   "z": 2,
+   "signal": "zoneRed",
+   "min": 8000,
+   "max": 0,
+   "start": 489.6,
+   "sweep": -259.2,
+   "width": 12,
+   "cap": "butt",
+   "color": [
+    255,
+    255,
+    255
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 650,
+   "y": 52,
+   "w": 620,
+   "h": 620,
+   "toggle": "horizonTach=red"
+  },
+  {
+   "id": "needle_speed",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "horizon_ptr_s",
+   "measure": "speed",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     -129.6
+    ],
+    [
+     300,
+     129.6
+    ]
+   ],
+   "x": 304,
+   "y": 126,
+   "w": 52,
+   "h": 246,
+   "pivot": [
+    26,
+    246
+   ]
+  },
+  {
+   "id": "needle_cool",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "horizon_ptr_s",
+   "measure": "coolant",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     50,
+     225
+    ],
+    [
+     130,
+     315
+    ]
+   ],
+   "x": 1564,
+   "y": 126,
+   "w": 52,
+   "h": 246,
+   "pivot": [
+    26,
+    246
+   ]
+  },
+  {
+   "id": "needle_fuel",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "horizon_ptr_s",
+   "measure": "fuel",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     135
+    ],
+    [
+     1,
+     45
+    ]
+   ],
+   "x": 1564,
+   "y": 126,
+   "w": 52,
+   "h": 246,
+   "pivot": [
+    26,
+    246
+   ]
+  },
+  {
+   "id": "limit_ring",
+   "type": "segments",
+   "own": true,
+   "picture": "horizon_limit",
+   "measure": "speedLimit",
+   "segs": [
+    [
+     0,
+     0,
+     86,
+     86
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 5,
+   "x": 287,
+   "y": 501,
+   "w": 86,
+   "h": 86
+  },
+  {
+   "id": "limit",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{speedLimit}}",
+   "font": "hz_lim",
+   "color": [
+    17,
+    17,
+    17,
+    255
+   ],
+   "align": "center",
+   "x": 299,
+   "y": 533,
+   "w": 62,
+   "h": 24,
+   "own": true
+  },
+  {
+   "id": "speed_w",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{speed}}",
+   "font": "hz_kr_num",
+   "color": [
+    255,
+    255,
+    255,
+    255
+   ],
+   "align": "center",
+   "x": 760,
+   "y": 316,
+   "w": 400,
+   "h": 94,
+   "own": true
+  },
+  {
+   "id": "gearbig",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{stageOrGear}}",
+   "font": "hz_kr_gear",
+   "color": [
+    255,
+    255,
+    255,
+    255
+   ],
+   "align": "center",
+   "x": 230,
+   "y": 327,
+   "w": 200,
+   "h": 49,
+   "own": true
+  },
+  {
+   "id": "mode",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{mode}}",
+   "font": "hz_mode",
+   "color": [
+    223,
+    229,
+    238,
+    255
+   ],
+   "align": "center",
+   "x": 180,
+   "y": 397,
+   "w": 300,
+   "h": 22,
+   "own": true
+  },
+  {
+   "id": "clock_g",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{time}}",
+   "font": "hz_kr_clock",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 1470,
+   "y": 183,
+   "w": 240,
+   "h": 39,
+   "own": true
+  },
+  {
+   "id": "temp_g",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{ambientN}}°C",
+   "font": "hz_kr_clock",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 1470,
+   "y": 527,
+   "w": 240,
+   "h": 39,
+   "own": true
+  },
+  {
+   "id": "fuel_t",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "$ {{range}} km",
+   "font": "hz_bar",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 1440,
+   "y": 354,
+   "w": 300,
+   "h": 36,
+   "own": true
+  }
+ ]
+}

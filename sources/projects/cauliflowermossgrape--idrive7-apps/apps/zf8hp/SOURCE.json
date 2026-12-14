@@ -1,0 +1,12 @@
+{
+  "repo": "cauliflowermossgrape/idrive7-apps",
+  "commit": "17c89f12794dd1dc4bec88733af8da9258181270",
+  "files": 829,
+  "size": 34797555,
+  "sha256": "3529a4d6ee895fe8ee21e6367875cd857d74ac6d3f43a82c93fa1b56a8fd8540",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/zf8hp"
+  ],
+  "upstreamVersion": "1.5.21"
+}

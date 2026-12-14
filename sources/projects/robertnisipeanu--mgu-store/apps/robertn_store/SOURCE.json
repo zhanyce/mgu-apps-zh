@@ -1,0 +1,14 @@
+{
+  "repo": "robertnisipeanu/mgu-store",
+  "commit": "77b432fd10bc3f1c279448b660e01f553e6af424",
+  "files": 706,
+  "size": 8181643,
+  "sha256": "8d558495b67609d868eddba79920211255286e143636ea1a63c8c613969a93e7",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.9.59",
+  "archivePaths": [
+    "apps/robertn_store",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ]
+}

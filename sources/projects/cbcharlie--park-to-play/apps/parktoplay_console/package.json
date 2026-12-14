@@ -1,0 +1,6 @@
+{
+  "name": "parktoplay-oap",
+  "private": true,
+  "description": "The OAP app that runs Park To Play on the head unit (modules are CommonJS for the car's Node 8 linker)",
+  "type": "commonjs"
+}

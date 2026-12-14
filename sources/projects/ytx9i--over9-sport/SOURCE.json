@@ -1,0 +1,20 @@
+{
+  "repo": "ytx9i/over9-sport",
+  "commit": "03a92b69292b50921f568156a4b4e67b02bbb958",
+  "files": 185,
+  "size": 8652747,
+  "sha256": "6a97d60defc1cde2eb354af37463942a252b49f02cb0d789324e35a70df10251",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/over9",
+    "apps/over9_reaction",
+    "apps/over9_scenes",
+    "kit",
+    "kit-o9",
+    "scripts",
+    "shared",
+    "tools"
+  ],
+  "upstreamVersion": "1.2.0"
+}

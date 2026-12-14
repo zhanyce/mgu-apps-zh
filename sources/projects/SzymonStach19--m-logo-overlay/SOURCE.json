@@ -1,0 +1,15 @@
+{
+  "repo": "SzymonStach19/m-logo-overlay",
+  "commit": "c3cd517b0b7c9cf7d9b4cc387c17b489da932585",
+  "files": 76,
+  "size": 1082834,
+  "sha256": "a6e6209774803fb9388e89993121188e4246401bb1e56768ad1c8f9cc411a0be",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/szs_mlogo",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.1.3"
+}

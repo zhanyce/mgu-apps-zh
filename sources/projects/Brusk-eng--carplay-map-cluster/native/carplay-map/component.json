@@ -1,0 +1,52 @@
+{
+  "id": "carplay-map",
+  "kind": "tool",
+  "version": "0.2.20",
+  "title": "CarPlay map → cluster",
+  "description": "Reject CarPlay weather/widgets; hold last map. Centered crop (140,220). 0.2.10 mirror path + weather gate.",
+  "mguHmi": [
+    "ID7"
+  ],
+  "uninstallable": true,
+  "requires": {
+    "mgu-deploy": "0.6.3",
+    "cluster-render": "0.2.0"
+  },
+  "activate": [
+    "node",
+    "check-conflict.js"
+  ],
+  "files": [
+    {
+      "path": "carplay-map-cluster.js",
+      "mode": "0755"
+    },
+    {
+      "path": "check-conflict.js",
+      "mode": "0755"
+    },
+    {
+      "path": "LICENSE",
+      "from": "LICENSE",
+      "mode": "0644"
+    }
+  ],
+  "units": [
+    {
+      "name": "carplay-map.service",
+      "from": "carplay-map.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "carplay-map.service",
+      "target": "multi-user.target"
+    }
+  ],
+  "recmgr": [
+    "carplay-map"
+  ],
+  "restart": [
+    "carplay-map.service"
+  ]
+}

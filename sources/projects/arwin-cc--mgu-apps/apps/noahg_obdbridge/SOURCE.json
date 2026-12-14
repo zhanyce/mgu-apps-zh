@@ -1,0 +1,12 @@
+{
+  "repo": "arwin-cc/mgu-apps",
+  "commit": "3853c99c99c1e610ae0dee3547a1429b0c097300",
+  "files": 7,
+  "size": 8486867,
+  "sha256": "ac06a4bcaa691ca41b6149e79b005fc5995866a697618dce3e154d5b1586bafb",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/noahg_obdbridge"
+  ],
+  "upstreamVersion": "1.0.0"
+}

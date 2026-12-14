@@ -1,0 +1,12 @@
+{
+  "repo": "KhiSpec/idrive7-apps",
+  "commit": "0a340d5e710804bd8c5f89cc9b4d231ab523c3b2",
+  "files": 87,
+  "size": 5382617,
+  "sha256": "9964897211cba38a29077b40f68eee774a50ade493f1a94efefcc0be932dea7b",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/ng_gsdash"
+  ],
+  "upstreamVersion": "0.13.7"
+}

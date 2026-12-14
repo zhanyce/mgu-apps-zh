@@ -1,0 +1,12 @@
+{
+  "repo": "m1abramyan/m1cluster",
+  "commit": "18f935a5427ef6754304b934a6a3b92f6374413f",
+  "files": 39,
+  "size": 2608175,
+  "sha256": "b3a6345fe4430a8fb1db73aab36aa9e6df277e56bd036534b2ee7778e0452da6",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/manuk_retro_cluster"
+  ],
+  "upstreamVersion": "0.3.4"
+}

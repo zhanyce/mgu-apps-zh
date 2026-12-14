@@ -1,0 +1,12 @@
+{
+  "repo": "NamelsMissing/mgu-apps-beta",
+  "commit": "a5d283e7fdce280568323daf4d2b7301d5ae8323",
+  "files": 12,
+  "size": 622988,
+  "sha256": "0361801818ebf808cf1a64ceae18f7bd5e30201eb86cdbb800c132f8eb115d27",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/blitzer_status"
+  ],
+  "upstreamVersion": "0.1.0"
+}

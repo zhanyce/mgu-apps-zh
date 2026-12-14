@@ -1,0 +1,12 @@
+{
+  "repo": "ivanivanov23022005-pixel/mgu-drive",
+  "commit": "0e3fc54275a7daf70f344b6c0c3640a873aee033",
+  "files": 12,
+  "size": 5744737,
+  "sha256": "d2039c7df77a2eb308c067a78d00235eff09edd0f5e2b9312fa1d5e77c686a98",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/c365_drive"
+  ],
+  "upstreamVersion": "1.9.3"
+}

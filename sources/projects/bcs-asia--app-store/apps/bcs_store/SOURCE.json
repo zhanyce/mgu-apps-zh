@@ -1,0 +1,12 @@
+{
+  "repo": "bcs-asia/app-store",
+  "commit": "e12b47367e77f5c975b3bdbe8aee6637aa18a3d1",
+  "sha256": "bc6d4f1f35ede7a7acff75e1d8dc5c92e3107f577dc4ae46421e052bd96d9a27",
+  "size": 15095446,
+  "files": 165,
+  "excludedSDK": 0,
+  "upstreamVersion": "3.4.25",
+  "archivePaths": [
+    "apps/bcs_store"
+  ]
+}

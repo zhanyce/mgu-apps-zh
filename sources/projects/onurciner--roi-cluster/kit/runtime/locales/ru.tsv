@@ -1,0 +1,112 @@
+# English<TAB>Русский. Только отображаемый текст; поля протокола и значения настроек не изменяются.
+# Kit: the strings the kit draws by itself (gauges, the settings sheet, badges, the HMI menus)
+Settings	Настройки
+Version	Версия
+Next page	Следующая страница
+Previous page	Предыдущая
+Demo data	Демоданные
+Auto	Авто
+Never	Никогда
+On	Вкл.
+Off	Выкл.
+No	Нет
+Renderer	Рендерер
+Software	Программный
+Standard	Стандартный
+DEMO	ДЕМО
+EST.	ОЦЕНКА
+READY	ГОТОВО
+Ready	Готово
+PEAK	ПИК
+FROM	ОТ
+WHEN	КОГДА
+READ	ЧТЕНИЕ
+FULL	ПОЛНЫЙ
+RANGE	ЗАПАС
+Tyres	Шины
+Front	Перед
+FRONT	ПЕРЕД
+FL	ПЛ
+FR	ПП
+RL	ЗЛ
+RR	ЗП
+target	цель
+max	макс.
+min	мин
+from	из
+front	перед
+COLD	ХОЛОДНО
+Peak	Пик
+error	ошибка
+Now	Сейчас
+LEFT	ЛЕВО
+RIGHT	ПРАВО
+ACCEL	РАЗГОН
+BRAKE	ТОРМОЖЕНИЕ
+TOP	МАКС.
+MIN	МИН
+Range	Запас хода
+Signals	Сигналы
+Totals	Итого
+now	сейчас
+available	доступно
+No answer	Нет ответа
+no answer	нет ответа
+info	инфо
+more	ещё
+(default)	(по умолчанию)
+LAST	ПОСЛЕДНИЙ
+record	рекорд
+over	более
+at	при
+cell	ячейка
+in	через
+by	к
+or	или
+of	из
+ACTIVE	АКТИВНАЯ
+PENDING	ОЖИДАЕТ
+pending	ожидание
+Reset drive totals	Сбросить итоги поездки
+Drive	Поездка
+DRAWING	ПОТРЕБЛЕНИЕ
+IDLE	ОЖИДАНИЕ
+DONE	ГОТОВО
+peak	пик
+Open	Открыть
+Close	Закрыть
+Reset	Сбросить
+REQUESTED	ЗАПРОШЕНО
+TARGET	ЦЕЛЬ
+CLOSED	Закрыто
+ERROR	ОШИБКА
+MAP	ПРОШИВКА
+Map	Карта
+NONE	НЕТ
+OFF	Выкл.
+OPEN	Открыто
+Gear	Передача
+Record	Запись
+down	вниз
+up	вверх
+Up	Вверх
+Down	Вниз
+Gauges	Приборы
+Layout	Макет
+Fuel	Топливо
+running	работает
+starting	запуск
+on	вкл.
+page	страница
+Controller	Блок управления
+Default	Стандартный
+CLOSE	Закрыто
+ON	Вкл.
+Back	Назад
+Done	Готово
+number	число
+read	прочитано
+off	выкл.
+Error	Ошибка
+Confirm	Подтвердить
+not available	недоступно

@@ -1,0 +1,15 @@
+{
+  "repo": "SzymonStach19/horology-cluster",
+  "commit": "75f49073e4fb1aebcbc84404701ddf9e1affd66e",
+  "files": 81,
+  "size": 6596230,
+  "sha256": "87afdc82d522a56df4c3a3b07be58f16ad3400fd180e1ac62922f7341bcc9b7b",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/szs_horology",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.2.3"
+}

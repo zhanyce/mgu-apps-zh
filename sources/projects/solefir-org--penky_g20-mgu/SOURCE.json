@@ -1,0 +1,16 @@
+{
+  "repo": "solefir-org/penky_g20-mgu",
+  "commit": "223c34f8bc7f00408521b938da8f0f5d57580063",
+  "files": 446,
+  "size": 22794869,
+  "sha256": "66bf62d25f5b5f26cbe66241a1efc5d0c10f92d476931d52af8df4ad71a32206",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.zh-CN.md",
+    "apps/penky_g20",
+    "kit",
+    "third_party"
+  ],
+  "upstreamVersion": "0.1.1"
+}

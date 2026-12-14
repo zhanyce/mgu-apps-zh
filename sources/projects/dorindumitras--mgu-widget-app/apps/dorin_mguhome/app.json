@@ -1,0 +1,319 @@
+{
+  "id": "dorin_mguhome",
+  "title": "MGU widget app",
+  "description": "Intrări separate pentru aplicațiile din Store în selectorul original BMW de widgeturi. Fiecare widget păstrează propria aplicație. Prototip de test pentru unitatea verificată.",
+  "version": "0.2.9",
+  "vendor": "Dorin",
+  "author": "Dorin Dumitras",
+  "loggingId": "DMGH",
+  "memoryKB": 196608,
+  "startWidget": {
+    "name": "MGU widget app",
+    "layout": "LT_Table_OnlineApps_DriveRecorderWidget",
+    "image": "BackgroundImage1",
+    "tapAction": "custom",
+    "cells": {
+      "ErrorInfo": [
+        false,
+        "Bool"
+      ],
+      "background": [
+        true,
+        "Bool"
+      ],
+      "ProgressbarVisible": [
+        false,
+        "Bool"
+      ]
+    },
+    "componentName": "DORIN_MGUHOME_PROVIDER_1000",
+    "pool": [
+      {
+        "componentId": 1000,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1000"
+      },
+      {
+        "componentId": 1001,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1001"
+      },
+      {
+        "componentId": 1002,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1002"
+      },
+      {
+        "componentId": 1003,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1003"
+      },
+      {
+        "componentId": 1004,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1004"
+      },
+      {
+        "componentId": 1005,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1005"
+      },
+      {
+        "componentId": 1006,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1006"
+      },
+      {
+        "componentId": 1007,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1007"
+      },
+      {
+        "componentId": 1008,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1008"
+      },
+      {
+        "componentId": 1009,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1009"
+      },
+      {
+        "componentId": 1010,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1010"
+      },
+      {
+        "componentId": 1011,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1011"
+      },
+      {
+        "componentId": 1012,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1012"
+      },
+      {
+        "componentId": 1013,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1013"
+      },
+      {
+        "componentId": 1014,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1014"
+      },
+      {
+        "componentId": 1015,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1015"
+      },
+      {
+        "componentId": 1016,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1016"
+      },
+      {
+        "componentId": 1017,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1017"
+      },
+      {
+        "componentId": 1018,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1018"
+      },
+      {
+        "componentId": 1019,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1019"
+      },
+      {
+        "componentId": 1020,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1020"
+      },
+      {
+        "componentId": 1021,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1021"
+      },
+      {
+        "componentId": 1022,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1022"
+      },
+      {
+        "componentId": 1023,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1023"
+      },
+      {
+        "componentId": 1024,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1024"
+      },
+      {
+        "componentId": 1025,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1025"
+      },
+      {
+        "componentId": 1026,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1026"
+      },
+      {
+        "componentId": 1027,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1027"
+      },
+      {
+        "componentId": 1028,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1028"
+      },
+      {
+        "componentId": 1029,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1029"
+      },
+      {
+        "componentId": 1030,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1030"
+      },
+      {
+        "componentId": 1031,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1031"
+      },
+      {
+        "componentId": 1032,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1032"
+      },
+      {
+        "componentId": 1033,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1033"
+      },
+      {
+        "componentId": 1034,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1034"
+      },
+      {
+        "componentId": 1035,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1035"
+      },
+      {
+        "componentId": 1036,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1036"
+      },
+      {
+        "componentId": 1037,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1037"
+      },
+      {
+        "componentId": 1038,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1038"
+      },
+      {
+        "componentId": 1039,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1039"
+      },
+      {
+        "componentId": 1040,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1040"
+      },
+      {
+        "componentId": 1041,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1041"
+      },
+      {
+        "componentId": 1042,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1042"
+      },
+      {
+        "componentId": 1043,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1043"
+      },
+      {
+        "componentId": 1044,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1044"
+      },
+      {
+        "componentId": 1045,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1045"
+      },
+      {
+        "componentId": 1046,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1046"
+      },
+      {
+        "componentId": 1047,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1047"
+      },
+      {
+        "componentId": 1048,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1048"
+      },
+      {
+        "componentId": 1049,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1049"
+      },
+      {
+        "componentId": 1050,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1050"
+      },
+      {
+        "componentId": 1051,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1051"
+      },
+      {
+        "componentId": 1052,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1052"
+      },
+      {
+        "componentId": 1053,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1053"
+      },
+      {
+        "componentId": 1054,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1054"
+      },
+      {
+        "componentId": 1055,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1055"
+      },
+      {
+        "componentId": 1056,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1056"
+      },
+      {
+        "componentId": 1057,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1057"
+      },
+      {
+        "componentId": 1058,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1058"
+      },
+      {
+        "componentId": 1059,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1059"
+      },
+      {
+        "componentId": 1060,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1060"
+      },
+      {
+        "componentId": 1061,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1061"
+      },
+      {
+        "componentId": 1062,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1062"
+      },
+      {
+        "componentId": 1063,
+        "componentName": "DORIN_MGUHOME_PROVIDER_1063"
+      }
+    ]
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "MGU widget app",
+      "items": [
+        [
+          "button",
+          "REFRESH",
+          "Refresh apps"
+        ],
+        [
+          "text",
+          "PREPARED",
+          ""
+        ],
+        [
+          "text",
+          "NATIVE",
+          ""
+        ],
+        [
+          "text3",
+          "STATUS",
+          ""
+        ]
+      ]
+    }
+  ],
+  "autostart": true
+}

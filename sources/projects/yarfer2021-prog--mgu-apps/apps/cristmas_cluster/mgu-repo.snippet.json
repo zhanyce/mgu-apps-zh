@@ -1,0 +1,22 @@
+{
+  "_comment": "Merge this component into the root mgu-repo.json components array.",
+  "components": [
+    {
+      "id": "cristmas_cluster",
+      "kind": "app",
+      "title": "CristmasCluster",
+      "version": "1.4.0",
+      "path": "apps/cristmas_cluster",
+      "mguHmi": ["ID7"],
+      "requires": {
+        "cluster-render": "0.4.0"
+      },
+      "build": {
+        "python": "tools/build_store_app.py",
+        "args": ["{id}"],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz"
+      }
+    }
+  ]
+}

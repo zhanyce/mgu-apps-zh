@@ -1,0 +1,82 @@
+{
+  "id": "ng_spotify",
+  "title": "G's Music",
+  "description": "Full-screen Spotify player for the touch screen: album art, synced lyrics (LRCLIB) or a visualizer, a progress bar you tap or drag to seek, and big touch controls (previous, play/pause, next, shuffle, repeat, like) over the Spotify Web API; sign in by scanning a QR code with your phone; and a home-screen widget (album art, title and artist of what plays; the track as text on the small size); while a track plays, its synced lyrics or a visualizer in the instrument cluster's centre map area (needs the Cluster renderer from the Store; hidden while G's TV plays there or a route is guided; 0.6.1: follows G's Dash's Cluster source pick, showing only for Auto and Music; 0.7.0: a Cluster button left of the heart turns it off or back on; 0.7.1: a layer the renderer reports in error is made again only after the old one has been let go, never both on the cluster's GPU at once); needs Spotify Premium and mgu-uplink internet 0.7.2: encrypted crash logs (sent only with a private drop installed on the unit, following G's Dash's Remote logs switch). 0.7.3: crash logs only with the unit's own drop file installed; otherwise nothing is collected or sent. 0.7.4: crash logs keep the last few minutes of cluster, HUD and memory lines in a small ring on the unit (at most 96 KB) for the next crash report; only with the unit's own drop file installed and Remote logs on. 0.7.5: the cluster view is smaller (title, artist, lyrics, visualizer and progress line all at 72 %) so it sits inside the cluster's dark rounded edge; a long lyric line shrinks a little, then wraps to two lines, and only then ends in '...'. 0.7.6: the top bar shows the app's name once: the header now always covers the head unit's own (larger) title, whose end used to show beside ours as a second, partial name. 0.7.7: full screen, the page's background now reaches the left edge (where a black bar ran beside the head unit's back arrow); only a small see-through box around the arrow and the strip under the home mark stay the head unit's; nothing to press there, no extra memory.",
+  "version": "0.7.7",
+  "share": ["ng_gsdash/cluster_source.js"],
+  "vendor": "ng",
+  "loggingId": "OAN2",
+  "internet": true,
+  "startWidget": {
+    "comment": "Home-screen widget, as G's Dash's (same layout: BMW's Drive Recorder widget on this firmware, upstream's apps/edrive). The big size is a picture main.js draws and pushes into BackgroundImage1 while the app runs: the album art with the title, artist and a progress line, or with nothing playing the G's Music logo (widget_logo.js from tools/make_gsmusic_icon.py). Everything sits centred inside 'safe' (share of width / height kept clear on each side: the HMI crops the edges and draws a dark vignette over them). The small size shows no pictures, so main.js writes the track into its text lines (Title, TextRecordings, TextCam, the progress bar, TimeRemaining), or the app's name; the cells below are the values on placement.",
+    "name": "G's Music",
+    "layout": "LT_Table_OnlineApps_DriveRecorderWidget",
+    "image": "BackgroundImage1",
+    "size": [384, 256],
+    "safe": [0.09, 0.1],
+    "cells": {
+      "ErrorInfo": [false, "Bool"],
+      "background": [true, "Bool"],
+      "Title": ["", "Text"],
+      "ProgressbarVisible": [false, "Bool"],
+      "Progress": [0, "Float"],
+      "TextRecordings": ["", "Text"],
+      "TextCam": ["", "Text"],
+      "TimeElapsed": ["", "Text"],
+      "TimeRemaining": ["", "Text"]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "G's Music",
+      "fullscreen": true,
+      "buttons": [
+        ["BTN_BACKTRACK", "Previous"],
+        ["BTN_PLAY", "Play"],
+        ["BTN_SKIP", "Next"],
+        ["BTN_SHUFFLE", "Shuffle off"],
+        ["BTN_REPEAT", "Repeat off"],
+        ["BTN_LIKE", "Like"],
+        ["BTN_MORE", "More"]
+      ]
+    },
+    {
+      "name": "MORE",
+      "kind": "menu",
+      "title": "G's Music",
+      "settings": true,
+      "items": [
+        ["text", "MORE_INFO", ""],
+        ["button", "BTN_SIGNIN", "Sign in with phone (QR)"]
+      ]
+    }
+  ],
+  "signals": {
+    "de.bmw.infotainment.navigation.navigationstatus.NavigationStatus": {
+      "_optional": "the cluster picture's route guidance check: guidingState (ACTIVE hides the lyrics / visualizer in the cluster); without it the picture goes by the phone's signals, and with none it also shows during a route",
+      "guidingState": "rs"
+    },
+    "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
+      "_optional": "the cluster picture's CarPlay route guidance check (Waze or Maps with a route): projectedGuidanceActive",
+      "_instances": "CarPlayManagerInst1",
+      "projectedGuidanceActive": "rs"
+    },
+    "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
+      "_optional": "the cluster picture's Android Auto route guidance check: projectedGuidanceActive",
+      "_instances": "AndroidAutoProjectedManagerInst1",
+      "projectedGuidanceActive": "rs"
+    }
+  },
+  "settings": [
+    {"key": "theme", "label": "Colours", "type": "choice", "default": "m_tricolour",
+     "options": [["m_red", "M Red"], ["m_tricolour", "M Tricolour"], ["ice", "Ice White"], ["amber", "Night Amber"]]},
+    {"key": "stage", "label": "Show", "type": "choice", "default": "lyrics",
+     "options": [["lyrics", "Lyrics (else visualizer)"], ["visualizer", "Visualizer"], ["off", "Nothing"]]},
+    {"key": "cluster", "label": "Cluster (map area)", "type": "choice", "default": "lyrics",
+     "options": [["off", "Off"], ["lyrics", "Lyrics + visualizer"], ["visualizer", "Visualizer only"]]}
+  ],
+  "_retiredSettings": "settings 0.5.0 had and 0.5.1 dropped: a saved value is deleted on start (kit/runtime/mgu.js). Spotify is polled every 3 s, the renderer is always the GPU one, no demo data.",
+  "retiredSettings": ["poll", "renderer", "demo", "layout"]
+}

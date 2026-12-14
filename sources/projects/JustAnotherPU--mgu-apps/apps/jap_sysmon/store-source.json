@@ -1,0 +1,44 @@
+{
+  "id": "jap_sysmon",
+  "version": "1.0.608",
+  "upstreamVersion": "1.0.6",
+  "title": "资源监视器",
+  "description": "查看处理器、交换空间、图形频率和应用内存用量。",
+  "translations": {
+    "Pop-up when the iDrive is short of resources": "iDrive 资源不足时弹窗",
+    "Test pop-up": "测试弹窗",
+    "iDrive Monitor": "资源监视器",
+    "LAST ALERT": "上次警告",
+    "none since start": "启动后暂无提醒",
+    "FREE MEMORY": "可用内存",
+    "APPS MEMORY": "应用内存",
+    "GRAPHICS CLOCK": "GPU 频率",
+    "SWAP USED": "已用交换空间"
+  },
+  "kit": "sources/projects/JustAnotherPU--mgu-apps",
+  "displayTemplates": {
+    "of {0} MB": "共 {0} MB",
+    "CPU {0} %, free {1} MB, apps {2} of {3} MB": "CPU {0}% · 可用内存 {1} MB · 应用内存 {2}／{3} MB",
+    "iDrive short of resources: {0}": "iDrive 资源不足：{0}"
+  },
+  "sharedKit": [
+    "060a54e388fd945e3e09",
+    "0c587c895865a31afd6e",
+    "141d4ff9c53985f5d661",
+    "14b84b9e4e46b765e8f7",
+    "36fd2c46d7eaf06a49b1",
+    "393e0969f933e874c539",
+    "42538cd867d947e78978",
+    "4a4b5fd964de7197c124",
+    "863366430e0288f53d96",
+    "8da9be6a3608cd7380e3",
+    "999c56749083731d8e74",
+    "b75120a5459a94e136c2",
+    "d19141a9cd590270140c",
+    "d9b6dfa05f7271a5cf9f",
+    "e29f375606943df67939",
+    "ebd9f2d558d1421a5e3d",
+    "ee35f2f1f240aaa43b94",
+    "f1f8a253a6604cb33ca4"
+  ]
+}

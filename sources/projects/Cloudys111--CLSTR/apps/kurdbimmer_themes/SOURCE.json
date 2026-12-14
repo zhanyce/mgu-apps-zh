@@ -1,0 +1,12 @@
+{
+  "repo": "Cloudys111/CLSTR",
+  "commit": "c613fb7d06d093147a34ab7462f13cd96fb2b0d2",
+  "files": 195,
+  "size": 48944945,
+  "sha256": "2e41a67f5a25cf0ccc7d27d9ccb1605a49c25e67d3bcab45d5a2e86fcf650b6f",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/kurdbimmer_themes"
+  ],
+  "upstreamVersion": "0.35.0"
+}

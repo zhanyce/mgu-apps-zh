@@ -1,0 +1,555 @@
+{
+  "id": "speedcam_ua",
+  "title": "SpeedCam",
+  "description": "Offline speed camera warnings on the HUD, the instrument cluster and inside the Waze / Google map: Ukraine (the police's official list), Europe and the USA (OpenStreetMap), 8 languages, monthly database updates.\n\nWhat's new in 0.6.1:\n• \"HUD style\" setting: \"Camera and distance only\": a blinking camera in a red ring and the distance, without the speed and the sign that BMW's panel already shows\n• 0.6.0: warning styles Classic / BMW (countdown ring) / Minimal; the camera databases screen no longer vanishes",
+  "texts": {
+    "uk": {
+      "description": "Офлайн-попередження про камери швидкості на HUD, приладці та в мапі Waze / Google: Україна (офіційний список поліції), Європа та США (OpenStreetMap), 8 мов, оновлення баз раз на місяць.\n\nНове у 0.6.1:\n• Налаштування «Стиль на HUD» → «Лише камера і відстань»: мигаюча камера в червоному колі та відстань, без швидкості й знака, які вже показує панель BMW\n• 0.6.0: стилі попередження Класичний / BMW (кільце відліку) / Мінімальний; екран «Бази камер» більше не зникає"
+    },
+    "de": {
+      "description": "Offline-Blitzerwarnungen im HUD, im Kombiinstrument und in der Waze- / Google-Karte: Ukraine (offizielle Polizeiliste), Europa und USA (OpenStreetMap), 8 Sprachen, monatliche Datenbank-Updates.\n\nNeu in 0.6.1:\n• Einstellung „Stil im HUD“ → „Nur Blitzer und Entfernung“: ein blinkender Blitzer im roten Kreis und die Entfernung, ohne Geschwindigkeit und Schild, die BMW bereits zeigt\n• 0.6.0: Warnungsstile Klassisch / BMW (Countdown-Ring) / Minimal; der Datenbanken-Bildschirm verschwindet nicht mehr"
+    },
+    "pl": {
+      "description": "Ostrzeżenia offline o fotoradarach na HUD, zegarach i w mapie Waze / Google: Ukraina (oficjalna lista policji), Europa i USA (OpenStreetMap), 8 języków, comiesięczna aktualizacja baz.\n\nNowości w 0.6.1:\n• Ustawienie „Styl na HUD” → „Tylko fotoradar i odległość”: migający fotoradar w czerwonym kole i odległość, bez prędkości i znaku, które pokazuje już BMW\n• 0.6.0: style ostrzeżeń Klasyczny / BMW (pierścień odliczania) / Minimalny; ekran baz nie znika już"
+    },
+    "fr": {
+      "description": "Alertes radars hors ligne au HUD, au combiné et dans la carte Waze / Google : Ukraine (liste officielle de la police), Europe et États-Unis (OpenStreetMap), 8 langues, bases mises à jour chaque mois.\n\nNouveautés de la 0.6.1 :\n• Réglage « Style au HUD » → « Radar et distance seulement » : un radar clignotant dans un cercle rouge et la distance, sans la vitesse ni le panneau déjà affichés par BMW\n• 0.6.0 : styles d'alerte Classique / BMW (anneau de décompte) / Minimal ; l'écran des bases ne disparaît plus"
+    },
+    "it": {
+      "description": "Avvisi autovelox offline sull'HUD, sul quadro e nella mappa Waze / Google: Ucraina (elenco ufficiale della polizia), Europa e USA (OpenStreetMap), 8 lingue, database aggiornati ogni mese.\n\nNovità della 0.6.1:\n• Impostazione «Stile sull'HUD» → «Solo autovelox e distanza»: un autovelox lampeggiante in un cerchio rosso e la distanza, senza velocità e cartello già mostrati da BMW\n• 0.6.0: stili dell'avviso Classico / BMW (anello del conto alla rovescia) / Minimale; la schermata dei database non sparisce più"
+    },
+    "es": {
+      "description": "Avisos de radares sin conexión en el HUD, el cuadro y dentro del mapa de Waze / Google: Ucrania (lista oficial de la policía), Europa y EE. UU. (OpenStreetMap), 8 idiomas, bases actualizadas cada mes.\n\nNovedades de la 0.6.1:\n• Ajuste «Estilo en el HUD» → «Solo radar y distancia»: un radar parpadeante en un círculo rojo y la distancia, sin la velocidad ni la señal que ya muestra BMW\n• 0.6.0: estilos del aviso Clásico / BMW (anillo de cuenta atrás) / Mínimo; la pantalla de bases ya no desaparece"
+    },
+    "cs": {
+      "description": "Offline varování před radary na HUD, přístrojích a v mapě Waze / Google: Ukrajina (oficiální seznam policie), Evropa a USA (OpenStreetMap), 8 jazyků, měsíční aktualizace databází.\n\nNovinky ve 0.6.1:\n• Nastavení „Styl na HUD“ → „Jen radar a vzdálenost“: blikající radar v červeném kruhu a vzdálenost, bez rychlosti a značky, které už ukazuje BMW\n• 0.6.0: styly varování Klasický / BMW (odpočítávací kruh) / Minimální; obrazovka databází už nemizí"
+    }
+  },
+  "version": "0.6.1",
+  "vendor": "custom",
+  "loggingId": "OASC",
+  "iconGlyph": "CAM",
+  "autostart": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "cluster-render": "0.5.1"
+  },
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "org.genivi.am.commandinterface.CommandControl": {
+      "_optional": "звук попередження і розвідка аудіосистеми",
+      "_instances": "1",
+      "_methods": [
+        "getListMainSources",
+        "getListMainSinks",
+        "getListMainConnections",
+        "connect",
+        "disconnect"
+      ]
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "звук попередження: медіаплеєр BMW для застосунків",
+      "_instances": [
+        "OapGenericOverlay",
+        "OapGenericInterrupt",
+        "OapGenericMedia"
+      ],
+      "playerState": "r",
+      "_methods": [
+        "playFile"
+      ]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "SpeedCam",
+      "buttons": [
+        [
+          "BTN_TEST",
+          "Тест попередження"
+        ],
+        [
+          "BTN_DB",
+          "Бази камер"
+        ],
+        [
+          "BTN_SOUND",
+          "Тест звуку"
+        ],
+        [
+          "BTN_AUDIO",
+          "Діагностика"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Налаштування"
+        ]
+      ]
+    },
+    {
+      "name": "DB",
+      "kind": "menu",
+      "title": "Бази камер",
+      "items": [
+        [
+          "twocol",
+          "DB_INFO",
+          "Активні"
+        ],
+        [
+          "checkbox",
+          "DB_AUTO",
+          "Автоматично: база країни, де машина"
+        ],
+        [
+          "button",
+          "DB_UPDATE",
+          "Перевірити оновлення зараз"
+        ],
+        [
+          "button",
+          "DB_STATUS",
+          "—"
+        ],
+        [
+          "button",
+          "DB_GROUPS",
+          "Україна"
+        ],
+        [
+          "checkbox",
+          "DB_LIST",
+          "—"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "lang",
+      "label": "Мова / Language",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Автоматично (мова країни)"
+        ],
+        [
+          "uk",
+          "Українська"
+        ],
+        [
+          "en",
+          "English"
+        ],
+        [
+          "de",
+          "Deutsch"
+        ],
+        [
+          "pl",
+          "Polski"
+        ],
+        [
+          "fr",
+          "Français"
+        ],
+        [
+          "it",
+          "Italiano"
+        ],
+        [
+          "es",
+          "Español"
+        ],
+        [
+          "cs",
+          "Čeština"
+        ]
+      ]
+    },
+    {
+      "key": "enabled",
+      "label": "Попередження про камери",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showWhen",
+      "label": "Коли показувати",
+      "type": "choice",
+      "default": "always",
+      "options": [
+        [
+          "always",
+          "Біля кожної камери"
+        ],
+        [
+          "over",
+          "Лише коли перевищую ліміт"
+        ]
+      ]
+    },
+    {
+      "key": "banned",
+      "label": "Країни, де попередження заборонені (DE, CH…)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Вимкнено (за законом)"
+        ],
+        [
+          "on",
+          "Увімкнено: відповідальність на мені"
+        ]
+      ]
+    },
+    {
+      "key": "units",
+      "label": "Одиниці",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Як у країні камери"
+        ],
+        [
+          "kmh",
+          "км/год"
+        ],
+        [
+          "mph",
+          "миль/год"
+        ]
+      ]
+    },
+    {
+      "key": "sound",
+      "label": "Звук попередження",
+      "type": "choice",
+      "default": "overlay",
+      "options": [
+        [
+          "off",
+          "Вимкнено"
+        ],
+        [
+          "overlay",
+          "Поверх музики (як підказка навігації)"
+        ],
+        [
+          "interrupt",
+          "Перериває музику на мить"
+        ],
+        [
+          "media",
+          "Через медіаплеєр (музика стане на паузу)"
+        ]
+      ]
+    },
+    {
+      "key": "soundStyle",
+      "label": "Вид сигналу",
+      "type": "choice",
+      "default": "ding",
+      "options": [
+        [
+          "ding",
+          "Дзень: дві ноти вгору"
+        ],
+        [
+          "gong",
+          "Гонг: дві ноти вниз, як у BMW"
+        ],
+        [
+          "beep3",
+          "Три короткі біпи"
+        ],
+        [
+          "soft",
+          "М'який: одна тиха нота"
+        ],
+        [
+          "radar",
+          "Радар: два свисти вгору"
+        ]
+      ]
+    },
+    {
+      "key": "soundOver",
+      "label": "Тривожний сигнал при перевищенні",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "soundVol",
+      "label": "Гучність сигналу",
+      "type": "number",
+      "unit": "%",
+      "default": 70,
+      "markDefault": true,
+      "steps": [
+        30,
+        50,
+        70,
+        85,
+        100
+      ]
+    },
+    {
+      "key": "style",
+      "label": "Стиль попередження",
+      "type": "choice",
+      "default": "classic",
+      "options": [
+        [
+          "classic",
+          "Класичний"
+        ],
+        [
+          "bmw",
+          "BMW: кільце відліку"
+        ],
+        [
+          "minimal",
+          "Мінімальний"
+        ]
+      ]
+    },
+    {
+      "key": "showHud",
+      "label": "Показувати на HUD",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showCluster",
+      "label": "Показувати на приладці",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "inMap",
+      "label": "Всередині мапи Waze / Google, коли вона на приладці",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "mapPlace",
+      "label": "Місце в мапі",
+      "type": "choice",
+      "default": "center",
+      "options": [
+        [
+          "center",
+          "Вгорі по центру"
+        ],
+        [
+          "left",
+          "Вгорі ліворуч"
+        ],
+        [
+          "right",
+          "Вгорі праворуч"
+        ]
+      ]
+    },
+    {
+      "key": "clusterPlace",
+      "label": "Місце на приладці без мапи",
+      "type": "choice",
+      "default": "center",
+      "options": [
+        [
+          "center",
+          "Внизу по центру"
+        ],
+        [
+          "left",
+          "Внизу ліворуч"
+        ],
+        [
+          "right",
+          "Внизу праворуч"
+        ]
+      ]
+    },
+    {
+      "key": "lead",
+      "label": "Попереджати за",
+      "type": "number",
+      "unit": "с",
+      "default": 20,
+      "markDefault": true,
+      "steps": [
+        10,
+        15,
+        20,
+        25,
+        30,
+        40
+      ]
+    },
+    {
+      "key": "minWarn",
+      "label": "Не ближче ніж за",
+      "type": "number",
+      "unit": "м",
+      "default": 300,
+      "markDefault": true,
+      "steps": [
+        150,
+        200,
+        300,
+        400,
+        500,
+        700
+      ]
+    },
+    {
+      "key": "tolerance",
+      "label": "Жовта швидкість, якщо понад ліміт на",
+      "type": "number",
+      "unit": "км/год",
+      "default": 0,
+      "markDefault": true,
+      "steps": [
+        0,
+        5,
+        10,
+        15
+      ]
+    },
+    {
+      "key": "size",
+      "label": "Розмір попередження",
+      "type": "number",
+      "unit": "%",
+      "default": 100,
+      "markDefault": true,
+      "steps": [
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "key": "hudStyle",
+      "label": "Стиль на HUD",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        [
+          "same",
+          "Як стиль попередження"
+        ],
+        [
+          "camera",
+          "Лише камера і відстань"
+        ]
+      ]
+    },
+    {
+      "key": "hudSpeed",
+      "label": "Швидкість авто на HUD",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "hudLimit",
+      "label": "Знак ліміту на HUD",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Ховати, коли авто показує той самий"
+        ],
+        [
+          "show",
+          "Завжди"
+        ],
+        [
+          "hide",
+          "Ніколи"
+        ]
+      ]
+    },
+    {
+      "key": "hudY",
+      "label": "Висота на HUD (+ вище, - нижче)",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "markDefault": true,
+      "steps": [
+        -150,
+        -120,
+        -90,
+        -60,
+        -30,
+        0,
+        30,
+        60,
+        90
+      ],
+      "labels": {
+        "30": "+30 px",
+        "60": "+60 px",
+        "90": "+90 px"
+      }
+    },
+    {
+      "key": "hudBright",
+      "label": "Яскравість на HUD",
+      "type": "number",
+      "unit": "%",
+      "default": 100,
+      "markDefault": true,
+      "steps": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "key": "nightDim",
+      "label": "Вночі тьмяніше (за сонцем у місці, де машина)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "autoUpdate",
+      "label": "Оновлювати бази раз на місяць",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "ukraine",
+      "label": "Зроблено в Україні",
+      "type": "text",
+      "default": "Росія — держава-агресор. Підтримайте Україну: u24.gov.ua"
+    }
+  ],
+  "config": {
+    "socketPath": "/dev/shm/cluster-render/render.sock",
+    "packsUrl": "https://raw.githubusercontent.com/Zakh294/bmw-sugar-apps/main/apps/speedcam_ua/packs/",
+    "indexUrl": "https://github.com/Zakh294/bmw-sugar-apps/releases/latest/download/index.json"
+  }
+}

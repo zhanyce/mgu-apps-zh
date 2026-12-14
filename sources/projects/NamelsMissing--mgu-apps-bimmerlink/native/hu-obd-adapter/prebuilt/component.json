@@ -1,0 +1,52 @@
+{
+  "id": "mgu-obd-adapter",
+  "kind": "tool",
+  "version": "1.2.2",
+  "title": "OBD Bridge service",
+  "description": "ENET diagnostic bridge with BM3 support and experimental BimmerLink connectivity.",
+  "mguHmi": [
+    "ID7"
+  ],
+  "optional": true,
+  "uninstallable": true,
+  "requires": {
+    "mgu-deploy": "0.4.0"
+  },
+  "files": [
+    {
+      "path": "hu-obd-adapter",
+      "mode": "0755",
+      "sha256": "3f741de5b18b501029b7a5a947cb77ed05a91fd493db7ec4fa690fc49469b332"
+    },
+    {
+      "path": "LICENSE-GO.txt",
+      "mode": "0644",
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    },
+    {
+      "path": "LICENSE",
+      "from": "LICENSE",
+      "mode": "0644"
+    }
+  ],
+  "units": [
+    {
+      "name": "mgu-obd-adapter.service",
+      "from": "units/mgu-obd-adapter.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "mgu-obd-adapter.service",
+      "target": "oapcontroller.service"
+    }
+  ],
+  "restart": [
+    "mgu-obd-adapter.service"
+  ],
+  "recmgr": [
+    "mgu-obd-adapter"
+  ],
+  "sourceSha256": "6483a1b65b870ba69d3f8c29d1520848254d5a34f6389f14b25ca816719d3fda",
+  "keepRunning": true
+}

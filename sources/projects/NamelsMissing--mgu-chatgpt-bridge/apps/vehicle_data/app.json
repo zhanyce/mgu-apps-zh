@@ -1,0 +1,110 @@
+{
+  "id": "vehicle_data",
+  "title": "Vehicle Data",
+  "description": "Mileage, service due messages, the car's service history, check-control messages, tyre pressures, fault memory, DPF values and a drive log (speed, engine, temperatures), read-only. Shares them with your private BMW AI server.",
+  "version": "0.2.18",
+  "vendor": "custom",
+  "loggingId": "OVD1",
+  "iconGlyph": "service",
+  "signals": {
+    "de.bmw.infrastructure.SecureMileage": {
+      "mileage": "rs"
+    },
+    "de.bmw.infrastructure.MileageSupreme": {
+      "mileageSupreme": "rs"
+    },
+    "de.bmw.infotainment.ConditionBasedServicesLegacy": {
+      "cBSMessageEngineOil": "s",
+      "cBSMessageBrakeFront": "s",
+      "cBSMessageBrakeRear": "s",
+      "cBSMessageGearOil": "s",
+      "cBSMessageParticleFilter": "s",
+      "cBSMessageSparkPlug": "s"
+    },
+    "com.harman.infotainment.systemfunctions.servicehistory.ServiceHistory": {
+      "_instances": "SystemFunctionsServiceHistoryInst1",
+      "_methods": [
+        "readServiceHistory"
+      ],
+      "_broadcasts": [
+        "serviceHistoryUpdated"
+      ]
+    },
+    "de.bmw.infotainment.checkcontrol.CheckControlMaster": {
+      "basicList": "rs"
+    },
+    "de.bmw.infotainment.KombiInterface_2": {
+      "newCCMessage": "s",
+      "_methods": [
+        "requestCCMessage"
+      ]
+    },
+    "de.bmw.infotainment.vehicle.TPMSInternalData": {
+      "tpmsInternalLastValues": "rs"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "s"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "s",
+      "statusEngineTemperature": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusActualValueTorque2": "s"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "statusLongitudinalAccelerationMassCenter": "s",
+      "statusLateralAccelerationMassCenter": "s"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "UnitBN2020": "rs",
+      "ExteriorTemperature": "s"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "statusRangeTankStatus": "s"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "VehicleCondition": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment": {
+      "statusPowerTrainSailing": "s"
+    },
+    "de.bmw.infrastructure.analytics.BasicDataSet": {
+      "basicDataSet": "s"
+    },
+    "de.bmw.infotainment.resetlogic.ResetLogic": {
+      "currentConsumption": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Vehicle Data",
+      "buttons": [
+        [
+          "BTN_PAGE",
+          "Next page"
+        ],
+        [
+          "BTN_REFRESH",
+          "Read service history and fault memory again"
+        ]
+      ]
+    }
+  ],
+  "settings": [],
+  "mguAppStartType": "autostart"
+}

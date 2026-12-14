@@ -1,0 +1,28 @@
+{
+  "id": "sys_monitor",
+  "title": "Системный монитор",
+  "description": "Загрузка процессора, свободная память, история показаний и расход памяти по приложениям iDrive.",
+  "version": "1.0.10",
+  "vendor": "custom",
+  "loggingId": "OASM",
+  "iconGlyph": "memory",
+  "mguHmi": ["ID7"],
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Системный монитор",
+      "buttons": [
+        ["BTN_PAGE", "Next page"],
+        ["BTN_SETTINGS", "Settings"]
+      ]
+    }
+  ],
+  "settings": [
+    {"key": "theme", "label": "Colour theme", "type": "choice", "default": "m_tricolour", "aliases": {"idrive": "m_tricolour", "idrive_red": "m_tricolour"},
+     "options": [["m_red", "M Red"], ["m_tricolour", "M Tricolour"], ["ice", "Ice White"], ["amber", "Night Amber"]]},
+    {"key": "group", "label": "Group processes by app", "type": "bool", "default": true},
+    {"key": "interval", "label": "Update every", "type": "number", "unit": "s", "default": 2, "markDefault": true,
+     "steps": [1, 2, 5, 10]}
+  ]
+}

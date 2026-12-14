@@ -1,0 +1,14 @@
+{
+  "repo": "mlurker/bmw-idrive7-advokat",
+  "commit": "a59dca42cddbba1f898195d904240f337264eed0",
+  "files": 228,
+  "size": 8129437,
+  "sha256": "58eda77ac07449b1407439d5f11b459a7b05ef32ce30ccb1612b14eaf3ea142b",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/advokat_live_adjustments",
+    "kit"
+  ],
+  "upstreamVersion": "10.17.1"
+}

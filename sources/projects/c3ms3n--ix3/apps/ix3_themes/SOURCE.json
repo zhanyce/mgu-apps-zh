@@ -1,0 +1,12 @@
+{
+  "repo": "c3ms3n/ix3",
+  "commit": "810dc69de953d7c9137ce17757b0dc9265fd0746",
+  "files": 153,
+  "size": 15940270,
+  "sha256": "6b31cdca6de3882ac258808121afc804723bb3425ed9777462b31db7e4d6202f",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/ix3_themes"
+  ],
+  "upstreamVersion": "0.25.0"
+}

@@ -1,0 +1,12 @@
+{
+  "repo": "p0nyque/mgu-custom-obd-indicators",
+  "commit": "0b38d227042adf1d932f220ce338554f727b7a0c",
+  "files": 59,
+  "size": 8498478,
+  "sha256": "d26a27e272e0671937856552ef5689259f7ec1de91aff3f0f80754a83f889c35",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/f_series_cluster"
+  ],
+  "upstreamVersion": "1.0.0"
+}

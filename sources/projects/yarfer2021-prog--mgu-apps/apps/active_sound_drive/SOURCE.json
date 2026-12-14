@@ -1,0 +1,12 @@
+{
+  "repo": "yarfer2021-prog/mgu-apps",
+  "commit": "fc4a95672deabcf47a7dc2224e17d7ad5de0baa7",
+  "files": 22,
+  "size": 14509673,
+  "sha256": "ff5250ea3af70449230dc7dd3fa0ffdf95458dd85ecb6fbf80ea567b7c174aa6",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/active_sound_drive"
+  ],
+  "upstreamVersion": "0.6.10"
+}

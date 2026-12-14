@@ -1,0 +1,33 @@
+SMILEY
+Created by David Myat. Copyright (c) 2026 David Myat.
+
+The app's screens, themes (including the Christmas themes, snow and surprises),
+gauge layout and pick list, performance pages and the way the parts fit
+together are David Myat's work.
+
+Contains MIT-licensed runtime and diagnostic code from
+cauliflowermossgrape/idrive7-apps. Original authors and contributors retain
+their copyrights. See LICENSE and UPSTREAM_REVISION.
+
+New SMILEY application integration, presentation, logging and phone dashboard
+code is distributed under the same MIT terms.
+
+qrcodegen.js is Project Nayuki's MIT-licensed QR generator, version 1.5.0,
+vendored from robertnisipeanu/mgu-store. See LICENSE-qrcodegen.txt and the
+copyright/license comment in that source file.
+
+BMW, MHD and bootmod3 are their respective owners' marks. This is an
+independent community application, not their official software. No BMW SDK,
+tune files, license keys or credentials are included.
+
+The app's lettering is Inter (The Inter Project Authors), SIL Open Font License 1.1:
+see kit/runtime/fonts/OFL-Inter.txt.
+
+Tyre pressure monitor signals (apps/smiley/tyres.js): the signal names, scaling and
+unit handling follow the M Vitals app (apps/car_vitals) of cauliflowermossgrape/idrive7-apps,
+MIT License, Copyright (c) 2026 cauliflowermossgrape.
+
+Warm-up timer and turbo cool-down (apps/smiley/warm.js), gearbox oil temperature and xDrive
+torque split: the method and scaling follow the Warm-Up (apps/warmup) and M Vitals
+(apps/car_vitals) apps of cauliflowermossgrape/idrive7-apps, MIT License,
+Copyright (c) 2026 cauliflowermossgrape.

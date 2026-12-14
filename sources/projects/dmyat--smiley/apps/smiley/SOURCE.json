@@ -1,0 +1,12 @@
+{
+  "repo": "dmyat/smiley",
+  "commit": "00fe6037aab098ac0b8accbe795da099f2391516",
+  "files": 39,
+  "size": 14153212,
+  "sha256": "e1663d9bf33e59ece8782384ef260e0a9bcd075b7bfece2298cee54bf9c30ac8",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/smiley"
+  ],
+  "upstreamVersion": "0.4.6"
+}

@@ -1,0 +1,62 @@
+--- a/tools/iteriodev-overlays/overlays.js	2026-12-02 08:59:27.777926604 +1000
++++ b/tools/iteriodev-overlays/overlays.js	2026-12-02 08:59:27.796984258 +1000
+@@ -41,6 +41,11 @@
+ const DATA = process.env.OVERLAYS_DATA || '/var/opt/iteriodev-overlays/slots.json';
+ const CTL = process.env.OVERLAYS_CTL || '/run/iteriodev-overlays/ctl.sock';
+ const OAP = process.env.OVERLAYS_OAP || '/var/opt/public/oap';
++// live pictures: an app may draw its own slot picture, a PNG (at most the slot's 140 x 120) at LIVE/<app id>.png on
++// tmpfs (written whole: temp file + rename), changed as often as it likes; shown in that app's slot while it is fresh
++// (LIVE_MS), the app's icon again when it stops. Read on a change of its mtime, checked every LIVE_POLL_MS.
++const LIVE = process.env.OVERLAYS_LIVE || '/dev/shm/mgu-live';
++const LIVE_MS = 15000, LIVE_POLL_MS = 500;
+ const CLIENT = process.env.MGU_RENDER_CLIENT || '/var/opt/mgu-render/current/mgu_render_client.js';
+ const CLUSTER = process.env.CLUSTER_RENDER_CLIENT || '/var/opt/cluster-render/current/cluster_render_client.js';
+ const HMICTL = path.join(__dirname, 'hmictl');
+@@ -174,7 +179,15 @@
+     const b = ownIcon(slot, apps), f = slot.icon && hmiIcons.file(slot.icon);
+     return f ? Object.assign({ file: f, hmi: slot.icon }, b.missing ? { missing: true } : {}) : b;
+ }
++/* an app slot's live picture, when the app keeps one fresh: { file, live: true } or null */
++function liveIcon(slot) {
++    if (!slot.app || !/^[A-Za-z0-9_.-]{1,80}$/.test(slot.app)) return null;
++    const f = path.join(LIVE, slot.app + '.png');
++    try { const st = fs.statSync(f); return st.isFile() && Date.now() - st.mtime.getTime() < LIVE_MS && st.size < 256 * 1024 ? { file: f, live: true } : null; } catch (e) { return null; }
++}
+ function ownIcon(slot, apps) {
++    const lv = liveIcon(slot);
++    if (lv && apps.find((x) => x.id === slot.app)) return lv;
+     if (!slot.app) { const s = screenList().find((x) => x.state === slot.state && x.applet === slot.applet); return { builtin: s ? s.png : 'screen' }; }
+     const a = apps.find((x) => x.id === slot.app);
+     if (!a) return { builtin: 'app', missing: true };
+@@ -483,7 +496,10 @@
+     let msplit = conf.msplit;                         // the car told M1 from M2 once (SP21 or the 0x8007 panel)
+     const mEff = () => mcarOf(mcar, settings);       // an M car: the user's choice wins
+     const SW = L.slotW, H = L.h, BW = L.buttonW, ICON_MAX = 76, HMI_PX = 84;
+-    const pics = {}, flash = [0, 0, 0, 0], looks = [], failAt = [0, 0, 0, 0];
++    const pics = {}, flash = [0, 0, 0, 0], looks = [], failAt = [0, 0, 0, 0], liveSeen = ['', '', '', ''];
++    // an app slot's live picture: its file's mtime (or '' when none is fresh); a change redraws the slot
++    const liveStamp = (i) => { const lv = slots[i] && liveIcon(slots[i]); try { return lv ? String(fs.statSync(lv.file).mtime.getTime()) : ''; } catch (e) { return ''; } };
++    setInterval(() => { if (!settings.shortcuts) return; for (let i = 0; i < 4; i++) if (slots[i] && slots[i].app && !slots[i].icon && liveStamp(i) !== liveSeen[i]) drawSlot(i); }, LIVE_POLL_MS).unref();
+     let notice = null;                                // the last tap that did nothing: { slot, title, at }
+     const boot = { since: 0, hmiAt: 0, up: false };    // BOOT: shown once up
+     const st = seats.state(!!process.env.OVERLAYS_SEAT_DEMO);
+@@ -494,6 +510,11 @@
+     const PIX = { 'driver.wheel': 5, 'driver.cool': 6, 'driver.heat': 7, 'passenger.cool': 8, 'passenger.heat': 9 };
+ 
+     function picture(ic, cb, max) {                   // a decoded, fitted picture; cached by file + mtime
++        if (ic.live) {                                // a live picture: decoded each change, never cached
++            let lb;
++            try { lb = fs.readFileSync(ic.file); } catch (e) { return cb(null); }
++            return png.decodeAsync(lb, (e, img) => cb(e || !img || img.w > SW || img.h > H ? null : img));
++        }
+         const file = ic.file || path.join(__dirname, 'icons', ic.builtin + '.png');
+         let key = file;
+         try { key += ':' + fs.statSync(file).mtime.getTime(); } catch (e) { return cb(null); }
+@@ -518,6 +539,7 @@
+             const bg = failed ? 0.45 : flash[i] > Date.now() ? 0.4 : gestures.pressed() === i ? 0.18 : 0;
+             if (bg) blend(px, SW, 0, 0, pill(SW, H, 10, 20, bg, failed ? RED : null), 1);
+             if (img) blend(px, SW, (SW - img.w) >> 1, (H - img.h) >> 1, img, ic.missing ? 0.4 : 1);
++            liveSeen[i] = ic.live ? liveStamp(i) : '';
+             gpu.pixels(i + 1, [{ x: 0, y: 0, w: SW, h: H }], px);
+             frame();
+         }, ic.hmi ? HMI_PX : undefined);               // the head unit's icons at their own size

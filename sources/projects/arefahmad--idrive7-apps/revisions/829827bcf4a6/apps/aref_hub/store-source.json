@@ -1,0 +1,43 @@
+{
+  "id": "aref_hub",
+  "version": "0.1.1701",
+  "upstreamVersion": "0.1.17",
+  "title": "Aref 行车总览",
+  "description": "集中显示 Aref 应用的行车、维护和导航信息。",
+  "license": "MIT",
+  "translations": {
+    "Car Hub": "Aref 行车总览",
+    "ETA Bar, HUD, Start Climate, Car Watch and Cabin Light in one app: each runs as it does on its own, with its own settings, but the head unit runs one app instead of five (each app costs ~60 MB on its own). Tap a tile to open one.": "集中显示 Aref 应用的行车、维护和导航信息。",
+    "Settings": "设置",
+    "ETA Bar": "预计到达时间",
+    "Start Climate": "启动气候",
+    "Car Watch": "行车监测",
+    "Cabin Light": "车厢灯光",
+    "ETA": "Aref 行车总览"
+  },
+  "kit": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6",
+  "preserveCredits": true,
+  "startType": "autostart",
+  "buildScript": "kit/tools/build.py",
+  "sharedKit": [
+    "063575fea48c62abbe5d",
+    "09e67351948d021a194c",
+    "1aae7b2f317ae41423b1",
+    "36fd2c46d7eaf06a49b1",
+    "4588347d92b84f456655",
+    "4934d2f267c435062a19",
+    "4bbed315ae1d755c29d2",
+    "4e0d99991128cd2030d0",
+    "5a050c080065eb8fbc34",
+    "642bdb0447a1e805a65a",
+    "68aa28c4bb195162cb5e",
+    "8da9be6a3608cd7380e3",
+    "8e0f4af92cb16445f535",
+    "d10b7e5cf60e617e80d0",
+    "d19141a9cd590270140c",
+    "d1919312b0adc1ebd036",
+    "e29f375606943df67939",
+    "e9d4c4a9da62bbdf599f",
+    "f75906da1910dfe5989b"
+  ]
+}

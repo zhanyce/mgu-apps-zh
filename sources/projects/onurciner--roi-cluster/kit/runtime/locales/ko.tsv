@@ -1,0 +1,117 @@
+# English<TAB>한국어. 표시 문구만 번역하며 신호·설정 키·제어 값은 유지합니다.
+# Kit: the strings the kit draws by itself (gauges, the settings sheet, badges, the HMI menus)
+Settings	설정
+Version	버전
+Next page	다음 화면
+Previous page	이전 화면
+Demo data	데모 데이터
+Auto	자동
+Never	사용 안 함
+On	켜짐
+Off	꺼짐
+No	아니요
+Renderer	화면 렌더러
+Software	소프트웨어
+Standard	표준
+DEMO	데모
+EST.	추정
+READY	준비 완료
+Ready	준비 완료
+PEAK	최대
+FROM	시작
+WHEN	시점
+READ	읽기
+FULL	완충
+RANGE	주행거리
+Tyres	타이어
+Front	앞
+FRONT	앞
+FL	좌측 앞
+FR	우측 앞
+RL	좌측 뒤
+RR	우측 뒤
+target	목표
+max	최대
+min	최소
+from	출처
+front	앞
+COLD	냉간
+Peak	최대
+error	오류
+Now	현재
+LEFT	왼쪽
+RIGHT	오른쪽
+ACCEL	가속
+BRAKE	제동
+TOP	최고
+MIN	최소
+Range	주행거리
+Signals	신호
+Totals	합계
+now	지금
+available	사용 가능
+No answer	응답 없음
+no answer	응답 없음
+info	정보
+more	더 보기
+(default)	(기본값)
+LAST	최근
+record	기록
+over	초과
+at	기준
+cell	셀
+in	후
+by	기준
+or	또는
+of	중
+ACTIVE	활성
+PENDING	대기
+pending	응답 대기
+Reset drive totals	주행 합계 초기화
+Drive	주행
+DRAWING	전력 사용
+IDLE	대기
+DONE	완료
+peak	최대
+Open	열기
+Close	닫기
+Reset	초기화
+REQUESTED	요구값
+TARGET	목표값
+CLOSED	닫힘
+ERROR	오류
+MAP	맵
+Map	맵
+NONE	없음
+OFF	꺼짐
+OPEN	열림
+down	하향
+up	상향
+Up	상향
+Down	하향
+Press	누르세요
+reset	초기화됨
+Gauges	게이지
+Layout	화면 배치
+Fuel	연료
+running	작동 중
+starting	시동 중
+on	켜짐
+off	꺼짐
+page	화면
+Controller	제어기
+CLOSE	닫기
+ON	켜짐
+Back	뒤로
+Done	완료
+number	숫자
+read	읽음
+Gear	기어
+Record	기록
+Custom	사용자 지정
+Shown	표시
+Hidden	숨김
+Default	기본값
+not available	정보 없음
+Error	오류
+Confirm	확인

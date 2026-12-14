@@ -1,0 +1,584 @@
+{
+  "schema": 2,
+  "components": [
+    {
+      "id": "app-privacy",
+      "kind": "tool",
+      "version": "1.8.0",
+      "requires": {
+        "mgu-deploy": "0.6.3"
+      },
+      "title": "应用隐私",
+      "description": "让我们的应用不被主机上报给后台，并在崩溃后重新启动它们",
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ],
+      "artifact": {
+        "name": "app-privacy@1.8.0.tgz",
+        "size": 27540,
+        "sha256": "978e3e75d0d347fdeec9a495c2988d86d222c68a797b635d3237c4a76f036441",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/app-privacy%401.8.0/app-privacy%401.8.0.tgz"
+      }
+    },
+    {
+      "id": "cluster-render",
+      "kind": "tool",
+      "title": "仪表盘渲染器",
+      "description": "在仪表盘和 HUD 上绘制所有应用的图层，共享显示槽位和同一上传额度",
+      "version": "0.9.4",
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.4.0"
+      },
+      "artifact": {
+        "name": "cluster-render@0.9.4.tgz",
+        "size": 1147721,
+        "sha256": "d2025e043421db3600fa1c1ea16ae639f7ec7f21cd378f5048ded3b2ad9d1241",
+        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.9.4/cluster-render%400.9.4.tgz"
+      }
+    },
+    {
+      "id": "fitviewer-local",
+      "kind": "tool",
+      "version": "0.4.17",
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "mgu-python": "1.0.2"
+      },
+      "title": "Fit Viewer 行车录像组件",
+      "description": "用于Fit Viewer 行车录像的上游运行组件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "artifact": {
+        "name": "fitviewer-local@0.4.17.tgz",
+        "url": "https://github.com/jmwhelan/Fitviewer/releases/download/v0.4.17/fitviewer-local@0.4.17.tgz",
+        "size": 1469277,
+        "sha256": "228d0ca97922786dcb6660b4f2070928a1f9e6af9bcb9f561071f911d8d2bd0d"
+      }
+    },
+    {
+      "id": "front-camera-cluster-helper",
+      "kind": "tool",
+      "title": "仪表夜视与摄像头后台",
+      "version": "0.2.1",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.11",
+        "cluster-render": "0.3.10"
+      },
+      "description": "连接摄像头画面与仪表。",
+      "artifact": {
+        "name": "front-camera-cluster-helper@0.2.1.tgz",
+        "size": 4006,
+        "sha256": "394076ef83aa204b6902ee20afe9a839f19f67296a6c8b530885df6ae1e07dd4",
+        "url": "https://github.com/alexp50/bmw-apps/releases/download/front-camera-cluster-helper@0.2.1/front-camera-cluster-helper@0.2.1.tgz"
+      }
+    },
+    {
+      "id": "hicar7-recv",
+      "kind": "tool",
+      "version": "0.1.2",
+      "requires": {
+        "mgu-deploy": "0.7.0"
+      },
+      "title": "HiCar 车机互联组件",
+      "description": "用于HiCar 车机互联的上游运行组件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "artifact": {
+        "name": "hicar7-recv@0.1.2.tgz",
+        "size": 940775,
+        "sha256": "2ef7458e8cbb008d3fb12e2275f1eefc2c26486ef30f03ef70283323b2e74e2e",
+        "url": "https://github.com/1031527554/id7HC/releases/download/catalog/hicar7-recv@0.1.2.tgz"
+      }
+    },
+    {
+      "id": "hotspot-studio-helper",
+      "kind": "tool",
+      "title": "热点工作室后台",
+      "version": "0.1.7",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.11",
+        "mgu-python": "1.0.2",
+        "mgu-uplink": "0.7.3"
+      },
+      "description": "管理热点连接及代理服务。",
+      "artifact": {
+        "name": "hotspot-studio-helper@0.1.7.tgz",
+        "size": 9437,
+        "sha256": "a2350a9d330008649f3cbe948f48d018be3a97f5cf179a5ab0305b1198ab135a",
+        "url": "https://github.com/alexp50/bmw-apps/releases/download/hotspot-studio-helper@0.1.7/hotspot-studio-helper@0.1.7.tgz"
+      }
+    },
+    {
+      "id": "hp-airplay",
+      "kind": "tool",
+      "version": "1.8.0",
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "mgu-uplink": "0.7.0"
+      },
+      "title": "HP AirPlay组件",
+      "description": "用于HP AirPlay的上游运行组件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "artifact": {
+        "name": "hp-airplay@1.8.0.tgz",
+        "size": 3227047,
+        "sha256": "8ea5d2a75791a0ddd695304df3fa41ed2610ec2fe88df14fe00fb7352893570e",
+        "url": "https://github.com/hubertpacholek/Bmw-airplay/releases/download/catalog/hp-airplay@1.8.0.tgz"
+      }
+    },
+    {
+      "id": "jap-node22",
+      "kind": "tool",
+      "title": "Node.js 22 运行组件",
+      "version": "22.23.4",
+      "mguHmi": [
+        "ID7"
+      ],
+      "optional": true,
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.0"
+      },
+      "description": "为 RideTube 提供 Node.js 运行环境。",
+      "artifact": {
+        "name": "jap-node22@22.23.4.tgz",
+        "size": 49203293,
+        "sha256": "c62a8e2a3803b858b4d1020cb19746c8bd9ae8b753145f80c5adf7d781692743",
+        "url": "https://github.com/JustAnotherPU/ridetube/releases/download/catalog/jap-node22@22.23.4.tgz"
+      }
+    },
+    {
+      "id": "jap-ridetube-d",
+      "kind": "tool",
+      "title": "RideTube 后台",
+      "version": "0.5.13",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "mgu-python": "1.0.2",
+        "jap-node22": "22.23.4",
+        "mgu-render": "0.6.11"
+      },
+      "description": "为 RideTube 提供视频服务。",
+      "artifact": {
+        "name": "jap-ridetube-d@0.5.13.tgz",
+        "size": 8916434,
+        "sha256": "0a8982fff1ba9eaca758ee3932fdd69f69057637221835f1d5fc66473ecaf1b0",
+        "url": "https://github.com/JustAnotherPU/ridetube/releases/download/catalog/jap-ridetube-d@0.5.13.tgz"
+      }
+    },
+    {
+      "id": "jap-waze-on-cluster",
+      "kind": "tool",
+      "version": "1.2.0",
+      "requires": {
+        "mgu-deploy": "0.7.11",
+        "cluster-render": "0.3.7"
+      },
+      "title": "JAP Waze 仪表版组件",
+      "description": "用于JAP Waze 仪表版的上游运行组件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "artifact": {
+        "name": "jap-waze-on-cluster@1.2.0.tgz",
+        "size": 2590020,
+        "sha256": "4dcf84662057a4b137427b5bbfd8f437faf715c270562113b03effb61fe7cfb6",
+        "url": "https://github.com/JustAnotherPU/waze-hud/releases/download/jap-waze-on-cluster%401.2.0/jap-waze-on-cluster%401.2.0.tgz"
+      }
+    },
+    {
+      "id": "marku-kaluga-cameras",
+      "kind": "tool",
+      "version": "0.8.0",
+      "requires": {
+        "cluster-render": "0.4.0"
+      },
+      "title": "地区测速提示组件",
+      "description": "用于地区测速提示的上游运行组件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "artifact": {
+        "name": "marku-kaluga-cameras@0.8.0.tgz",
+        "size": 572715,
+        "sha256": "e82b77e280ab62e8f5f0b844744569521fd0aa46874462d37c2e0a83a72bdb06",
+        "url": "https://raw.githubusercontent.com/istt1899/bmw-kaluga-cameras/fab6a5d5af34af6b815bf84107e06eaedba9b877/marku-kaluga-cameras%400.8.0.tgz"
+      }
+    },
+    {
+      "id": "mgu-browser",
+      "kind": "tool",
+      "title": "浏览器运行组件",
+      "version": "0.16.1",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-browser-engine": "0.1.0",
+        "mgu-uplink": "0.7.3",
+        "mgu-deploy": "0.7.17"
+      },
+      "description": "启动并管理车机浏览器。",
+      "artifact": {
+        "name": "mgu-browser@0.16.1.tgz",
+        "size": 406404,
+        "sha256": "dac91634fe5ff877913b66add4205895a86f90800d48e8a9897c6cd75cf157aa",
+        "url": "https://github.com/pllanaio/mgu-browser/releases/download/v0.16.1/mgu-browser%400.16.1.tgz"
+      }
+    },
+    {
+      "id": "mgu-browser-engine",
+      "kind": "tool",
+      "title": "Chromium 浏览器引擎",
+      "version": "0.1.0",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.17"
+      },
+      "description": "提供 Chromium 浏览器内核。",
+      "artifact": {
+        "name": "mgu-browser-engine@0.1.0.tgz",
+        "size": 181048639,
+        "sha256": "0b6a73c964354214262d01f2d9bec2d0ab253cac8d27de04708912e804ef0874",
+        "url": "https://github.com/pllanaio/mgu-browser/releases/download/v0.10.0/mgu-browser-engine%400.1.0.tgz"
+      }
+    },
+    {
+      "id": "mgu-cluster-light-keeper",
+      "kind": "tool",
+      "version": "0.1.3",
+      "requires": {
+        "mgu-deploy": "0.8.39"
+      },
+      "title": "仪表灯光保持组件",
+      "description": "用于仪表灯光保持的上游运行组件。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "artifact": {
+        "name": "mgu-cluster-light-keeper@0.1.3.tgz",
+        "size": 8369,
+        "sha256": "52bdf4942f0eaa6f04eaca99e494fd203edf55985082e04339b3e4b8a17a4dad",
+        "url": "https://github.com/alexp50/bmw-apps/releases/download/mgu-cluster-light-keeper@0.1.3/mgu-cluster-light-keeper@0.1.3.tgz"
+      }
+    },
+    {
+      "id": "mgu-deploy",
+      "kind": "tool",
+      "title": "安装部署组件",
+      "version": "0.8.42",
+      "description": "在车机上准备和安装软件包。",
+      "artifact": {
+        "name": "mgu-deploy@0.8.42.tgz",
+        "size": 208920,
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.42/mgu-deploy%400.8.42.tgz",
+        "sha256": "84b858664fd4e5ab772bf966f4eb2233812b6dabfb638ea5b035d7fb5175ab0a"
+      },
+      "requires": {}
+    },
+    {
+      "id": "mgu-python",
+      "kind": "tool",
+      "title": "Python 运行组件",
+      "version": "1.0.3",
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ],
+      "description": "为后台服务提供 Python 运行环境。",
+      "artifact": {
+        "name": "mgu-python@1.0.3.tgz",
+        "size": 14441404,
+        "sha256": "98ce27bcee265ba6846446ad7867193fbdc9e0447195dbf22bcfaabf7e2f2533",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-python%401.0.3/mgu-python%401.0.3.tgz"
+      }
+    },
+    {
+      "id": "mgu-render",
+      "kind": "tool",
+      "title": "通用 GPU 渲染器",
+      "version": "0.6.30",
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ],
+      "optional": true,
+      "requires": {
+        "mgu-deploy": "0.6.9"
+      },
+      "mguProvides": "renderer",
+      "description": "为车机应用提供通用图形渲染。",
+      "artifact": {
+        "name": "mgu-render@0.6.30.tgz",
+        "size": 187399,
+        "sha256": "bd0cd75a6c8906e18357ed0fd5cd9b12c7cf0ed5e010147137be6ef0ed34ca07",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-render%400.6.30/mgu-render%400.6.30.tgz"
+      }
+    },
+    {
+      "id": "mgu-updater",
+      "kind": "tool",
+      "title": "更新组件",
+      "version": "0.8.84",
+      "requires": {
+        "mgu-deploy": "0.8.42",
+        "mgu-python": "1.0.2"
+      },
+      "description": "检查软件源并下载更新。",
+      "artifact": {
+        "name": "mgu-updater@0.8.84.tgz",
+        "size": 4319996,
+        "sha256": "24a86b5d9ecef5da7588a73875e5c52ea5f093fbad4c01c498dd951d62c218f1",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.84/mgu-updater%400.8.84.tgz"
+      }
+    },
+    {
+      "id": "mgu-uplink",
+      "kind": "tool",
+      "title": "互联网连接组件",
+      "version": "0.7.29",
+      "optional": true,
+      "requires": {
+        "mgu-updater": "0.8.84"
+      },
+      "description": "为获准联网的应用提供网络连接。",
+      "artifact": {
+        "name": "mgu-uplink@0.7.29.tgz",
+        "size": 3567019,
+        "sha256": "ac406595a09619010b5197b6e89895dea50098be7558969b655e0877041f64d6",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-uplink%400.7.29/mgu-uplink%400.7.29.tgz"
+      }
+    },
+    {
+      "id": "p96-renderd",
+      "kind": "tool",
+      "version": "0.3.7",
+      "requires": {
+        "mgu-deploy": "0.6.1"
+      },
+      "title": "车机健康面板（简中）组件",
+      "description": "用于车机健康面板（简中）、车机待机面板（简中）、车机抬头显示（简中）、车机排气状态（简中）、车机数据记录（简中）、车机灯光面板（简中）、车机电驱数据（简中）、车机路况面板（简中）、车机驻车视频（简中）的上游运行组件。",
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ],
+      "uninstallable": true,
+      "artifact": {
+        "name": "p96-renderd@0.3.7.tgz",
+        "size": 65308053,
+        "sha256": "f268a4656aa07fb7330fcfbbc465b258e97d43d1a04cf2efe66d13abc3191893",
+        "url": "https://github.com/Paget96/Paget96-Garage/releases/download/catalog/p96-renderd@0.3.7.tgz"
+      }
+    },
+    {
+      "id": "vehicle-network-observer",
+      "kind": "tool",
+      "title": "车辆网络观测组件",
+      "version": "0.1.2",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.11",
+        "mgu-python": "1.0.2"
+      },
+      "description": "收集车载网络接口状态。",
+      "artifact": {
+        "name": "vehicle-network-observer@0.1.2.tgz",
+        "size": 5887,
+        "sha256": "216a50ffbe3e5b64524b7a2bb89a752a0f30aea197493455028236f9e690a715",
+        "url": "https://github.com/alexp50/bmw-apps/releases/download/vehicle-network-observer@0.1.2/vehicle-network-observer@0.1.2.tgz"
+      }
+    },
+    {
+      "id": "vizualyse-bus",
+      "kind": "tool",
+      "title": "Vizualyse 协调组件",
+      "version": "0.1.0",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.0"
+      },
+      "description": "协调 Vizualyse 后台服务。",
+      "artifact": {
+        "name": "vizualyse-bus@0.1.0.tgz",
+        "size": 122314,
+        "sha256": "37c0ea1f62d208f08f8c12cce310596f8809f4bda926f2d5d5321ad85f0ebb4a",
+        "url": "https://github.com/Vizualyse/idrive-apps/releases/download/vizualyse-bus%400.1.0/vizualyse-bus%400.1.0.tgz"
+      }
+    },
+    {
+      "id": "vizualyse-cast",
+      "kind": "tool",
+      "title": "仪表投射（后台组件）",
+      "version": "0.4.1",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "cluster-render": "0.4.2",
+        "mgu-python": "1.0.0",
+        "mgu-uplink": "0.7.0",
+        "vizualyse-bus": "0.1.0"
+      },
+      "description": "接收投屏请求并传送画面。",
+      "artifact": {
+        "name": "vizualyse-cast@0.4.1.tgz",
+        "url": "https://github.com/Vizualyse/idrive-apps/releases/download/vizualyse-cast%400.4.1/vizualyse-cast%400.4.1.tgz",
+        "size": 30059154,
+        "sha256": "cc08afd33d7ea50210a022cf0001be9a088331c0d3ce59ee12023a349eee500a"
+      }
+    },
+    {
+      "id": "vizualyse-chromium",
+      "kind": "tool",
+      "title": "浏览器（后台组件）",
+      "version": "0.3.1",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "mgu-python": "1.0.0",
+        "mgu-render": "0.6.11",
+        "vizualyse-bus": "0.1.0"
+      },
+      "description": "为 Vizualyse 浏览器提供 Chromium 环境。",
+      "artifact": {
+        "name": "vizualyse-chromium@0.3.1.tgz",
+        "url": "https://github.com/Vizualyse/idrive-apps/releases/download/vizualyse-chromium%400.3.1/vizualyse-chromium%400.3.1.tgz",
+        "size": 188979233,
+        "sha256": "0a5cc143c962357203271ddc938f7311bf4eda8cf584ce363839e56c3992279e"
+      }
+    },
+    {
+      "id": "vizualyse-cluster",
+      "kind": "tool",
+      "title": "仪表主题（后台组件）",
+      "version": "0.4.1",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "mgu-python": "1.0.0",
+        "mgu-render": "0.6.11",
+        "cluster-render": "0.5.4"
+      },
+      "description": "绘制 Vizualyse 自定义仪表。",
+      "artifact": {
+        "name": "vizualyse-cluster@0.4.1.tgz",
+        "url": "https://github.com/Vizualyse/idrive-apps/releases/download/vizualyse-cluster%400.4.1/vizualyse-cluster%400.4.1.tgz",
+        "size": 10991905,
+        "sha256": "44516f46fdd41d6bd743d69e8087c7756b52981dc47538b1cc680c90124d10b1"
+      }
+    },
+    {
+      "id": "vizualyse-moonlight",
+      "kind": "tool",
+      "title": "Moonlight 串流（后台组件）",
+      "version": "0.3.1",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "cluster-render": "0.4.2",
+        "mgu-python": "1.0.0",
+        "mgu-render": "0.6.11"
+      },
+      "description": "连接 Sunshine 主机并解码串流。",
+      "artifact": {
+        "name": "vizualyse-moonlight@0.3.1.tgz",
+        "url": "https://github.com/Vizualyse/idrive-apps/releases/download/vizualyse-moonlight%400.3.1/vizualyse-moonlight%400.3.1.tgz",
+        "size": 943274,
+        "sha256": "46f8ea10449243586f2285eca6b108550a9cfbac4daa6d6a7f5597399cd69ee0"
+      }
+    },
+    {
+      "id": "vizualyse-steam",
+      "kind": "tool",
+      "title": "车载 Steam（后台组件）",
+      "version": "0.4.0",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.7.0",
+        "mgu-python": "1.0.0",
+        "mgu-render": "0.6.11",
+        "vizualyse-bus": "0.1.0"
+      },
+      "description": "为 Steam 客户端提供运行环境。",
+      "artifact": {
+        "name": "vizualyse-steam@0.4.0.tgz",
+        "url": "https://github.com/Vizualyse/idrive-apps/releases/download/vizualyse-steam%400.4.0/vizualyse-steam%400.4.0.tgz",
+        "size": 531211774,
+        "sha256": "3719af147d3d2209f9e5fa93de0993a3c95f8df9ccc2f5f7e990c6d227f5eeb6"
+      }
+    },
+    {
+      "id": "waze-on-cluster",
+      "kind": "tool",
+      "title": "仪表地图组件",
+      "description": "在后台运行仪表盘地图。随“地图仪表盘显示”应用一起安装，在应用中进行控制。",
+      "version": "0.16.1",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {
+        "mgu-deploy": "0.8.35",
+        "cluster-render": "0.9.2"
+      },
+      "artifact": {
+        "name": "waze-on-cluster@0.16.1.tgz",
+        "size": 4191906,
+        "sha256": "09594b2226f26edb51a9ac764b522907a8c53a1878d7321e9d3110669f2f631d",
+        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/waze-on-cluster%400.16.1/waze-on-cluster%400.16.1.tgz"
+      }
+    }
+  ]
+}

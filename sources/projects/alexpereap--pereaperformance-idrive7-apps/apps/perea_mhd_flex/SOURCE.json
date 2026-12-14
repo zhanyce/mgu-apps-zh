@@ -1,0 +1,12 @@
+{
+  "repo": "alexpereap/pereaperformance-idrive7-apps",
+  "commit": "d78239a80e047dbdf02331c13efeae89b9d4b2f9",
+  "files": 10,
+  "size": 5418713,
+  "sha256": "d2ca61ca9716eceea1797bd37ece6b67666f26d9594368b63e8a8fb50fd0343c",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/perea_mhd_flex"
+  ],
+  "upstreamVersion": "1.6.0"
+}

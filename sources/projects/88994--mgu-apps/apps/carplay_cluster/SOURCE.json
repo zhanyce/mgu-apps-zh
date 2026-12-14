@@ -1,0 +1,12 @@
+{
+  "repo": "88994/mgu-apps",
+  "commit": "e340c7a57b2b1bbf0b1c119a4bde62127684e14f",
+  "files": 5,
+  "size": 1976847,
+  "sha256": "19f223602d37390f287895c75657c93ac8b08d784cc2fbf2343f091cd0b070d8",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/carplay_cluster"
+  ],
+  "upstreamVersion": "0.1.0"
+}

@@ -1,0 +1,12 @@
+{
+  "repo": "leschi/mgu-media-client",
+  "commit": "fd28bedc6d26e39296520bfa1f389f9dfc64cdf8",
+  "files": 27,
+  "size": 4946786,
+  "sha256": "a275849f42b437d444a5f625a30b53dcf667bc745fbc83052d7129f254bb8251",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/media"
+  ],
+  "upstreamVersion": "0.6.9"
+}

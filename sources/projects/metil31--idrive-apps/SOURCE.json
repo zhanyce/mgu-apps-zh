@@ -1,0 +1,17 @@
+{
+  "repo": "metil31/idrive-apps",
+  "commit": "d4b85e23404d895b824ff80237d9dc09034633c0",
+  "files": 239,
+  "size": 36130695,
+  "sha256": "6ae55efc5e3b6c16d4a2c579f6707e670852a5b11a0b950554b2be8ad7c135bf",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.1.5",
+  "archivePaths": [
+    "projects/sound-drive/LICENSE",
+    "projects/sound-drive/apps/drive_temps",
+    "projects/sound-drive/kit/runtime",
+    "projects/sound-drive/kit/platform",
+    "projects/sound-drive/kit/tools",
+    "projects/sound-drive/kit/localization"
+  ]
+}

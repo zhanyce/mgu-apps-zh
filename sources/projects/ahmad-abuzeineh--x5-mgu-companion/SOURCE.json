@@ -1,0 +1,17 @@
+{
+  "repo": "ahmad-abuzeineh/x5-mgu-companion",
+  "commit": "026b6119760a4f80b02bd5944d8421a7c9ed70f6",
+  "files": 191,
+  "size": 7344541,
+  "sha256": "073e186083fa573e248650455d6296a27c8d643f7d9fb3f40914a03ae1e6dbd8",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.md",
+    "apps/x5_cluster_themes",
+    "apps/x5_drive",
+    "kit",
+    "shared"
+  ],
+  "upstreamVersion": "1.8.3"
+}

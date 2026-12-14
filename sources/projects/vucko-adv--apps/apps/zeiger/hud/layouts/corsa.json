@@ -1,0 +1,3269 @@
+{
+ "schemaVersion": 2,
+ "name": "Corsa",
+ "author": "vucko-adv",
+  "bcCycle": "corsaRing2",
+ "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
+ "packWaste": 1.5,
+ "theme": "corsa",
+ "noNightDim": true,
+ "_about": "Corsa (Zeiger 0.73.0, the sport group; from Horizon, Dec 1 2026): a big white rev counter in a brushed metal bezel, the gear and drive mode in its sunk carbon middle, yellow and red zones on its edge under the ticks, a calm shift light (ringtint calm); the speedometer left with the speed and the limit; power (hp) and torque (Nm) rings right, their scales to the engine's learned peaks (hzPowerMax / hzTorqueMax); a thick metal line along the bottom with the coolant (blue when cold) and fuel bars, the clock and outside temperature, the range. cluster-design/corsa/build.html. Krona One, Barlow Semi Condensed (OFL).",
+ "widgets": [
+  {
+   "id": "bg_pk",
+   "type": "picture",
+   "picture": "corsa_bg_pk",
+   "own": true,
+   "followsShift": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "corsaPhoto=peaks"
+  },
+  {
+   "id": "bg_rd",
+   "type": "glowbg",
+   "followsShift": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "glow": {
+    "base": [
+     5,
+     5,
+     6
+    ],
+    "r": 1050,
+    "squash": 0.85,
+    "shade": [
+     0.55,
+     0.7
+    ],
+    "stops": [
+     [
+      92,
+      14,
+      30,
+      0.72
+     ],
+     [
+      76,
+      11,
+      25,
+      0.52
+     ],
+     [
+      52,
+      7,
+      17,
+      0.28
+     ],
+     [
+      30,
+      4,
+      10,
+      0.1
+     ],
+     [
+      16,
+      0,
+      5,
+      0
+     ]
+    ]
+   },
+   "toggle": "corsaPhoto=bordeaux"
+  },
+  {
+   "id": "bg_bk",
+   "type": "fill",
+   "color": [
+    0,
+    0,
+    0,
+    255
+   ],
+   "followsShift": true,
+   "class": "content",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 720,
+   "toggle": "corsaPhoto=black"
+  },
+  {
+   "id": "ring_tb_white",
+   "type": "picture",
+   "picture": "corsa_ring_tb_white",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 664,
+   "y": 33,
+   "w": 592,
+   "h": 592,
+   "toggle": "corsaTach=white"
+  },
+  {
+   "id": "ring_tb_black",
+   "type": "picture",
+   "picture": "corsa_ring_tb_black",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 664,
+   "y": 33,
+   "w": 592,
+   "h": 592,
+   "toggle": "corsaTach=black"
+  },
+  {
+   "id": "ring_tb_red",
+   "type": "picture",
+   "picture": "corsa_ring_tb_red",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 664,
+   "y": 33,
+   "w": 592,
+   "h": 592,
+   "toggle": "corsaTach=red"
+  },
+  {
+   "id": "tint_ts",
+   "type": "ringtint",
+   "colors": [
+    [
+     255,
+     190,
+     0
+    ],
+    [
+     255,
+     120,
+     0
+    ],
+    [
+     255,
+     255,
+     255
+    ]
+   ],
+   "class": "content",
+   "z": 2,
+   "r0": 149,
+   "r1": 272,
+   "zoom": true,
+   "alpha": 0.95,
+   "x": 686,
+   "y": 57,
+   "w": 548,
+   "h": 548,
+   "toggle": "corsaTach=red"
+  },
+  {
+   "id": "tint_t",
+   "type": "ringtint",
+   "class": "content",
+   "z": 2,
+   "r0": 149,
+   "r1": 272,
+   "zoom": true,
+   "alpha": 0.95,
+   "x": 686,
+   "y": 57,
+   "w": 548,
+   "h": 548,
+   "toggle": "corsaTach=white|black"
+  },
+  {
+   "id": "ring_t_white",
+   "type": "picture",
+   "picture": "corsa_ring_t_white",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 664,
+   "y": 33,
+   "w": 592,
+   "h": 592,
+   "toggle": "corsaTach=white"
+  },
+  {
+   "id": "ring_t_black",
+   "type": "picture",
+   "picture": "corsa_ring_t_black",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 664,
+   "y": 33,
+   "w": 592,
+   "h": 592,
+   "toggle": "corsaTach=black"
+  },
+  {
+   "id": "ring_t_red",
+   "type": "picture",
+   "picture": "corsa_ring_t_red",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 664,
+   "y": 33,
+   "w": 592,
+   "h": 592,
+   "toggle": "corsaTach=red"
+  },
+  {
+   "id": "ring_s",
+   "type": "picture",
+   "picture": "corsa_ring_s",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 1288,
+   "y": 67,
+   "w": 524,
+   "h": 524
+  },
+  {
+   "id": "ring_avg_1",
+   "type": "picture",
+   "picture": "corsa_ring_avg",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing1=avg"
+  },
+  {
+   "id": "ring_fuel_1",
+   "type": "picture",
+   "picture": "corsa_ring_fuel",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing1=fuel"
+  },
+  {
+   "id": "ring_g_1",
+   "type": "picture",
+   "picture": "corsa_ring_g",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing1=g"
+  },
+  {
+   "id": "ring_tyres_1",
+   "type": "picture",
+   "picture": "corsa_ring_tyres",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing1=tyres"
+  },
+  {
+   "id": "ring_boost_1",
+   "type": "picture",
+   "picture": "corsa_ring_boost",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing1=boost"
+  },
+  {
+   "id": "ring_clock_1",
+   "type": "picture",
+   "picture": "corsa_ring_clock",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing1=clock"
+  },
+  {
+   "id": "ring_ambient_1",
+   "type": "picture",
+   "picture": "corsa_ring_ambient",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing1=ambient"
+  },
+  {
+   "id": "ring_avg_2",
+   "type": "picture",
+   "picture": "corsa_ring_avg",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing2=avg"
+  },
+  {
+   "id": "ring_fuel_2",
+   "type": "picture",
+   "picture": "corsa_ring_fuel",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing2=fuel"
+  },
+  {
+   "id": "ring_g_2",
+   "type": "picture",
+   "picture": "corsa_ring_g",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing2=g"
+  },
+  {
+   "id": "ring_tyres_2",
+   "type": "picture",
+   "picture": "corsa_ring_tyres",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing2=tyres"
+  },
+  {
+   "id": "ring_boost_2",
+   "type": "picture",
+   "picture": "corsa_ring_boost",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing2=boost"
+  },
+  {
+   "id": "ring_clock_2",
+   "type": "picture",
+   "picture": "corsa_ring_clock",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing2=clock"
+  },
+  {
+   "id": "ring_ambient_2",
+   "type": "picture",
+   "picture": "corsa_ring_ambient",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": "corsaRing2=ambient"
+  },
+  {
+   "id": "gmeter_1",
+   "type": "gmeter",
+   "class": "content",
+   "z": 7,
+   "x": 194,
+   "y": 410,
+   "w": 112,
+   "h": 112,
+   "toggle": "corsaRing1=g"
+  },
+  {
+   "id": "gmeter_2",
+   "type": "gmeter",
+   "class": "content",
+   "z": 10,
+   "x": 470,
+   "y": 410,
+   "w": 112,
+   "h": 112,
+   "toggle": "corsaRing2=g"
+  },
+  {
+   "id": "ring_p200_1",
+   "type": "picture",
+   "picture": "corsa_ring_p200",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=200",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "ring_p300_1",
+   "type": "picture",
+   "picture": "corsa_ring_p300",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=300",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "ring_p400_1",
+   "type": "picture",
+   "picture": "corsa_ring_p400",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=400",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "ring_p500_1",
+   "type": "picture",
+   "picture": "corsa_ring_p500",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=500",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "ring_p600_1",
+   "type": "picture",
+   "picture": "corsa_ring_p600",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=600",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "ring_p800_1",
+   "type": "picture",
+   "picture": "corsa_ring_p800",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=800",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "ring_p1000_1",
+   "type": "picture",
+   "picture": "corsa_ring_p1000",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=1000",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "ring_q250_1",
+   "type": "picture",
+   "picture": "corsa_ring_q250",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=250",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "ring_q300_1",
+   "type": "picture",
+   "picture": "corsa_ring_q300",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=300",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "ring_q400_1",
+   "type": "picture",
+   "picture": "corsa_ring_q400",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=400",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "ring_q500_1",
+   "type": "picture",
+   "picture": "corsa_ring_q500",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=500",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "ring_q600_1",
+   "type": "picture",
+   "picture": "corsa_ring_q600",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=600",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "ring_q800_1",
+   "type": "picture",
+   "picture": "corsa_ring_q800",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=800",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "ring_q1000_1",
+   "type": "picture",
+   "picture": "corsa_ring_q1000",
+   "own": true,
+   "class": "content",
+   "z": 6,
+   "x": 124,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=1000",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "ring_p200_2",
+   "type": "picture",
+   "picture": "corsa_ring_p200",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=200",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "ring_p300_2",
+   "type": "picture",
+   "picture": "corsa_ring_p300",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=300",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "ring_p400_2",
+   "type": "picture",
+   "picture": "corsa_ring_p400",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=400",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "ring_p500_2",
+   "type": "picture",
+   "picture": "corsa_ring_p500",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=500",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "ring_p600_2",
+   "type": "picture",
+   "picture": "corsa_ring_p600",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=600",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "ring_p800_2",
+   "type": "picture",
+   "picture": "corsa_ring_p800",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=800",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "ring_p1000_2",
+   "type": "picture",
+   "picture": "corsa_ring_p1000",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzPowerMax=1000",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "ring_q250_2",
+   "type": "picture",
+   "picture": "corsa_ring_q250",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=250",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "ring_q300_2",
+   "type": "picture",
+   "picture": "corsa_ring_q300",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=300",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "ring_q400_2",
+   "type": "picture",
+   "picture": "corsa_ring_q400",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=400",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "ring_q500_2",
+   "type": "picture",
+   "picture": "corsa_ring_q500",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=500",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "ring_q600_2",
+   "type": "picture",
+   "picture": "corsa_ring_q600",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=600",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "ring_q800_2",
+   "type": "picture",
+   "picture": "corsa_ring_q800",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=800",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "ring_q1000_2",
+   "type": "picture",
+   "picture": "corsa_ring_q1000",
+   "own": true,
+   "class": "content",
+   "z": 9,
+   "x": 400,
+   "y": 338,
+   "w": 252,
+   "h": 252,
+   "toggle": [
+    "hzTorqueMax=1000",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "bottom",
+   "type": "picture",
+   "picture": "corsa_bottom",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 0,
+   "y": 640,
+   "w": 1920,
+   "h": 80
+  },
+  {
+   "id": "bars",
+   "type": "picture",
+   "picture": "corsa_bars",
+   "own": true,
+   "class": "content",
+   "z": 2,
+   "x": 130,
+   "y": 156,
+   "w": 516,
+   "h": 184
+  },
+  {
+   "id": "bar_ptr_oil",
+   "type": "needle",
+   "slide": true,
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "corsa_bar_ptr",
+   "measure": "oil",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     50,
+     0
+    ],
+    [
+     150,
+     314
+    ]
+   ],
+   "x": 282,
+   "y": 175,
+   "w": 24,
+   "h": 52,
+   "pivot": [
+    10,
+    36
+   ]
+  },
+  {
+   "id": "bar_ptr_coolant",
+   "type": "needle",
+   "slide": true,
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "corsa_bar_ptr",
+   "measure": "coolant",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     50,
+     0
+    ],
+    [
+     130,
+     314
+    ]
+   ],
+   "x": 282,
+   "y": 262,
+   "w": 24,
+   "h": 52,
+   "pivot": [
+    10,
+    36
+   ]
+  },
+  {
+   "id": "bar_ptr_fuel",
+   "type": "needle",
+   "slide": true,
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "corsa_bar_ptr",
+   "measure": "fuel",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     166
+    ]
+   ],
+   "x": 260,
+   "y": 647,
+   "w": 24,
+   "h": 52,
+   "pivot": [
+    10,
+    36
+   ]
+  },
+  {
+   "id": "mode_tab_comfort",
+   "type": "picture",
+   "picture": "corsa_mode_comfort",
+   "own": true,
+   "modes": [
+    "comfort"
+   ],
+   "class": "content",
+   "z": 4,
+   "x": 874,
+   "y": 382,
+   "w": 172,
+   "h": 66
+  },
+  {
+   "id": "mode_tab_sport",
+   "type": "picture",
+   "picture": "corsa_mode_sport",
+   "own": true,
+   "modes": [
+    "sport"
+   ],
+   "class": "content",
+   "z": 4,
+   "x": 874,
+   "y": 382,
+   "w": 172,
+   "h": 66
+  },
+  {
+   "id": "mode_tab_eco",
+   "type": "picture",
+   "picture": "corsa_mode_eco",
+   "own": true,
+   "modes": [
+    "eco"
+   ],
+   "class": "content",
+   "z": 4,
+   "x": 874,
+   "y": 382,
+   "w": 172,
+   "h": 66
+  },
+  {
+   "id": "needle_rpm",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "corsa_ptr_t",
+   "measure": "rpm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     8000,
+     489.6
+    ]
+   ],
+   "x": 908,
+   "y": 35,
+   "w": 104,
+   "h": 346,
+   "pivot": [
+    52,
+    296
+   ],
+   "toggle": "corsaTach=white|black"
+  },
+  {
+   "id": "needle_rpm_s",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "corsa_ptr_tw",
+   "measure": "rpm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     8000,
+     489.6
+    ]
+   ],
+   "x": 908,
+   "y": 35,
+   "w": 104,
+   "h": 346,
+   "pivot": [
+    52,
+    296
+   ],
+   "toggle": "corsaTach=red"
+  },
+  {
+   "id": "zone_y",
+   "type": "arc",
+   "class": "content",
+   "z": 2,
+   "signal": "zoneYellow",
+   "min": 8000,
+   "max": 0,
+   "start": 489.6,
+   "sweep": -259.2,
+   "width": 23,
+   "cap": "butt",
+   "color": [
+    255,
+    190,
+    0
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 687,
+   "y": 58,
+   "w": 547,
+   "h": 547
+  },
+  {
+   "id": "zone_r",
+   "type": "arc",
+   "class": "content",
+   "z": 2,
+   "signal": "zoneRed",
+   "min": 8000,
+   "max": 0,
+   "start": 489.6,
+   "sweep": -259.2,
+   "width": 23,
+   "cap": "butt",
+   "color": [
+    225,
+    34,
+    42
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 687,
+   "y": 58,
+   "w": 547,
+   "h": 547,
+   "toggle": "corsaTach=white|black"
+  },
+  {
+   "id": "zone_rs",
+   "type": "arc",
+   "class": "content",
+   "z": 2,
+   "signal": "zoneRed",
+   "min": 8000,
+   "max": 0,
+   "start": 489.6,
+   "sweep": -259.2,
+   "width": 23,
+   "cap": "butt",
+   "color": [
+    255,
+    255,
+    255
+   ],
+   "trackColor": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "x": 687,
+   "y": 58,
+   "w": 547,
+   "h": 547,
+   "toggle": "corsaTach=red"
+  },
+  {
+   "id": "needle_speed",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 5,
+   "picture": "corsa_ptr_s",
+   "measure": "speed",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     -129.6
+    ],
+    [
+     300,
+     129.6
+    ]
+   ],
+   "x": 1524,
+   "y": 69,
+   "w": 52,
+   "h": 262,
+   "pivot": [
+    26,
+    262
+   ]
+  },
+  {
+   "id": "needle_power200_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     200,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=200",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "needle_power300_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     300,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=300",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "needle_power400_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     400,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=400",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "needle_power500_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     500,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=500",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "needle_power600_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     600,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=600",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "needle_power800_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     800,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=800",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "needle_power1000_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     1000,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=1000",
+    "corsaRing1=power"
+   ]
+  },
+  {
+   "id": "needle_torque250_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     250,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=250",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "needle_torque300_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     300,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=300",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "needle_torque400_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     400,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=400",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "needle_torque500_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     500,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=500",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "needle_torque600_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     600,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=600",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "needle_torque800_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     800,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=800",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "needle_torque1000_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     1000,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=1000",
+    "corsaRing1=torque"
+   ]
+  },
+  {
+   "id": "needle_avg_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "avgSpeed",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     200,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": "corsaRing1=avg"
+  },
+  {
+   "id": "needle_fuel_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "consNow",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     20,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": "corsaRing1=fuel"
+  },
+  {
+   "id": "needle_boost_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "boost",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     2.5,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": "corsaRing1=boost"
+  },
+  {
+   "id": "needle_g_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "gLong",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     -1,
+     230.4
+    ],
+    [
+     1,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": "corsaRing1=g"
+  },
+  {
+   "id": "needle_ambient_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_p",
+   "measure": "ambient",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     -15,
+     230.4
+    ],
+    [
+     45,
+     489.6
+    ]
+   ],
+   "x": 224,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": "corsaRing1=ambient"
+  },
+  {
+   "id": "clock_h_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_ch",
+   "measure": "clockH",
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     360
+    ]
+   ],
+   "x": 226,
+   "y": 371,
+   "w": 48,
+   "h": 117,
+   "pivot": [
+    24,
+    95
+   ],
+   "toggle": "corsaRing1=clock"
+  },
+  {
+   "id": "clock_m_1",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 8,
+   "picture": "corsa_ptr_cm",
+   "measure": "clockM",
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     60,
+     360
+    ]
+   ],
+   "x": 222,
+   "y": 340,
+   "w": 57,
+   "h": 152,
+   "pivot": [
+    28.5,
+    126
+   ],
+   "toggle": "corsaRing1=clock"
+  },
+  {
+   "id": "needle_power200_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     200,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=200",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "needle_power300_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     300,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=300",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "needle_power400_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     400,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=400",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "needle_power500_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     500,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=500",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "needle_power600_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     600,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=600",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "needle_power800_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     800,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=800",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "needle_power1000_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "powerHp",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     1000,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzPowerMax=1000",
+    "corsaRing2=power"
+   ]
+  },
+  {
+   "id": "needle_torque250_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     250,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=250",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "needle_torque300_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     300,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=300",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "needle_torque400_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     400,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=400",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "needle_torque500_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     500,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=500",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "needle_torque600_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     600,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=600",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "needle_torque800_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     800,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=800",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "needle_torque1000_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "torqueNm",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     1000,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": [
+    "hzTorqueMax=1000",
+    "corsaRing2=torque"
+   ]
+  },
+  {
+   "id": "needle_avg_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "avgSpeed",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     200,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": "corsaRing2=avg"
+  },
+  {
+   "id": "needle_fuel_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "consNow",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     20,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": "corsaRing2=fuel"
+  },
+  {
+   "id": "needle_boost_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "boost",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     0,
+     230.4
+    ],
+    [
+     2.5,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": "corsaRing2=boost"
+  },
+  {
+   "id": "needle_g_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "gLong",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     -1,
+     230.4
+    ],
+    [
+     1,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": "corsaRing2=g"
+  },
+  {
+   "id": "needle_ambient_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_p",
+   "measure": "ambient",
+   "spring": {
+    "f": 8,
+    "z": 1
+   },
+   "table": [
+    [
+     -15,
+     230.4
+    ],
+    [
+     45,
+     489.6
+    ]
+   ],
+   "x": 500,
+   "y": 340,
+   "w": 52,
+   "h": 126,
+   "pivot": [
+    26,
+    126
+   ],
+   "toggle": "corsaRing2=ambient"
+  },
+  {
+   "id": "clock_h_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_ch",
+   "measure": "clockH",
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     360
+    ]
+   ],
+   "x": 502,
+   "y": 371,
+   "w": 48,
+   "h": 117,
+   "pivot": [
+    24,
+    95
+   ],
+   "toggle": "corsaRing2=clock"
+  },
+  {
+   "id": "clock_m_2",
+   "type": "needle",
+   "own": true,
+   "class": "content",
+   "z": 11,
+   "picture": "corsa_ptr_cm",
+   "measure": "clockM",
+   "table": [
+    [
+     0,
+     0
+    ],
+    [
+     60,
+     360
+    ]
+   ],
+   "x": 498,
+   "y": 340,
+   "w": 57,
+   "h": 152,
+   "pivot": [
+    28.5,
+    126
+   ],
+   "toggle": "corsaRing2=clock"
+  },
+  {
+   "id": "limit_ring",
+   "type": "segments",
+   "own": true,
+   "picture": "corsa_limit",
+   "measure": "speedLimit",
+   "segs": [
+    [
+     0,
+     0,
+     86,
+     86
+    ]
+   ],
+   "steps": [
+    1
+   ],
+   "class": "content",
+   "z": 5,
+   "x": 1507,
+   "y": 473,
+   "w": 86,
+   "h": 86
+  },
+  {
+   "id": "limit",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{speedLimit}}",
+   "font": "cs_lim",
+   "color": [
+    17,
+    17,
+    17,
+    255
+   ],
+   "align": "center",
+   "x": 1519,
+   "y": 505,
+   "w": 62,
+   "h": 24,
+   "own": true
+  },
+  {
+   "id": "mode",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{mode}}",
+   "font": "cs_mode",
+   "color": [
+    223,
+    229,
+    238,
+    255
+   ],
+   "align": "center",
+   "x": 890,
+   "y": 405,
+   "w": 140,
+   "h": 22,
+   "own": true
+  },
+  {
+   "id": "speed_w",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{speed}}",
+   "font": "cs_kr_num",
+   "color": [
+    255,
+    255,
+    255,
+    255
+   ],
+   "align": "center",
+   "x": 1440,
+   "y": 295,
+   "w": 220,
+   "h": 63,
+   "own": true
+  },
+  {
+   "id": "speed_line",
+   "type": "picture",
+   "picture": "corsa_sline",
+   "own": true,
+   "class": "content",
+   "z": 3,
+   "x": 1458,
+   "y": 363,
+   "w": 184,
+   "h": 8
+  },
+  {
+   "id": "kmh_s",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "KM/H",
+   "font": "cs_mode",
+   "color": [
+    223,
+    229,
+    238,
+    255
+   ],
+   "align": "center",
+   "x": 1450,
+   "y": 379,
+   "w": 200,
+   "h": 22,
+   "own": true
+  },
+  {
+   "id": "power_v_1",
+   "type": "text",
+   "class": "content",
+   "z": 12,
+   "conn": 1,
+   "text": "{{powerHp}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 190,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing1=power"
+  },
+  {
+   "id": "torque_v_1",
+   "type": "text",
+   "class": "content",
+   "z": 12,
+   "conn": 1,
+   "text": "{{torque}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 190,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing1=torque"
+  },
+  {
+   "id": "avg_v_1",
+   "type": "text",
+   "class": "content",
+   "z": 12,
+   "conn": 1,
+   "text": "{{avgSpeed}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 190,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing1=avg"
+  },
+  {
+   "id": "fuel_v_1",
+   "type": "text",
+   "class": "content",
+   "z": 12,
+   "conn": 1,
+   "text": "{{consAvg}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 190,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing1=fuel"
+  },
+  {
+   "id": "boost_v_1",
+   "type": "text",
+   "class": "content",
+   "z": 12,
+   "conn": 1,
+   "text": "{{boost}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 190,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing1=boost"
+  },
+  {
+   "id": "amb_v_1",
+   "type": "text",
+   "class": "content",
+   "z": 12,
+   "conn": 1,
+   "text": "{{ambientN}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 190,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing1=ambient"
+  },
+  {
+   "id": "tyre_fl_1",
+   "type": "text",
+   "class": "content",
+   "z": 12,
+   "conn": 1,
+   "text": "{{tyreP:FL}}",
+   "font": "cs_ty",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 167,
+   "y": 398,
+   "w": 52,
+   "h": 23,
+   "own": true,
+   "toggle": "corsaRing1=tyres"
+  },
+  {
+   "id": "tyre_fr_1",
+   "type": "text",
+   "class": "content",
+   "z": 12,
+   "conn": 1,
+   "text": "{{tyreP:FR}}",
+   "font": "cs_ty",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 281,
+   "y": 398,
+   "w": 52,
+   "h": 23,
+   "own": true,
+   "toggle": "corsaRing1=tyres"
+  },
+  {
+   "id": "tyre_rl_1",
+   "type": "text",
+   "class": "content",
+   "z": 12,
+   "conn": 1,
+   "text": "{{tyreP:RL}}",
+   "font": "cs_ty",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 167,
+   "y": 512,
+   "w": 52,
+   "h": 23,
+   "own": true,
+   "toggle": "corsaRing1=tyres"
+  },
+  {
+   "id": "tyre_rr_1",
+   "type": "text",
+   "class": "content",
+   "z": 12,
+   "conn": 1,
+   "text": "{{tyreP:RR}}",
+   "font": "cs_ty",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 281,
+   "y": 512,
+   "w": 52,
+   "h": 23,
+   "own": true,
+   "toggle": "corsaRing1=tyres"
+  },
+  {
+   "id": "power_v_2",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{powerHp}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 466,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing2=power"
+  },
+  {
+   "id": "torque_v_2",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{torque}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 466,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing2=torque"
+  },
+  {
+   "id": "avg_v_2",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{avgSpeed}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 466,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing2=avg"
+  },
+  {
+   "id": "fuel_v_2",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{consAvg}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 466,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing2=fuel"
+  },
+  {
+   "id": "boost_v_2",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{boost}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 466,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing2=boost"
+  },
+  {
+   "id": "amb_v_2",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{ambientN}}",
+   "font": "cs_pt",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 466,
+   "y": 448,
+   "w": 120,
+   "h": 30,
+   "own": true,
+   "toggle": "corsaRing2=ambient"
+  },
+  {
+   "id": "tyre_fl_2",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{tyreP:FL}}",
+   "font": "cs_ty",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 443,
+   "y": 398,
+   "w": 52,
+   "h": 23,
+   "own": true,
+   "toggle": "corsaRing2=tyres"
+  },
+  {
+   "id": "tyre_fr_2",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{tyreP:FR}}",
+   "font": "cs_ty",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 557,
+   "y": 398,
+   "w": 52,
+   "h": 23,
+   "own": true,
+   "toggle": "corsaRing2=tyres"
+  },
+  {
+   "id": "tyre_rl_2",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{tyreP:RL}}",
+   "font": "cs_ty",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 443,
+   "y": 512,
+   "w": 52,
+   "h": 23,
+   "own": true,
+   "toggle": "corsaRing2=tyres"
+  },
+  {
+   "id": "tyre_rr_2",
+   "type": "text",
+   "class": "content",
+   "z": 13,
+   "conn": 1,
+   "text": "{{tyreP:RR}}",
+   "font": "cs_ty",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 557,
+   "y": 512,
+   "w": 52,
+   "h": 23,
+   "own": true,
+   "toggle": "corsaRing2=tyres"
+  },
+  {
+   "id": "clock_b",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{time}}",
+   "font": "cs_kr_clock",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 740,
+   "y": 666,
+   "w": 200,
+   "h": 39
+  },
+  {
+   "id": "temp_b",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{ambientN}}°C",
+   "font": "cs_kr_clock",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "center",
+   "x": 980,
+   "y": 666,
+   "w": 200,
+   "h": 39
+  },
+  {
+   "id": "range_b",
+   "type": "text",
+   "class": "content",
+   "z": 6,
+   "conn": 1,
+   "text": "{{range}} km",
+   "font": "cs_kr_clock",
+   "color": [
+    242,
+    244,
+    247,
+    255
+   ],
+   "align": "right",
+   "x": 412,
+   "y": 666,
+   "w": 200,
+   "h": 39
+  }
+ ]
+}

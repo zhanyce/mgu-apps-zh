@@ -1,0 +1,650 @@
+{
+  "id": "fitviewer_dashcam",
+  "title": "Fit Viewer",
+  "description": "FITCAMX live preview and SD recordings for BMW iDrive.",
+  "version": "0.4.17",
+  "vendor": "Fit Viewer",
+  "license": "GPL-3.0-or-later",
+  "loggingId": "OFVW",
+  "iconGlyph": "FV",
+  "mguHmi": [
+    "ID7"
+  ],
+  "mguInternet": true,
+  "npmDependencies": {
+    "sax": "1.4.3"
+  },
+  "signals": {
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.controlelements.FrontCCU": {
+      "statusRotaryEncoderState": "s",
+      "_optional": "Rotary-controller fallback unavailable; touchscreen and renderer controller routing remain available"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Fit Viewer",
+      "buttons": [
+        [
+          "NAV_LIVE",
+          "Live"
+        ],
+        [
+          "NAV_RECORDINGS",
+          "Recordings"
+        ],
+        [
+          "NAV_SETTINGS",
+          "Settings"
+        ],
+        [
+          "SAMPLE_PLAY",
+          "Play"
+        ],
+        [
+          "SAMPLE_PAUSE",
+          "Pause / resume"
+        ],
+        [
+          "SAMPLE_STOP",
+          "Stop"
+        ],
+        [
+          "SAMPLE_VIEW",
+          "Switch view: Front / Rear / Dual"
+        ],
+        [
+          "BAR_REFRESH",
+          "Refresh"
+        ],
+        [
+          "BAR_PREV",
+          "Previous page"
+        ],
+        [
+          "BAR_NEXT",
+          "Next page"
+        ],
+        [
+          "SETTINGS_URLS",
+          "Camera addresses"
+        ],
+        [
+          "OPEN_SETTINGS_TOOLS",
+          "More settings"
+        ]
+      ]
+    },
+    {
+      "name": "VEHICLE_SIGNALS",
+      "kind": "menu",
+      "title": "Vehicle signals",
+      "items": [
+        [
+          "text",
+          "SELECTOR_STAGE",
+          "Selector stage: waiting for data"
+        ],
+        [
+          "text",
+          "CURRENT_GEAR",
+          "Gear: waiting for data"
+        ],
+        [
+          "text",
+          "POWERTRAIN_SELECTOR",
+          "Powertrain selector: waiting for data"
+        ],
+        [
+          "text",
+          "VEHICLE_SPEED",
+          "Speed: waiting for data"
+        ]
+      ]
+    },
+    {
+      "name": "CAMERA_CHECKS",
+      "kind": "menu",
+      "title": "Camera checks",
+      "items": [
+        [
+          "button",
+          "RUN_CAMERA_CHECKS",
+          "Run checks"
+        ],
+        [
+          "text",
+          "CHECKS_STATUS",
+          "Select Run checks while connected to the camera Wi-Fi."
+        ],
+        [
+          "text",
+          "CHECKS_CODEC"
+        ],
+        [
+          "text",
+          "CHECKS_SD"
+        ]
+      ]
+    },
+    {
+      "name": "RECORDINGS",
+      "kind": "menu",
+      "title": "Recordings",
+      "items": [
+        [
+          "button",
+          "RECORDINGS_REFRESH",
+          "Refresh"
+        ],
+        [
+          "text",
+          "RECORDINGS_STATUS",
+          "Select Refresh to read the camera SD card."
+        ],
+        [
+          "button",
+          "RECORDING_0",
+          ""
+        ],
+        [
+          "button",
+          "RECORDING_1",
+          ""
+        ],
+        [
+          "button",
+          "RECORDING_2",
+          ""
+        ],
+        [
+          "button",
+          "RECORDING_3",
+          ""
+        ],
+        [
+          "button",
+          "RECORDING_4",
+          ""
+        ],
+        [
+          "button",
+          "RECORDINGS_PREV",
+          "Previous page"
+        ],
+        [
+          "button",
+          "RECORDINGS_NEXT",
+          "Next page"
+        ]
+      ]
+    },
+    {
+      "name": "WIFI",
+      "kind": "menu",
+      "title": "Wi-Fi",
+      "items": [
+        [
+          "button",
+          "WIFI_CONNECT",
+          "Connect to dashcam"
+        ],
+        [
+          "button",
+          "WIFI_RESTORE",
+          "Return to previous Wi-Fi"
+        ],
+        [
+          "text",
+          "WIFI_CURRENT"
+        ],
+        [
+          "text",
+          "WIFI_CAMERA"
+        ],
+        [
+          "text",
+          "WIFI_PREVIOUS"
+        ],
+        [
+          "text",
+          "WIFI_STATUS",
+          "Checking Wi-Fi\u2026"
+        ],
+        [
+          "button",
+          "WIFI_PAIR",
+          "Pair current Wi-Fi as dashcam"
+        ]
+      ]
+    },
+    {
+      "name": "SETTINGS_TOOLS",
+      "kind": "menu",
+      "title": "Settings",
+      "items": [
+        [
+          "button",
+          "SETTINGS_URLS_MENU",
+          "Camera addresses"
+        ],
+        [
+          "button",
+          "OPEN_WIFI",
+          "Wi-Fi"
+        ],
+        [
+          "button",
+          "OPEN_VEHICLE_SIGNALS",
+          "Vehicle signals"
+        ],
+        [
+          "button",
+          "OPEN_LOCAL_SAMPLE",
+          "Local test clip"
+        ],
+        [
+          "button",
+          "OPEN_CAMERA_CHECKS",
+          "Camera checks"
+        ],
+        [
+          "button",
+          "OPEN_CAMERA_INFO",
+          "Camera information"
+        ],
+        [
+          "button",
+          "OPEN_LOGS",
+          "Logs"
+        ]
+      ]
+    },
+    {
+      "name": "CAMERA_INFO",
+      "kind": "menu",
+      "title": "Camera information",
+      "items": [
+        [
+          "button",
+          "CHECK_CAMERA",
+          "Check camera"
+        ],
+        [
+          "text",
+          "CAMERA_STATUS",
+          "Connect to the camera Wi-Fi, then check the camera."
+        ],
+        [
+          "text",
+          "CAMERA_MODEL"
+        ],
+        [
+          "text",
+          "CAMERA_FIRMWARE"
+        ]
+      ]
+    },
+    {
+      "name": "CAMERA_URLS",
+      "kind": "menu",
+      "title": "Camera addresses",
+      "items": [
+        [
+          "button",
+          "EDIT_API",
+          "HTTP API address"
+        ],
+        [
+          "text",
+          "VALUE_API"
+        ],
+        [
+          "button",
+          "EDIT_RECORDINGS",
+          "Recording base address"
+        ],
+        [
+          "text",
+          "VALUE_RECORDINGS"
+        ],
+        [
+          "button",
+          "EDIT_STREAM",
+          "Live RTSP address"
+        ],
+        [
+          "text",
+          "VALUE_STREAM"
+        ],
+        [
+          "button",
+          "EDIT_FALLBACK",
+          "Fallback RTSP address"
+        ],
+        [
+          "text",
+          "VALUE_FALLBACK"
+        ],
+        [
+          "text",
+          "URL_STATUS",
+          "Enter a full URL. Leave optional addresses empty for automatic defaults."
+        ],
+        [
+          "button",
+          "RESET_URLS",
+          "Reset camera addresses"
+        ]
+      ]
+    },
+    {
+      "name": "LOGS",
+      "kind": "menu",
+      "title": "Logs",
+      "items": [
+        [
+          "button",
+          "LOG_TOGGLE",
+          "Error logging: On"
+        ],
+        [
+          "button",
+          "LOG_VIEW",
+          "View recent errors"
+        ],
+        [
+          "button",
+          "LOG_EXPORT",
+          "Copy logs to USB"
+        ],
+        [
+          "button",
+          "LOG_CLEAR",
+          "Clear stored logs"
+        ],
+        [
+          "button",
+          "LOG_REPORT_SETTINGS",
+          "Issue reporting"
+        ],
+        [
+          "text",
+          "LOG_STATUS",
+          "Diagnostics stay on this head unit until you choose Copy to USB."
+        ]
+      ]
+    },
+    {
+      "name": "LOG_VIEWER",
+      "kind": "menu",
+      "title": "Diagnostic log",
+      "items": [
+        [
+          "text",
+          "LOG_PAGE"
+        ],
+        [
+          "button",
+          "LOG_ROW_0",
+          ""
+        ],
+        [
+          "button",
+          "LOG_ROW_1",
+          ""
+        ],
+        [
+          "button",
+          "LOG_ROW_2",
+          ""
+        ],
+        [
+          "button",
+          "LOG_ROW_3",
+          ""
+        ],
+        [
+          "button",
+          "LOG_ROW_4",
+          ""
+        ],
+        [
+          "button",
+          "LOG_PREV",
+          "Previous page"
+        ],
+        [
+          "button",
+          "LOG_NEXT",
+          "Next page"
+        ],
+        [
+          "button",
+          "LOG_FILTER",
+          "Show all events"
+        ]
+      ]
+    },
+    {
+      "name": "LOG_USB",
+      "kind": "menu",
+      "title": "Copy log to USB",
+      "items": [
+        [
+          "text",
+          "LOG_USB_STATUS",
+          "Connect a USB drive, then select Refresh."
+        ],
+        [
+          "button",
+          "LOG_USB_REFRESH",
+          "Refresh drives"
+        ],
+        [
+          "button",
+          "LOG_USB_0",
+          ""
+        ],
+        [
+          "button",
+          "LOG_USB_1",
+          ""
+        ],
+        [
+          "button",
+          "LOG_USB_2",
+          ""
+        ],
+        [
+          "button",
+          "LOG_USB_3",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "REPORT_PREVIEW",
+      "kind": "menu",
+      "title": "Public issue preview",
+      "items": [
+        [
+          "text",
+          "REPORT_NOTICE"
+        ],
+        [
+          "text",
+          "REPORT_PAGE"
+        ],
+        [
+          "text",
+          "REPORT_LINE_0"
+        ],
+        [
+          "text",
+          "REPORT_LINE_1"
+        ],
+        [
+          "text",
+          "REPORT_LINE_2"
+        ],
+        [
+          "text",
+          "REPORT_LINE_3"
+        ],
+        [
+          "text",
+          "REPORT_LINE_4"
+        ],
+        [
+          "button",
+          "REPORT_PREV",
+          "Previous page"
+        ],
+        [
+          "button",
+          "REPORT_NEXT",
+          "Next page"
+        ],
+        [
+          "button",
+          "REPORT_SAVE",
+          "Approve and save for later"
+        ],
+        [
+          "button",
+          "REPORT_SEND",
+          "Approve and send public issue"
+        ],
+        [
+          "button",
+          "REPORT_PREVIEW_CANCEL",
+          "Cancel"
+        ]
+      ]
+    },
+    {
+      "name": "REPORT_SETTINGS",
+      "kind": "menu",
+      "title": "Issue reporting",
+      "items": [
+        [
+          "text",
+          "REPORT_CONFIG_STATUS"
+        ],
+        [
+          "text",
+          "REPORT_FINGERPRINT"
+        ],
+        [
+          "button",
+          "REPORT_ENROLL",
+          "Start enrollment"
+        ],
+        [
+          "button",
+          "REPORT_PAIR_CHECK",
+          "Check owner approval"
+        ],
+        [
+          "button",
+          "REPORT_PENDING_OPEN",
+          "Saved reports"
+        ],
+        [
+          "button",
+          "REPORT_FORGET",
+          "Forget local credential"
+        ]
+      ]
+    },
+    {
+      "name": "REPORT_PENDING",
+      "kind": "menu",
+      "title": "Saved reports",
+      "items": [
+        [
+          "text",
+          "REPORT_PENDING_PAGE"
+        ],
+        [
+          "button",
+          "REPORT_PENDING_0",
+          ""
+        ],
+        [
+          "button",
+          "REPORT_PENDING_1",
+          ""
+        ],
+        [
+          "button",
+          "REPORT_PENDING_2",
+          ""
+        ],
+        [
+          "button",
+          "REPORT_PENDING_3",
+          ""
+        ],
+        [
+          "button",
+          "REPORT_PENDING_4",
+          ""
+        ],
+        [
+          "button",
+          "REPORT_PENDING_PREV",
+          "Previous page"
+        ],
+        [
+          "button",
+          "REPORT_PENDING_NEXT",
+          "Next page"
+        ]
+      ]
+    },
+    {
+      "name": "REPORT_DETAIL",
+      "kind": "menu",
+      "title": "Report status",
+      "items": [
+        [
+          "text",
+          "REPORT_DETAIL_STATUS"
+        ],
+        [
+          "button",
+          "REPORT_REVIEW",
+          "Review public preview"
+        ],
+        [
+          "button",
+          "REPORT_RETRY",
+          "Send approved report"
+        ],
+        [
+          "button",
+          "REPORT_CHECK",
+          "Check status"
+        ],
+        [
+          "button",
+          "REPORT_CANCEL",
+          "Remove local payload"
+        ]
+      ]
+    }
+  ],
+  "config": {
+    "reportingEndpoint": "https://fitviewer-issue-reporter.jasonwhelan.workers.dev"
+  }
+}

@@ -1,0 +1,177 @@
+"""生成和核对 MGU Store 源码应用目录，并提供源码构建用的打包工具。"""
+
+import argparse
+import gzip
+import io
+import json
+import re
+import tarfile
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = re.compile(r"\d+\.\d+\.\d+")
+REFERENCE_OWNER = "jackiez123430"
+
+
+def read_json(path):
+    return json.loads(path.read_bytes())
+
+
+def encode(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode()
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(data)
+    Path(tmp.name).chmod(0o644)
+    Path(tmp.name).replace(path)
+
+
+def unpack(data):
+    files = {}
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+        for member in archive:
+            path = PurePosixPath(member.name)
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError(f"无效路径 {path}")
+            if member.isdir():
+                continue
+            if not member.isfile() or path.as_posix() in files:
+                raise ValueError(f"无效安装包成员 {path}")
+            files[path.as_posix()] = (archive.extractfile(member).read(), member.mode & 0o777)
+    return files
+
+
+def pack(files):
+    output = io.BytesIO()
+    with gzip.GzipFile(fileobj=output, mode="wb", filename="", mtime=0, compresslevel=9) as zipped:
+        with tarfile.open(fileobj=zipped, mode="w", format=tarfile.GNU_FORMAT) as archive:
+            for name, (data, mode) in sorted(files.items()):
+                item = tarfile.TarInfo(name)
+                item.size, item.mode = len(data), mode
+                archive.addfile(item, io.BytesIO(data))
+    return output.getvalue()
+
+
+def require_build_url(url):
+    parsed = urlsplit(url)
+    parts = unquote(parsed.path).casefold().split("/")
+    if parsed.hostname and (REFERENCE_OWNER in parts or parsed.hostname.split(".")[0] == REFERENCE_OWNER):
+        raise ValueError(f"小白仓库仅供参考，不可作为构建或下载来源：{url}")
+
+
+def update_json(files, path, change):
+    data, mode = files[path]
+    obj = json.loads(data)
+    change(obj)
+    files[path] = (encode(obj), mode)
+
+
+def remove_promotion_rows(files, path):
+    obj = json.loads(files[path][0])
+    removed = set()
+    for state in obj.get("containers", {}).values():
+        components = state.get("components", {})
+        for key, component in list(components.items()):
+            if component.get("name") in ("CN_CREDITS", "translationCredit"):
+                removed.add(key)
+                del components[key]
+    if not removed:
+        return
+    xml_path = path.rsplit("/", 1)[0] + "/application.xml"
+    xml = ET.fromstring(files[xml_path][0])
+    found = set()
+    for parent in xml.iter():
+        for child in list(parent):
+            if child.tag == "component" and child.get("id") in removed:
+                found.add(child.get("id"))
+                parent.remove(child)
+    if found != removed:
+        raise ValueError(f"RHMI 描述与布局中的控件编号不一致：{path}")
+    files[path] = (encode(obj), files[path][1])
+    files[xml_path] = (ET.tostring(xml, encoding="utf-8", xml_declaration=True), files[xml_path][1])
+
+
+def clean_script(name, data, app_id):
+    text = data.decode("utf-8")
+    promotion = re.compile(r"小白(?:151|科技杂物社)|JackieZ123430|抖音", re.I)
+    lines = []
+    for line in text.splitlines(keepends=True):
+        stripped = line.lstrip()
+        if promotion.search(line):
+            if stripped.startswith("//") and not re.search(r"copyright|SPDX", line, re.I):
+                continue
+            if name.endswith("/credits.js") and stripped.startswith("const CREDIT ="):
+                line = "const CREDIT = '';\n"
+            elif name.endswith("/credits.js"):
+                line = line.replace("'汉化 · 小白151'", "CREDIT")
+            elif name == "src/i18n.js":
+                line = re.sub(r'CREDIT: "Translation by:[^"]*"', 'CREDIT: ""', line)
+            elif app_id == "ram_mic_calibration" and name.endswith("/view.js") and stripped.startswith("cv.text("):
+                continue
+            elif app_id == "dk_backgammon" and stripped.startswith("const CREDIT ="):
+                continue
+        if app_id == "dk_backgammon" and name == "src/app.js":
+            if "'SID_NARDY_CREDIT',CREDIT" in line:
+                continue
+            line = line.replace("setRowCount(rows.length + 1)", "setRowCount(rows.length)")
+        lines.append(line)
+    return "".join(lines).encode()
+
+
+def validate(entries):
+    versions = {}
+    for entry in entries:
+        key, version, a = entry["id"], entry["version"], entry["artifact"]
+        require_build_url(a["url"])
+        if key in versions or not VERSION.fullmatch(version) or a["name"] != f"{key}@{version}.tgz":
+            raise ValueError(f"组件标识或版本有误 {key}")
+        if not re.fullmatch(r"[a-f0-9]{64}", a["sha256"]) or a["size"] <= 0:
+            raise ValueError(f"缺少有效校验值 {key}")
+        versions[key] = tuple(map(int, version.split(".")))
+    for entry in entries:
+        for key, minimum in entry.get("requires", {}).items():
+            if key not in versions or versions[key] < tuple(map(int, minimum.split("."))):
+                raise ValueError(f"{entry['id']} 依赖 {key} >= {minimum}")
+
+
+def directory(apps):
+    entries = read_json(ROOT / "mgu-repo.json")["components"]
+    source = {entry["id"]: entry for entry in entries if entry["kind"] == "app"}
+    lines = ["# 应用目录", "", "应用名称指向原项目。版本列显示源码源中的版本。", ""]
+    for group in ("驾驶", "诊断", "座舱", "出行", "娱乐", "系统"):
+        lines += ["## " + group, "", "| 应用 | 功能 | 版本 | 发布方式 |", "| --- | --- | --- | --- |"]
+        for app in apps:
+            if app["category"] != group:
+                continue
+            entry = source[app["id"]]
+            manifest = entry.get("manifest", "mgu-app.json")
+            version = read_json(ROOT / entry["path"] / manifest)["version"]
+            delivery = f"[车机从源码构建]({entry['path']}/)"
+            lines.append(f"| [{app['title']}]({app['project']}) | {app['description']} | "
+                         f"`{version}` | {delivery} |")
+        lines.append("")
+    return "\n".join(lines).encode()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("index", "check"))
+    args = parser.parse_args()
+    apps = read_json(ROOT / "data/apps.json")
+    path = ROOT / "APPS.md"
+    content = directory(apps)
+    if args.action == "index":
+        write(path, content)
+    elif path.read_bytes() != content:
+        raise SystemExit("APPS.md 与当前源码应用清单不一致")
+    print(f"{len(apps)} 款源码应用")
+
+
+if __name__ == "__main__":
+    main()

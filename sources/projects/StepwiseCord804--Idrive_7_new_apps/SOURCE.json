@@ -1,0 +1,19 @@
+{
+  "repo": "StepwiseCord804/Idrive_7_new_apps",
+  "commit": "04024f316c05f9dfd0638b7a92220b6005fbe8fa",
+  "files": 406,
+  "size": 13518876,
+  "sha256": "f6407a30d846a22604f47546c4eec5e988a9a2f7eb012c6af728a616365e3e48",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "LICENSE.MIT",
+    "apps/swc_cluster",
+    "apps/swc_flex",
+    "apps/swc_karaoke",
+    "apps/swc_tasks",
+    "kit",
+    "tools"
+  ],
+  "upstreamVersion": "0.7.1"
+}

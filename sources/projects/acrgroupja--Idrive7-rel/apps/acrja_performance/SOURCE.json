@@ -1,0 +1,12 @@
+{
+  "repo": "acrgroupja/Idrive7-rel",
+  "commit": "7385622993fb2183e51a3beea682c10b8794eee9",
+  "files": 68,
+  "size": 7128950,
+  "sha256": "b418b35b57aade220e24a3264e5d116a6000a16fdfdc81948ae0f14ec38d6bc0",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/acrja_performance"
+  ],
+  "upstreamVersion": "0.13.36"
+}

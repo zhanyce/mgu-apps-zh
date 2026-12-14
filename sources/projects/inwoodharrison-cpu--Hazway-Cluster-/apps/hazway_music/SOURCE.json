@@ -1,0 +1,12 @@
+{
+  "repo": "inwoodharrison-cpu/Hazway-Cluster-",
+  "commit": "6bead92da9d763d711fcbd5db243e3f50e83aa21",
+  "files": 14,
+  "size": 2866918,
+  "sha256": "6f3d9552c8c0e849218e5da50f7f35209ccc4853aabf3cdddf2f10bbf576fe28",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/hazway_music"
+  ],
+  "upstreamVersion": "1.2.1"
+}

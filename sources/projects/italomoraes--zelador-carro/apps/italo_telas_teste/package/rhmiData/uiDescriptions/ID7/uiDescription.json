@@ -1,0 +1,651 @@
+{
+  "schemaVersion": "1.3.0",
+  "containers": {
+    "1": {
+      "type": "state",
+      "name": "ST_ItaloTelas_Entrada",
+      "components": {
+        "2": {
+          "type": "title",
+          "name": "ST_ItaloTelas_Entrada_Title",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_TELAS_TITLE",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "40": {
+          "type": "label",
+          "name": "telasInfo",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Carro parado e portas fechadas. Grade: toque e fotografe o painel; ela some em 5 minutos. Card do iPhone: a cada teste o CarPlay reconecta; desligue o teste no fim.",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "41": {
+          "type": "button",
+          "name": "telasGradeMapa",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Grade no mapa do painel (1088x480)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "42": {
+          "type": "button",
+          "name": "telasGradePainel",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Grade no painel inteiro (1920x720)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "43": {
+          "type": "button",
+          "name": "telasGradeApaga",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Apagar a grade",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "44": {
+          "type": "button",
+          "name": "telasIphoneTop",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Card do iPhone: teste A (em cima)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "45": {
+          "type": "button",
+          "name": "telasIphoneTall",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Card do iPhone: teste C (área alta)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "46": {
+          "type": "button",
+          "name": "telasIphoneOff",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Card do iPhone: desligar o teste",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "51": {
+          "type": "button",
+          "name": "telasAbre1",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Variante 1: menu (Regular) / 1Graphic_1TextBottom / desenho previa",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "60": {
+          "type": "button",
+          "name": "telasIphoneTopoGrande",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Card do iPhone: no topo (504)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "61": {
+          "type": "button",
+          "name": "telasIphoneTopoEstreito",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Card do iPhone: no topo, estreito (400)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "62": {
+          "type": "button",
+          "name": "telasIphoneTopoCompacto",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Card do iPhone: no topo, compacto (uma linha)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "63": {
+          "type": "button",
+          "name": "telasIphoneTopoChegada",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Card do iPhone: no topo, chegada no lugar",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "64": {
+          "type": "button",
+          "name": "telasIphoneAreas",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Áreas do painel: ligar o teste (reconecta uma vez)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "65": {
+          "type": "button",
+          "name": "telasAreaCelular",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Áreas do painel: Do celular (sem reconectar)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "66": {
+          "type": "button",
+          "name": "telasAreaCompacta",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Áreas do painel: compacto (sem reconectar)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "67": {
+          "type": "button",
+          "name": "telasAreaPadrao",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Áreas do painel: a padrão (sem reconectar)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "68": {
+          "type": "button",
+          "name": "telasEnderecoChegada",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Endereço: com a hora de chegada (sem reconectar)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "69": {
+          "type": "button",
+          "name": "telasEnderecoMapa",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Endereço: só o mapa (sem reconectar)",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "70": {
+          "type": "button",
+          "name": "telasEnderecoIphone",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Endereço: card do iPhone, reenviar (sem reconectar)",
+                "type": "Text"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "11": {
+      "type": "state",
+      "name": "ST_ItaloTelas_V1",
+      "properties": {
+        "ParentState": {
+          "value": 1,
+          "type": "UInt"
+        },
+        "Preview": {
+          "value": 1120,
+          "type": "UInt"
+        }
+      },
+      "components": {
+        "1100": {
+          "type": "title",
+          "name": "ST_ItaloTelas_V1_Title",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "SID_TELAS_TITLE",
+                "type": "StringId"
+              }
+            }
+          ]
+        },
+        "1101": {
+          "type": "valueList",
+          "name": "telasV1Item0",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "cells": {
+            "HeaderText": {
+              "value": "Mostrar em",
+              "type": "Text"
+            },
+            "SelectedItem": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "ItemText": {
+                "value": "Painel de instrumentos",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Painel de instrumentos",
+                "type": "Text"
+              }
+            },
+            {
+              "ItemText": {
+                "value": "HUD",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "HUD",
+                "type": "Text"
+              }
+            },
+            {
+              "ItemText": {
+                "value": "Painel e HUD",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Painel e HUD",
+                "type": "Text"
+              }
+            },
+            {
+              "ItemText": {
+                "value": "Nenhum",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Nenhum",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "1102": {
+          "type": "checkBox",
+          "name": "telasV1Item1",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Ocultar a caixa de seta da BMW",
+                "type": "Text"
+              },
+              "eParam_RowSelected": {
+                "value": false,
+                "type": "Bool"
+              }
+            }
+          ]
+        },
+        "1103": {
+          "type": "checkBox",
+          "name": "telasV1Item2",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "CarPlay: Patch",
+                "type": "Text"
+              },
+              "eParam_RowSelected": {
+                "value": false,
+                "type": "Bool"
+              }
+            }
+          ]
+        },
+        "1104": {
+          "type": "checkBox",
+          "name": "telasV1Item3",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Android Auto",
+                "type": "Text"
+              },
+              "eParam_RowSelected": {
+                "value": false,
+                "type": "Bool"
+              }
+            }
+          ]
+        },
+        "1105": {
+          "type": "button",
+          "name": "telasV1Item4",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Salvar logs",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "1120": {
+          "type": "preview",
+          "name": "telasV1Peca0"
+        }
+      }
+    }
+  }
+}

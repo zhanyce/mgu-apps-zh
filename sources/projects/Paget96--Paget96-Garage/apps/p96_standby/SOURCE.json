@@ -1,0 +1,12 @@
+{
+  "repo": "Paget96/Paget96-Garage",
+  "commit": "263c6825187c28209652292f4bde6de62b443dbd",
+  "files": 11,
+  "size": 8154447,
+  "sha256": "66255baeff22ec6816a3909e491c694af648527d523b2f605c314417d3787e41",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/p96_standby"
+  ],
+  "upstreamVersion": "1.1.123"
+}

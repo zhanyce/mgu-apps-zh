@@ -1,0 +1,48 @@
+{
+  "id": "mgu-video-ytdlp",
+  "kind": "tool",
+  "version": "1.1.0",
+  "license": "Unlicense AND MIT",
+  "title": "Video Hub YouTube (yt-dlp 2026.12.06)",
+  "description": "yt-dlp for Video Hub's YouTube links: the official yt-dlp release in the MGU Store's Python 3.12; YouTube's JavaScript challenges in Node.js 22 when installed, else the bundled QuickJS-ng. No services, no units.",
+  "requires": {
+    "mgu-python": "1.0.2"
+  },
+  "mguHmi": [
+    "ID7"
+  ],
+  "files": [
+    {
+      "path": "yt-dlp",
+      "mode": "0755"
+    },
+    {
+      "path": "ytdlp.pyz",
+      "mode": "0644"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "0644"
+    },
+    {
+      "path": "README.md",
+      "mode": "0644"
+    },
+    {
+      "path": "build.sh",
+      "mode": "0644"
+    },
+    {
+      "path": "qjs",
+      "mode": "0755"
+    },
+    {
+      "path": "QUICKJS-LICENSE",
+      "mode": "0644"
+    },
+    {
+      "path": "build_qjs.sh",
+      "mode": "0644"
+    }
+  ]
+}
