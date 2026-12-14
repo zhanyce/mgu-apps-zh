@@ -193,8 +193,6 @@ MGU Store 按应用下载源码。每个应用的目录、构建脚本和 `build
 
 ## 来源与许可
 
-早期合集的部分安装包来自小白仓库。该仓库现作为历史参考。[小白仓库](https://github.com/JackieZ123430/MGU-CN-XIAOBAI)
-
 各应用的源码保留原项目的版权声明、许可证与署名，简体中文译文随源码维护。应用、字体和运行组件适用各自的许可证。本仓库原创的目录说明和构建工具采用 MIT 许可证。[构建工具许可证](LICENSE) · [上游许可证目录](licenses/)
 
 Cockpit+ 源码采用 GPL-3.0 许可证。仪表布局、仪表中央数据和仪表信息叠加采用上游的 PolyForm Noncommercial 1.0.0 许可证，供非商业使用。[Cockpit+ 许可证](sources/projects/Hyperionism--idrive7-cockpit-plus/LICENSE) · [仪表应用许可证](sources/projects/eroobeeroo--idrive7-cluster-info/LICENSE)
