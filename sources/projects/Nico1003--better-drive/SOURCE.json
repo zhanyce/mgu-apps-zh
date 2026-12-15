@@ -1,0 +1,20 @@
+{
+  "repo": "Nico1003/better-drive",
+  "commit": "8a643b0bf33c4f060c1882cbafa1cd4e54fefbea",
+  "files": 236,
+  "size": 13282192,
+  "sha256": "8d894549c3c144200a7a62df2769cd76da559e0df09f8fe6bbca287d5ecc3a12",
+  "excludedSDK": 0,
+  "upstreamVersion": "1.0.3",
+  "archivePaths": [
+    "LICENSE",
+    "apps/drive_coach",
+    "kit/platform",
+    "kit/runtime",
+    "kit/tools/build.py",
+    "kit/tools/localize.py",
+    "kit/tools/pack_data.py",
+    "kit/tools/locale-revisions.json",
+    "kit/tools/oapgen"
+  ]
+}

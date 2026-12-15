@@ -39,7 +39,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 
 ## 上游仓库与收录应用
 
-下表按原项目列出 115 个上游仓库及 244 款源码应用。应用说明、版本和源码入口见 [应用目录](APPS.md)。
+下表按原项目列出 116 个上游仓库及 245 款源码应用。应用说明、版本和源码入口见 [应用目录](APPS.md)。
 
 | 原仓库 | 应用数 | 收录应用 |
 | --- | ---: | --- |
@@ -118,6 +118,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) | 12 | G21 加热控制、G21 氛围灯、GIF 首页组件、MGU 视频中心、MGU 音频诊断、MGU 驻车游戏机、主动声浪、仪表歌词、外部灯光展示、自定义仪表、节能驾驶教练、音频均衡器 |
 | [NamelsMissing/mgu-apps-beta](https://github.com/NamelsMissing/mgu-apps-beta) | 3 | Blitzer 状态、远程启动诊断、驻车小游戏 |
 | [NamelsMissing/mgu-chatgpt-bridge](https://github.com/NamelsMissing/mgu-chatgpt-bridge) | 2 | MGU 分析助手入口、车辆数据总览 |
+| [Nico1003/better-drive](https://github.com/Nico1003/better-drive) | 1 | 驾驶风格教练 |
 | [onurciner/bmw-id-cockpit-tube](https://github.com/onurciner/bmw-id-cockpit-tube) | 1 | CockpitTube |
 | [onurciner/roi-cluster](https://github.com/onurciner/roi-cluster) | 1 | ROI 仪表主题 |
 | [openringlabs/m-apps](https://github.com/openringlabs/m-apps) | 1 | 仪表挡位叠加 |

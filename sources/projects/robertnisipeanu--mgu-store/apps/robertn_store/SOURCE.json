@@ -1,11 +1,11 @@
 {
   "repo": "robertnisipeanu/mgu-store",
-  "commit": "77b432fd10bc3f1c279448b660e01f553e6af424",
+  "commit": "9fe6b80e5e11c9aca48a367f10efc03f4293825e",
   "files": 706,
-  "size": 8181643,
-  "sha256": "8d558495b67609d868eddba79920211255286e143636ea1a63c8c613969a93e7",
+  "size": 8193771,
+  "sha256": "138a337746a10962f030b94d6dd7888502d10ba78e5253e04f42d8b80b229437",
   "excludedSDK": 0,
-  "upstreamVersion": "0.9.59",
+  "upstreamVersion": "0.9.60",
   "archivePaths": [
     "apps/robertn_store",
     "LICENSE",

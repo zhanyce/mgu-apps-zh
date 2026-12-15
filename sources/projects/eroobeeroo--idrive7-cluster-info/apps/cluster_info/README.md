@@ -7,8 +7,18 @@ A small panel of live values over the Waze map in the instrument cluster or on t
   engine speed and torque, the turn signals, day / night (the HUD
   panel and arrows are dimmer at night), the driver profile (each driver keeps their own settings).
 - **Values from other apps:** eDrive Live provides the battery's power (the kW meter and its bar) and the
-  battery temperature. Any app can add values the same way. Optionally (Settings > Thin kW bar along the
-  bottom) a slim centre-zero kW bar runs just under the panel, clear of its values, the width of all three
+  battery temperature. Any app can add values the same way.
+- **Following distance** (GAP), from the car's own radar / camera (the gap to the car ahead, as the ACC uses it):
+  seconds behind it from 12 km/h, else feet (°F) or metres (°C); amber under 1.5 s, red under 1 s, `---` with
+  nobody ahead. Listened to only once it is chosen and the car is on.
+- **Following distance widget**, in its own spot (Settings > Following distance: its own widget; on the HUD by
+  default, or where the Waze map is, or both): the rear of a car, the seconds behind it (or, slow, the distance)
+  large, and below the distance and the closing speed (`-6 mph` closing in: amber, red from 10 mph; `+4 mph`
+  pulling away: blue; Settings > closing speed off hides it). On the HUD at the top right of the map, right of
+  the turn signal arrows; on the cluster at the map's top right, 1.4 times the HUD size (bottom right with the panel at the top).
+  Shown only while there is a car ahead.
+- **Up to four items** on the panel (Settings > Panel: first to fourth item). Optionally (Settings > Thin kW bar along the
+  bottom) a slim centre-zero kW bar runs just under the panel, clear of its values, the width of all the
   slots (whether or not one of them is the kW meter): use to the right, recuperation to the left in green.
 - **Where:** where the Waze map is (cluster or HUD), or always on the HUD; at the bottom or top of the map.
   It follows Robert's Waze on cluster (robertnisipeanu/idrive-apps), with the map on the cluster, the HUD or
@@ -31,7 +41,7 @@ it whole (write a temporary file, then rename it over it):
 
 `t` is `Date.now()` when written; a file older than 3 s counts as gone. `power` is optional (the kW meter);
 `values` are temperatures in °C under the names the settings offer (`battery`, `oil`, `coolant`), or
-`{ "text": "...", "label": "..." }`. The car's own oil and coolant temperatures win over a provider's.
+`{ "text": "...", "label": "...", "level": "warn" }` (`level`, optional: `warn` or `crit` colours the text). The car's own oil and coolant temperatures win over a provider's.
 
 While its panel is up, Cluster Info writes `wanted.json` in the same folder: `{ "t": ..., "power": true,
 "values": ["battery", "oil"] }` - only while the car is switched on (`kit/awake.js`: told it is off, the panel asks

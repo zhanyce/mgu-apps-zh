@@ -1,12 +1,12 @@
 {
   "repo": "cauliflowermossgrape/idrive7-apps",
-  "commit": "17c89f12794dd1dc4bec88733af8da9258181270",
-  "files": 829,
-  "size": 34797555,
-  "sha256": "3529a4d6ee895fe8ee21e6367875cd857d74ac6d3f43a82c93fa1b56a8fd8540",
+  "commit": "cf4f92ffae699eb02e081f9395b14ee06e4aedef",
+  "files": 830,
+  "size": 34817297,
+  "sha256": "cd5de0935136f0bef78ff447b5bfe94d8f02bfdbd5c564cb674748979cd22d97",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/redline"
   ],
-  "upstreamVersion": "2.1.18"
+  "upstreamVersion": "2.1.22"
 }

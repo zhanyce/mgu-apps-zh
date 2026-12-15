@@ -15,7 +15,7 @@
 | [绿灯提醒](https://github.com/alexp50/bmw-apps) | 根据前视摄像头识别的信号灯状态提示起步。 | `0.2.505` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/green_light_alert/) |
 | [M-Copilot](https://github.com/hexlay/idrive7-custom-apps) | 在行车界面查看驾驶提示与车辆状态。 | `2.0.2` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/m_copilot/) |
 | [泊车距离](https://github.com/alexp50/bmw-apps) | 显示泊车雷达距离、转向轨迹和车身姿态。 | `0.1.805` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/parking_clearance/) |
-| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.1.18` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
+| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.1.22` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
 | [行程电脑](https://github.com/alexp50/bmw-apps) | 汇总行程、油耗和燃油费用，显示海拔与续航。 | `1.0.8` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/road_trip_computer/) |
 | [加减速计时](https://github.com/giuseppesalatino-boop/mgu-apps) | 使用 DSC 加速度信号补偿坡度影响。 | `1.2.1` | [车机从源码构建](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/) |
 | [暖机助手](https://github.com/cauliflowermossgrape/idrive7-apps) | 根据机油和冷却液温度估算暖机时间。 | `1.12.16` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/warmup/) |
@@ -66,6 +66,7 @@
 | [车机电驱数据（简中）](https://github.com/Paget96/Paget96-Garage) | 查看电驱功率、电池和充电数据。 | `0.1.9302` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_electric/) |
 | [车机排气状态（简中）](https://github.com/Paget96/Paget96-Garage) | 查看兼容车辆的排气和发动机状态。 | `1.2.12502` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_exhaust/) |
 | [车机路况面板（简中）](https://github.com/Paget96/Paget96-Garage) | 查看车辆的道路、车轮及行驶状态。 | `1.0.3602` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_roadconditions/) |
+| [驾驶风格教练](https://github.com/Nico1003/better-drive) | 记录行程并评估加速、制动、过弯与平顺性，提供行程统计和驾驶建议。 | `1.0.4` | [车机从源码构建](sources/projects/Nico1003--better-drive/apps/drive_coach/) |
 
 ## 诊断
 
@@ -127,9 +128,9 @@
 | [空气悬架](https://github.com/alexp50/bmw-apps) | 查看并调整兼容车辆的空气悬架高度。 | `0.6.5` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/ride_height/) |
 | [HUD 挡位显示](https://github.com/RubenRios/GearHUD) | 在仪表和抬头显示中区分常规、运动及手动挡位。 | `1.0.5` | [车机从源码构建](sources/projects/RubenRios--GearHUD/apps/rubenrios_gearhud/) |
 | [Vizualyse 仪表](https://github.com/Vizualyse/idrive-apps) | 在兼容仪表上应用自定义主题。 | `0.3.104` | [车机从源码构建](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_cluster/) |
-| [仪表布局](https://github.com/eroobeeroo/idrive7-cluster-info) | 切换全仪表布局、配色和中央显示内容。 | `0.31.3` | [车机从源码构建](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_layouts/) |
-| [仪表中央数据](https://github.com/eroobeeroo/idrive7-cluster-info) | 保留原车仪表外圈，在中央显示动力、温度、暖机和涡轮冷却等数据。 | `0.12.3` | [车机从源码构建](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_centre/) |
-| [仪表信息叠加](https://github.com/eroobeeroo/idrive7-cluster-info) | 在仪表地图或 HUD 上叠加温度、电量等数据及转向灯提示。 | `1.6.12` | [车机从源码构建](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_info/) |
+| [仪表布局](https://github.com/eroobeeroo/idrive7-cluster-info) | 切换全仪表布局、配色和中央显示内容。 | `0.31.4` | [车机从源码构建](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_layouts/) |
+| [仪表中央数据](https://github.com/eroobeeroo/idrive7-cluster-info) | 保留原车仪表外圈，在中央显示动力、温度、暖机和涡轮冷却等数据。 | `0.12.4` | [车机从源码构建](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_centre/) |
+| [仪表信息叠加](https://github.com/eroobeeroo/idrive7-cluster-info) | 在仪表地图或 HUD 显示温度、电量、转向灯和支持车型的跟车距离。 | `1.8.3` | [车机从源码构建](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_info/) |
 | [AAR 仪表主题](https://github.com/alexarghir98/AAR) | 提供多套仪表盘样式，并随驾驶模式切换配色。 | `1.3.1` | [车机从源码构建](sources/projects/alexarghir98--AAR/apps/aar_cluster_themes/) |
 | [主动声浪](https://github.com/NamelsMissing/mgu-apps) | 选择发动机模拟声浪，并调节音量、混音与预设。 | `0.6.501` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/active_sound/) |
 | [自定义仪表](https://github.com/NamelsMissing/mgu-apps) | 选择组合仪表布局，配置主题及驾驶模式配色。 | `0.8.101` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/custom_cluster/) |
@@ -190,7 +191,7 @@
 | 应用 | 功能 | 版本 | 发布方式 |
 | --- | --- | --- | --- |
 | [养护记录](https://github.com/arefahmad/idrive7-apps) | 记录车辆养护项目和周期，在首页查看提醒。 | `0.2.313` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carcare/) |
-| [预计到达时间](https://github.com/arefahmad/idrive7-apps) | 在车机组件查看 Apple Maps 的预计到达时间。 | `1.39.10` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_eta/) |
+| [预计到达时间](https://github.com/arefahmad/idrive7-apps) | 在车机组件查看 Apple Maps 的预计到达时间。 | `1.39.11` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_eta/) |
 | [仪表导航卡片](https://github.com/tjmodsss/tjm-apps) | 在兼容仪表上查看下一转向、车道和距离。 | `0.9.206` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/apps/cluster_nav_card/) |
 | [格鲁吉亚限速提示](https://github.com/hexlay/idrive7-custom-apps) | 使用格鲁吉亚地区的数据提示道路限速。 | `1.0.1007` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/speed_limit/) |
 | [加油记录](https://github.com/dzooky/bmrmodz) | 记录燃油与 AdBlue 加注量，可同步到 Spritmonitor。 | `0.1.4507` | [车机从源码构建](sources/projects/dzooky--bmrmodz/apps/spritmonitor/) |
@@ -213,7 +214,7 @@
 
 | 应用 | 功能 | 版本 | 发布方式 |
 | --- | --- | --- | --- |
-| [车载歌词](https://github.com/arefahmad/idrive7-apps) | 根据当前播放的曲目获取并显示歌词。 | `0.25.5` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carlyrics/) |
+| [车载歌词](https://github.com/arefahmad/idrive7-apps) | 根据当前播放的曲目获取并显示歌词。 | `0.25.10` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carlyrics/) |
 | [仪表歌词](https://github.com/NamelsMissing/mgu-apps) | 根据 Spotify 曲目获取同步歌词，在兼容仪表中显示。 | `0.1.405` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/apps/cluster_lyrics/) |
 | [西洋双陆棋](https://github.com/mistergahan/mgu-backgammon) | 选择长局或短局，进行本地双人或人机对局。 | `0.1.104` | [车机从源码构建](sources/projects/mistergahan--mgu-backgammon/apps/dk_backgammon/) |
 | [Freedoom](https://github.com/cauliflowermossgrape/idrive7-apps) | 使用 iDrive 旋钮操控游戏，支持存档。 | `1.7.2210` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/doom/) |
@@ -253,7 +254,7 @@
 | [车载热点](https://github.com/alexp50/bmw-apps) | 管理车机热点、网络代理和限时 ENET 转发。 | `0.1.505` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/hotspot_studio/) |
 | [资源监视器](https://github.com/JustAnotherPU/mgu-apps) | 查看处理器、交换空间、图形频率和应用内存用量。 | `1.0.608` | [车机从源码构建](sources/projects/JustAnotherPU--mgu-apps/apps/jap_sysmon/) |
 | [车机浏览器](https://github.com/pllanaio/mgu-browser) | 用 iDrive 浏览网页，管理书签和历史记录。 | `0.16.106` | [车机从源码构建](sources/projects/pllanaio--mgu-browser/apps/mgu_browser/) |
-| [MGU Store](https://github.com/robertnisipeanu/mgu-store) | 管理软件源，安装和更新车机应用与组件。 | `0.9.59` | [车机从源码构建](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/) |
+| [MGU Store](https://github.com/robertnisipeanu/mgu-store) | 管理软件源，安装和更新车机应用与组件。 | `0.9.60` | [车机从源码构建](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/) |
 | [车载网络](https://github.com/alexp50/bmw-apps) | 查看车机网络接口、车辆网络设备和 IPv4 配置。 | `0.1.306` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/vehicle_network/) |
 | [Vizualyse Chromium](https://github.com/Vizualyse/idrive-apps) | 在车机中使用 Chromium 浏览器。 | `0.3.104` | [车机从源码构建](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_chromium/) |
 | [系统监视器](https://github.com/hexlay/idrive7-system-monitor) | 显示 CPU、内存、温度和进程信息。 | `1.0.809` | [车机从源码构建](sources/projects/hexlay--idrive7-system-monitor/apps/sys_monitor/) |
