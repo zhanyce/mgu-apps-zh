@@ -8,12 +8,15 @@ import re
 import tarfile
 import tempfile
 import xml.etree.ElementTree as ET
+from collections import defaultdict
 from pathlib import Path, PurePosixPath
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.compile(r"\d+\.\d+\.\d+")
 REFERENCE_OWNER = "jackiez123430"
+UPSTREAM_TABLE_START = "<!-- upstream-table:start -->"
+UPSTREAM_TABLE_END = "<!-- upstream-table:end -->"
 
 
 def read_json(path):
@@ -140,9 +143,7 @@ def validate(entries):
                 raise ValueError(f"{entry['id']} 依赖 {key} >= {minimum}")
 
 
-def directory(apps):
-    entries = read_json(ROOT / "mgu-repo.json")["components"]
-    source = {entry["id"]: entry for entry in entries if entry["kind"] == "app"}
+def directory(apps, source):
     lines = ["# 应用目录", "", "应用名称指向原项目。版本列显示源码源中的版本。", ""]
     for group in ("驾驶", "诊断", "座舱", "出行", "娱乐", "系统"):
         lines += ["## " + group, "", "| 应用 | 功能 | 版本 | 发布方式 |", "| --- | --- | --- | --- |"]
@@ -159,17 +160,61 @@ def directory(apps):
     return "\n".join(lines).encode()
 
 
+def upstream_table(apps, source):
+    projects = defaultdict(list)
+    for app in sorted(apps, key=lambda row: row["title"].casefold()):
+        title = app["title"]
+        path = source[app["id"]]["path"]
+        manifest = ROOT / path / "app.json"
+        if manifest.is_file():
+            original = read_json(manifest).get("title")
+            original = original.strip() if isinstance(original, str) else ""
+            if original and original.casefold() != title.casefold():
+                title = f"{title}（{original}）"
+        label = re.sub(r"([\\\\\[\]|])", r"\\\1", title)
+        projects[app["project"]].append(f"[{label}]({quote(path)}/)")
+
+    lines = [
+        f"下表列出 {len(projects)} 个上游仓库及本合集收录的 {len(apps)} 款应用。",
+        "点击仓库名打开原项目，点击应用名查看本合集的源码和构建配置。括号内为应用清单中的原名。",
+        "应用功能和版本见 [应用目录](APPS.md)。",
+        "",
+        "| 上游仓库 | 应用数 | 收录应用 |",
+        "| --- | ---: | --- |",
+    ]
+    for project, links in sorted(projects.items(), key=lambda item: item[0].casefold()):
+        name = urlsplit(project).path.strip("/")
+        lines.append(f"| [{name}]({project}) | {len(links)} | {'、'.join(links)} |")
+    return "\n".join(lines)
+
+
+def readme_with_upstream_table(apps, source):
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    before, start, current = readme.partition(UPSTREAM_TABLE_START)
+    _, end, after = current.partition(UPSTREAM_TABLE_END)
+    if not start or not end:
+        raise ValueError("README.md 缺少上游仓库表的起止标记")
+    table = upstream_table(apps, source)
+    return f"{before}{start}\n\n{table}\n\n{end}{after}".encode()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("index", "check"))
     args = parser.parse_args()
     apps = read_json(ROOT / "data/apps.json")
-    path = ROOT / "APPS.md"
-    content = directory(apps)
-    if args.action == "index":
-        write(path, content)
-    elif path.read_bytes() != content:
-        raise SystemExit("APPS.md 与当前源码应用清单不一致")
+    entries = read_json(ROOT / "mgu-repo.json")["components"]
+    source = {entry["id"]: entry for entry in entries if entry["kind"] == "app"}
+    documents = {
+        "APPS.md": directory(apps, source),
+        "README.md": readme_with_upstream_table(apps, source),
+    }
+    for name, content in documents.items():
+        path = ROOT / name
+        if args.action == "index":
+            write(path, content)
+        elif path.read_bytes() != content:
+            raise SystemExit(f"{name} 与当前源码应用清单不一致")
     print(f"{len(apps)} 款源码应用")
 
 
