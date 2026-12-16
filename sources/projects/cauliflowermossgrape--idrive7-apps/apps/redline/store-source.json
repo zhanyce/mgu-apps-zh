@@ -1,7 +1,7 @@
 {
   "id": "redline",
-  "version": "2.1.22",
-  "upstreamVersion": "2.1.22",
+  "version": "2.1.24",
+  "upstreamVersion": "2.1.24",
   "title": "换挡提示",
   "description": "显示当前转速和挡位，在设定转速提示换挡。",
   "translations": {
@@ -108,7 +108,26 @@
     "Blue": "蓝色",
     "A sample: the left turn signal and Auto Hold holding": "示例：左转向灯亮起，自动驻车已保持",
     "Off: not shown on the HUD (Show: On)": "当前关闭，打开「显示」后即可在 HUD 上看到",
-    "The turn signals and Auto Hold, under the tach unless moved; Left / Right, Up / Down from there": "显示转向灯和自动驻车。默认位于转速条下方，可调整左右和上下位置。"
+    "The turn signals and Auto Hold, under the tach unless moved; Left / Right, Up / Down from there": "显示转向灯与中央内容。默认在转速条下方，可调整左右和上下位置。",
+    "Time on the HUD": "HUD 时间格式",
+    "Indicators: between the arrows": "指示灯中央显示",
+    "Indicators: colour of the time": "指示灯时钟颜色",
+    "Middle": "中央内容",
+    "Time": "时间",
+    "Frost": "结冰提示",
+    "Snowflake at 3 °C or colder": "车外温度不高于 3 °C 时显示结冰图标",
+    "Nothing": "无",
+    "As the arrows": "与箭头同色",
+    "Show on HUD": "在 HUD 上显示",
+    "12 h clock": "12 小时制",
+    "24 h clock": "24 小时制",
+    "Time: white": "时间：白色",
+    "Time: grey": "时间：灰色",
+    "Time: as arrows": "时间：与箭头同色",
+    "Off: not shown on the HUD": "已关闭，HUD 不显示",
+    "A sample: the left turn signal and the time": "示例：左转向灯与时钟",
+    "A sample: the left turn signal and the snowflake (3 °C or colder)": "示例：左转向灯与结冰图标（不高于 3 °C）",
+    "A sample: the left turn signal and nothing between the arrows": "示例：左转向灯亮起，中央无内容"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d",
   "displayTemplates": {

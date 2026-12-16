@@ -1,7 +1,7 @@
 {
   "id": "aref_eta",
-  "version": "1.39.11",
-  "upstreamVersion": "1.39.11",
+  "version": "1.39.18",
+  "upstreamVersion": "1.39.18",
   "title": "预计到达时间",
   "description": "在车机组件查看 Apple Maps 的预计到达时间。",
   "translations": {
@@ -62,7 +62,13 @@
     "Start a route in Apple Maps. The ETA appears on the cluster by itself.": "在 Apple 地图开始导航，仪表会自动显示预计到达时间。",
     "What the car's guidance services report. Every change is saved to eta-probe.log.": "显示车辆导航服务的数据，变化会记录到 eta-probe.log。",
     "Pops out": "弹出时机",
-    "2nd slot": "第二显示区"
+    "2nd slot": "第二显示区",
+    "Music backdrop finish": "音乐背景质感",
+    "None (as it is)": "原样",
+    "Light wax": "轻微光泽",
+    "Wax, like BMW's": "BMW 风格光泽",
+    "Heavy wax": "高光泽",
+    "Cluster test grid for 60 s, over the right gauge (take a straight-on photo)": "在右侧仪表显示测试网格 60 秒（请从正面拍照）"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
   "startType": "autostart",

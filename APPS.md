@@ -15,7 +15,7 @@
 | [绿灯提醒](https://github.com/alexp50/bmw-apps) | 根据前视摄像头识别的信号灯状态提示起步。 | `0.2.505` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/green_light_alert/) |
 | [M-Copilot](https://github.com/hexlay/idrive7-custom-apps) | 在行车界面查看驾驶提示与车辆状态。 | `2.0.2` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/m_copilot/) |
 | [泊车距离](https://github.com/alexp50/bmw-apps) | 显示泊车雷达距离、转向轨迹和车身姿态。 | `0.1.805` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/parking_clearance/) |
-| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.1.22` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
+| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.1.24` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
 | [行程电脑](https://github.com/alexp50/bmw-apps) | 汇总行程、油耗和燃油费用，显示海拔与续航。 | `1.0.8` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/road_trip_computer/) |
 | [加减速计时](https://github.com/giuseppesalatino-boop/mgu-apps) | 使用 DSC 加速度信号补偿坡度影响。 | `1.2.1` | [车机从源码构建](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/) |
 | [暖机助手](https://github.com/cauliflowermossgrape/idrive7-apps) | 根据机油和冷却液温度估算暖机时间。 | `1.12.16` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/warmup/) |
@@ -24,7 +24,7 @@
 | [Advokat 发动机设置](https://github.com/mlurker/bmw-idrive7-advokat) | 查看动力数据并配置上游支持的排气阀和发动机设置。 | `10.17.101` | [车机从源码构建](sources/projects/mlurker--bmw-idrive7-advokat/apps/advokat_live_adjustments/) |
 | [乙醇含量监测](https://github.com/Alvis1337/mgu-ethanol) | 读取油箱燃料的乙醇比例，查看趋势并计算加注配比。 | `0.3.201` | [车机从源码构建](sources/projects/Alvis1337--mgu-ethanol/apps/alvis_ethanol/) |
 | [TJM XtraBoost 监控](https://github.com/tjmodsss/tjm-apps) | 查看 B48 发动机的动力、爆震及 XtraBoost 数据。 | `1.3.1` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/xtraboost_guard/) |
-| [Aref 行车总览](https://github.com/arefahmad/idrive7-apps) | 集中显示 Aref 应用的行车、维护和导航信息。 | `0.1.1701` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hub/) |
+| [Aref 行车总览](https://github.com/arefahmad/idrive7-apps) | 集中显示 Aref 应用的行车、维护和导航信息。 | `0.1.1702` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hub/) |
 | [Aref 抬头显示](https://github.com/arefahmad/idrive7-apps) | 在抬头显示查看转速、暖机状态和驾驶数据。 | `0.5.801` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hud/) |
 | [C365 驾驶仪表](https://github.com/ivanivanov23022005-pixel/mgu-drive) | 显示车速、挡位、机油和冷却液温度及本次行程数据。 | `1.9.301` | [车机从源码构建](sources/projects/ivanivanov23022005-pixel--mgu-drive/apps/c365_drive/) |
 | [Chepa 赛道仪表](https://github.com/bord-web/chepa-racing) | 查看温度、增压、乙醇比例以及发动机诊断数据。 | `0.5.1201` | [车机从源码构建](sources/projects/bord-web--chepa-racing/apps/chepa_racing/) |
@@ -103,7 +103,7 @@
 | [Dimon 实时数据](https://github.com/DimonPrograms/dimonprograms-apps) | 只读查看车辆控制单元信号和行程数据。 | `1.0.801` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_live_data/) |
 | [Dimon 保养信息](https://github.com/DimonPrograms/dimonprograms-apps) | 查看机油、制动和车辆检查的保养周期。 | `1.5.1` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_service/) |
 | [Dimon ZF 8HP 数据](https://github.com/DimonPrograms/dimonprograms-apps) | 查看 ZF 8HP 变速箱温度、离合器自适应和换挡信息。 | `1.5.501` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_zf8hp/) |
-| [柴油颗粒捕集器监测](https://github.com/sas46/idrive7_dpf_app) | 只读查看柴油颗粒捕集器状态。 | `0.1.1801` | [车机从源码构建](sources/projects/sas46--idrive7_dpf_app/apps/idrive7_dpf_app/) |
+| [柴油颗粒捕集器监测](https://github.com/sas46/idrive7_dpf_app) | 只读查看柴油颗粒捕集器状态。 | `0.1.1802` | [车机从源码构建](sources/projects/sas46--idrive7_dpf_app/apps/idrive7_dpf_app/) |
 | [车辆数据总览](https://github.com/NamelsMissing/mgu-chatgpt-bridge) | 只读查看里程、胎压、保养、故障与行程数据。 | `0.2.1801` | [车机从源码构建](sources/projects/NamelsMissing--mgu-chatgpt-bridge/apps/vehicle_data/) |
 | [OBD 诊断桥接](https://github.com/arwin-cc/mgu-apps) | 为兼容设备通过车机热点提供 OBD 诊断连接。 | `1.0.1` | [车机从源码构建](sources/projects/arwin-cc--mgu-apps/apps/noahg_obdbridge/) |
 | [灯光模块诊断](https://github.com/VladislavPenchev/mgu-light-inspector) | 只读检查车身域控制器和灯光 ECU，支持保存报告。 | `0.1.101` | [车机从源码构建](sources/projects/VladislavPenchev--mgu-light-inspector/apps/vgp_light_inspector/) |
@@ -118,6 +118,7 @@
 | [M Track 仪表](https://github.com/pinguinooo/idrive7-apps) | 在兼容仪表上显示 M Track 风格布局，默认关闭覆盖显示。 | `0.1.706` | [车机从源码构建](sources/projects/pinguinooo--idrive7-apps/apps/adam_mtrack/) |
 | [氛围灯设置](https://github.com/cauliflowermossgrape/idrive7-apps) | 按驾驶模式选择车内氛围灯颜色和效果。 | `2.8.14` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/ambient_config/) |
 | [氛围灯工作室](https://github.com/alexp50/bmw-apps) | 在全屏界面编辑驾驶模式配色和灯光提醒。 | `0.1.506` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/ambient_studio_full/) |
+| [Cluster+ 仪表与抬头显示](https://github.com/chyiz/idrive7-cluster-plus) | 在原车仪表和 HUD 上叠加挡位、温度、能耗、媒体及导航信息。 | `0.9.21` | [车机从源码构建](sources/projects/chyiz--idrive7-cluster-plus/apps/cluster_metrics/) |
 | [仪表主题](https://github.com/bimmer-lab/apps) | 选择仪表布局、配色和换挡提示样式。 | `0.19.12` | [车机从源码构建](sources/projects/bimmer-lab--apps/apps/cluster_themes/) |
 | [HUD 显示设置](https://github.com/alexp50/bmw-apps) | 配置抬头显示中的导航提示、挡位与暖机信息。 | `0.1.605` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/drive_hud_full/) |
 | [仪表摄像头](https://github.com/alexp50/bmw-apps) | 在兼容仪表中查看夜视或泊车摄像头画面。 | `0.2.105` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/front_camera_cluster/) |
@@ -144,7 +145,7 @@
 | [TJM E39 M5 仪表](https://github.com/tjmodsss/tjm-apps) | 提供 E39 M5 风格的数字仪表和指针启动动画。 | `1.2.1` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/apex_dash/) |
 | [TJM F30 仪表](https://github.com/tjmodsss/tjm-apps) | 提供 F30 风格的仪表主题并跟随驾驶模式。 | `0.7.2601` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/f30_cluster/) |
 | [TJM 仪表主题](https://github.com/tjmodsss/tjm-apps) | 选择仪表样式，并按上游设置在启动车机时恢复。 | `0.8.2501` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/zekai_cluster_themes/) |
-| [Aref 座舱氛围灯](https://github.com/arefahmad/idrive7-apps) | 管理座舱氛围灯颜色、亮度和预设。 | `0.4.2` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_ambient/) |
+| [Aref 座舱氛围灯](https://github.com/arefahmad/idrive7-apps) | 管理座舱氛围灯颜色、亮度和预设。 | `0.4.4` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_ambient/) |
 | [远程启动空调设置](https://github.com/arefahmad/idrive7-apps) | 设置远程启动后的座舱温度、前排座椅和方向盘加热。 | `0.6.301` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_startclimate/) |
 | [Zeiger 仪表主题](https://github.com/vucko-adv/apps) | 提供复古液晶和照片等多种仪表主题。 | `0.83.502` | [车机从源码构建](sources/projects/vucko-adv--apps/apps/zeiger/) |
 | [仪表灯光保持](https://github.com/alexp50/bmw-apps) | 保存兼容车型的摄像头配色，并在识别绿灯时播放提示音。 | `0.1.301` | [车机从源码构建](sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9/apps/cluster_light_keeper/) |
@@ -191,7 +192,7 @@
 | 应用 | 功能 | 版本 | 发布方式 |
 | --- | --- | --- | --- |
 | [养护记录](https://github.com/arefahmad/idrive7-apps) | 记录车辆养护项目和周期，在首页查看提醒。 | `0.2.313` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carcare/) |
-| [预计到达时间](https://github.com/arefahmad/idrive7-apps) | 在车机组件查看 Apple Maps 的预计到达时间。 | `1.39.11` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_eta/) |
+| [预计到达时间](https://github.com/arefahmad/idrive7-apps) | 在车机组件查看 Apple Maps 的预计到达时间。 | `1.39.18` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_eta/) |
 | [仪表导航卡片](https://github.com/tjmodsss/tjm-apps) | 在兼容仪表上查看下一转向、车道和距离。 | `0.9.206` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/apps/cluster_nav_card/) |
 | [格鲁吉亚限速提示](https://github.com/hexlay/idrive7-custom-apps) | 使用格鲁吉亚地区的数据提示道路限速。 | `1.0.1007` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/speed_limit/) |
 | [加油记录](https://github.com/dzooky/bmrmodz) | 记录燃油与 AdBlue 加注量，可同步到 Spritmonitor。 | `0.1.4507` | [车机从源码构建](sources/projects/dzooky--bmrmodz/apps/spritmonitor/) |
@@ -214,7 +215,7 @@
 
 | 应用 | 功能 | 版本 | 发布方式 |
 | --- | --- | --- | --- |
-| [车载歌词](https://github.com/arefahmad/idrive7-apps) | 根据当前播放的曲目获取并显示歌词。 | `0.25.10` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carlyrics/) |
+| [车载歌词](https://github.com/arefahmad/idrive7-apps) | 根据当前播放的曲目获取并显示歌词。 | `0.25.16` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carlyrics/) |
 | [仪表歌词](https://github.com/NamelsMissing/mgu-apps) | 根据 Spotify 曲目获取同步歌词，在兼容仪表中显示。 | `0.1.405` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/apps/cluster_lyrics/) |
 | [西洋双陆棋](https://github.com/mistergahan/mgu-backgammon) | 选择长局或短局，进行本地双人或人机对局。 | `0.1.104` | [车机从源码构建](sources/projects/mistergahan--mgu-backgammon/apps/dk_backgammon/) |
 | [Freedoom](https://github.com/cauliflowermossgrape/idrive7-apps) | 使用 iDrive 旋钮操控游戏，支持存档。 | `1.7.2210` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/doom/) |

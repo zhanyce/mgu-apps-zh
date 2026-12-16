@@ -295,6 +295,12 @@ mgu.run({
         const F = () => settings.get('tempUnit') === 'f';
         const T = (c) => (G.isNum(c) ? (F() ? c * 9 / 5 + 32 : c) : null);
         const tU = () => (F() ? '°F' : '°C');
+        // Keep DDE readings, thresholds and stored history in kilometres.
+        const distanceUnit = () => settings.get('distanceUnit') === 'mi' ? 'mi' : 'km';
+        function distance(km) {
+            if (!G.isNum(km)) return null;
+            return distanceUnit() === 'mi' ? km / 1.609344 : km;
+        }
         const pad2 = (n) => (n < 10 ? '0' : '') + n;
         const dur = (s) => (G.isNum(s) ? Math.floor(s / 60) + ':' + pad2(Math.floor(s % 60)) : '--');
         const date = (ms) => { const d = new Date(ms); return d.getFullYear() < 2020 ? '--' : pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + '  ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
@@ -341,9 +347,9 @@ mgu.run({
             // a line under it, like BMW's "Recommended rev limit" (km and fuel since, the usual interval)
             let x = 64;
             const seg = (label, val) => { x += cv.text(label, x, 488, 22, P.dim) + 8; x += cv.text(val, x, 488, 22, P.text2) + 34; };
-            seg('Since regeneration', num(d.distSince, 0, 'km'));
+            seg('Since regeneration', num(distance(d.distSince), 0, distanceUnit()));
             seg('Fuel', num(d.fuelSince, 1, 'l'));
-            seg('Average', num(d.avgInterval, 0, 'km'));
+            seg('Average', num(distance(d.avgInterval), 0, distanceUnit()));
 
             // the filter drawing, its status under it
             drawDpf(cv, P, 830, 40, { soot: d.soot, sootMax: thr, ash: d.ash, tDpf: d.tDpf, dp: d.dp, regen: running(), T, tUnit: tU() });
@@ -357,9 +363,9 @@ mgu.run({
             else if (!G.isNum(d.soot)) { title = 'No data'; sub = why('soot'); }
             else if (d.soot >= thr * 0.9) { title = 'Regeneration due'; dot = P.warn; sub = 'A longer drive at a steady speed helps the filter to clean itself'; }
             else {
-                const left = kmLeft(d, thr);
+                const left = distance(kmLeft(d, thr));
                 title = 'Particulate filter OK';
-                sub = left === null ? 'Soot ' + num(d.soot, 1, 'g') + ' of approx. ' + G.fmt(thr, 0) + ' g' : 'Next regeneration in approximately ' + thousands(Math.round(left / 10) * 10) + ' km';
+                sub = left === null ? 'Soot ' + num(d.soot, 1, 'g') + ' of approx. ' + G.fmt(thr, 0) + ' g' : 'Next regeneration in approximately ' + thousands(Math.round(left / 10) * 10) + ' ' + distanceUnit();
             }
             let tx = 846;
             if (dot) { cv.circle(856, 440, 8 + (running() ? 2 * Math.sin(Date.now() / 300) : 0), withAlpha(dot, 0.3)); cv.circle(856, 440, 6, dot); tx = 876; }
@@ -383,10 +389,10 @@ mgu.run({
             const rows = [
                 ['Oil ash mass', num(d.ash, 1, 'g')],
                 ['Soot mass (calculated)', num(d.sootSim, 1, 'g')],
-                ['Since regeneration', num(d.distSince, 1, 'km')],
+                ['Since regeneration', num(distance(d.distSince), 1, distanceUnit())],
                 ['Fuel since regeneration', num(d.fuelSince, 1, 'l')],
                 ['Engine time since regeneration', G.isNum(d.timeSince) ? (d.timeSince / 3600).toFixed(1) + ' h' : '--'],
-                ['Average interval', num(d.avgInterval, 0, 'km')],
+                ['Average interval', num(distance(d.avgInterval), 0, distanceUnit())],
                 ['Flow resistance', num(d.flowRes, 4)],
                 ['Regeneration status', { idle: 'Inactive', requested: 'Requested', running: 'Running' }[regenerationState(d.regenReq, d.stateTemp)]
                     || (G.isNum(d.regenReq) ? 'Unknown (' + d.regenReq + ')' : '--')],
@@ -404,11 +410,13 @@ mgu.run({
                 1544, 72, 20, P.dim, { align: 'right' });
             ALL.forEach((k, i) => {
                 const c = (cfg[k] || [])[rd.pick[k] || 0], r = c && rd.raws[rd.key(c)], y = 84 + i * 30;
-                const v = d[k];
+                const isDistance = UNITS[k] === 'km';
+                const v = isDistance ? distance(d[k]) : d[k];
+                const unit = isDistance ? distanceUnit() : UNITS[k];
                 cv.text(NAMES[k], 56, y + 22, 20, P.text2);
                 cv.text(c ? DidReader.label(c) : '--', 560, y + 22, 20, P.dim);
                 cv.text(d.demo ? 'demo' : r ? (r.bytes ? r.bytes.split(' ').slice(0, 9).join(' ') : r.why) : 'not asked yet', 660, y + 22, 20, P.dim);
-                cv.text(G.isNum(v) ? G.fmt(v, Math.abs(v) < 10 && v % 1 ? 3 : 1) + ' ' + (UNITS[k] || '') : '--', 1544, y + 22, 21, G.isNum(v) ? P.text : P.dim, { align: 'right' });
+                cv.text(G.isNum(v) ? G.fmt(v, Math.abs(v) < 10 && v % 1 ? 3 : 1) + ' ' + (unit || '') : '--', 1544, y + 22, 21, G.isNum(v) ? P.text : P.dim, { align: 'right' });
                 cv.fillRect(40, y + 29, 1520, 1, P.line);
             });
         }
@@ -452,15 +460,15 @@ mgu.run({
                     cv.strokeRoundRect(cx - w / 2, base - hh, w, hh, 2, 2, P.accent);
                     cv.fillRect(cx - w / 2 + 2, base - hh + 2, w - 4, hh - 2, withAlpha(P.accent, 0.18));
                 } else cv.card(cx - w / 2, base - hh, w, hh, 2, [[0, P.silver[0]], [1, P.silver[3]]]);
-                cv.text(thousands(b.km), cx, base - hh - 12, 22, P.text, { align: 'center' });
+                cv.text(thousands(distance(b.km)), cx, base - hh - 12, 22, P.text, { align: 'center' });
                 cv.text(b.now ? 'Now' : b.label, cx, base + 30, 18, P.dim, { align: 'center' });
             });
             if (G.isNum(avg) && bars.length) {
                 const ay = base - (avg / top) * bh;
                 for (let k = bx; k < bx + bw; k += 18) cv.fillRect(k, ay, 10, 2, P.accent);
-                cv.text('Average ' + thousands(avg) + ' km', bx + bw, ay - 10, 18, P.accent, { align: 'right' });
+                cv.text('Average ' + thousands(distance(avg)) + ' ' + distanceUnit(), bx + bw, ay - 10, 18, P.accent, { align: 'right' });
             }
-            ID7.row(cv, P, 970, 410, 590, 44, 'Distance between regenerations (km)', null, { size: 18 });
+            ID7.row(cv, P, 970, 410, 590, 44, 'Distance between regenerations (' + distanceUnit() + ')', null, { size: 18 });
             ID7.row(cv, P, 970, 454, 590, 44, 'Oil ash in the filter', num(d.ash, 1, 'g'), { size: 21 });
         }
 
@@ -471,7 +479,7 @@ mgu.run({
             const items = [
                 ['Engine coolant', temp(d.coolant), refTemp(75)],
                 ['Exhaust before DPF', temp(d.tDpf), refTemp(240)],
-                ['Distance since last regeneration', num(d.distSince, 1, 'km'), 'Required: not yet verified'],
+                ['Distance since last regeneration', num(distance(d.distSince), 1, distanceUnit()), 'Required: not yet verified'],
                 ['Regeneration locked', G.isNum(d.lock) ? (d.lock === 0 ? 'No' : 'Yes') : '--', 'Required: No (verify DID mapping)'],
             ];
             items.forEach((a,i) => {

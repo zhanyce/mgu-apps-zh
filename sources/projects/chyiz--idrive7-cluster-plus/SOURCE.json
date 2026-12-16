@@ -1,0 +1,17 @@
+{
+  "repo": "chyiz/idrive7-cluster-plus",
+  "commit": "a4de91058a5081b2352b23c271d30e8c0ef3b950",
+  "files": 60,
+  "size": 4850731,
+  "sha256": "e049aad44bc533f91f025b28bf008f2ca66c7a6f77c45866a153a863dcc03bde",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.9.20",
+  "archivePaths": [
+    "apps/cluster_metrics",
+    "LICENSE",
+    "upstream.json",
+    "scripts/mgu_build.py",
+    "scripts/permissions.json",
+    "scripts/oapgen"
+  ]
+}

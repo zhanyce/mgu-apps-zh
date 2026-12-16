@@ -1,7 +1,7 @@
 {
   "id": "aref_ambient",
-  "version": "0.4.2",
-  "upstreamVersion": "0.4.2",
+  "version": "0.4.4",
+  "upstreamVersion": "0.4.4",
   "title": "Aref 座舱氛围灯",
   "description": "管理座舱氛围灯颜色、亮度和预设。",
   "license": "MIT",

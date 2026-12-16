@@ -113,9 +113,9 @@
     "category": "娱乐",
     "title": "车载歌词",
     "description": "根据当前播放的曲目获取并显示歌词。",
-    "version": "0.25.10",
+    "version": "0.25.16",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/664fc6f971b70e64b2c57df4875f2e4916f8172b",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/fdd33b683d474ce3fe652e1e6c4e8c73d71fcc42",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -144,9 +144,9 @@
     "category": "出行",
     "title": "预计到达时间",
     "description": "在车机组件查看 Apple Maps 的预计到达时间。",
-    "version": "1.39.11",
+    "version": "1.39.18",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/664fc6f971b70e64b2c57df4875f2e4916f8172b",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/fdd33b683d474ce3fe652e1e6c4e8c73d71fcc42",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -262,6 +262,19 @@
       "mgu-uplink": "0.7.3",
       "mgu-deploy": "0.8.27",
       "mgu-python": "1.0.2"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "cluster_metrics",
+    "category": "座舱",
+    "title": "Cluster+ 仪表与抬头显示",
+    "description": "在原车仪表和 HUD 上叠加挡位、温度、能耗、媒体及导航信息。",
+    "version": "0.9.21",
+    "project": "https://github.com/chyiz/idrive7-cluster-plus",
+    "source": "https://github.com/chyiz/idrive7-cluster-plus/tree/a4de91058a5081b2352b23c271d30e8c0ef3b950",
+    "requires": {
+      "cluster-render": "0.4.0"
     },
     "sourceOnly": true
   },
@@ -746,9 +759,9 @@
     "category": "驾驶",
     "title": "换挡提示",
     "description": "显示当前转速和挡位，在设定转速提示换挡。",
-    "version": "2.1.22",
+    "version": "2.1.24",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/cf4f92ffae699eb02e081f9395b14ee06e4aedef",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/cbea8c2e111273fff600d40963b80b2e33fcfcc0",
     "requires": {
       "idrive7-renderd": "2.1.15",
       "mgu-inputgate": "1.0.0",
@@ -1520,9 +1533,9 @@
     "category": "座舱",
     "title": "Aref 座舱氛围灯",
     "description": "管理座舱氛围灯颜色、亮度和预设。",
-    "version": "0.4.2",
+    "version": "0.4.4",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/7c1024e74d2632c528d89879fd2e5a4ab75aa943",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/fdd33b683d474ce3fe652e1e6c4e8c73d71fcc42",
     "requires": {},
     "sourceOnly": true
   },
@@ -1542,9 +1555,9 @@
     "category": "驾驶",
     "title": "Aref 行车总览",
     "description": "集中显示 Aref 应用的行车、维护和导航信息。",
-    "version": "0.1.1701",
+    "version": "0.1.1702",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/829827bcf4a6d40ecb15aaf1b6d06e5124a2a737",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/fdd33b683d474ce3fe652e1e6c4e8c73d71fcc42",
     "requires": {},
     "sourceOnly": true
   },
@@ -2142,9 +2155,9 @@
     "category": "诊断",
     "title": "柴油颗粒捕集器监测",
     "description": "只读查看柴油颗粒捕集器状态。",
-    "version": "0.1.1801",
+    "version": "0.1.1802",
     "project": "https://github.com/sas46/idrive7_dpf_app",
-    "source": "https://github.com/sas46/idrive7_dpf_app/tree/b3d6bb3f9e832184023019976ea4ce81b66a2b5a",
+    "source": "https://github.com/sas46/idrive7_dpf_app/tree/07312c3f080895bb05f6f358a47ca669e36276a3",
     "requires": {},
     "sourceOnly": true
   },

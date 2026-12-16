@@ -169,7 +169,7 @@ def upstream_table(apps, source):
         if manifest.is_file():
             original = read_json(manifest).get("title")
             original = original.strip() if isinstance(original, str) else ""
-            if original and original.casefold() != title.casefold():
+            if original and original.casefold() not in title.casefold():
                 title = f"{title}（{original}）"
         label = re.sub(r"([\\\\\[\]|])", r"\\\1", title)
         projects[app["project"]].append(f"[{label}]({quote(path)}/)")

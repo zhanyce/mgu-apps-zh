@@ -1,7 +1,7 @@
 {
   "id": "idrive7_dpf_app",
   "title": "DPF Monitor",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "screens": [
     {
       "name": "MAIN",
@@ -88,6 +88,16 @@
       "label": "Live data: show raw replies",
       "type": "bool",
       "default": false
+    },
+    {
+      "key": "distanceUnit",
+      "label": "Distance unit",
+      "type": "choice",
+      "default": "km",
+      "options": [
+        ["km", "Kilometres (km)"],
+        ["mi", "Miles (mi)"]
+      ]
     },
     {
       "key": "tempUnit",

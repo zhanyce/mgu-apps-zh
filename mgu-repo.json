@@ -1163,6 +1163,33 @@
       }
     },
     {
+      "id": "cluster_metrics",
+      "kind": "app",
+      "path": "sources/projects/chyiz--idrive7-cluster-plus/apps/cluster_metrics",
+      "manifest": "app.json",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.4.0"
+      },
+      "title": "Cluster+ 仪表与抬头显示",
+      "description": "在原车仪表和 HUD 上叠加挡位、温度、能耗、媒体及导航信息。",
+      "build": {
+        "python": "sources/projects/chyiz--idrive7-cluster-plus/scripts/mgu_build.py",
+        "args": [
+          "--omit-sdk",
+          "{id}"
+        ],
+        "output": "sources/projects/chyiz--idrive7-cluster-plus/dist/{id}@{version}.tgz",
+        "shared": [
+          "sources/projects/chyiz--idrive7-cluster-plus/LICENSE",
+          "sources/projects/chyiz--idrive7-cluster-plus/scripts/permissions.json",
+          "sources/projects/chyiz--idrive7-cluster-plus/scripts/oapgen"
+        ]
+      }
+    },
+    {
       "requires": {
         "idrive7-renderd": "2.1.7",
         "mgu-inputgate": "1.0.0",
