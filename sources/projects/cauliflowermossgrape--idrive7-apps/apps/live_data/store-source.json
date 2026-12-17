@@ -1,7 +1,7 @@
 {
   "id": "live_data",
-  "version": "1.2.19",
-  "upstreamVersion": "1.2.19",
+  "version": "1.2.20",
+  "upstreamVersion": "1.2.20",
   "title": "实时数据",
   "description": "从车辆信号中选择需要观察的数据。",
   "translations": {
@@ -41,7 +41,12 @@
     "litres": "升",
     "miles, mph": "英里、mph",
     "total": "合计",
-    "Gear (display data)": "挡位（仪表读数）"
+    "Gear (display data)": "挡位（仪表读数）",
+    "Knocks this drive": "本次行程爆震次数",
+    "Misfires this drive, all cylinders": "本次行程各缸失火总次数",
+    "Reset drive totals": "重置本次行程统计",
+    "knob: scroll  ·  push up / down: page  ·  press on a \"this drive\" total: reset": "旋转滚动 · 上下推翻页 · 按下行程统计项可重置",
+    "knob: scroll  ·  push up / down: page": "旋转滚动 · 上下推翻页"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d",
   "displayTemplates": {
@@ -49,7 +54,9 @@
     "Knob: ±{0}  ·  press: keep  ·  this trip, and trips that had no price, follow it; the others keep theirs": "旋钮调节 ±{0}，按下保存。此价格应用于本次和未设置价格的行程。",
     "Cyl {0}": "第 {0} 缸",
     "{0} total  ·  {1}": "合计 {0} · {1}",
-    "{0} of {1}. Previous / Next picks a row, Label it names it as \"{2}\" (Settings > Signal Hunter: label).": "第 {0}／{1} 项。用「上一项／下一项」选择信号，再点「添加标签」将其命名为「{2}」（设置 → 信号猎手：标签）。"
+    "{0} of {1}. Previous / Next picks a row, Label it names it as \"{2}\" (Settings > Signal Hunter: label).": "第 {0}／{1} 项。用「上一项／下一项」选择信号，再点「添加标签」将其命名为「{2}」（设置 → 信号猎手：标签）。",
+    "Misfires this drive, cylinder {0}": "本次行程第 {0} 缸失火次数",
+    "Misfires, cylinder {0}": "第 {0} 缸失火次数"
   },
   "sharedKit": [
     "063575fea48c62abbe5d",

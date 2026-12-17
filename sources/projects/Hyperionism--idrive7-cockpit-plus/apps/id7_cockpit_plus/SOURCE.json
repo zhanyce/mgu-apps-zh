@@ -1,12 +1,13 @@
 {
   "repo": "Hyperionism/idrive7-cockpit-plus",
-  "commit": "acdd9e698fd013801b2c8ab3e2d1958a47ca26bf",
-  "files": 102,
-  "size": 5671652,
-  "sha256": "84476fd59f03d78a0c20554d2e3f89a58547294ea30bfc010ee5125431a10f29",
+  "commit": "8459ae5f1b70a024cd96aac607f3f5432899b3e4",
+  "files": 100,
+  "size": 5663372,
+  "sha256": "37611fc15ecb107c43cf36c22966d7db9e2d8d2e5c26a4af32545bef2876e078",
   "excludedSDK": 0,
-  "upstreamVersion": "0.9.26",
+  "upstreamVersion": "0.9.29",
   "archivePaths": [
-    "apps/id7_cockpit_plus"
+    "apps/id7_cockpit_plus",
+    "vendor/cauliflowermossgrape-idrive7-apps/kit/runtime"
   ]
 }

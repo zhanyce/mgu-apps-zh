@@ -152,6 +152,9 @@ function draw(c, fonts) {
         }
         if (m.nativeCover) {
             // the cluster tool draws the cover itself from the car's file (Slot.showCarCover): its own layer here
+        } else if (m.cover && m.cover.lowRes) {
+            // (Dec 16) the block-average picture made for the HUD card: never drawn this big (it was the "sometimes
+            // blurry" cover); the cluster's own sharp one comes into this place a moment later
         } else if (m.cover && m.cover.px) {
             // the cover, scaled into n x n with rounded corners (nearest from the square it came as)
             const src = m.cover.px, sn = m.cover.n, r = 14;
@@ -229,13 +232,18 @@ function drawBar(m, fonts, st) {
     return Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
 }
 
-const BW = 300, BH = 300;                              // the backdrop's picture
+// the backdrop's picture: 420 x 416 on the 525 x 520 box (Dec 16, Aref: the background looked blurry; at 300 x 300
+// the car's 600 px cover was stretched 1.75x), about 700 KB to the cluster a song (the map shares that budget)
+const BW = 420, BH = 416;
+const MW = 300, MH = 300;                              // the shape's alpha is worked out at this size, then scaled up
 // its rect, from the slot's centre: the inside of the right gauge (cluster x 1280-1800, y 90-610 at the default place)
 // the backdrop's box on the cluster, from its centre: BMW's music art region in the Flume photo (panel px TL 1269,95
 // TR 1705,95 R 1794,357 BR 1646,613 BL 1451,613 ML 1522,357; the slot's centre 1465,340)
 const BG = { dx: 66, dy: 14, w: 525, h: 520 };
 // Settings > Music backdrop: shapes in the box (0..1 each way), drawn with soft edges
-const poly = (pts) => ({ poly: pts });
+// (a repeated point, the last one closing on the first most of all, is dropped: a zero-length edge made every
+// distance NaN, and NaN counted as inside, the whole box: Dec 16, the gray-face shape showed as a square)
+const poly = (pts) => ({ poly: pts.filter((p, i) => { const q = pts[(i + 1) % pts.length]; return pts.length < 2 || p[0] !== q[0] || p[1] !== q[1]; }) });
 const arc = (cx, cy, rx, ry, a0, a1, n) => {
     const out = [];
     for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; out.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)]); }
@@ -251,17 +259,15 @@ const heart = () => {
     return pts;
 };
 const SHAPES = {
-    // BMW's: flat top, the right side follows the gauge, the left side an inverted half diamond (in to ML, back out)
-    // the right side runs just inside the Power % numbers (Dec 15, Aref: with a sharp right edge the old line, out at the
-    // ring, cut through the 40, 20 and 0): about 16 cluster px clear of each (40, 20, 0 and the battery icon measured
-    // from his photo, mapped onto the cluster by the rim's landmarks), so any edge, sharp too, leaves them whole
-    // the top slants down under the 80 and the 60 (Dec 15, Aref: "a little bit of clipping near the 60"; they sat
-    // 0.06 and 0.10 of the box below its old flat top, so its fade showed behind them)
-    // (Dec 16, from the cluster test grid photo: the numbers in the cluster's own pixels, 100 x 1185-1269 y 71-105,
-    // 80 1336-1395 83-117, 60 1469-1530 100-138, 40 1576-1639 151-184, 20 1668-1730 228-260, 0 1741-1777 324-364,
-    // battery 1687-1719 524-549): the top and right edge one smooth curve along them, 7-9.5 px clear of each
-    // (guide points just inside each number's inner corner, rounded with Chaikin's corner cutting, which never bulges out)
-    bmw: poly([[0, 0.058], [0.003, 0.054], [0.011, 0.054], [0.023, 0.054], [0.039, 0.054], [0.06, 0.054], [0.086, 0.054], [0.116, 0.056], [0.15, 0.059], [0.189, 0.064], [0.232, 0.07], [0.279, 0.077], [0.324, 0.086], [0.368, 0.096], [0.41, 0.109], [0.449, 0.123], [0.487, 0.138], [0.524, 0.156], [0.559, 0.176], [0.594, 0.198], [0.628, 0.223], [0.66, 0.249], [0.692, 0.277], [0.723, 0.303], [0.752, 0.329], [0.78, 0.353], [0.806, 0.376], [0.831, 0.398], [0.852, 0.419], [0.868, 0.44], [0.879, 0.459], [0.885, 0.478], [0.887, 0.495], [0.884, 0.517], [0.878, 0.546], [0.867, 0.582], [0.853, 0.624], [0.835, 0.674], [0.816, 0.725], [0.8, 0.768], [0.788, 0.802], [0.781, 0.828], [0.777, 0.846], [0.777, 0.856], [0.776, 0.867], [0.772, 0.88], [0.767, 0.895], [0.76, 0.912], [0.751, 0.931], [0.742, 0.948], [0.736, 0.962], [0.731, 0.971], [0.728, 0.978], [0.727, 0.98], [0.23, 0.98], [0.42, 0.5]]),   // down to the gauge's rim, the lower left filled (Nov 19 photo)
+    // BMW's own gray face of the tach (Dec 16, Aref: "the music widget should fit inside that gray overlay"), traced
+    // from his Nov 12 photo of the bare gauge in Comfort, mapped onto the cluster by the seven Power % marks measured
+    // with the Cluster test grid (within 3 px): the inner diagonal beside the map, the outer edge along the orange ring
+    // (over the 60 and 40, which his Fade edges fade out), the bottom at the Power % label; by the 0 out to
+    // x 1737, 4 px from it (Dec 16, Aref: closer around the 0); at the top left the face's thin gray wedge
+    // along under the ring out to just right of the 100 (Dec 16, Aref). The outer edge 2 px inside the ring all the way
+    // (Dec 16, Aref: hug the circles): the ring found every 10 px along it on the photo, numbers on it skipped
+    // and filled from their neighbours, kept off the 0 (x 1739 at most beside it)
+    bmw: poly([[0.009, 0.000], [0.025, 0.000], [0.041, 0.000], [0.057, 0.000], [0.073, 0.000], [0.089, 0.000], [0.105, 0.000], [0.121, 0.000], [0.137, 0.000], [0.153, 0.000], [0.168, 0.002], [0.183, 0.006], [0.199, 0.009], [0.216, 0.013], [0.234, 0.016], [0.251, 0.020], [0.269, 0.023], [0.287, 0.026], [0.304, 0.030], [0.322, 0.034], [0.337, 0.036], [0.353, 0.039], [0.369, 0.042], [0.385, 0.044], [0.400, 0.046], [0.416, 0.048], [0.433, 0.050], [0.449, 0.053], [0.465, 0.057], [0.481, 0.062], [0.496, 0.066], [0.512, 0.071], [0.527, 0.076], [0.543, 0.080], [0.560, 0.085], [0.576, 0.090], [0.590, 0.100], [0.604, 0.111], [0.618, 0.120], [0.632, 0.129], [0.646, 0.139], [0.659, 0.149], [0.672, 0.160], [0.684, 0.171], [0.698, 0.182], [0.713, 0.192], [0.728, 0.201], [0.744, 0.210], [0.760, 0.220], [0.769, 0.236], [0.778, 0.252], [0.789, 0.265], [0.802, 0.278], [0.816, 0.290], [0.830, 0.302], [0.843, 0.313], [0.855, 0.326], [0.863, 0.340], [0.871, 0.354], [0.880, 0.372], [0.889, 0.391], [0.888, 0.410], [0.888, 0.430], [0.887, 0.446], [0.887, 0.462], [0.885, 0.480], [0.885, 0.496], [0.889, 0.513], [0.892, 0.531], [0.895, 0.547], [0.900, 0.567], [0.904, 0.587], [0.896, 0.606], [0.887, 0.625], [0.880, 0.640], [0.873, 0.657], [0.865, 0.673], [0.856, 0.690], [0.847, 0.706], [0.839, 0.722], [0.830, 0.737], [0.820, 0.754], [0.811, 0.770], [0.800, 0.785], [0.790, 0.799], [0.780, 0.812], [0.770, 0.826], [0.761, 0.839], [0.751, 0.852], [0.741, 0.865], [0.730, 0.877], [0.719, 0.890], [0.709, 0.902], [0.698, 0.914], [0.687, 0.927], [0.674, 0.944], [0.663, 0.958], [0.637, 0.974], [0.293, 0.943], [0.311, 0.920], [0.322, 0.882], [0.342, 0.843], [0.355, 0.766], [0.375, 0.727], [0.395, 0.688], [0.416, 0.649], [0.427, 0.610], [0.438, 0.571], [0.449, 0.532], [0.454, 0.490], [0.452, 0.454], [0.435, 0.414], [0.418, 0.375], [0.391, 0.335], [0.364, 0.295], [0.337, 0.255], [0.310, 0.216], [0.283, 0.176], [0.256, 0.136], [0.230, 0.096], [0.209, 0.066], [0.182, 0.051], [0.119, 0.043], [0.086, 0.038], [0.036, 0.036], [0.008, 0.026]]),   // down to the gauge's rim, the lower left filled (Nov 19 photo)   // down to the gauge's rim, the lower left filled (Nov 19 photo)
     full: { circle: 0.5 },                                       // the whole gauge face
     circle: { circle: 0.4 },
     half: poly(arc(0.42, 0.5, 0.5, 0.48, -Math.PI / 2, Math.PI / 2, 40)),   // a D: flat left, round right like the gauge
@@ -326,12 +332,12 @@ const widthFor = (nx, ny, L) => {
 function backdropMask(shape, L) {
     const key = shape + JSON.stringify(Object.assign({}, L, { blur: 0, crop: 1, wax: 0 }));   // the mask doesn't depend on the blur, crop or wax
     if (key === maskKey) return maskA;
-    const A = new Uint8Array(BW * BH);
+    const A0 = new Uint8Array(MW * MH);
     const s0 = SHAPES[shape] || SHAPES.bmw, safe = s0 !== SHAPES.bmw;
     const E = s0.circle ? null : edgesOf(s0);
-    for (let y = 0; y < BH; y++) {
-        for (let x = 0; x < BW; x++) {
-            let u = (x + 0.5) / BW, v = (y + 0.5) / BH, k = 1;
+    for (let y = 0; y < MH; y++) {
+        for (let x = 0; x < MW; x++) {
+            let u = (x + 0.5) / MW, v = (y + 0.5) / MH, k = 1;
             if (safe) { u = (u - SAFE.x) / SAFE.s; v = (v - SAFE.y) / SAFE.s; k = SAFE.s; }
             const d = dist0(s0, u, v);
             if (d <= 0) continue;
@@ -348,7 +354,16 @@ function backdropMask(shape, L) {
                 }
             }
             a = Math.min(1, a); a = a * a * (3 - 2 * a);
-            A[y * BW + x] = Math.round(a * 240 * L.opacity);
+            A0[y * MW + x] = Math.round(a * 240 * L.opacity);
+        }
+    }
+    // scaled up to the picture's size, smoothly (the edges are fades or a 1.5 % ramp: no detail is lost)
+    const A = new Uint8Array(BW * BH);
+    for (let y = 0; y < BH; y++) {
+        const fy = Math.min(MH - 1.001, Math.max(0, (y + 0.5) * MH / BH - 0.5)), y0 = fy | 0, wy = fy - y0;
+        for (let x = 0; x < BW; x++) {
+            const fx = Math.min(MW - 1.001, Math.max(0, (x + 0.5) * MW / BW - 0.5)), x0 = fx | 0, wx = fx - x0, i = y0 * MW + x0;
+            A[y * BW + x] = Math.round((A0[i] * (1 - wx) + A0[i + 1] * wx) * (1 - wy) + (A0[i + MW] * (1 - wx) + A0[i + MW + 1] * wx) * wy);
         }
     }
     maskKey = key; maskA = A;
@@ -611,7 +626,7 @@ class Slot {
                 if (c.music) c.music.nativeCover = !!(this.coverRef && this.nativeFor && this.nativeFor === c.music.title &&
                     (this.shape === 'off' || !this.bg || ((this.bgTitle === c.music.title || (c.music.bg && this.bgCover === c.music.bg)) && !this.bgWait)));
                 if (c.music) { c.music.crop = this.look.crop || 1; c.music.size = this.music.size; c.music.back = !!this.music.textBack; c.music.barBack = !!this.music.back; c.music.barW = this.music.bar; c.music.barTime = this.music.time; }
-                const key = JSON.stringify(c, (k, v) => (k === 'cover' || k === 'bg' ? (v ? k : null) : k === 'pos' ? undefined : v));
+                const key = JSON.stringify(c, (k, v) => (k === 'cover' ? (v ? (v.lowRes ? 'low' : 'cover') : null) : k === 'bg' ? (v ? k : null) : k === 'pos' ? undefined : v));
                 const now = Date.now();
                 if (key !== this.key && now - this.at >= MIN_MS) {
                     this.key = key; this.at = now;

@@ -1,0 +1,37 @@
+{
+  "repo": "chyiz/idrive7-dashcam-sender",
+  "commit": "3f11d92a7ecc44b710e1c75a7b0eefbfc93800d3",
+  "files": 20,
+  "size": 67978,
+  "sha256": "3b96f38ee7d2e67a0a90a3a397de6ed51bd1676d37ed9c0444fa4328617ea88b",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.1.1",
+  "archivePaths": [
+    "apps/dashcam_sender",
+    "scripts/build_app.py",
+    "LICENSE"
+  ],
+  "submodules": {
+    "vendor/mgu-kit": {
+      "repo": "chyiz/mgu-kit",
+      "commit": "5ac12a31cf270a6b1b96ca9eb282fc837aebc8e0",
+      "files": 24,
+      "size": 60665,
+      "sha256": "4c835daf1a2c47ed2d89ebab63414a9cfa0758c19c26a1613f13ea15fb49830d",
+      "excludedSDK": 0,
+      "archivePaths": [
+        "tools/build.py",
+        "tools/oapgen/gen.js",
+        "platform/permissions.json",
+        "LICENSE",
+        "NOTICE.md",
+        "upstream.json",
+        "runtime/mgu.js",
+        "runtime/carclock.js",
+        "runtime/signals.js",
+        "runtime/safeboot.js",
+        "runtime/hmi_text.js"
+      ]
+    }
+  }
+}

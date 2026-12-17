@@ -1,10 +1,11 @@
 {
   "id": "chepa_racing",
   "title": "Chepa Racing",
-  "description": "Chepa Racing tuner dashboard: temperatures, boost with target, ethanol, MHD map switching, knock and misfires per cylinder, boost vs target chart, tyres",  "version": "0.5.12",
+  "description": "Chepa Racing tuner dashboard: temperatures, boost with target, ethanol, MHD map switching, knock and misfires per cylinder, boost vs target chart, tyres",  "version": "0.6.1",
   "vendor": "custom",
   "loggingId": "OAB2",
   "iconGlyph": "CR",
+  "mguHmi": ["ID7", "ID8"],
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": { "statusEngineSpeed2": "rs", "statusEngineTemperature": "rs" },
     "de.bmw.infotainment.vehicle.Vehicle2": { "statusCarSpeed2": "rs" },

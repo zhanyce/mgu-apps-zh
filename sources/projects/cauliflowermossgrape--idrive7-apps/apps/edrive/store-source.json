@@ -1,7 +1,7 @@
 {
   "id": "edrive",
-  "version": "2.11.21",
-  "upstreamVersion": "2.11.19",
+  "version": "2.11.24",
+  "upstreamVersion": "2.11.24",
   "title": "eDrive 仪表",
   "description": "查看电驱系统、动力电池和能量流数据。",
   "translations": {
@@ -11,7 +11,17 @@
     "1 days": "1 天",
     "7 days": "7 天",
     "30 days": "30 天",
-    "starting...": "正在启动…"
+    "starting...": "正在启动…",
+    "Battery Control at every start (plug-in hybrid)": "每次启动时开启电量保持（插电混动）",
+    "Sport at a low charge (plug-in hybrid)": "低电量时切换到运动模式（插电混动）",
+    "Low charge: switch at": "切换时的电量",
+    "Low charge: switch from": "允许切换的原模式",
+    "Electric and Hybrid": "纯电和混动",
+    "Electric only": "仅纯电",
+    "Hybrid only": "仅混动",
+    "Sport Individual": "运动个性化",
+    "Sport Plus": "运动增强",
+    "Sport": "运动"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
   "displayTemplates": {

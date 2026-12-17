@@ -1,7 +1,7 @@
 {
   "id": "redline",
-  "version": "2.1.24",
-  "upstreamVersion": "2.1.24",
+  "version": "2.1.26",
+  "upstreamVersion": "2.1.26",
   "title": "换挡提示",
   "description": "显示当前转速和挡位，在设定转速提示换挡。",
   "translations": {
@@ -127,7 +127,12 @@
     "Off: not shown on the HUD": "已关闭，HUD 不显示",
     "A sample: the left turn signal and the time": "示例：左转向灯与时钟",
     "A sample: the left turn signal and the snowflake (3 °C or colder)": "示例：左转向灯与结冰图标（不高于 3 °C）",
-    "A sample: the left turn signal and nothing between the arrows": "示例：左转向灯亮起，中央无内容"
+    "A sample: the left turn signal and nothing between the arrows": "示例：左转向灯亮起，中央无内容",
+    "Position up / down": "上下位置",
+    "Position left / right": "左右位置",
+    "Size": "大小",
+    "Auto Hold": "自动驻车",
+    "Comfort / Eco Pro": "舒适 / ECO PRO"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d",
   "displayTemplates": {

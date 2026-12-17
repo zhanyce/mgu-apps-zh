@@ -1,12 +1,18 @@
 {
   "id": "dyno",
-  "version": "1.6.311",
-  "upstreamVersion": "1.6.15",
+  "version": "1.7.0",
+  "upstreamVersion": "1.7.0",
   "title": "虚拟马力机",
   "description": "根据行驶数据估算功率和扭矩，绘制输出曲线。",
   "translations": {
     "Virtual Dyno": "虚拟马力机",
-    "x1000 RPM": "转速（×1000 rpm）"
+    "x1000 RPM": "转速（×1000 rpm）",
+    "Calculation": "计算方法",
+    "As before 1.7 (the acceleration sensor alone)": "经典模式（仅用加速度传感器）",
+    "1.7 model, being tried on cars: spinning parts, road slope, the sensor anchored to the wheel speed": "1.7 试验模型（计入旋转部件的影响和坡度，用轮速校正加速度）",
+    "Correct to standard air": "按标准大气条件修正",
+    "Off (no engine unit requests)": "关闭（不向发动机控制单元请求数据）",
+    "SAE J1349 (pressure from the engine unit)": "SAE J1349（从发动机控制单元读取气压）"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
   "displayTemplates": {

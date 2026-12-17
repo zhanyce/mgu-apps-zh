@@ -4,6 +4,16 @@
  * 职责：连接页/连接码/设置的界面，把画面交给 mgu-render 的视频通道，把触摸与旋钮回传给
  * 原生服务 hicar7-recv（后者负责协议、解码与写帧）。
  *
+ * ⚠️ **OAP 的启动协议（2026-12-16 修；此前没做 ⇒ 车上"应用一直加载中" ✗）**：
+ *   链接器只保证**入口模块体被执行**（`oap_link.js` 末尾 `PRELUDE({…},{},[10000])`），
+ *   所以"实例化 + start()"必须由应用自己写；而在车机上，**MainApp 在 `initialized()` 被调用之前
+ *   一直显示"应用加载中"**，且**状态通道就绪后不上报 ACTIVE 会被立刻停掉**
+ *   （两句都写在 `src/idrive7-apps/kit/runtime/mgu.js` 的注释里）。
+ *   上游两个真实应用都是同一形态：入口末尾 `new X()` + `X.start()`，且**从不覆写** `start`，
+ *   而在 `initialized` 事件里做初始化、`registerActive()`、入口点映射
+ *   （`src/mgu-store/apps/robertn_store/src/store.js:1947`、
+ *    `src/idrive-apps/apps/robertn_waze_cluster/src/robertn_waze_cluster.js:703`）。
+ *
  * 车机上是 Node 8.16.2：不能用可选链、??、BigInt、catch 无绑定 等。
  * 本模块由车机在安装时与 donor 的 oap-sdk 模块链成 javascript/app.js。
  */
@@ -24,6 +34,15 @@ var logDisplay = require('./log_display.js');
 
 var ALIVE_TICK_MS = 250;
 var RECONNECT_MS = 3000;
+
+/* 前台启动的 start reason（与上游逐字相同：waze_cluster.js:206-207 / store.js:451-452）。
+   前台启动要在 initialized() 之前先 registerActive()，否则 MainApp 可能在启动后立刻把它停掉。 */
+var FOREGROUND_REASONS = ['ENTRY_POINT', 'LUM', 'BOOKMARK', 'START_WIDGET', 'TRIGGER_HMI', 'SPEECH_COMMAND'];
+
+/* 界面状态名 —— 必须与 tools/gen_rhmi.js 的 STATE_NAME 及 uiDescription.json 里的容器名一致
+   （两边都写死同一个字符串，由 test_rhmi 与 app_lifecycle 用例守着）。 */
+var STATE_NAME = 'hicar7Main';
+
 
 /* ---- "查看日志"浮层（左上角长按 2 秒开关）---- */
 var LOG_HOLD_MS = 2000;        /* 长按多久算"长按" */
@@ -65,33 +84,55 @@ function finiteInteger(value, fallback) {
   return isFinite(n) && n === Math.floor(n) ? n : fallback;
 }
 
-function HiCar7App() {
-  OnlineApp.call(this);
-  this.log = logging.getLogger('HICR');
-  this.conn = new st.ConnectionState();
-  this.renderer = null;
-  this.control = null;
-  this.events = null;
-  this.receiverStatus = null;
-  this.aliveTimer = null;
-  this.reconnectTimer = null;
-  this.lastAliveAt = 0;
-  /* 查看日志浮层：环形数组 + 开关 + 滚动窗口 + 1 秒轮询 */
-  this.logLines = [];
-  this.logOpen = false;
-  this.logScroll = 0;          /* 从最新一行往回滚了多少行（0 = 停在新日志）*/
-  this.logTimer = null;        /* 拉日志的定时器 */
-  this.logMeta = { seen: false, count: 0, capacity: 0, evicted: 0 };
-  this.logHold = null;         /* 左上角长按的候选（down 时记时间，up/cancel 取消）*/
-  this.logDrag = null;         /* 浮层打开时的滑动状态 */
-  this.logDrawnSig = null;     /* 已上传位图的签名（没变就不重传）*/
+/* ⚠️ **继承形态必须是 `class … extends OnlineApp`，不能用 `OnlineApp.call(this)`** ✗：
+   真 SDK 的 `OnlineApp` 到底是 ES5 function 还是 ES6 class，**离线无法判定**（它不在任何包里 ——
+   `oap_link` / donor 在**车上**把它链进来；可读的两份上游应用与 13 个真机第三方应用里，
+   `class OnlineApp` / `function OnlineApp` 的声明次数都是 **0**）。
+   但两种形态下 **`extends` 都成立**，而 `OnlineApp.call(this)` **只在父类是 ES5 function 时成立** ——
+   若父类是 ES6 class，构造期直接抛 `Class constructor cannot be invoked without 'new'` ⇒
+   表现就是磁贴一直"应用加载中" ✗。证据：**13 个真机第三方应用全部是 `extends OnlineApp`（13/13）、
+   `.call(this)` 0 次**；上游两份可读应用（`store.js:228`、`robertn_waze_cluster.js:134`）也是 `class … extends`。
+   ⇒ 单边赌注不划算：`extends` 赢了没坏处、输了不至于起不来。静态断言见 tools/app/run-tests.js ✓。 */
+class HiCar7App extends OnlineApp {
+  constructor() {
+    super();
+    /* ⚠️ 拼写必须与真 SDK 一致：**`getSDKLogger()`**（无参），不是 `getLogger('XXXX')` ✗。
+       `HICR` 那个 4 字符 tag 的正确位置是 `package.json` 的 `oapAppSettings.loggingId`（唯一真值）。
+       依据：上游 store/waze/两份 kit 全用 `logging.getSDKLogger()`；13 个真实车机 bundle 里
+       `getSDKLogger(` 出现 13 次、`getLogger(` 0 次。用错名字会在**构造期**就抛 ⇒ 应用根本起不来 ✗。 */
+    this.log = logging.getSDKLogger();
+    this.conn = new st.ConnectionState();
+    this.renderer = null;
+    this.control = null;
+    this.events = null;
+    this.receiverStatus = null;
+    this.aliveTimer = null;
+    this.reconnectTimer = null;
+    this.lastAliveAt = 0;
+    /* 查看日志浮层：环形数组 + 开关 + 滚动窗口 + 1 秒轮询 */
+    this.logLines = [];
+    this.logOpen = false;
+    this.logScroll = 0;          /* 从最新一行往回滚了多少行（0 = 停在新日志）*/
+    this.logTimer = null;        /* 拉日志的定时器 */
+    this.logMeta = { seen: false, count: 0, capacity: 0, evicted: 0 };
+    this.logHold = null;         /* 左上角长按的候选（down 时记时间，up/cancel 取消）*/
+    this.logDrag = null;         /* 浮层打开时的滑动状态 */
+    this.logDrawnSig = null;     /* 已上传位图的签名（没变就不重传）*/
+    /* OAP 启动协议的状态（都在 onInitialized 里推进；见文件头）*/
+    this.mainState = null;       /* uiDescription 里的界面状态（getByName 取到；见 onInitialized）*/
+    this.initializedReported = false;   /* 是否已调 this.initialized()（没调 = 车上一直"加载中"）*/
+    this.entryMapped = false;    /* 磁贴入口是否已 mapEntryState 到界面状态 */
+    this.visible = false;        /* HMI 是否可见（changeVisibility 维护）*/
+    this.shutdownDone = false;   /* shutdown 只能收尾一次 */
+  }
 }
 
-HiCar7App.prototype = Object.create(OnlineApp.prototype);
-HiCar7App.prototype.constructor = HiCar7App;
-
-/** 一次性接线；由 start() 在生命周期事件到达时调用。 */
-HiCar7App.prototype.start = function () {
+/**
+ * 一次性接线（**不是** SDK 的 start，别覆写它 ✗ —— 覆写会把 sdk 那侧的启动与它返回的 Promise 丢掉，
+ * 上游两个应用都只在 constructor 里挂监听、从不覆写 start）。
+ * 入口模块的顺序是：`new HiCar7App()` → `attach()` → `start()`。
+ */
+HiCar7App.prototype.attach = function () {
   var self = this;
   this.on('initialized', function () {
     self.onInitialized();
@@ -105,23 +146,257 @@ HiCar7App.prototype.start = function () {
   this.on('error', function (err) {
     self.log.warn('OnlineApp error: ' + (err && err.message));
   });
+  /* 状态通道就绪 ⇒ 立刻上报 ACTIVE。**不做这一步，MainApp 会在启动后很快把它停掉**
+     （原文见 src/idrive7-apps/kit/runtime/mgu.js 的注释："otherwise MainApp stops the app right after start"）。 */
+  this.on('appStatusProxyReady', function () {
+    self.registerActive();
+  });
+  /* HMI 可见性：隐藏时收起资源、恢复时重新连上（上游两个应用都处理这个事件）*/
+  this.on('changeVisibility', function (data) {
+    self.onVisibility(data);
+  });
 };
 
+/**
+ * SDK 的 `initialized` 事件：做我们的初始化，**然后一定要调 `this.initialized()`**
+ * —— 那一句就是车机上"应用加载中"消失的条件（kit 注释："MainApp shows \"loading app\"
+ * until initialized() is called"）。
+ * 所以：先把 `registerActive()` / `initialized()` 这两件**协议动作**做掉，
+ * 我们自己的初始化（渲染器 + 两条 socket + 心跳）**包在 try/catch 里**，失败只记日志，
+ * **绝不让它把 initialized() 挤掉** ✗。
+ */
 HiCar7App.prototype.onInitialized = function () {
   var self = this;
-  this.log.info('hicar7_app initialized');
-  this.renderer = new rendererModule.Renderer({
-    log: this.log,
-    onInput: function (ev) {
-      self.onRendererInput(ev);
-    }
-  });
-  this.renderer.connect();
-  this.connectControl();
-  this.aliveTimer = setInterval(function () {
-    self.tickAlive();
-  }, ALIVE_TICK_MS);
+  this.log.info('hicar7_app initialized（start reason: ' + this.startReasonText() + '）');
+  /* 前台启动先自报 ACTIVE（顺序与上游一致：registerActive() 在 initialized() 之前）*/
+  if (this.isForegroundStart()) {
+    this.registerActive();
+  }
+  /* 界面状态先取好（后面 mapEntryState 要用）——取不到只记日志，不影响 initialized() */
+  this.mainState = this.lookupMainState();
+  this.startReceiving();
+  /* 磁贴 → 界面状态的映射：映射不上，磁贴点了也打不开 ✗ */
+  this.mapEntryState();
+  this.reportInitialized();
+  /* 点磁贴的 execute 事件可能早于我们挂上监听（SDK 保留了最后一次）⇒ 补一次 */
+  var lastUuid = this.lastExecutedEntryPoint();
+  if (lastUuid && this.isForegroundStart()) this.onEntryPointExecute(lastUuid);
 };
+
+/**
+ * 调 SDK 的 `initialized()` —— **车机上"应用加载中"消失就靠这一句**
+ * （kit 注释原文："MainApp shows \"loading app\" until initialized() is called"）。
+ * 所以它放在最后、且**不受我们自己的初始化是否成功影响**：上面的 startReceiving() 内部已经
+ * 把每一步都 try/catch 掉了，这里再做一层 typeof 防御（sdk 缺这个名字时至少留下日志 ✗→✓）。
+ */
+HiCar7App.prototype.reportInitialized = function () {
+  var self = this;
+  try {
+    if (typeof OnlineApp.prototype.initialized !== 'function') {
+      this.log.warn('oap-sdk 没有 initialized()：界面会一直"加载中"');
+      return;
+    }
+    var r = OnlineApp.prototype.initialized.call(this);
+    if (r && typeof r.then === 'function') r.then(null, function (e) {
+      self.log.warn('initialized 失败: ' + (e && e.message));
+    });
+    this.initializedReported = true;
+    this.log.info('initialized(): 已上报（"加载中"到此结束）');
+  } catch (e) {
+    this.log.warn('initialized 抛了（忽略）: ' + (e && e.message));
+  }
+};
+
+/** 我们自己的初始化：连渲染器 + 连服务 + 心跳。任何一步失败都只记日志（界面照旧打开）。 */
+HiCar7App.prototype.startReceiving = function () {
+  var self = this;
+  try {
+    this.renderer = new rendererModule.Renderer({
+      log: this.log,
+      onInput: function (ev) {
+        self.onRendererInput(ev);
+      }
+    });
+    this.renderer.connect();
+  } catch (e) {
+    this.log.warn('renderer 接线失败（界面仍打开）: ' + (e && e.message));
+  }
+  try {
+    this.connectControl();
+  } catch (e) {
+    this.log.warn('连服务失败（界面仍打开）: ' + (e && e.message));
+  }
+  if (!this.aliveTimer) {
+    this.aliveTimer = setInterval(function () {
+      self.tickAlive();
+    }, ALIVE_TICK_MS);
+  }
+};
+
+/* ---------------------------------------------------------------- OAP 启动协议
+ * 下面这些包装全是**防御式**的：sdk 的某个名字在某个版本上不存在时只记一行日志，
+ * 绝不让应用因为"生命周期的某一步调不通"而起不来（车上起不来 = 用户看到打不开 + 可能被算作 crash ✗）。
+ */
+
+/** 这次是不是前台启动？（取值与上游逐字相同：getVisibilityData().reason 优先，回退 startReason） */
+HiCar7App.prototype.isForegroundStart = function () {
+  var reason = '';
+  try {
+    var data = typeof this.getVisibilityData === 'function' ? this.getVisibilityData() : null;
+    if (data && typeof data.reason === 'string') reason = data.reason;
+  } catch (e) {
+    /* 拿不到就当没有 */
+  }
+  if (!reason && typeof this.startReason === 'string') reason = this.startReason;
+  return FOREGROUND_REASONS.indexOf(reason) >= 0;
+};
+
+HiCar7App.prototype.startReasonText = function () {
+  try {
+    var data = typeof this.getVisibilityData === 'function' ? this.getVisibilityData() : null;
+    if (data && typeof data.reason === 'string') return data.reason;
+  } catch (e) {
+    /* 忽略 */
+  }
+  return typeof this.startReason === 'string' ? this.startReason : 'unknown';
+};
+
+/** 上报 ACTIVE（防 MainApp 启动后立刻停掉）。sdk 不给这个方法时只记日志。 */
+HiCar7App.prototype.registerActive = function () {
+  var self = this;
+  try {
+    if (typeof OnlineApp.prototype.registerActive !== 'function') {
+      this.log.warn('oap-sdk 没有 registerActive（跳过上报 ACTIVE）');
+      return;
+    }
+    var r = OnlineApp.prototype.registerActive.call(this);
+    if (r && typeof r.then === 'function') r.then(null, function (e) {
+      self.log.warn('registerActive 失败: ' + (e && e.message));
+    });
+    this.log.info('registerActive: 已上报 ACTIVE');
+  } catch (e) {
+    this.log.warn('registerActive 抛了（忽略）: ' + (e && e.message));
+  }
+};
+
+/** 把磁贴入口映射到界面状态；映射不上就只记日志（界面还能打开，只是磁贴点进来不跳转）。 */
+HiCar7App.prototype.mapEntryState = function () {
+  var rhmi = this.rhmiApplication;
+  if (!rhmi || typeof rhmi.getByName !== 'function' || typeof rhmi.mapEntryState !== 'function') {
+    this.log.info('没有 RhmiApplication：跳过磁贴入口映射（本次不显示界面）');
+    return;
+  }
+  try {
+    var state = this.mainState;
+    if (!state) {
+      this.log.warn('uiDescription 里没有 ' + STATE_NAME + '：磁贴入口映射不了');
+      return;
+    }
+    var uuid = this.ourEntryPointUuid();
+    if (!uuid) {
+      this.log.warn('拿不到入口点 uuid：磁贴入口映射不了');
+      return;
+    }
+    var self = this;
+    var mapped = rhmi.mapEntryState(uuid, state);
+    var finish = function () {
+      self.entryMapped = true;
+      self.log.info('磁贴入口已映射到 ' + STATE_NAME);
+      self.enableEntryPoint(uuid);
+    };
+    if (mapped && typeof mapped.then === 'function') mapped.then(finish, function (e) {
+      self.log.warn('mapEntryState 失败: ' + (e && e.message));
+    });
+    else finish();
+  } catch (e) {
+    this.log.warn('mapEntryState 抛了（忽略）: ' + (e && e.message));
+  }
+};
+
+/** uiDescription 里那个界面状态（`getByName` 取；容器名与 tools/gen_rhmi.js 的 STATE_NAME 一致）。 */
+HiCar7App.prototype.lookupMainState = function () {
+  try {
+    var rhmi = this.rhmiApplication;
+    if (rhmi && typeof rhmi.getByName === 'function') return rhmi.getByName(STATE_NAME) || null;
+  } catch (e) {
+    this.log.warn('getByName(' + STATE_NAME + ') 抛了: ' + (e && e.message));
+  }
+  return null;
+};
+
+/** 入口点置 ENABLED（上游同形：mapEntryState 之后 setAvailability('ENABLED')）。 */
+HiCar7App.prototype.enableEntryPoint = function (uuid) {
+  try {
+    var list = typeof this.getEntryPoints === 'function' ? this.getEntryPoints() : null;
+    if (!list || !list.length) {
+      this.log.warn('SDK 没给入口点列表（跳过 setAvailability）');
+      return;
+    }
+    var ours = null;
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i] && typeof list[i].getDescription === 'function' ? list[i].getDescription() : null;
+      if (d && d.uuid === uuid) { ours = list[i]; break; }
+    }
+    if (!ours) {
+      this.log.warn('入口点列表里没有我们的 uuid（跳过 setAvailability）');
+      return;
+    }
+    if (typeof ours.setAvailability === 'function') ours.setAvailability('ENABLED');
+    this.log.info('入口点已置 ENABLED');
+  } catch (e) {
+    this.log.warn('setAvailability 抛了（忽略）: ' + (e && e.message));
+  }
+};
+
+/** 我们声明在 application.json 里的那个入口点 uuid（appDescription 由 SDK 在 start 时填好）。 */
+HiCar7App.prototype.ourEntryPointUuid = function () {
+  try {
+    var eps = this.appDescription && this.appDescription.application &&
+      this.appDescription.application.entryPoints;
+    if (eps && eps.length && typeof eps[0].uuid === 'string') return eps[0].uuid;
+  } catch (e) {
+    /* 忽略 */
+  }
+  return '';
+};
+
+/** SDK 记下的"最后一次执行的入口点"：点磁贴的 execute 事件可能早于我们挂监听，用它补一次。 */
+HiCar7App.prototype.lastExecutedEntryPoint = function () {
+  try {
+    if (typeof this.getLastExecutedEntryPointUuid === 'function') {
+      var uuid = this.getLastExecutedEntryPointUuid();
+      if (typeof uuid === 'string' && uuid) return uuid;
+    }
+  } catch (e) {
+    /* 忽略 */
+  }
+  return '';
+};
+
+/** HMI 可见性变化：隐藏时把渲染器与 socket 收起来，可见时重新连（上游两个应用都这么做）。 */
+HiCar7App.prototype.onVisibility = function (data) {
+  var visible = !(data && data.visible === false);
+  if (visible === this.visible) return;
+  this.visible = visible;
+  this.log.info('HMI ' + (visible ? '可见' : '不可见'));
+  try {
+    var fn = typeof OnlineApp.prototype[visible ? 'registerHmiVisible' : 'unregisterHmiVisible'];
+    if (typeof fn === 'function') {
+      var r = fn.call(this);
+      if (r && typeof r.then === 'function') r.then(null, function () {});
+    }
+  } catch (e) {
+    this.log.warn('可见性上报抛了（忽略）: ' + (e && e.message));
+  }
+  if (!visible) {
+    if (this.aliveTimer) { clearInterval(this.aliveTimer); this.aliveTimer = null; }
+    if (this.control) this.control.close();
+    if (this.renderer) this.renderer.close();
+  } else if (this.initializedReported) {
+    this.startReceiving();
+  }
+};
+
 
 /**
  * 连原生服务：**两条连接**（契约见 docs/app-shell.md §3）
@@ -606,6 +881,8 @@ HiCar7App.prototype.onEntryPointExecute = function (uuid) {
 };
 
 HiCar7App.prototype.onShutdown = function (reason) {
+  if (this.shutdownDone) return;
+  this.shutdownDone = true;
   this.log.info('hicar7_app shutdown: ' + reason);
   this.conn.apply('stop');
   if (this.aliveTimer) clearInterval(this.aliveTimer);
@@ -620,6 +897,66 @@ HiCar7App.prototype.onShutdown = function (reason) {
   if (this.renderer && typeof this.renderer.hideLog === 'function') this.renderer.hideLog();
   if (this.control) this.control.close();
   if (this.renderer) this.renderer.close();
+  /* 收尾顺序照上游：先让 sdk 拆掉它自己的 bundle，再退出进程。
+     退出走 process.exit(0) 是 MainApp 要求的路径（自己悄悄退出会被算作 crash；见 kit 注释）。 */
+  try {
+    if (typeof this.destroyBundles === 'function') {
+      var self = this;
+      var d = this.destroyBundles();
+      if (d && typeof d.then === 'function') {
+        d.then(null, function (e) { self.log.warn('destroyBundles 失败: ' + (e && e.message)); });
+      }
+    }
+  } catch (e) {
+    this.log.warn('destroyBundles 抛了（忽略）: ' + (e && e.message));
+  }
+  this.exitProcess();
+};
+
+/**
+ * MainApp 要求的退出路径：稍等一拍再 `process.exit(0)`
+ * （**自己悄悄退出会被算作 crash** —— 第一次清应用数据、第二次卸载；见 kit 与上游 README）。
+ * 单独抽成一个方法，是为了让"收尾走到了退出"这件事可以在离线用例里断言（替换掉它即可，
+ * 不必真的把测试进程杀掉）✓。
+ */
+HiCar7App.prototype.exitProcess = function () {
+  try {
+    if (typeof process !== 'undefined' && typeof process.exit === 'function') {
+      setTimeout(function () { process.exit(0); }, 200);
+    }
+  } catch (e) {
+    /* 忽略：退不出去也不该在收尾里抛 */
+  }
 };
 
 module.exports = HiCar7App;
+
+/* ============================================================ 入口：**自启动**
+ *
+ * 这一段必须在 `module.exports` 之后、且**无条件执行**：`oap_link.js` 链出的 bundle 只保证
+ * "入口模块体被执行"（末尾 `PRELUDE({…},{},[10000])`），不保证任何人 new 我们的类 ✗
+ * —— 这正是 2026-12-16 之前车上"点磁贴一直显示应用加载中"的根因：入口只导出了类。
+ * 上游两个真实应用都在这里自启动（store.js:1947 / waze_cluster.js:703）。
+ *
+ * 失败**不能退出**：车上自行退出的应用会被当成 crash（第一次清数据、第二次卸载）；
+ * 而界面能否打开由 `initialized()` 决定（见文件头）。
+ *
+ * 离线侧怎么不被这一段干扰：测试替身是**惰性**的（`start()` 不自动发 `initialized`、
+ * 不连 socket），所以这里多出来的只是一个"没人用"的实例 ✓；生命周期用例与链接干跑会
+ * **显式打开**替身的自动初始化，于是"自启动"这件事本身也进了门禁 ✓
+ * （见 test/app_lifecycle.test.js 与 tools/build/app-link-dryrun.js）。
+ */
+/* `typeof` 防御只为"替身缺 start"这种情况留一条活路（真 sdk 一定有）；它不是自启动的条件开关 ✓。 */
+var app = new HiCar7App();
+app.attach();
+if (typeof app.start === 'function') {
+  var started = app.start();
+  if (started && typeof started.then === 'function') {
+    started.then(null, function (err) {
+      /* Stays resident so the manager can stop or restart it.（与上游同一句注释）*/
+      app.log.warn('hicar7_app failed to start: ' + (err && err.message));
+    });
+  }
+} else {
+  app.log.warn('oap-sdk 没有 start()：应用没有被启动（磁贴打开会是"加载中"）');
+}

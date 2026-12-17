@@ -10,6 +10,7 @@
  *
  * MHD gives no read-back of the active map: the app shows the map it last switched to (kept in
  * dataDir/map.json), and a switch counts only when the DME echoes the request.
+ * stopped (Stop all, set by main.js): nothing is sent; a simulated switch is still only remembered.
  */
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +24,7 @@ class MapControl {
         this.file = path.join(ctx.dataDir || '.', 'map.json');
         this.map = null; this.busy = false; this.link = null;
         this.note = null; this.noteType = 'dim';
+        this.stopped = false;
         try { const j = JSON.parse(fs.readFileSync(this.file, 'utf8')); if (j.map >= 1 && j.map <= MAPS) this.map = j.map; } catch (e) { /* none yet */ }
     }
 
@@ -49,6 +51,7 @@ class MapControl {
                 this.note = 'Map ' + n + ' · simulated, nothing was sent to the car'; this.noteType = 'dim';
                 return;
             }
+            if (this.stopped) { this.note = 'Stopped by Stop all: nothing is sent to the car until it ends'; this.noteType = 'warn'; return; }
             this.note = 'Sending map ' + n + '…'; this.noteType = 'dim';
             const diag = await this._link();
             if (!diag.available) { this.note = 'Waiting for the diagnostic link'; this.noteType = 'warn'; return; }

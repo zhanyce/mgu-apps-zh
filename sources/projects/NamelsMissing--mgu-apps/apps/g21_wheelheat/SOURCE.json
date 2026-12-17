@@ -1,0 +1,12 @@
+{
+  "archivePaths": [
+    "apps/g21_wheelheat"
+  ],
+  "repo": "NamelsMissing/mgu-apps",
+  "commit": "e2e9104c952e472a255ae317ec2baab37b567142",
+  "files": 613,
+  "size": 50745425,
+  "sha256": "b73aed50e902f09be9831d1bc76036d658f831cd006c588e74b5b78b135373b4",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.5.7"
+}

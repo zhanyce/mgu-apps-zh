@@ -4831,8 +4831,8 @@
         "ID7"
       ],
       "requires": {
-        "cluster-render": "2.9.9",
-        "waze-on-cluster": "2.9.7",
+        "cluster-render": "2.9.11",
+        "waze-on-cluster": "2.9.8",
         "cockpit-fullview": "1.1.0"
       },
       "uninstallable": true,
@@ -5072,7 +5072,7 @@
         "ID7"
       ],
       "requires": {
-        "waze-on-cluster": "0.15.0"
+        "waze-on-cluster": "0.16.8"
       },
       "uninstallable": true,
       "path": "sources/projects/robertnisipeanu--idrive-apps/apps/robertn_waze_cluster",
@@ -7787,7 +7787,7 @@
           "sources/shared/4e0d99991128cd2030d0",
           "sources/shared/51b3c197bb757949534c",
           "sources/shared/5a050c080065eb8fbc34",
-          "sources/shared/693abfd83560d2764bba",
+          "sources/shared/747c4f6858a3a4d6a60f",
           "sources/shared/86a0b257e6ec15c48491",
           "sources/shared/8c2b669246e745f318ad",
           "sources/shared/8da9be6a3608cd7380e3",
@@ -18003,6 +18003,32 @@
           "sources/shared/f7a5318e10edb1749a28"
         ],
         "sdk": "sources/projects/Nico1003--better-drive/oap-sdk"
+      }
+    },
+    {
+      "id": "dashcam_sender",
+      "kind": "app",
+      "path": "sources/projects/chyiz--idrive7-dashcam-sender/apps/dashcam_sender",
+      "manifest": "app.json",
+      "icon": "icon.png",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "requires": {},
+      "title": "行车记录仪视频管理",
+      "description": "浏览、播放和管理 BMW 行车记录仪视频。无线发送需另装 MGU LocalSend Service。",
+      "build": {
+        "python": "sources/projects/chyiz--idrive7-dashcam-sender/scripts/build_app.py",
+        "args": [
+          "--omit-sdk",
+          "{id}"
+        ],
+        "output": "sources/projects/chyiz--idrive7-dashcam-sender/dist/{id}@{version}.tgz",
+        "shared": [
+          "sources/projects/chyiz--idrive7-dashcam-sender/vendor/mgu-kit",
+          "sources/projects/chyiz--idrive7-dashcam-sender/LICENSE"
+        ]
       }
     }
   ]

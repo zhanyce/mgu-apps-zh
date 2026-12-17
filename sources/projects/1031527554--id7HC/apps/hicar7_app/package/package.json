@@ -1,6 +1,6 @@
 {
   "name": "hicar7_app",
-  "version": "0.1.201",
+  "version": "0.1.202",
   "description": "配置兼容的华为 HiCar 连接与车机画面。",
   "private": false,
   "main": "javascript/app.js",

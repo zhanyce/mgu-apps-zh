@@ -9,13 +9,14 @@
  *           each tyre's pressure, target and temperature; or the Chepa Racing CR shield (logo_art.js). Right: map (tap: the map page) and ethanol (E37: from the DME, ethanol.js), then a 3 x 2
  *           grid of cylinders: knock retard and misfires of the last pull (held until the next
  *           pull starts; pulls.js), or live (setting, or the pull log off). Full screen: it all grows
- *           into the screen's whole height (vitalsRoom)
+ *           into the screen's whole height (vitalsRoom); on a wider screen (iDrive 8) into its width too
  *   Boost   actual, target, deviation, peak, torque, power and rpm in a row; actual over target
  *           (filled) and the deviation under it
  *   Log     the last 10 pulls: when, how long, speed, peak boost, map, intake air, and per cylinder
  *           the deepest retard, how often timing was pulled and misfires. "Log: on / off" (also a
  *           setting): off catches and records nothing, the cylinder tiles on Vitals show live values
  *   Maps    (from the map tile) maps 1-4 for MHD: tap a map, tap again to switch
+ * Stop all (the kit's first settings row, pressed in any app): nothing is asked of or sent to the car until it ends.
  * On the car boost, its target, intake air, gearbox oil, knock retard and misfires come from the DME
  * (dme.js), the ethanol too (ethanol.js); the demo drive simulates them (tune.js).
  * No bar buttons besides the pager and Settings: the kit then draws no bar under the page.
@@ -34,8 +35,17 @@ const CAR_ART = require('./car_art');
 // the Chepa Racing CR shield (logo_art.js): Vitals' centre panel (a setting)
 const LOGO = require('./logo_art');
 [CAR_ART, LOGO].forEach((a) => require('./kit/fonts').register(a.name, a));
+// labels, tabs and badges in capitals (the kit shows names, "Engine oil", since 2026-11): the look as designed
+G.caps(true);
 
 const W = 1600, H = 520;
+/**
+ * The page's width: x0 .. x1 (the 1600's 24 .. 1576), e the room beside it (cv.side on either side: iDrive 8's wide
+ * screen, less SIDE_MARGIN, as the display has no frame of the HMI's round it there; 0 on iDrive 7). Every page lays
+ * out to it.
+ */
+const SIDE_MARGIN = 20;
+const span = (cv) => { const s = Math.max(0, (cv.side || 0) - SIDE_MARGIN); return { s, e: 2 * s, x0: 24 - s, x1: 1576 + s }; };
 const PAGES = ['vitals', 'boost', 'log'];
 const TAB_NAMES = { vitals: 'Vitals', boost: 'Boost', log: 'Log' };
 const PEDAL_IF = 'de.bmw.powertrain.AcceleratorPedal';
@@ -78,10 +88,14 @@ mgu.run({
                 if (p !== null && p >= -2 && p <= 102) pedal.v = G.clamp(p, 0, 100);
             },
         }, ctx.log).then((s) => ctx.log.info('signal AcceleratorPedal ' + (s && s.error ? 'error: ' + s.error : 'subscribed'))).catch(() => {});
+        // Stop all (the kit's settings row, from any app): no DME or ethanol reads, no map switch, no pulls caught
+        // until it ends (the kit draws its red strip over the page); then everything goes on as before
+        let stopped = false;
+        ctx.onPanic((on) => { stopped = !!on; maps.stopped = stopped; });
         // nothing is asked of the car while the app's screen isn't shown (hidden, or covered by another screen): the
         // owner's choice, 2026-11-25; pulls then aren't caught either. Back on screen the reading goes on at once. A
         // pull in progress is read to its end under a popup (a call, a notification, the volume): only gone stops it
-        const shown = () => ui.isVisible('MAIN') && (ui.hasFocus('MAIN') || pulls.recording);
+        const shown = () => !stopped && ui.isVisible('MAIN') && (ui.hasFocus('MAIN') || pulls.recording);
         // the fuel's ethanol content from the DME (ethanol.js), on the car only, and only for the Map and Ethanol tiles
         const ethWanted = () => ETHANOL_REQUESTS && settings.get('topTiles') === 'map';
         const eth = new Ethanol(ctx, () => !car.data().demo && shown() && ethWanted());
@@ -92,7 +106,7 @@ mgu.run({
             tune.feed(d.demo ? d : Object.assign({}, d, dv, { ethanol: eth.value, pedal: dv.pedal !== null || dme.linked ? dv.pedal : pedal.v }), t);
             if (d.demo) tyres.step(d, t);
             // the log off: no pulls are caught at all (the tiles show live values)
-            pulls.feed(t, Object.assign({ map: maps.map }, tune.now), { start: settings.get('pullStart') || 50, minS: settings.get('pullMin') || 1, log: logOn() });
+            pulls.feed(t, Object.assign({ map: maps.map }, tune.now), { start: settings.get('pullStart') || 50, minS: settings.get('pullMin') || 1, log: logOn() && !stopped });
             dme.pulling(pulls.recording);
         }, () => { tune.reset(); pulls.reset(); });
         let page = Math.max(0, PAGES.indexOf(settings.get('page')));
@@ -143,14 +157,20 @@ mgu.run({
          */
         function vitalsRoom(cv) {
             const extra = cv.extra || 0, y0 = extra ? 44 : 56, y1 = G.pageBottom(cv) - 6;
-            return { y0, y1, k: (y1 - y0) / 450 };
+            // the columns: temperatures (tx, tw), the centre panel between the lines d1 and d2 (its middle cx), the tiles
+            // (gx, gw). Room beside the page: a quarter to the temperatures, a quarter to the centre, half to the tiles
+            const { s, e } = span(cv), a = Math.round(e / 4), b = Math.round(e / 4), c = e - a - b;
+            return {
+                y0, y1, k: (y1 - y0) / 450,
+                tx: 32 - s, tw: 460 + a, d1: 524 - s + a, d2: 1076 - s + a + b, cx: 800 - s + a + Math.round(b / 2), gx: 1100 - s + a + b, gw: 476 + c,
+            };
         }
 
         function temperature(cv, t, u, i, d, v, old, now, R) {
             v = G.hold('temp.' + d.key, v, TEMP_HOLD);
             // four blocks over the room; the bar (its head and scale, 108 px) in the middle of its block. An old value
             // (refused by the DME now, its last reading): dim, and no yellow / red block
-            const step = (R.y1 - R.y0 + 6) / 4, l = limits(d.set), b = old ? 1 : band(v, l), x = 32, w = 460;
+            const step = (R.y1 - R.y0 + 6) / 4, l = limits(d.set), b = old ? 1 : band(v, l), x = R.tx, w = R.tw;
             const y = Math.round(R.y0 + i * step), h = Math.round(step - 6), by = y + Math.round((h - 108) / 2);
             // yellow / red: the whole block lights up (red pulses)
             if (b >= 2) {
@@ -170,8 +190,8 @@ mgu.run({
         function vitals(cv, t, n, u, now) {
             const R = vitalsRoom(cv);
             TEMPS.forEach((d, i) => temperature(cv, t, u, i, d, n[d.key], !!(n.old && n.old[d.key]), now, R));
-            cv.fillRect(524, R.y0 + 8, 1, R.y1 - R.y0 - 10, withAlpha('#ffffff', 0.12));
-            cv.fillRect(1076, R.y0 + 8, 1, R.y1 - R.y0 - 10, withAlpha('#ffffff', 0.12));
+            cv.fillRect(R.d1, R.y0 + 8, 1, R.y1 - R.y0 - 10, withAlpha('#ffffff', 0.12));
+            cv.fillRect(R.d2, R.y0 + 8, 1, R.y1 - R.y0 - 10, withAlpha('#ffffff', 0.12));
             const centre = settings.get('centre');
             if (centre === 'tyres') tyrePanel(cv, t, n, u, R);
             else if (centre === 'logo') logoPanel(cv, R);
@@ -180,6 +200,8 @@ mgu.run({
             // ---- map (a tap opens the map page) and ethanol: taller (and their numbers bigger) with more room
             const ty = R.y0, th = Math.round(150 + (R.y1 - R.y0 - 450) * 0.35), big = Math.round(96 * Math.min(1.12, th / 150));
             const tile = (x, y, w, h) => cv.roundRect(x, y, w, h, 12, withAlpha('#ffffff', 0.05));
+            // the two tiles side by side over the cylinders (228 and 236 of the 1600's 476, 12 apart)
+            const w1 = Math.round((R.gw - 12) * 228 / 464), x2 = R.gx + w1 + 12, w2 = R.gw - 12 - w1;
             /**
              * Power or torque: the value now on a slanted scale up to a little over the engine's maximum (max, setting) with
              * a line at its peak (held as the boost's). The peak's label is filled while the value is at the peak. All of it
@@ -211,24 +233,24 @@ mgu.run({
                 if (G.isNum(pk)) cv.line(X(pk) + SL + 2, by - 5, X(pk) - 2, by + H + 5, 3, c);
             };
             if (settings.get('topTiles') === 'power') {
-                peakTile(1100, 228, 'POWER', 'HP', n.power, n.powerPeak, settings.get('maxPower') || 503);
-                peakTile(1340, 236, 'TORQUE', 'NM', n.torque, n.torquePeak, settings.get('maxTorque') || 650);
+                peakTile(R.gx, w1, 'POWER', 'HP', n.power, n.powerPeak, settings.get('maxPower') || 503);
+                peakTile(x2, w2, 'TORQUE', 'NM', n.torque, n.torquePeak, settings.get('maxTorque') || 650);
             } else {
-                tile(1100, ty, 228, th);
-                cv.strokeRoundRect(1100, ty, 228, th, 12, 1.5, withAlpha(t.accent2 || t.accent, 0.45));
-                cv.text('MAP', 1120, ty + 32, 20, t.dim, { font: 'bold', spacing: 2 });
+                tile(R.gx, ty, w1, th);
+                cv.strokeRoundRect(R.gx, ty, w1, th, 12, 1.5, withAlpha(t.accent2 || t.accent, 0.45));
+                cv.text('MAP', R.gx + 20, ty + 32, 20, t.dim, { font: 'bold', spacing: 2 });
                 const nm = maps.map ? mapName(maps.map) : '';
-                if (nm) cv.text(nm.toUpperCase(), 1310, ty + 32, 18, t.accent2 || t.accent, { align: 'right', font: 'bold', spacing: 1 });
-                cv.text(maps.map ? String(maps.map) : '-', 1214, ty + th - 38, big, t.accent2 || t.accent, { align: 'center', font: 'num' });
-                cv.text('TAP TO CHANGE', 1214, ty + th - 8, 14, t.dim, { align: 'center', font: 'bold', spacing: 2 });
-                cv.target(1100, ty, 228, th, openMaps, 'mapTile');
-                tile(1340, ty, 236, th);
-                cv.text('FUEL', 1360, ty + 32, 20, t.dim, { font: 'bold', spacing: 2 });
+                if (nm) cv.text(nm.toUpperCase(), R.gx + w1 - 18, ty + 32, 18, t.accent2 || t.accent, { align: 'right', font: 'bold', spacing: 1 });
+                cv.text(maps.map ? String(maps.map) : '-', R.gx + w1 / 2, ty + th - 38, big, t.accent2 || t.accent, { align: 'center', font: 'num' });
+                cv.text('TAP TO CHANGE', R.gx + w1 / 2, ty + th - 8, 14, t.dim, { align: 'center', font: 'bold', spacing: 2 });
+                cv.target(R.gx, ty, w1, th, openMaps, 'mapTile');
+                tile(x2, ty, w2, th);
+                cv.text('FUEL', x2 + 20, ty + 32, 20, t.dim, { font: 'bold', spacing: 2 });
                 // on the map number's baseline
-                cv.text(ethText(n.ethanol), 1458, ty + th - 38, big, GO, { align: 'center', font: 'num' });
+                cv.text(ethText(n.ethanol), x2 + w2 / 2, ty + th - 38, big, GO, { align: 'center', font: 'num' });
             }
 
-            cylinders(cv, t, n, now, { top: ty + th, y1: R.y1 });
+            cylinders(cv, t, n, now, { top: ty + th, y1: R.y1, gx: R.gx, gw: R.gw });
         }
 
         /**
@@ -237,7 +259,7 @@ mgu.run({
          * and stay on the rim at 0; where they meet each shows half of the line.
          */
         function boostDial(cv, t, n, u, R) {
-            const cx = 800, cy = Math.round((R.y0 + R.y1) / 2) + 5, r = Math.min(Math.round(214 * R.k), cy - 70), sc = dial(u);
+            const cx = R.cx, cy = Math.round((R.y0 + R.y1) / 2) + 5, r = Math.min(Math.round(214 * R.k), cy - 70), sc = dial(u);
             // the arc and the target marker follow every sample; the boost number changes at most every DIAL_HOLD ms
             const b = u.P(n.boost), tg = u.P(n.target), at = Date.now(), peak = u.P(fallBoost.feed(n.peak, at)), tgPeak = u.P(fallTarget.feed(n.targetPeak, at));
             // an old boost (refused by the DME now, its last reading): the arc and the number dim
@@ -271,7 +293,7 @@ mgu.run({
         /** The Chepa Racing CR shield, as big as the panel lets it (between the temperatures and the map tile). */
         function logoPanel(cv, R) {
             const A = LOGO, h = Math.min(R.y1 - R.y0 - 40, 500 * A.box[1] / A.box[0]);
-            G.art(cv, A, 800 - h * A.box[0] / A.box[1] / 2, Math.round((R.y0 + R.y1 - h) / 2), h);
+            G.art(cv, A, R.cx - h * A.box[0] / A.box[1] / 2, Math.round((R.y0 + R.y1 - h) / 2), h);
         }
 
         /**
@@ -282,12 +304,12 @@ mgu.run({
         function tyrePanel(cv, t, n, u, R) {
             const A = CAR_ART, ty = tyres.now(n.demo);
             // the art's box over the whole room (its frame has a margin round the car)
-            const cx = 800, top = R.y0 - 12, hBox = R.y1 - R.y0 + 20, s = hBox / A.view.h, left = cx + A.view.x * s;
+            const cx = R.cx, top = R.y0 - 12, hBox = R.y1 - R.y0 + 20, s = hBox / A.view.h, left = cx + A.view.x * s;
             const X = (mm) => cx + mm * s, Y = (mm) => top + (mm - A.view.y) * s;
             const art = (k, c, dx, dy) => cv.text(k, left + (dx || 0) * s, top + (dy || 0) * s, hBox, c, { font: A.name, literal: true });
             const lim = limits('tyre'), T = A.tyres, dec = u.psi ? 0 : 1;
-            cv.text('TYRES', 548, R.y0 + 24, 18, t.dim, { font: 'bold', spacing: 2 });
-            if (!n.demo && !tyres.seen) cv.text('NO TPMS DATA YET', 548, R.y0 + 46, 14, t.dim, { font: 'bold', spacing: 1.5 });
+            cv.text('TYRES', R.d1 + 24, R.y0 + 24, 18, t.dim, { font: 'bold', spacing: 2 });
+            if (!n.demo && !tyres.seen) cv.text('NO TPMS DATA YET', R.d1 + 24, R.y0 + 46, 14, t.dim, { font: 'bold', spacing: 1.5 });
 
             // the car in its layers (car_art.js: floor, shadow, body, glass, ...); the tyres where the art puts them:
             // one tyre drawn at each corner, its tread lit by the temperature colour (as a thermal camera), a glow round it
@@ -329,14 +351,14 @@ mgu.run({
         function cylinders(cv, t, n, now, C) {
             if (!logOn() || settings.get('retardView') === 'live') return liveCylinders(cv, t, n, C);
             // two rows from under the map / fuel tiles (and the caption) down to the room's bottom
-            const cw = 152, gx = 1100, gy = C.top + 30, ch = Math.floor((C.y1 - gy - 10) / 2), p = pulls.shown;
+            const cw = Math.floor((C.gw - 20) / 3), gx = C.gx, gy = C.top + 30, ch = Math.floor((C.y1 - gy - 10) / 2), p = pulls.shown;
             const f = Math.min(1.15, ch / 130), fs = Math.round(60 * f);
             const rec = pulls.recording, s = p ? ((p.end - p.start) / 1000).toFixed(1) + ' s' : '';
             const cap = rec ? 'RECORDING PULL · ' + s : p ? 'LAST PULL · ' + s + ' · ' + clock(p.start) : 'LAST PULL · NONE YET';
             const cc = rec ? (Math.floor(now / 400) % 2 ? t.crit : withAlpha(t.crit, 0.55)) : t.dim;
             cv.text(cap, gx + 4, gy - 10, 16, cc, { font: 'bold', spacing: 1.5 });
             // the engine's deepest mean retard of the pull: the DME's own number (the tiles share it out)
-            if (p && G.isNum(p.kr)) cv.text('DME ' + G.fmt(p.kr, 1) + '°', gx + 3 * cw + 16, gy - 10, 16, p.kr < 0 ? t.warn : t.dim, { align: 'right', font: 'bold', spacing: 1.5 });
+            if (p && G.isNum(p.kr)) cv.text('DME ' + G.fmt(p.kr, 1) + '°', gx + C.gw - 4, gy - 10, 16, p.kr < 0 ? t.warn : t.dim, { align: 'right', font: 'bold', spacing: 1.5 });
             for (let i = 0; i < CYL; i++) {
                 const x = gx + (i % 3) * (cw + 10), y = gy + Math.floor(i / 3) * (ch + 10);
                 const k = p ? p.cyl[i] : null, r6 = k ? k.max : null, mf = k ? k.mf : 0;
@@ -354,7 +376,7 @@ mgu.run({
 
         /** Cylinders live: tinted by the knock retard and misfires now (the tiles as before the pull log). */
         function liveCylinders(cv, t, n, C) {
-            const cw = 152, gx = 1100, gy = C.top + 12, ch = Math.floor((C.y1 - 2 - gy - 10) / 2);
+            const cw = Math.floor((C.gw - 20) / 3), gx = C.gx, gy = C.top + 12, ch = Math.floor((C.y1 - 2 - gy - 10) / 2);
             const f = Math.min(1.15, ch / 138), fs = Math.round(64 * f);
             for (let i = 0; i < CYL; i++) {
                 const x = gx + (i % 3) * (cw + 10), y = gy + Math.floor(i / 3) * (ch + 10);
@@ -379,34 +401,36 @@ mgu.run({
 
         /* ---------------- Log: the last pulls ---------------- */
         function logPage(cv, t, u, now) {
-            const bottom = G.pageBottom(cv) - 8;
+            const bottom = G.pageBottom(cv) - 8, { s, e, x1 } = span(cv);
             const on = logOn();
-            cv.text('PULL LOG', 40, 80, 22, t.dim, { font: 'bold', spacing: 2.5 });
-            if (on) cv.text('last ' + KEEP + ' pulls · a pull starts at ' + (settings.get('pullStart') || 50) + '% accelerator · newest on top', 190, 80, 20, t.dim);
-            else cv.text('LOGGING IS OFF · new pulls are not recorded', 190, 80, 20, t.warn, { font: 'bold', spacing: 1 });
+            cv.text('PULL LOG', 40 - s, 80, 22, t.dim, { font: 'bold', spacing: 2.5 });
+            if (on) cv.text('last ' + KEEP + ' pulls · a pull starts at ' + (settings.get('pullStart') || 50) + '% accelerator · newest on top', 190 - s, 80, 20, t.dim);
+            else cv.text('LOGGING IS OFF · new pulls are not recorded', 190 - s, 80, 20, t.warn, { font: 'bold', spacing: 1 });
             // on / off: the same as the setting "Pull log: record pulls"
-            G.button(cv, t, 1176, 50, 200, 44, on ? 'Log: on' : 'Log: off', () => { settings.set('pullLog', !on); return render(); },
+            G.button(cv, t, 1176 + s, 50, 200, 44, on ? 'Log: on' : 'Log: off', () => { settings.set('pullLog', !on); return render(); },
                 { key: 'logOnOff', color: on ? GO : t.warn, primary: !on });
-            G.button(cv, t, 1396, 50, 180, 44, 'Clear log', () => { pulls.clear(); return render(); }, { key: 'clearLog', confirm: true, color: t.crit });
-            // columns: #, time, length, speed, peak boost, highest target, map, intake air, then cylinders 1-6
-            const cols = [['#', 40], ['Time', 116], ['Length', 86], ['Speed km/h', 130], ['Boost', 84], ['Target', 84], ['Map', 56], ['IAT', 64]];
-            const x0 = 32, cylW = (1576 - x0 - cols.reduce((a, c) => a + c[1], 0)) / CYL;
+            G.button(cv, t, 1396 + s, 50, 180, 44, 'Clear log', () => { pulls.clear(); return render(); }, { key: 'clearLog', confirm: true, color: t.crit });
+            // columns: #, time, length, speed, peak boost, highest target, map, intake air, then cylinders 1-6. Room beside
+            // the page: 40 % of it to these columns, the rest to the cylinders'
+            const cols0 = [['#', 40], ['Time', 116], ['Length', 86], ['Speed km/h', 130], ['Boost', 84], ['Target', 84], ['Map', 56], ['IAT', 64]];
+            const cw0 = cols0.reduce((a, c) => a + c[1], 0), cols = cols0.map(([h, w]) => [h, Math.round(w * (1 + e * 0.4 / cw0))]);
+            const x0 = 32 - s, cylW = (x1 - x0 - cols.reduce((a, c) => a + c[1], 0)) / CYL;
             const hy = 132, top = 146, rows = pulls.recording ? [pulls.cur].concat(pulls.list.slice(0, KEEP - 1)) : pulls.list.slice(0, KEEP);
             const rh = Math.min(42, (bottom - top) / KEEP);
             let x = x0;
             cols.forEach(([h, w]) => { cv.text(h.toUpperCase(), x, hy, 15, t.dim, { font: 'bold', spacing: 1.5 }); x += w; });
             const cx0 = x;
             for (let i = 0; i < CYL; i++) cv.text('CYL ' + (i + 1), cx0 + i * cylW, hy, 15, t.dim, { font: 'bold', spacing: 1.5 });
-            cv.fillRect(x0 - 8, top - 4, 1576 - x0 + 8, 1, withAlpha('#ffffff', 0.2));
+            cv.fillRect(x0 - 8, top - 4, x1 - x0 + 8, 1, withAlpha('#ffffff', 0.2));
             if (!rows.length) {
                 cv.text(on ? 'No pulls yet. Press the accelerator past ' + (settings.get('pullStart') || 50) + '% for a pull; the knock retard of each one is kept here.'
-                    : 'No pulls logged. The log is off: tap "Log: off" to record pulls again.', 40, top + 60, 24, t.dim);
+                    : 'No pulls logged. The log is off: tap "Log: off" to record pulls again.', 40 - s, top + 60, 24, t.dim);
                 return;
             }
             rows.forEach((p, r) => {
                 const y = top + r * rh, base = y + rh * 0.68, rec = pulls.recording && r === 0;
-                if (r % 2) cv.fillRect(x0 - 8, y, 1576 - x0 + 8, rh, withAlpha('#ffffff', 0.03));
-                if (rec) cv.fillRect(x0 - 8, y, 1576 - x0 + 8, rh, withAlpha(t.crit, 0.12));
+                if (r % 2) cv.fillRect(x0 - 8, y, x1 - x0 + 8, rh, withAlpha('#ffffff', 0.03));
+                if (rec) cv.fillRect(x0 - 8, y, x1 - x0 + 8, rh, withAlpha(t.crit, 0.12));
                 const len = ((p.end - p.start) / 1000).toFixed(1) + ' s';
                 const cells = [
                     [rec ? 'REC' : String(r + (pulls.recording ? 0 : 1)), rec ? t.crit : t.dim],
@@ -434,6 +458,8 @@ mgu.run({
             const dev = G.isNum(n.boost) && G.isNum(n.target) ? u.P(n.boost) - u.P(n.target) : null;
             const maxT = settings.get('maxTorque'), maxP = settings.get('maxPower');
             const pct = (v, m) => (G.isNum(v) && m ? v / m : null);
+            // seven numbers 222 apart over the 1600 (their bars 190 wide); with room beside the page they spread over it
+            const { s: side, e } = span(cv), step = 222 + e / 7, barW = Math.round(190 + e / 7 * 0.85);
             // the numbers in a row; torque and power with their share of the engine's maximum (settings)
             [
                 ['Actual', G.fmt(G.hold('b.a', u.P(n.boost), 150), u.pD), u.pU, n.old && n.old.boost ? t.dim : act],
@@ -444,19 +470,19 @@ mgu.run({
                 ['Power', G.fmt(G.hold('b.hp', n.power, 150), 0), 'hp', t.text, pct(n.power, maxP)],
                 ['RPM', G.fmt(G.hold('b.rpm', n.rpm, 150), 0), '', t.text],
             ].forEach(([label, s, unit, c, f], i) => {
-                const x = 32 + i * 222;
+                const x = Math.round(32 - side + i * step);
                 cv.text(label.toUpperCase(), x, 76, 18, t.dim, { font: 'bold', spacing: 2 });
                 const w = cv.text(s, x, 128, 64, c, { font: 'num' });
                 if (unit) cv.text(unit, x + w + 6, 128, 20, t.dim);
                 if (f !== undefined) {
-                    cv.fillRect(x, 140, 190, 3, t.track);
-                    if (G.isNum(f) && f > 0) cv.fillRect(x, 140, 190 * G.clamp(f, 0, 1), 3, f > 0.95 ? t.warn : act);
+                    cv.fillRect(x, 140, barW, 3, t.track);
+                    if (G.isNum(f) && f > 0) cv.fillRect(x, 140, barW * G.clamp(f, 0, 1), 3, f > 0.95 ? t.warn : act);
                 }
             });
             // actual (filled) over target, scaled to the engine's max boost
             const bottom = G.pageBottom(cv);
             const xs = (h) => (h[0] - now) / 1000;
-            G.chart(cv, t, 24, 156, 1552, bottom - 156 - 132, {
+            G.chart(cv, t, 24 - side, 156, 1552 + e, bottom - 156 - 132, {
                 xMin: -win, xMax: 0, yMin: u.chartMin, yMax: u.pMax, yStep: u.pStep, yUnit: u.pU, xFmt: () => '', padBottom: 8,
                 yFmt: (v) => (v >= u.pMax - 1e-9 ? '' : G.fmt(v, u.pStep % 1 ? 1 : 0)),          // the top of the scale: the unit's place
                 marks: [{ y: 0, color: t.tick }, { y: u.maxBoost, color: 'crit', label: 'MAX ' + G.fmt(u.maxBoost, u.psi ? 0 : 2) }],
@@ -468,7 +494,7 @@ mgu.run({
             });
             // deviation: above target in amber, below in blue
             const dmax = u.psi ? 6 : 0.4;
-            const g = G.chart(cv, t, 24, bottom - 110, 1552, 110, {
+            const g = G.chart(cv, t, 24 - side, bottom - 110, 1552 + e, 110, {
                 xMin: -win, xMax: 0, yMin: -dmax, yMax: dmax, yStep: dmax, xFmt: (v) => (v === 0 ? 'now' : v + ' s'),
                 yFmt: (v) => (v > 0 ? '+' : '') + G.fmt(v, u.psi ? 0 : 1),
             });
@@ -501,14 +527,14 @@ mgu.run({
         }
 
         function mapsPage(cv, t, u, now) {
-            const act = t.accent2 || t.accent, live = maps.live;
-            cv.text('ENGINE MAP', 40, 82, 22, t.dim, { font: 'bold', spacing: 2.5 });
-            cv.text('MHD · maps 1-4', 230, 82, 20, t.dim);
-            G.pill(cv, t, 1296, 58, 280, 34, live ? 'MHD · SENDS TO THE DME' : 'SIMULATED', { color: live ? GO : 'warn', size: 16 });
+            const act = t.accent2 || t.accent, live = maps.live, { s, e } = span(cv);
+            cv.text('ENGINE MAP', 40 - s, 82, 22, t.dim, { font: 'bold', spacing: 2.5 });
+            cv.text('MHD · maps 1-4', 230 - s, 82, 20, t.dim);
+            G.pill(cv, t, 1296 + s, 58, 280, 34, live ? 'MHD · SENDS TO THE DME' : 'SIMULATED', { color: live ? GO : 'warn', size: 16 });
             if (pick && now - pick.at >= CONFIRM_MS) pick = null;
-            const tw = (1552 - 3 * 16) / MAPS, ty = 106, th = 246;
+            const tw = (1552 + e - 3 * 16) / MAPS, ty = 106, th = 246;
             for (let i = 0; i < MAPS; i++) {
-                const n = i + 1, x = 24 + i * (tw + 16), on = maps.map === n, armed = pick && pick.n === n;
+                const n = i + 1, x = 24 - s + i * (tw + 16), on = maps.map === n, armed = pick && pick.n === n;
                 const c = armed ? t.warn : on ? act : '#ffffff';
                 cv.roundRect(x, ty, tw, th, 16, withAlpha(c, on || armed ? 0.2 : 0.05));
                 cv.strokeRoundRect(x, ty, tw, th, 16, on || armed ? 3 : 1.5, withAlpha(c, on || armed ? 0.95 : 0.25));
@@ -524,10 +550,10 @@ mgu.run({
             const bottom = G.pageBottom(cv) - G.MARGIN;
             const note = maps.busy ? 'Sending…' : maps.note || (maps.map ? 'Map ' + maps.map + ' is the last one switched from this app' : 'No map switched from this app yet');
             const nc = maps.noteType === 'go' ? GO : maps.noteType === 'warn' ? t.warn : t.text;
-            cv.text(note, 40, ty + th + 46, 26, nc, { font: 'bold' });
+            cv.text(note, 40 - s, ty + th + 46, 26, nc, { font: 'bold' });
             cv.text(live ? 'MHD reports no active map: the app shows the last map it switched to.' : 'Settings, Map switching: "MHD: send to the DME" to switch maps on the car.',
-                40, ty + th + 82, 20, t.dim);
-            G.button(cv, t, 1376, bottom - 56, 200, 56, 'Back', () => { onMaps = false; pick = null; return render(); }, { key: 'mapsBack' });
+                40 - s, ty + th + 82, 20, t.dim);
+            G.button(cv, t, 1376 + s, bottom - 56, 200, 56, 'Back', () => { onMaps = false; pick = null; return render(); }, { key: 'mapsBack' });
         }
 
         function render() {

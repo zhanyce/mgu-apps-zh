@@ -1,12 +1,12 @@
 {
   "repo": "cauliflowermossgrape/idrive7-apps",
-  "commit": "c4e1a7f2aeb12c642860d852d4816c11c8cf8267",
-  "files": 816,
-  "size": 34742441,
-  "sha256": "b455d0ef50bda540be50c7f358a11e6377ed6e6bc99bcab6625dc6bc4ec8d956",
+  "commit": "24afb6465027f4b4cb342251ae7ae306c8643086",
+  "files": 834,
+  "size": 34891214,
+  "sha256": "e062fa25a18ca7116e7acbc6bbd78b396cbeaa0fd183a7f55a215d711c50071d",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/edrive"
   ],
-  "upstreamVersion": "2.11.19"
+  "upstreamVersion": "2.11.24"
 }

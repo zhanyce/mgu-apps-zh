@@ -68,9 +68,9 @@
     "category": "座舱",
     "title": "氛围灯设置",
     "description": "按驾驶模式选择车内氛围灯颜色和效果。",
-    "version": "2.8.14",
+    "version": "2.8.16",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/0a06fd85908dbe6139d96ba1b423d171d119ce77",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/24afb6465027f4b4cb342251ae7ae306c8643086",
     "requires": {
       "idrive7-renderd": "2.1.18",
       "mgu-inputgate": "1.1.0",
@@ -113,9 +113,9 @@
     "category": "娱乐",
     "title": "车载歌词",
     "description": "根据当前播放的曲目获取并显示歌词。",
-    "version": "0.25.16",
+    "version": "0.25.17",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/fdd33b683d474ce3fe652e1e6c4e8c73d71fcc42",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/68478c068cd33902940562bf725fe92d5c6843af",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -144,9 +144,9 @@
     "category": "出行",
     "title": "预计到达时间",
     "description": "在车机组件查看 Apple Maps 的预计到达时间。",
-    "version": "1.39.18",
+    "version": "1.39.27",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/fdd33b683d474ce3fe652e1e6c4e8c73d71fcc42",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/68478c068cd33902940562bf725fe92d5c6843af",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -237,9 +237,9 @@
     "category": "诊断",
     "title": "车辆仪表",
     "description": "查看发动机、进气、燃油和底盘的实时读数。",
-    "version": "2.28.10",
+    "version": "2.28.15",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/17c89f12794dd1dc4bec88733af8da9258181270",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/24afb6465027f4b4cb342251ae7ae306c8643086",
     "requires": {
       "idrive7-renderd": "2.1.18",
       "mgu-inputgate": "1.1.0",
@@ -270,9 +270,9 @@
     "category": "座舱",
     "title": "Cluster+ 仪表与抬头显示",
     "description": "在原车仪表和 HUD 上叠加挡位、温度、能耗、媒体及导航信息。",
-    "version": "0.9.21",
+    "version": "0.9.22",
     "project": "https://github.com/chyiz/idrive7-cluster-plus",
-    "source": "https://github.com/chyiz/idrive7-cluster-plus/tree/a4de91058a5081b2352b23c271d30e8c0ef3b950",
+    "source": "https://github.com/chyiz/idrive7-cluster-plus/tree/d2a700aae3b8bf53efccd1226e72e15563c6177e",
     "requires": {
       "cluster-render": "0.4.0"
     },
@@ -448,9 +448,9 @@
     "category": "驾驶",
     "title": "虚拟马力机",
     "description": "根据行驶数据估算功率和扭矩，绘制输出曲线。",
-    "version": "1.6.311",
+    "version": "1.7.0",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/3fed1429b8f77b0b46d3aec0aec455f03296d4e8",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/24afb6465027f4b4cb342251ae7ae306c8643086",
     "requires": {
       "idrive7-renderd": "2.1.15",
       "mgu-inputgate": "1.0.0",
@@ -463,9 +463,9 @@
     "category": "诊断",
     "title": "eDrive 仪表",
     "description": "查看电驱系统、动力电池和能量流数据。",
-    "version": "2.11.21",
+    "version": "2.11.24",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/c4e1a7f2aeb12c642860d852d4816c11c8cf8267",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/24afb6465027f4b4cb342251ae7ae306c8643086",
     "requires": {
       "mgu-deploy": "0.3.2",
       "idrive7-renderd": "2.1.15",
@@ -524,9 +524,9 @@
     "category": "座舱",
     "title": "G21 加热控制",
     "description": "查看方向盘与座椅加热状态，配置兼容设备。",
-    "version": "0.5.406",
+    "version": "0.5.407",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/NamelsMissing/mgu-apps/tree/c35bea5583c9c2919cc02c1cbe35188d7098ae33",
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/e2e9104c952e472a255ae317ec2baab37b567142",
     "requires": {
       "idrive7-renderd": "2.1.6",
       "mgu-inputgate": "1.0.0",
@@ -679,9 +679,9 @@
     "category": "诊断",
     "title": "实时数据",
     "description": "从车辆信号中选择需要观察的数据。",
-    "version": "1.2.19",
+    "version": "1.2.20",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/17c89f12794dd1dc4bec88733af8da9258181270",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/24afb6465027f4b4cb342251ae7ae306c8643086",
     "requires": {
       "mgu-deploy": "0.3.2",
       "idrive7-renderd": "2.1.18",
@@ -759,9 +759,9 @@
     "category": "驾驶",
     "title": "换挡提示",
     "description": "显示当前转速和挡位，在设定转速提示换挡。",
-    "version": "2.1.24",
+    "version": "2.1.26",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/cbea8c2e111273fff600d40963b80b2e33fcfcc0",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/24afb6465027f4b4cb342251ae7ae306c8643086",
     "requires": {
       "idrive7-renderd": "2.1.15",
       "mgu-inputgate": "1.0.0",
@@ -1112,12 +1112,12 @@
     "category": "出行",
     "title": "Cockpit+ 驾驶舱增强",
     "description": "在兼容的 ID7 仪表和 HUD 上显示全屏导航、转向提示和车辆数据。",
-    "version": "0.9.26",
+    "version": "0.9.29",
     "project": "https://github.com/Hyperionism/idrive7-cockpit-plus",
-    "source": "https://github.com/Hyperionism/idrive7-cockpit-plus/tree/acdd9e698fd013801b2c8ab3e2d1958a47ca26bf",
+    "source": "https://github.com/Hyperionism/idrive7-cockpit-plus/tree/8459ae5f1b70a024cd96aac607f3f5432899b3e4",
     "requires": {
-      "cluster-render": "2.9.9",
-      "waze-on-cluster": "2.9.7",
+      "cluster-render": "2.9.11",
+      "waze-on-cluster": "2.9.8",
       "cockpit-fullview": "1.1.0"
     },
     "sourceOnly": true
@@ -1171,11 +1171,11 @@
     "category": "出行",
     "title": "地图仪表盘显示",
     "description": "把 CarPlay 或 Android Auto 导航地图投到仪表盘，支持顶部转向卡片和预计到达时间。",
-    "version": "0.7.1",
+    "version": "0.7.2",
     "project": "https://github.com/robertnisipeanu/idrive-apps",
-    "source": "https://github.com/robertnisipeanu/idrive-apps/tree/1ab584a8c139e0892157c1b7d87d00e2a42be6ae",
+    "source": "https://github.com/robertnisipeanu/idrive-apps/tree/3572d196f8611b1d7f7c93e852e3ca80c15d8546",
     "requires": {
-      "waze-on-cluster": "0.15.0"
+      "waze-on-cluster": "0.16.8"
     },
     "sourceOnly": true
   },
@@ -1555,9 +1555,9 @@
     "category": "驾驶",
     "title": "Aref 行车总览",
     "description": "集中显示 Aref 应用的行车、维护和导航信息。",
-    "version": "0.1.1702",
+    "version": "0.1.1703",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/fdd33b683d474ce3fe652e1e6c4e8c73d71fcc42",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/68478c068cd33902940562bf725fe92d5c6843af",
     "requires": {},
     "sourceOnly": true
   },
@@ -1577,9 +1577,9 @@
     "category": "座舱",
     "title": "远程启动空调设置",
     "description": "设置远程启动后的座舱温度、前排座椅和方向盘加热。",
-    "version": "0.6.301",
+    "version": "0.6.302",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/829827bcf4a6d40ecb15aaf1b6d06e5124a2a737",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/68478c068cd33902940562bf725fe92d5c6843af",
     "requires": {},
     "sourceOnly": true
   },
@@ -1682,9 +1682,9 @@
     "category": "驾驶",
     "title": "Chepa 赛道仪表",
     "description": "查看温度、增压、乙醇比例以及发动机诊断数据。",
-    "version": "0.5.1201",
+    "version": "0.6.1",
     "project": "https://github.com/bord-web/chepa-racing",
-    "source": "https://github.com/bord-web/chepa-racing/tree/7281985b9daa07cebd0f303450fe72eaa43fb415",
+    "source": "https://github.com/bord-web/chepa-racing/tree/9d2f715924ac9a3b189ecb36001b60f6df307276",
     "requires": {},
     "sourceOnly": true
   },
@@ -2982,9 +2982,9 @@
     "category": "出行",
     "title": "HiCar 车机互联",
     "description": "配置兼容的华为 HiCar 连接与车机画面。",
-    "version": "0.1.201",
+    "version": "0.1.202",
     "project": "https://github.com/1031527554/id7HC",
-    "source": "https://github.com/1031527554/id7HC/tree/484b05937d1569d4897f1a9440cfe106b79655b8",
+    "source": "https://github.com/1031527554/id7HC/tree/3e1e43eab45cfa49bf9bf872a3ab4e8c1f7287a1",
     "requires": {
       "hicar7-recv": "0.1.2"
     },
@@ -3346,6 +3346,17 @@
     "version": "1.0.4",
     "project": "https://github.com/Nico1003/better-drive",
     "source": "https://github.com/Nico1003/better-drive/tree/8a643b0bf33c4f060c1882cbafa1cd4e54fefbea",
+    "requires": {},
+    "sourceOnly": true
+  },
+  {
+    "id": "dashcam_sender",
+    "category": "系统",
+    "title": "行车记录仪视频管理",
+    "description": "浏览、播放和管理 BMW 行车记录仪视频。无线发送需另装 MGU LocalSend Service。",
+    "version": "0.1.2",
+    "project": "https://github.com/chyiz/idrive7-dashcam-sender",
+    "source": "https://github.com/chyiz/idrive7-dashcam-sender/tree/3f11d92a7ecc44b710e1c75a7b0eefbfc93800d3",
     "requires": {},
     "sourceOnly": true
   }

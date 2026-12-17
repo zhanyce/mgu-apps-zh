@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "hicar7_app",
-  "version": "0.1.201",
+  "version": "0.1.202",
   "tree": "package",
   "modules": [
     "src/app.js",

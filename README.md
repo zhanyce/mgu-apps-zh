@@ -22,7 +22,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
 
 ### Cockpit+ 全屏仪表地图
 
-主源提供 Cockpit+ 驾驶舱增强和全屏地图配套组件。安装时还需要原项目发布的专用渲染器 `cluster-render 2.9.9` 和地图组件 `waze-on-cluster 2.9.7`。专用运行组件源适用于准备安装 Cockpit+ 的车辆。
+主源提供 Cockpit+ 驾驶舱增强和全屏地图配套组件。安装时还需要原项目发布的专用渲染器 `cluster-render 2.9.11` 和地图组件 `waze-on-cluster 2.9.8`。专用运行组件源适用于准备安装 Cockpit+ 的车辆。
 
 ```text
 https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/catalog.json
@@ -41,7 +41,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 
 <!-- upstream-table:start -->
 
-下表列出 117 个上游仓库及本合集收录的 246 款应用。
+下表列出 118 个上游仓库及本合集收录的 247 款应用。
 点击仓库名打开原项目，点击应用名查看本合集的源码和构建配置。括号内为应用清单中的原名。
 应用功能和版本见 [应用目录](APPS.md)。
 
@@ -73,6 +73,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [cbcharlie/park-to-play](https://github.com/cbcharlie/park-to-play) | 1 | [Park To Play 驻车控制台](sources/projects/cbcharlie--park-to-play/apps/parktoplay_console/) |
 | [chriskilagmail/bmw-weather-idrive7](https://github.com/chriskilagmail/bmw-weather-idrive7) | 1 | [车机天气（Clima）](sources/projects/chriskilagmail--bmw-weather-idrive7/apps/weather_bmw/) |
 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) | 1 | [Cluster+ 仪表与抬头显示](sources/projects/chyiz--idrive7-cluster-plus/apps/cluster_metrics/) |
+| [chyiz/idrive7-dashcam-sender](https://github.com/chyiz/idrive7-dashcam-sender) | 1 | [行车记录仪视频管理（Dashcam Sender）](sources/projects/chyiz--idrive7-dashcam-sender/apps/dashcam_sender/) |
 | [Cloudys111/CLSTR](https://github.com/Cloudys111/CLSTR) | 1 | [KurdBimmer 仪表主题（KurdBimmer Themes）](sources/projects/Cloudys111--CLSTR/apps/kurdbimmer_themes/) |
 | [clucraft/halflife-idrive](https://github.com/clucraft/halflife-idrive) | 1 | [Half-Life 驻车启动器](sources/projects/clucraft--halflife-idrive/apps/clucraft_halflife/) |
 | [clucraft/swarm-idrive](https://github.com/clucraft/swarm-idrive) | 1 | [Swarm Drive](sources/projects/clucraft--swarm-idrive/apps/clucraft_swarm/) |

@@ -1,7 +1,7 @@
 {
   "id": "car_vitals",
-  "version": "2.28.10",
-  "upstreamVersion": "2.28.8",
+  "version": "2.28.15",
+  "upstreamVersion": "2.28.15",
   "title": "车辆仪表",
   "description": "查看发动机、进气、燃油和底盘的实时读数。",
   "translations": {
@@ -14,11 +14,20 @@
     "None (E0)": "无（E0）",
     "Target ethanol": "目标乙醇比例",
     "M Vitals": "车辆仪表",
-    "Pump fuel": "加油机燃油"
+    "Pump fuel": "加油机燃油",
+    "Tyre sensor details (ID, battery, state)": "胎压传感器详情（编号、电量、状态）",
+    "BAT OK": "电量正常",
+    "BAT --": "电量 --",
+    "BAT ≤10%": "电量 ≤10%",
+    "no target": "无目标值",
+    "Front": "前轮",
+    "Tyres": "轮胎"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d",
   "displayTemplates": {
-    "Cyl {0}": "第 {0} 缸"
+    "Cyl {0}": "第 {0} 缸",
+    "BAT {0}": "电量 {0}",
+    "target {0}": "目标 {0}"
   },
   "sharedKit": [
     "063575fea48c62abbe5d",
