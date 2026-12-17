@@ -14,8 +14,8 @@
  * words] }. Nothing about the car is sent: not the codes, not the car. What comes back is kept in the data folder
  * (fault_texts.json), so the words stay when the car is offline. Texts are shown as text, nothing in them runs.
  *
- * The clock of a head unit may be days off: a certificate whose only fault is its dates is taken when the host name
- * matches it (tls.checkServerIdentity). https only, one host, no redirects, a size limit and a limit on every wait.
+ * The clock of a head unit may be days off: a certificate "not valid yet" is taken only while the clock is surely wrong
+ * (see datesOnly) and the host name matches it (tls.checkServerIdentity); an expired one never (F338). https only, one host, no redirects, a size limit and a limit on every wait.
  * Node 8: builtins only.
  */
 const fs = require('fs');
@@ -27,8 +27,25 @@ const Uplink = (function () { try { return require('./garage_uplink'); } catch (
 const HOST = 'paget96.github.io';
 const BASE = '/Paget96-Garage/faults/';
 const WAIT_MS = 15000, MAX_BYTES = 2 * 1024 * 1024;
-const DATE_ERRORS = ['CERT_NOT_YET_VALID', 'CERT_HAS_EXPIRED'];
 const CACHE = 'fault_texts.json';
+/*
+ * The clock can be trusted to be at least this: the day this rule was written, or the day this file was put on the car,
+ * whichever is later. Earlier than that, the head unit's clock is wrong (F338).
+ */
+const CLOCK_FLOOR = (function () {
+    let t = Date.UTC(2026, 11, 11);
+    try { t = Math.max(t, fs.statSync(__filename).mtime.getTime()); } catch (e) { /* the day it was written */ }
+    return t;
+})();
+
+/**
+ * May a certificate whose only reported fault is authErr be taken at the time now? Only "not valid yet", and only while
+ * the clock is earlier than CLOCK_FLOOR, so it is surely wrong. OpenSSL reports one error: a self made certificate past
+ * its date reports only the date, so "expired" is never taken, and with a clock that can be right nothing is (F338).
+ */
+function datesOnly(authErr, now, floor) {
+    return authErr === 'CERT_NOT_YET_VALID' && now < (floor === undefined ? CLOCK_FLOOR : floor);
+}
 
 /** The uplink's lease: { dns: [ip] } while online, else null. */
 function lease(dataDir) {
@@ -50,21 +67,26 @@ const lookupVia = Uplink.lookupVia;
 function failWords(e) {
     const code = String((e && (e.code || e.message)) || e);
     if (e && e.step === 'name') return 'the name could not be looked up (' + code + ')';
+    if (/CERT_HAS_EXPIRED|CERT_NOT_YET_VALID/.test(code)) return 'the server could not be checked (' + code + ', is the car\'s clock right?)';
     if (/ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ENETUNREACH|ETIMEDOUT/.test(code)) return 'the server could not be reached (' + code + (e && e.address ? ' ' + e.address : '') + ')';
     return code;
 }
 
-/** One GET of https://HOST + p through the lease's DNS: the body as text, or an Error with a reason a person reads. */
-function get(p, dnsServers, loose) {
+/**
+ * One GET of https://HOST + p through the lease's DNS: the body as text (null for a 404), or an Error with a reason a
+ * person reads. waitMs: the most it waits (the Self check's shorter one, T497), else WAIT_MS.
+ */
+function get(p, dnsServers, loose, waitMs) {
+    const WAIT = waitMs || WAIT_MS;
     return new Promise((resolve, reject) => {
         const lookup = lookupVia(dnsServers);
         let done = false;
         const end = (e, v) => { if (done) return; done = true; clearTimeout(t); if (e) reject(e); else resolve(v); };
-        const req = https.get({ host: HOST, path: p, lookup: lookup, servername: HOST, rejectUnauthorized: !loose, timeout: WAIT_MS,
-            headers: { 'User-Agent': 'Paget96-Garage-Health', Accept: 'application/json' } }, (res) => {
+        const req = https.get({ host: HOST, path: p, lookup: lookup, servername: HOST, rejectUnauthorized: !loose, timeout: WAIT,
+            headers: { 'User-Agent': 'Paget96-Garage-Health', Accept: 'application/json' } }, (res) => { try {
             if (loose) {
                 const s = res.socket, c = s && s.getPeerCertificate && s.getPeerCertificate();
-                if (!c || DATE_ERRORS.indexOf(String(s.authorizationError)) < 0 || tls.checkServerIdentity(HOST, c)) { res.destroy(); return end(new Error('the server could not be checked')); }
+                if (!c || !(s.authorized || datesOnly(String(s.authorizationError), Date.now())) || tls.checkServerIdentity(HOST, c)) { res.destroy(); return end(new Error('the server could not be checked')); }
             }
             if (res.statusCode === 404) { res.resume(); return end(null, null); }
             if (res.statusCode !== 200) { res.resume(); return end(new Error('the server answered ' + res.statusCode)); }
@@ -73,20 +95,59 @@ function get(p, dnsServers, loose) {
             res.on('data', (b) => { n += b.length; if (n > MAX_BYTES) { res.destroy(); end(new Error('too large')); } else parts.push(b); });
             res.on('end', () => end(null, Buffer.concat(parts).toString('utf8')));
             res.on('error', end);
-        });
-        const t = setTimeout(() => { req.abort(); end(new Error('no answer in time')); }, WAIT_MS);
+        } catch (e) { try { res.destroy(); } catch (e2) { /* gone already */ } end(e); } });   // a throw here would end the app (T688)
+        const t = setTimeout(() => { try { req.abort(); } catch (e) { /* closed already */ } end(new Error('no answer in time')); }, WAIT);
         req.on('error', (e) => end(e));
     });
 }
 
-/** Only { code: [short, words] } of plain short strings passes. */
+/** A code as Health keeps it: hex digits in capitals, no 0x in front ("0x12abcd" and "0X12ABCD" are 12ABCD). */
+const codeKey = (k) => String(k).trim().replace(/^0x/i, '').toUpperCase();
+
+const num = (v) => typeof v === 'number' && isFinite(v);
+const short = (v, n) => typeof v === 'string' && v.length > 0 && v.length <= n;
+/** The unit's own words for the eight status bits (T288): eight entries, each a short string or null (the usual words). */
+function cleanStatus(v) {
+    if (!Array.isArray(v) || v.length !== 8) return null;
+    const out = v.map((s) => (short(s, 60) ? s : null));
+    return out.some((s) => s) ? out : null;
+}
+/**
+ * The unit's freeze frame fields per identifier (T288): { "<id, 4 hex>": [{ name, at, len, mul, div, add, unit }] }.
+ * A field: its bytes at..at+len-1 of the record (1 to 4, big endian, unsigned), value = raw x mul / div + add, an empty
+ * div is 1 and an empty add 0. A field the form cannot say (no mul) keeps only its name and place, its value left empty.
+ */
+function cleanFrames(v) {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+    const out = {};
+    Object.keys(v).slice(0, 200).forEach((raw) => {
+        const k = codeKey(raw), list = v[raw];
+        if (!/^[0-9A-F]{4}$/.test(k) || !Array.isArray(list)) return;
+        const fields = list.slice(0, 16).filter((f) => f && short(f.name, 40) && Number.isInteger(f.at) && f.at >= 0 && f.at < 256
+            && Number.isInteger(f.len) && f.len >= 1 && f.len <= 4).map((f) => {
+            const div = f.div === '' || f.div == null ? 1 : f.div, add = f.add === '' || f.add == null ? 0 : f.add;
+            const ok = num(f.mul) && num(div) && div !== 0 && num(add);
+            return { name: f.name, at: f.at, len: f.len, mul: ok ? f.mul : null, div: ok ? div : null, add: ok ? add : null, unit: short(f.unit, 10) ? f.unit : '' };
+        });
+        if (fields.length) out[k] = fields;
+    });
+    return Object.keys(out).length ? out : null;
+}
+
+/**
+ * Only { code: [short, words] } of plain short strings passes; the codes are written one way (F236). Kept apart from the
+ * codes (T288, I219): _status, the unit's own words for the status bits, and _frames, its freeze frame fields.
+ */
 function clean(text) {
     let o;
     try { o = JSON.parse(text); } catch (e) { return {}; }
     const out = {};
     if (!o || typeof o !== 'object') return out;
-    Object.keys(o).forEach((k) => {
-        const v = o[k];
+    const st = cleanStatus(o._status), fr = cleanFrames(o._frames);
+    if (st) out._status = st;
+    if (fr) out._frames = fr;
+    Object.keys(o).forEach((raw) => {
+        const v = o[raw], k = codeKey(raw);
         if (!/^[0-9A-F]{4,8}$/.test(k) || !Array.isArray(v) || v.length !== 2) return;
         if (typeof v[0] !== 'string' || typeof v[1] !== 'string' || v[0].length > 60 || v[1].length > 300) return;
         out[k] = [v[0], v[1]];
@@ -114,7 +175,7 @@ async function fetchTexts(dataDir, units, o) {
         let body = null;
         try {
             try { body = await getter(BASE + key + '.json', l.dns, false); } catch (e) {
-                if (DATE_ERRORS.indexOf(e && e.code) < 0) throw e;
+                if (!datesOnly(e && e.code, (opt.now || Date.now)())) throw e;
                 body = await getter(BASE + key + '.json', l.dns, true);
             }
         } catch (e) {
@@ -130,4 +191,4 @@ async function fetchTexts(dataDir, units, o) {
     return { got: got, missing: missing, error: error, texts: texts };
 }
 
-module.exports = { lease, fetchTexts, load, clean, lookupVia, failWords, HOST, BASE };
+module.exports = { lease, get, fetchTexts, load, clean, codeKey, lookupVia, failWords, datesOnly, HOST, BASE, CLOCK_FLOOR };

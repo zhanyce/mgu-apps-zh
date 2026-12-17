@@ -11,6 +11,8 @@
  *   menu      menuAlpha(): the header and tabs stay for the set delay after a tap, then fade out
  *   outside   iceRisk(): the shared ice rule (lib/ice.js), from 3 °C down the road can freeze
  *   body      doorsOf(), windowsOf(), lockOf(): the car's door panel struct in words
+ *   cabin     cabinOf(), setPointOf(), cabinMode(): the cabin temperature and what the climate does to it
+ *   fuel      FuelMean (the tank litres), fuelBand() and tankRangeColour(): the colours of consumption and range
  *   drives    Drives: this drive and today's, from the speed signal, kept across restarts
  *   Seen      which values this car reports (owner rule 2026-11-26: show only what the car supports)
  *   Demo      sample values for the PC preview and Demo data
@@ -278,7 +280,13 @@ class Drives {
     }
     /** One speed sample (km/h) at t, with the outside temperature and the trip average (either may be null). */
     feed(t, speed, outside, fuelAvg) {
-        if (!isNum(speed)) { this.last = null; return; }
+        if (!isNum(speed)) {
+            // the car went silent (F276): a drive under way ends at its last sign of life once it has been quiet as long
+            // as a stop that ends a drive, so it neither stays open nor joins the next drive
+            this.last = null;
+            if (this.cur && isNum(t) && t - this.cur.end >= END_MS) this.finish();
+            return;
+        }
         let prev = this.last;
         this.last = [t, speed];
         // the clock was set while the car ran (back, far ahead, or out of a year before 2025): the drive under way moves
@@ -358,6 +366,90 @@ class Seen {
     list() { return Object.keys(this.keys); }
 }
 
+/* ---------- the fuel in the tank ---------- */
+
+const FUEL_MEAN_MS = 10000;   // the mean of the readings of the last 10 s
+const FUEL_STEP_L = 0.6;      // the shown litres move only when that mean is this far away
+
+/**
+ * Tank litres without jumping: the tank sender swings with the fuel sloshing, so the shown value is the mean of the
+ * readings of the last 10 s and moves only when that mean is 0.6 l or more away from it. Never hidden for age: the
+ * cluster sends the level only when it changes, so a quiet minute is no sign of an old value.
+ */
+class FuelMean {
+    constructor() { this.reads = []; this.shown = null; }
+    /** One reading in litres at time t (ms); returns the litres to show. */
+    push(l, t) {
+        if (!isNum(l) || !isNum(t)) return this.shown;
+        this.reads.push([t, l]);
+        // keep the readings of the last 10 s, and always the newest
+        while (this.reads.length > 1 && t - this.reads[0][0] > FUEL_MEAN_MS) this.reads.shift();
+        const mean = this.reads.reduce((s, r) => s + r[1], 0) / this.reads.length;
+        if (this.shown === null || Math.abs(mean - this.shown) >= FUEL_STEP_L) this.shown = Math.round(mean * 10) / 10;
+        return this.shown;
+    }
+}
+
+/* ---------- the cabin ---------- */
+
+/** Climate2.statusTemperatureInside's temperatureInside: raw 0..250 is raw x 0.1 + 6.0 °C, 251 and up no value (I183). */
+function cabinOf(v) {
+    const raw = one(v, 'temperatureInside');
+    return typeof raw === 'number' && raw >= 0 && raw <= 250 ? Math.round((raw * 0.1 + 6) * 10) / 10 : null;
+}
+// the zone a value belongs to: the driver's first, then one zone for the whole car (ALL_ZONES or 0), then any
+const zoneRank = (z) => (z === undefined || z === null ? 2 : /DRIVER|FAHRER|(^|_)DR$/i.test(String(z)) ? 0 : z === 0 || /ALL/i.test(String(z)) ? 1 : 3);
+/**
+ * The set temperature from ClimateMaster.statusTemperature: a field named like a temperature (not inside or outside)
+ * that holds 14 to 34 °C, the driver's zone preferred. null when the car sends none.
+ */
+function setPointOf(v) {
+    const found = [];
+    (function walk(o, zone) {
+        if (!o || typeof o !== 'object') return;
+        const z = o.operationZone !== undefined ? o.operationZone : zone;
+        Object.keys(o).forEach((k) => {
+            const x = o[k];
+            if (typeof x === 'number' && /temperature/i.test(k) && !/inside|outside|exterior/i.test(k) && x >= 14 && x <= 34) found.push([x, zoneRank(z)]);
+            else if (x && typeof x === 'object') walk(x, z);
+        });
+    })(v, undefined);
+    if (!found.length) return null;
+    found.sort((a, b) => a[1] - b[1]);
+    return found[0][0];
+}
+const CABIN_BAND = 0.5;     // °C: within this of the set temperature the climate holds it
+/**
+ * What the climate does to the cabin, for the Cabin card's colour: 'cool' (blue), 'heat' (orange), 'fan' (grey, fan
+ * only or holding), 'off' (grey), or null when the car says nothing about its climate. From the cabin temperature,
+ * the set temperature, the climate on or off and the A/C, each as the car reports it (null when it does not).
+ */
+function cabinMode(inside, target, climate, ac) {
+    if (climate === false) return 'off';
+    if (isNum(inside) && isNum(target)) {
+        if (inside > target + CABIN_BAND) return ac === false ? 'fan' : 'cool';
+        if (inside < target - CABIN_BAND) return 'heat';
+        return 'fan';
+    }
+    if (ac === true) return 'cool';
+    return climate === true ? 'fan' : null;
+}
+
+/**
+ * The trip average's colour band in l/100 km (T224): to 9.9 blue ('info'), 10 to 12.9 white ('text'), 13 to 15.9
+ * yellow ('warm'), from 16 red ('bad'); null without a value.
+ */
+function fuelBand(l100) {
+    if (!isNum(l100) || l100 <= 0) return null;
+    return l100 < 10 ? 'info' : l100 < 13 ? 'text' : l100 < 16 ? 'warm' : 'bad';
+}
+/** The range card's colour on a car with a tank (T224): yellow under 70 km, red under 50, else green. */
+const RANGE_WARM_KM = 70, RANGE_LOW_KM = 50;
+function tankRangeColour(km) {
+    if (!isNum(km)) return 'dim';
+    return km < RANGE_LOW_KM ? 'bad' : km < RANGE_WARM_KM ? 'warm' : 'ok';
+}
+
 /* ---------- demo ---------- */
 
 /**
@@ -372,6 +464,7 @@ const Demo = {
             outside: 2.4 - s / 600 * 0.6, volts: 12.6 + 0.02 * Math.sin(t / 7000), charge: 82, range: 410, fuelL: 41,
             doors: [], hood: false, trunk: false, windows: { open: 0, of: 4 }, locked: true, lockedAt: null,
             speed: 0, seats: { DR: 2, PS: 1 }, wheel: true, climate: true, ac: false, blower: 3, night: null,
+            cabin: 19.4, cabinSet: 22,
         };
         if (car && car.engine === false) { delete v.fuelL; v.range = 362; v.electric = { kind: 'bev', soc: 64, range: 362, charging: false }; }
         else if (car && car.hybrid) v.electric = { kind: 'phev', soc: 58, range: 22, charging: false };
@@ -414,10 +507,57 @@ const Demo = {
     },
 };
 
+/*
+ * The car's fields as Standby maps them, each tested against a known value (F230): a no value code is never a number
+ * and a field never sent is null, so a card shows it empty, never 0.
+ */
+/** raw x factor + offset by an app.json scaling ({ factor, offset, invalid, max }); its invalid code, a raw at or
+ * over max, a negative or a text: null. */
+function scaled(c, raw) {
+    if (!c || !isNum(raw) || raw < 0 || raw === c.invalid || (c.max != null && raw >= c.max)) return null;
+    return raw * c.factor + (c.offset || 0);
+}
+/** CDS.statusBattery2 conditionBatteryChargingCondition: the 12 V charge in %, 0 to 100; 255 or more is no value. */
+function chargeOf(v) {
+    const c = v && typeof v === 'object' ? v.conditionBatteryChargingCondition : undefined;
+    return isNum(c) && c >= 0 && c <= 100 ? c : null;
+}
+/** CDS.statusEngineSpeed2 actualValueRPMEngineCrankshaft: raw x 0.25 rpm, 65535 and over 12000 rpm no value. */
+function rpmOf(v) {
+    const r = v && typeof v === 'object' ? v.actualValueRPMEngineCrankshaft : undefined;
+    return isNum(r) && r >= 0 && r < 65535 && r * 0.25 <= 12000 ? r * 0.25 : null;
+}
+/** KombiIF.statusRangeTankStatus fluidLevelFuelTank: litres; 0 (a tank that reads empty is a sensor without a value
+ * on these cars, F280) and 255 no value. */
+function fuelLOf(v) {
+    const l = v && typeof v === 'object' ? v.fluidLevelFuelTank : undefined;
+    return isNum(l) && l > 0 && l < 255 ? l : null;
+}
+/** Vehicle2.statusCarSpeed2 speedVehicleCentreOfGravity: raw x 0.015625 km/h, 65535 and over 400 km/h no value; a
+ * negative (a car that signs reverse) counts by its size. */
+function speedOf(v) {
+    const k = v && typeof v === 'object' ? v.speedVehicleCentreOfGravity : undefined;
+    if (!isNum(k)) return null;
+    const s = Math.abs(k) * 0.015625;
+    return s > 400 ? null : s;
+}
+/** Climate2.statusAirConditionDRStatus statusBlowerSettingDR: the blower level, 255 no value. */
+function blowerOf(v) {
+    const b = one(v, 'statusBlowerSettingDR');
+    return isNum(b) && b >= 0 && b < 255 ? b : null;
+}
+/** SteeringWheelClimate.heatingState level: the wheel heating level where the car sends one, 15 and up no value. */
+function wheelLevelOf(v) {
+    const l = one(v, 'level');
+    return isNum(l) && l >= 0 && l < 15 ? l : null;
+}
+
 module.exports = {
+    scaled, chargeOf, rpmOf, fuelLOf, speedOf, blowerOf, wheelLevelOf,
     isNum, sane, timeText, dateText, shortTime, digitSlots,
     isNight, nightOf, nightFigure, nightLine, mixColour,
     MENU_FADE_MS, menuAlpha, ICE_AT, iceRisk,
     doorsOf, windowsOf, roofOf, lockOf, hoodOf, trunkOf, seatLevel, one,
-    Drives, Seen, Demo, dayKey,
+    Drives, Seen, Demo, dayKey, FuelMean, FUEL_MEAN_MS, FUEL_STEP_L,
+    cabinOf, setPointOf, cabinMode, fuelBand, tankRangeColour, RANGE_WARM_KM, RANGE_LOW_KM,
 };

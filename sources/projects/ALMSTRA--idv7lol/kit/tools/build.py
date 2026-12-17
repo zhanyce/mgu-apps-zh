@@ -34,6 +34,10 @@ LANGS = ['ar_AE', 'cs_CZ', 'da_DK', 'de_DE', 'el_GR', 'en_GB', 'en_US', 'es_ES',
 NATIVE = ['certmgr', 'codings', 'ecu', 'nare_logging', 'necemapaths', 'personalization',
           'smrf-native-cpp', 'someip', 'wscpp-client']
 
+# The cluster's shown time, for the car's time zone (kit/runtime/carclock.js).
+CLOCK_IFACE, CLOCK_FIELD = 'de.bmw.infotainment.KombiIF', 'statusShowTimeDate'
+# the controller for every app, for a head unit whose HMI has no controller gate (kit/runtime/display.js frontCcu)
+CCU_IFACE, CCU_FIELD = 'de.bmw.infotainment.controlelements.FrontCCU', 'statusRotaryEncoderState'
 # Platform proxies every OAP app needs (same set BMW's apps declare).
 PLATFORM_PROXIES = {
     "de.bmw.infotainment.hmi.entrypoint.EntryPoint": "*",
@@ -316,6 +320,17 @@ def manifest_for(spec):
         else:
             entry = '*'
         proxies[iface] = entry
+    # the car's time zone for every app (kit/runtime/carclock.js), beside the app's own KombiIF fields
+    k = proxies.get(CLOCK_IFACE)
+    if k is None:
+        proxies[CLOCK_IFACE] = {'instances': '1', 'attributes': {CLOCK_FIELD: 'rs'}}
+    elif isinstance(k, dict):
+        k.setdefault('attributes', {}).setdefault(CLOCK_FIELD, 'rs')
+    c = proxies.get(CCU_IFACE)
+    if c is None:
+        proxies[CCU_IFACE] = {'instances': '1', 'attributes': {CCU_FIELD: 'rs'}}
+    elif isinstance(c, dict):
+        c.setdefault('attributes', {}).setdefault(CCU_FIELD, 'rs')
     return {'proxies': proxies, 'services': PLATFORM_SERVICES}
 
 
@@ -548,6 +563,10 @@ def build(app_id, language='en', preview_only=False):
     # impl.background runs then, without screens
     if spec.get('autostart'):
         pkg['mguAppStartType'] = 'autostart'
+    # app.json "mguInternet": the app gets internet through the Store's mgu-uplink, while that is
+    # installed and online (mgu-store docs/PUBLISHING.md); without it the field does nothing
+    if spec.get('mguInternet') is True:
+        pkg['mguInternet'] = True
     json.dump(pkg, open(os.path.join(src, 'package.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
     json.dump(manifest, open(os.path.join(src, 'manifest.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
     shutil.copy(os.path.join(KIT, 'platform', 'permissions.json'), os.path.join(src, 'permissions.json'))

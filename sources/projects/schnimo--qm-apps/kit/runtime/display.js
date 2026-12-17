@@ -51,6 +51,8 @@ const PAGER = ['BTN_PAGE', 'BTN_PREV'];
 // px between the header (and the screen's bottom) and a page with no bar under it
 const PAGE_GAP = 6;
 const PRESS_MS = 480, PRESS_FPS = 30;        // a press: lit and its ring this long, drawn this often (_press)
+/** A target's row: its key less the last '.part' ('tgt:side.3' -> 'tgt:side', 'tgt:set.g.15' -> 'tgt:set.g'). */
+const rowOf = (k) => String(k).replace(/\.[^.]*$/, '');
 
 /* HMI geometry on the 1920 x 720 centre display (measured on the unit's HMI) */
 const HMI7 = {
@@ -118,6 +120,10 @@ class Display {
         this.lastWords = null; this.lastSent = 0;
         this.pressed = null; this.pressedT = 0;   // last pressed bar button (flash)
         this.focused = null;                         // bar button the iDrive controller is on
+        // where the controller left off (_keepFocus, _toward): the last place in each row of targets (a key's row:
+        // the key less its last '.part'), the places pressed that opened a view (back to them when it closes), and
+        // where the controller's place was on the page
+        this.focusMemo = {}; this.focusStack = []; this.focusRect = null; this.focusGone = 0;
         this.labels = {};                            // bar labels the app changed (ui.text)
         this.barOff = 0;                             // how far the HMI has scrolled its bar left
         this.tickHandlers = [];
@@ -432,7 +438,8 @@ class Display {
         if (d && ring.length) {
             // the first turn lands on the page shown (or the first place there is)
             const sel = this._tabList().sel;
-            i = i < 0 ? Math.max(0, ring.findIndex((p) => p.tab === sel)) : Math.max(0, Math.min(ring.length - 1, i + d));
+            const ti = ring.findIndex((p) => p.tab === sel), si = ring.findIndex((p) => p.tgt && p.tgt.sel);
+            i = i < 0 ? Math.max(0, ti >= 0 ? ti : si) : Math.max(0, Math.min(ring.length - 1, i + d));
             this._focus(ring[i]);
             this._repaint();
         }
@@ -479,6 +486,12 @@ class Display {
             const sc = ahead + 2 * side;
             if (sc < score) { score = sc; best = p; }
         });
+        // into another row (the page menu, a list beside the cards): back to its selected place, else to where the
+        // controller was last in it, not merely the nearest one
+        if (best && best.tgt && cur.tgt && rowOf(best.k) !== rowOf(cur.k)) {
+            const row = rowOf(best.k), inRow = ring.filter((p) => p.tgt && rowOf(p.k) === row);
+            best = inRow.find((p) => p.tgt.sel) || inRow.find((p) => p.k === this.focusMemo[row]) || best;
+        }
         return best;
     }
     /** The controller is on place p of the ring (null: nowhere). */
@@ -487,6 +500,32 @@ class Display {
         this.focusTab = p && p.tab != null ? p.tab : null;
         this.focused = p && p.bar ? p.bar : null;
         if (this.focused) this._scroll();
+        if (p && p.tgt) { this.focusMemo[rowOf(p.k)] = p.k; this.focusRect = { x: p.tgt.x, y: p.tgt.y, w: p.tgt.w, h: p.tgt.h }; this.focusGone = 0; }
+    }
+    /**
+     * Each frame: the controller stays on the page. Its place gone from the page for two frames (what it pressed
+     * opened another view, a value picked closed one, the page changed under it): back to the place pressed that
+     * opened the view now closed when that is there again; else, when the press itself opened a view, that place is
+     * kept to come back to, and the controller goes to the view's selected place (sel) nearest to where it was, or
+     * the nearest place. So a push left never finds nothing there and closes the app by surprise.
+     */
+    _keepFocus() {
+        const k = this.focusKey;
+        if (!k || k.indexOf('tgt:') !== 0) return;
+        const tg = (this.pageTargets || []).filter((q) => q.mark !== 'touch');
+        const find = (key) => tg.find((q) => 'tgt:' + q.key === key);
+        const cur = find(k);
+        if (cur) { this.focusRect = { x: cur.x, y: cur.y, w: cur.w, h: cur.h }; this.focusGone = 0; return; }
+        if (++this.focusGone < 2 || !tg.length) return;
+        while (this.focusStack.length) {
+            const back = this.focusStack.pop(), q = find(back);
+            if (q) { this._focus({ k: back, tgt: q }); return; }
+        }
+        if (this.pressed === k && Date.now() - this.pressedT < 4000) { this.focusStack.push(k); if (this.focusStack.length > 6) this.focusStack.shift(); }
+        const fr = this.focusRect, cx = fr ? fr.x + fr.w / 2 : 0, cy = fr ? fr.y + fr.h / 2 : 0;
+        const near = (list) => { let best = null, d = Infinity; list.forEach((q) => { const e = Math.hypot(q.x + q.w / 2 - cx, q.y + q.h / 2 - cy); if (e < d) { d = e; best = q; } }); return best; };
+        const q = near(tg.filter((t) => t.sel)) || near(tg);
+        if (q) this._focus({ k: 'tgt:' + q.key, tgt: q });
     }
 
     /**
@@ -753,7 +792,7 @@ class Display {
         if (!(r instanceof Recorder)) return softImage(name, r);
         if (r.chrome && r.chrome.tabs) this.tabInfo = r.chrome.tabs;
         else if (r.tabInfo) this.tabInfo = r.tabInfo;
-        if (!this.sheet) { this.pageTargets = r.targets || []; this.pageScroll = r.scroll && typeof r.scroll === 'object' ? r.scroll : !!r.scroll; }
+        if (!this.sheet) { this.pageTargets = r.targets || []; this.pageScroll = r.scroll && typeof r.scroll === 'object' ? r.scroll : !!r.scroll; this._keepFocus(); }
         // a sheet is over the page: the app's frames wait (the last one comes back when it closes)
         if (this.sheet && this.active() && this.place.full) {
             if (r.chrome) this.saved = Object.assign({}, this.saved || {}, {

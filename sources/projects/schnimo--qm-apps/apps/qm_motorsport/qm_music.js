@@ -14,6 +14,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const QMSave = require('./qm_save');      // files kept whole through a power cut
 const P = require('./presets');
 const { F } = require('./strobe');
 
@@ -38,7 +39,7 @@ class Music {
         this.sel = 0; this.taps = []; this.effect = -1;
     }
     save() {
-        try { fs.writeFileSync(this.file, JSON.stringify({ slots: this.slots.map((s) => ({ name: s.name, beats: s.beats })), bpm: this.bpm, half: this.half })); }
+        try { QMSave.write(this.file, JSON.stringify({ slots: this.slots.map((s) => ({ name: s.name, beats: s.beats })), bpm: this.bpm, half: this.half })); }
         catch (e) { this.log.warn('music: save: ' + e); }
     }
     get slot() { return this.slots[this.sel]; }
@@ -77,6 +78,7 @@ let OFFX = 0;
 const target = (cv, x, y, w, h, run, key, r, sl) => { if (run && typeof cv.target === 'function') cv.target(x + OFFX, y, w, h, run, key, r == null ? 6 : r, sl); };
 function panel(cv, x, y, w, h) {
     const k = 22;
+    if (require('./qm_mglass').glass(cv, x, y, w, h, k)) return;     // M Sport: deep-blue glass
     cv.fill([[x, y], [x + w - k, y], [x + w, y + k], [x + w, y + h], [x + k, y + h], [x, y + h - k]], '#15171b');
     cv.fillRect(x, y, 96, 3, GOLD);
 }

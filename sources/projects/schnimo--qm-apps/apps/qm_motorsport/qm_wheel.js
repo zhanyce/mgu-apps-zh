@@ -1,7 +1,8 @@
 'use strict';
 /**
  * qm_wheel.js - the steering-wheel shortcut (setting wheelHold, Off by default): HOLD the cruise control's Cancel key
- * and QM opens / closes the exhaust flap or switches the MHD map (setting wheelAction).
+ * and QM opens / closes the exhaust flap, switches the MHD map, starts / stops or marks a log, or flips Max Cooling,
+ * the cabin light, the boost light, the cluster widget or the HUD (setting wheelAction).
  *
  * Adapted from the MGU App Kit's apps/live_adjustments/cancel_hold.js (MIT, cauliflowermossgrape/idrive7-apps,
  * Engine Config 0.9.24), which uses the same key for xDrive:
@@ -167,7 +168,7 @@ class Wheel {
             this.firedFor = this.downAt; this.blockedUntil = now + REARM_MS;
             const action = this.settings.get('wheelAction') || 'flap';
             this.log.info('wheel: Cancel held ' + (now - this.downAt) + ' ms -> ' + action);
-            Promise.resolve().then(() => this.fire(action)).then((what) => { this.last = what || null; }).catch((e) => this.log.error('wheel fire', e));
+            Promise.resolve().then(() => this.fire(action)).then((what) => { this.last = what || null; }).catch((e) => { this.log.error('wheel fire', e); this.last = 'did not work (' + String(e && e.message || e).slice(0, 60) + ')'; });
         }
     }
 

@@ -20,4 +20,23 @@ function lightsOf(lights, key, two) {
 }
 const blink = (ms, on) => ({ rgb: [255, 0, 0], bright: on ? 100 : 0 });
 
-module.exports = { DOORS, lightsOf, blink };
+/*
+ * Garage: does the car warn of an open door itself (owner 2026-12-15: "Moj sistem ima to vec po defaultu ... gray out
+ * ukoliko auto to ima")? read: the lights of the door's bus as the car has them, with the door open and its line the
+ * car's. True when the door's line is lit red and the other lights lit on that bus are not all red (an ambient colour
+ * the driver set to red says nothing).
+ */
+const redLit = (g) => !!g && g.bright > 0 && g.rgb[0] >= 150 && g.rgb[1] < 90 && g.rgb[2] < 90;
+function nativeRed(read, door) {
+    const isDoor = (g) => door.some((l) => l.bus === g.bus && l.nad === g.nad);
+    const own = (read || []).filter(isDoor), others = (read || []).filter((g) => !isDoor(g) && g.bright > 0);
+    return own.some(redLit) && (!others.length || others.some((g) => !redLit(g)));
+}
+
+/** Whether a read can tell: the door's line is in it and the other lights lit are not all red. */
+function tells(read, door) {
+    const isDoor = (g) => door.some((l) => l.bus === g.bus && l.nad === g.nad), others = (read || []).filter((g) => !isDoor(g) && g.bright > 0);
+    return (read || []).some(isDoor) && (!others.length || others.some((g) => !redLit(g)));
+}
+
+module.exports = { DOORS, lightsOf, blink, nativeRed, tells };

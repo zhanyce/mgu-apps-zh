@@ -1,16 +1,13 @@
 {
   "repo": "sas46/idrive7_dpf_app",
-  "commit": "b3d6bb3f9e832184023019976ea4ce81b66a2b5a",
-  "files": 155,
-  "size": 3433365,
-  "sha256": "371065206dd490b1aac60dd67693bde77fde16def08c07db4c3a1b8788d90a9c",
+  "commit": "3eef1799686fda7e9b4ced50d7d0e9e19e478d1b",
+  "files": 194,
+  "size": 8263274,
+  "sha256": "f9b750468784b7b35e7bec28cc545384ab13b823a6759b4b4b8207f4af713747",
   "excludedSDK": 0,
   "archivePaths": [
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
-    "apps/idrive7_dpf_app",
-    "kit",
     "tools"
-  ],
-  "upstreamVersion": "0.1.18"
+  ]
 }

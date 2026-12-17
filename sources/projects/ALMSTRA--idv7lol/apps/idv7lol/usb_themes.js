@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
+const { cleanOptions } = require('./options');
 
 const FORMAT = 1;
 const EXT = '.idv7pkg';
@@ -346,6 +347,8 @@ function readPackage(buf, opts, inflated) {
   // piece with its key, so it must be the same kind of layer and pass the same checks. Anything
   // else and the theme is installed without them, shown as drawn.
   theme.units = cleanUnits(theme, opts.shaders, inside);
+  // Options inside the theme (options.js): checked the same way, else shown at their defaults.
+  theme.options = cleanOptions(theme, opts.shaders, inside);
 
   // Fonts: the ones this app ships; anything else falls back to the first.
   const fonts = (Array.isArray(theme.fonts) ? theme.fonts : []).filter(

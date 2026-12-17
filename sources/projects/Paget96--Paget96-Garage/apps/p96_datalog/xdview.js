@@ -12,11 +12,13 @@
  *
  * While the page is on the screen, every POLL_MS: the DSC's xDrive state (22 DB E1 to 0x29: 01 normal, 00 off) and,
  * once, the DSC's identity (22 F1 50). Nothing is read while the page is not shown, apart from the one check above.
+ * A car that sends no wheel speeds gets the brake unit's own (22 DB E4) on DSC_G30N and IB_G05, and on IB the mark for
+ * "the car brakes by itself" from its pressures (22 DB 29) (T449).
  *
  *   const x = new XDriveView({ link, record, now, log });
  *   x.detect()          the check, call it now and then (it does nothing once settled for this start)
- *   x.poll(shown)       one step while the page is shown
- *   x.view()            { has: true | false | null, vtg, dsc, state: 'normal' | 'off' | null, stateAt }
+ *   x.poll(shown, wantFront)  one step while the page is shown (wantFront: also the transfer case's front torque)
+ *   x.view()            { has: true | false | null, vtg, dsc, state: 'normal' | 'off' | null, stateAt, front, frontOpen }
  *
  * Node 8: no optional chaining, no object spread, no class fields.
  */
@@ -25,12 +27,77 @@ const FIRST_MS = 20000;          // the first check this long after the start: t
 const AGAIN_MS = 60000;          // a check without an answer is asked again this much later
 const NO_ANSWERS = 3;            // this many checks without an answer: no xDrive on this start
 const POLL_MS = 2000;
+const DID_FRONT = 0xDB32;        // the transfer case's front axle torque (T318), asked only when the car sends no split
+const FRONT_MISSES = 3;          // this many reads in a row without a usable answer: not asked again this start
+const FRONT_HOLD_MS = 6000;      // the last good front torque is shown this long
+const FRONT_SMOOTH = 0.35;       // each new read moves the shown torque this share of the way
+const CLUTCH_OPEN_NM = 5;        // this little or less to the front: the clutch is open, all to the rear
 const hex2 = (b) => (b < 16 ? '0' : '') + b.toString(16).toUpperCase();
+// the brake unit's own wheel speeds (T449, I396), asked only while the car sends none as a signal and only on the two
+// variants they were seen on (a G07); from upstream notes, not seen on a car of ours
+const DID_WHEELS = 0xDBE4;       // five s16 / 100 km/h (FL, FR, RL, RR, car), five u8 direction, four u8 quality %
+const DID_PRESS = 0xDB29;        // IB only: two s16 / 10 bar, the master cylinder and the system
+const BRAKE_VARIANTS = { '0F2850': 'DSC_G30N', '0F2500': 'IB_G05' };
+const IB = '0F2500';
+const WHEEL_MISSES = 3;          // this many reads in a row without a usable answer: not asked again this start
+const WHEEL_HOLD_MS = 6000;      // the last good wheel speeds are shown this long
+const SPIN_MS = 2000;            // a wheel that spun this recently gets the braking mark
+const BRAKES_BAR = 3, PEDAL_BAR = 1.5;   // system this much or more with the pedal under that: the car brakes by itself
+const s16 = (u, i) => { const r = (u[i] << 8) | u[i + 1]; return r & 0x8000 ? r - 0x10000 : r; };
+
+/**
+ * 62 DB E4 <19 bytes> -> { wheels: { FL, FR, RL, RR } km/h, car km/h, weak: [names], dir: { FL: 'stand' | 'forward' |
+ * 'back' | null ... } }, or null. A wheel whose quality is under 10 % or over 100 % (invalid) has no value; 10 to 50 % is
+ * weak. A speed is shown as its size, the direction beside it.
+ */
+function brakeWheels(uds) {
+    if (!uds || uds.length < 22 || uds[0] !== 0x62 || uds[1] !== 0xDB || uds[2] !== 0xE4) return null;
+    const names = ['FL', 'FR', 'RL', 'RR'], dirs = [null, 'forward', 'back', null];
+    const out = { wheels: {}, car: s16(uds, 11) / 100, weak: [], dir: {} };
+    let any = false;
+    names.forEach((n, i) => {
+        const q = uds[18 + i], kmh = Math.abs(s16(uds, 3 + 2 * i) / 100);
+        out.dir[n] = uds[13 + i] === 0 ? 'stand' : dirs[uds[13 + i]] || null;
+        if (q < 10 || q > 100 || kmh > 400) { out.wheels[n] = null; return; }
+        out.wheels[n] = kmh; any = true;
+        if (q <= 50) out.weak.push(n);
+    });
+    if (Math.abs(out.car) > 400) out.car = null;
+    return any ? out : null;
+}
+/** 62 DB 29 <a b c d> (IB) -> { pedal, system } in bar, or null. */
+function brakePress(uds) {
+    if (!uds || uds.length < 7 || uds[0] !== 0x62 || uds[1] !== 0xDB || uds[2] !== 0x29) return null;
+    const pedal = s16(uds, 3) / 10, system = s16(uds, 5) / 10;
+    return pedal >= -10 && pedal <= 300 && system >= -10 && system <= 300 ? { pedal, system } : null;
+}
+/** The car brakes by itself (a traction or stability control at work): system 3 bar or more, the pedal under 1.5. */
+function selfBraking(p) { return !!(p && p.system >= BRAKES_BAR && p.pedal < PEDAL_BAR); }
+/** The wheels that spin now: at least 1 km/h and 5 % over the slowest, the slowest at 5 km/h or more. */
+function spinning(wheels) {
+    const ks = ['FL', 'FR', 'RL', 'RR'].filter((k) => wheels && typeof wheels[k] === 'number');
+    if (ks.length < 2) return [];
+    const slow = Math.min.apply(null, ks.map((k) => wheels[k]));
+    if (slow < 5) return [];
+    return ks.filter((k) => wheels[k] - slow >= 1 && wheels[k] >= slow * 1.05);
+}
 
 /** 62 F1 50 <data> -> the SGBD index ('0F2850'), or '' when the reply is not one. */
 function sgbdIndex(uds) {
     if (!uds || uds[0] !== 0x62 || uds[1] !== 0xF1 || uds[2] !== 0x50 || uds.length < 6) return '';
     return Array.prototype.slice.call(uds, 3).map(hex2).join('').replace(/^0+(?=.{6})/, '');
+}
+/**
+ * 62 DB 32 <a b ...> -> the torque the transfer case sends to the front axle in Nm: a and b signed 16 bit, Nm x 4
+ * (T318, I242); null for anything else or a value out of -200 to 2500 Nm. From one upstream app on a G05 45e, not
+ * seen on a car of ours.
+ */
+function frontTorque(uds) {
+    if (!uds || uds.length < 5 || uds[0] !== 0x62 || uds[1] !== 0xDB || uds[2] !== 0x32) return null;
+    let raw = (uds[3] << 8) | uds[4];
+    if (raw & 0x8000) raw -= 0x10000;
+    const nm = raw / 4;
+    return nm >= -200 && nm <= 2500 ? nm : null;
 }
 /** 62 DB E1 vv -> 'normal' (01) or 'off' (00); null for anything else. */
 function lmvState(uds) {
@@ -59,6 +126,15 @@ class XDriveView {
         this.state = null;
         this.stateAt = 0;
         this.nextPoll = 0;
+        this.front = null;                                     // the transfer case's front axle torque, Nm (T318)
+        this.frontAt = 0;
+        this.frontMisses = 0;
+        this.bw = null;                                        // the brake unit's wheel speeds (T449)
+        this.bwAt = 0;
+        this.bwMisses = 0;
+        this.press = null;                                     // IB's brake pressures
+        this.pressAt = 0;
+        this.spunAt = {};                                      // wheel -> when it last spun
     }
 
     async _link() {
@@ -96,8 +172,12 @@ class XDriveView {
         } finally { this.busy = false; }
     }
 
-    /** One step while the page is on the screen: the DSC's identity once, then xDrive's state every POLL_MS. */
-    async poll(shown) {
+    /**
+     * One step while the page is on the screen: the DSC's identity once, then xDrive's state every POLL_MS. wantFront:
+     * the car sends no torque split of its own (BasicDataSet), so the transfer case's front axle torque (22 DB 32) is
+     * asked too; a transfer case that gives no usable answer FRONT_MISSES times in a row is not asked again this start.
+     */
+    async poll(shown, wantFront, wantWheels) {
         if (!shown || this.has !== true || this.busy || this.now() < this.nextPoll) return;
         this.busy = true;
         this.nextPoll = this.now() + POLL_MS;
@@ -107,13 +187,65 @@ class XDriveView {
             if (this.dsc === null) this.dsc = sgbdIndex(await l.read(DSC, DID_ID)) || null;
             const s = lmvState(await l.read(DSC, DID_LMV));
             if (s) { this.state = s; this.stateAt = this.now(); }
+            if (wantFront && this.frontMisses < FRONT_MISSES) {
+                let r = null;
+                try { r = await l.read(VTG, DID_FRONT); } catch (e) { r = null; }
+                const nm = frontTorque(r);
+                // only a transfer case that never gave it is left alone: one that did is asked again after a quiet spell
+                if (nm === null) { if (!this.frontSeen) this.frontMisses++; if (this.frontMisses === FRONT_MISSES) this.log.info('xdrive page: the transfer case gives no front axle torque (22 DB 32), not asked again this start'); }
+                else {
+                    this.frontMisses = 0; this.frontSeen = true;
+                    const held = this.front !== null && this.now() - this.frontAt < FRONT_HOLD_MS;
+                    this.front = held ? this.front + FRONT_SMOOTH * (nm - this.front) : nm;
+                    this.frontAt = this.now();
+                }
+            }
+            if (wantWheels) await this._wheels(l);
         } catch (e) { /* asked again next round */ } finally { this.busy = false; }
     }
 
-    /** What the page shows; a state older than three rounds is no state. */
+    /**
+     * The brake unit's wheel speeds (22 DB E4, T449) while the car sends none of its own, on DSC_G30N and IB_G05 only;
+     * on IB also its pressures (22 DB 29) for the "the car brakes by itself" mark. A unit that never gave a usable
+     * answer WHEEL_MISSES times in a row is not asked again this start.
+     */
+    async _wheels(l) {
+        if (!this.dsc || !BRAKE_VARIANTS[this.dsc] || this.bwMisses >= WHEEL_MISSES) return;
+        let r = null;
+        try { r = brakeWheels(await l.read(DSC, DID_WHEELS)); } catch (e) { r = null; }
+        if (!r) {
+            if (!this.bwSeen && ++this.bwMisses === WHEEL_MISSES) this.log.info('xdrive page: the brake unit gives no wheel speeds (22 DB E4), not asked again this start');
+            return;
+        }
+        this.bwMisses = 0; this.bwSeen = true;
+        this.bw = r; this.bwAt = this.now();
+        spinning(r.wheels).forEach((k) => { this.spunAt[k] = this.bwAt; });
+        if (this.dsc === IB) {
+            let p = null;
+            try { p = brakePress(await l.read(DSC, DID_PRESS)); } catch (e) { p = null; }
+            if (p) { this.press = p; this.pressAt = this.now(); }
+        }
+    }
+
+    /**
+     * What the page shows; a state older than three rounds is no state. front: the transfer case's front axle torque
+     * in Nm (smoothed), held FRONT_HOLD_MS after the last good read, else null; frontOpen: the clutch is open (all to
+     * the rear).
+     */
     view() {
         const fresh = this.state && this.now() - this.stateAt < POLL_MS * 3;
-        return { has: this.has, vtg: this.vtg, dsc: this.dsc, state: fresh ? this.state : null, stateAt: this.stateAt };
+        const fr = this.front !== null && this.now() - this.frontAt < FRONT_HOLD_MS ? this.front : null;
+        const bw = this.bw && this.now() - this.bwAt < WHEEL_HOLD_MS ? this.bw : null;
+        const p = this.press && this.now() - this.pressAt < WHEEL_HOLD_MS ? this.press : null;
+        let braking = null;
+        if (selfBraking(p)) {
+            // the mark on the wheels that spun in the last 2 s, else on all four
+            const spun = Object.keys(this.spunAt).filter((k) => this.now() - this.spunAt[k] <= SPIN_MS);
+            braking = spun.length ? spun : ['FL', 'FR', 'RL', 'RR'];
+        }
+        return { has: this.has, vtg: this.vtg, dsc: this.dsc, state: fresh ? this.state : null, stateAt: this.stateAt,
+            front: fr, frontOpen: fr === null ? null : fr <= CLUTCH_OPEN_NM,
+            wheels: bw ? bw.wheels : null, weak: bw ? bw.weak : [], braking: braking };
     }
 }
 
@@ -130,4 +262,41 @@ function axles(wheels, speed) {
     return { front, rear, diff: front - rear };
 }
 
-module.exports = { XDriveView, axles, sgbdIndex, lmvState, VTG, DSC, POLL_MS, FIRST_MS, AGAIN_MS, NO_ANSWERS };
+/**
+ * The car's own torque split (T121, I108): BasicDataSet valueDistributionLongitudinalTorqueRearAxisFrontAxis and its
+ * qualifier -> the share to the rear axle in %, or null. Taken only when the qualifier says valid (2 or 10, or a name
+ * starting SIGNALWERT_IST_GUELTIG, "with recalibration needed" included). Two upstream readings of the field differ:
+ * the share in % (1 to 100) or in steps of 0.01 % (up to 10000). xDrive always drives the rear, so a share of 1 % or
+ * less does not happen: 1 to 100 is read as %, 101 to 10000 as 0.01 %; 0, 65535 and anything else is no value.
+ * Neither reading is proven on a car (from two upstream apps, both marked not seen on a car).
+ */
+const SPLIT_FRESH_MS = 10000;
+/**
+ * xDrive's mode as the car sends it (T121, I108): MDrive statusMSystem, a struct whose statusAllWheelSetup names the
+ * setup (_4WD_STANDARD 4WD, _4WD_ALTERNATIV 4WD Sport, _2WD 2WD with all to the rear, AWDSAND Sand) and whose
+ * qualifierFunctionAllWheel says FUNKTION_NICHT_VERFUEGBAR_FEHLER when xDrive is derated or off. Only these names
+ * are taken (with or without the leading underscore); a number or any other name is no mode, never a guess.
+ * -> { mode: the shown name or null, derated: true or false } or null when neither is known. Not seen on a car yet.
+ * Asked every MODE_POLL_MS and shown while MODE_FRESH_MS old at most: the car may notify it only when it changes.
+ */
+const MODE_NAMES = { '4WD_STANDARD': '4WD', '4WD_ALTERNATIV': '4WD Sport', '2WD': '2WD', AWDSAND: 'Sand' };
+const MODE_POLL_MS = 5000, MODE_FRESH_MS = 15000;
+function mSystem(v) {
+    if (!v || typeof v !== 'object') return null;
+    const raw = typeof v.statusAllWheelSetup === 'string' ? v.statusAllWheelSetup.replace(/^_/, '') : null;
+    const mode = raw && Object.prototype.hasOwnProperty.call(MODE_NAMES, raw) ? MODE_NAMES[raw] : null;
+    const q = v.qualifierFunctionAllWheel, derated = typeof q === 'string' && /^FUNKTION_NICHT_VERFUEGBAR/.test(q);
+    return mode === null && !derated ? null : { mode, derated };
+}
+
+function rearShare(raw, qual) {
+    const valid = qual === 2 || qual === 10 || (typeof qual === 'string' && /^SIGNALWERT_IST_GUELTIG/.test(qual));
+    if (!valid || typeof raw !== 'number' || !isFinite(raw) || raw !== Math.round(raw)) return null;
+    if (raw >= 1 && raw <= 100) return raw;
+    if (raw > 100 && raw <= 10000) return raw / 100;
+    return null;
+}
+
+module.exports = { XDriveView, axles, sgbdIndex, lmvState, rearShare, mSystem, MODE_NAMES, MODE_POLL_MS, MODE_FRESH_MS, frontTorque, SPLIT_FRESH_MS, VTG, DSC, POLL_MS, FIRST_MS, AGAIN_MS, NO_ANSWERS,
+    FRONT_MISSES, FRONT_HOLD_MS, CLUTCH_OPEN_NM, brakeWheels, brakePress, selfBraking, spinning, BRAKE_VARIANTS, DID_WHEELS, DID_PRESS,
+    WHEEL_MISSES, WHEEL_HOLD_MS };

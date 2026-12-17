@@ -12,17 +12,24 @@ const W = 1600, H = 520;
 const TABS = ['Games', 'Playing', 'Controllers', 'Diagnostics'];
 const PAGE = {GAMES: 0, PLAY: 1, PADS: 2, DIAG: 3};
 const TOP = 52, EDGE = 24, FOOT_Y = 452, FOOT_H = 52;
-const LIST_COLS = 2, LIST_ROWS = 3, PAGE_SIZE = LIST_COLS * LIST_ROWS;
+const LIST_COLS = 3, LIST_ROWS = 2, PAGE_SIZE = LIST_COLS * LIST_ROWS;
 const IMAGE = 71;
 const VIDEO_ID = 75;
 // mgu-render op 19: x y w h radius id, the newest frame of a registered video in that rect.
-function videoOp(cv, id, x, y, w, h) {
+function videoOp(cv, id, x, y, w, h, op) {
     cv._grow(7);
     const i = cv.n;
-    cv.u[i] = 19;
+    cv.u[i] = op || 19;
     cv.f[i + 1] = x; cv.f[i + 2] = y; cv.f[i + 3] = w; cv.f[i + 4] = h; cv.f[i + 5] = 0;
     cv.u[i + 6] = id;
     cv.n += 7;
+}
+// mgu-render/1 op 18 (x y w h r id): a box-art picture the renderer decoded from PNG, aspect kept here.
+function coverOp(cv, cover, x, y, w, h) {
+    if (typeof cv._grow !== 'function') return false;
+    const s = Math.min(w / cover.w, h / cover.h), cw = cover.w * s, ch = cover.h * s;
+    videoOp(cv, cover.id, x + (w - cw) / 2, y + (h - ch) / 2, cw, ch, 18);
+    return true;
 }
 // The game picture: between the two side panels, full page height.
 const SIDE = 300, STAGE = {x: EDGE + SIDE + 16, y: TOP, w: W - 2 * (EDGE + SIDE + 16), h: H - TOP - 12};
@@ -34,7 +41,7 @@ const FOLD = {'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 
 function ascii(value) {
     let s = String(value === undefined || value === null ? '' : value).replace(/[ÄÖÜäöüß‘’“”„–—…]/g, c => FOLD[c] || c);
     try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (_) { /* Node without ICU */ }
-    return s.replace(/[^\x20-\x7e·]/g, '?').replace(/\s+/g, ' ').trim();
+    return s.replace(/[^\x20-\x7e·\u3000-\u9fff\uff00-\uffef]/g, '?').replace(/\s+/g, ' ').trim();
 }
 function megabytes(bytes) {
     const n = Number(bytes) || 0;
@@ -72,10 +79,12 @@ function makeUi(G, colors) {
         cv.text(width ? fit(cv, value, size, width, opts) : ascii(value), x, y, size, color, o);
     }
     function paragraph(cv, value, x, y, size, color, width, lines, opts) {
-        const words = ascii(value).split(' '), o = Object.assign({}, opts || {}, LIT), out = [];
+        const text = require('./kit/i18n').t(value);
+        const cjk = /[一-龥]/.test(text);
+        const words = cjk ? Array.from(text) : ascii(text).split(' '), o = Object.assign({}, opts || {}, LIT), out = [];
         let line = '';
         words.forEach(word => {
-            const next = line ? line + ' ' + word : word;
+            const next = line && !cjk ? line + ' ' + word : line + word;
             if (cv.textWidth(next, size, o) <= width || !line) line = next;
             else { out.push(line); line = word; }
         });
@@ -138,63 +147,156 @@ function makeUi(G, colors) {
         } else if (hint) label(cv, hint, EDGE + 4, FOOT_Y + 33, 19, t.dim, room - 8);
     }
 
-    /* ---------------- Games ---------------- */
-    function drawGames(cv, t, m, a) {
-        const S = t.sel || t.accent, columns = Math.ceil(m.platforms.length / 2);
-        const gap = 10, chipW = (W - 2 * EDGE - (columns - 1) * gap) / columns, chipH = 52;
-        m.platforms.forEach((p, i) => {
-            const x = EDGE + (i % columns) * (chipW + gap), y = TOP + Math.floor(i / columns) * (chipH + 6);
-            const on = i === m.platform;
-            card(cv, x, y, chipW, chipH, on ? 0.15 : 0.06);
-            if (on) cv.fillRect(x + 14, y + chipH - 4, chipW - 28, 3, S);
-            label(cv, p.short, x + 16, y + 23, 19, on ? t.text : t.dim, chipW - 32, {font: 'bold'});
-            label(cv, (p.id === 'arcade' ? '1 game' : p.count + (p.count === 1 ? ' game' : ' games')) + (p.experimental ? ' / Trial' : ''),
-                x + 16, y + 42, 15, t.dim, chipW - 32);
-            cv.target(x, y, chipW, chipH, () => a.platform(i), 'PLATFORM_' + i, 10);
+    /* ---------------- Games: console overview (home) and one console's games ---------------- */
+    // Card colour and a short line per console (home page, like a console shelf).
+    const LOOK = {
+        nes: ['#d9304f', '8-bit home console'], snes: ['#5b3fd1', '16-bit home console'], gb: ['#5fae2e', 'Handheld, also in colour'],
+        gba: ['#3f5fe0', '32-bit handheld'], genesis: ['#2f6fe6', '16-bit home console'], ps1: ['#7a3fd8', 'Disc console'],
+        n64: ['#e0912a', '64-bit home console'], nds: ['#6d7a8c', 'Dual-screen handheld'], sms: ['#c43a3a', '8-bit home console'],
+        gg: ['#3a8f8f', '8-bit handheld'], a26: ['#9a6a3a', 'Classic console'], a78: ['#8a4a2a', 'Classic console'],
+        pce: ['#e05a2a', 'Home console'], vb: ['#b0202a', '3D handheld'], ws: ['#2f8fb0', 'Handheld'], ngp: ['#3f4fa0', 'Handheld'],
+        chip8: ['#4a8f6a', 'Interpreter programs'],
+    };
+    const HOME_COLS = 5, HOME_ROWS = 2, HOME_SIZE = HOME_COLS * HOME_ROWS, SHELF = 360;
+    function drawHome(cv, t, m, a) {
+        const S = t.sel || t.accent, y0 = TOP + 6, bottom = FOOT_Y - 14;
+        // Left: the game to go back to (running or last played).
+        const g = m.resume && Object.assign({color: (LOOK[m.resume.kind] || [])[0]}, m.resume);
+        cv.roundRect(EDGE, y0, SHELF, bottom - y0, 16, withAlpha(g && g.color || S, 0.22));
+        cv.strokeRoundRect(EDGE, y0, SHELF, bottom - y0, 16, 1.5, withAlpha(g && g.color || S, 0.5));
+        if (g) {
+            label(cv, g.state, EDGE + 20, y0 + 30, 15, t.dim, 160, {font: 'bold', spacing: 1.5});
+            cv.roundRect(EDGE + SHELF - 20 - 130, y0 + 12, 130, 26, 13, withAlpha(g.color || S, 0.35));
+            label(cv, g.console, EDGE + SHELF - 85, y0 + 30, 14, t.text, 120, {font: 'bold', align: 'center'});
+            const bh = 200, bw = 180, bx = EDGE + (SHELF - bw) / 2, by = y0 + 48;
+            if (!(g.cover && coverOp(cv, g.cover, bx, by, bw, bh))) {
+                cv.roundRect(bx, by, bw, bh, 10, withAlpha('#000000', 0.25));
+                cv.text(g.tag, bx + bw / 2, by + bh / 2 + 8, 26, t.text, {align: 'center', font: 'bold', literal: true});
+            }
+            paragraph(cv, g.title, EDGE + 24, by + bh + 34, 23, t.text, SHELF - 48, 2, {font: 'bold'});
+            button(cv, t, EDGE + 20, bottom - 72, SHELF - 40, 56, g.running ? 'Back to game' : 'Continue',
+                g.running ? () => a.open(PAGE.PLAY) : a.resumeLast, g.running ? 'TO_GAME' : 'CONTINUE', {primary: true, off: !g.running && !m.allowed});
+        } else {
+            cv.text('Welcome', EDGE + SHELF / 2, y0 + 110, 30, t.text, {align: 'center', font: 'bold', literal: true});
+            paragraph(cv, 'Scan a code in Controllers with your phone and add games you own. They appear under their console.',
+                EDGE + 28, y0 + 160, 19, t.dim, SHELF - 56, 5);
+            button(cv, t, EDGE + 20, bottom - 72, SHELF - 40, 56, 'Add games', () => a.open(PAGE.PADS), 'EMPTY_PADS', {primary: true});
+        }
+        // Right: console cards, consoles with games first.
+        const gx = EDGE + SHELF + 16, gw = W - EDGE - gx, gap = 12;
+        const cw = (gw - (HOME_COLS - 1) * gap) / HOME_COLS, ch = (bottom - y0 - (HOME_ROWS - 1) * gap) / HOME_ROWS;
+        const pages = Math.max(1, Math.ceil(m.consoles.length / HOME_SIZE)), page = Math.min(pages - 1, m.homePage || 0);
+        m.consoles.slice(page * HOME_SIZE, page * HOME_SIZE + HOME_SIZE).forEach((c, k) => {
+            const x = gx + (k % HOME_COLS) * (cw + gap), y = y0 + Math.floor(k / HOME_COLS) * (ch + gap);
+            const look = LOOK[c.id] || [S, ''], col = look[0], empty = !c.count, picked = m.arranging && m.arrangeSel === c.id;
+            cv.roundRect(x, y, cw, ch, 14, withAlpha(col, empty ? 0.22 : 0.42));
+            cv.roundRect(x, y, cw, 6, 3, withAlpha('#ffffff', empty ? 0.08 : 0.18));
+            if (c.playing) cv.strokeRoundRect(x, y, cw, ch, 14, 3, t.warn || S);
+            if (picked) cv.strokeRoundRect(x - 3, y - 3, cw + 6, ch + 6, 16, 4, S);
+            label(cv, c.short, x + 14, y + 30, 19, t.text, cw - 28, {font: 'bold'});
+            label(cv, look[1], x + 14, y + 50, 13, withAlpha('#ffffff', 0.7), cw - 28);
+            // The console itself (a cut-out photo on the card), between the name and the count.
+            const ax = x + 10, ay = y + 58, aw = cw - 20, ah = ch - 58 - 40;
+            if (c.art && ah > 20) coverOp(cv, c.art, ax, ay, aw, ah);
+            if (m.arranging) {
+                const n = m.consoles.indexOf(c) + 1;
+                cv.circle(x + cw - 22, y + 24, 15, picked ? S : withAlpha('#000000', 0.45));
+                cv.text(String(n), x + cw - 22, y + 30, 15, picked ? inkOn(S) : t.text, {align: 'center', font: 'bold', literal: true});
+            }
+            // Up to three covers, fanned to the right (small: the console picture is the card's subject).
+            const covers = m.arranging ? [] : c.covers.filter(Boolean), th = Math.min(c.art ? 48 : 84, ch - 96), tw = Math.round(th * 0.75);
+            covers.slice(0, 3).reverse().forEach((pic, i, all) => {
+                const n = all.length - 1 - i;
+                coverOp(cv, pic, x + cw - 14 - tw - n * (tw * 0.45), y + ch - 16 - th - n * 3, tw, th);
+            });
+            if (c.playing) {
+                cv.roundRect(x + 12, y + ch - 66, 78, 24, 12, t.warn || S);
+                cv.text('PLAYING', x + 51, y + ch - 49, 12, '#05070a', {align: 'center', font: 'bold', spacing: 1, literal: true});
+            }
+            if (empty) label(cv, 'Empty', x + 14, y + ch - 18, 15, withAlpha('#ffffff', 0.6), cw - 28);
+            else {
+                cv.text(String(c.count), x + 14, y + ch - 16, 28, t.text, {font: 'bold', literal: true});
+                label(cv, c.count === 1 ? 'game' : 'games', x + 22 + cv.textWidth(String(c.count), 28, {font: 'bold', literal: true}),
+                    y + ch - 18, 14, withAlpha('#ffffff', 0.75), 70);
+            }
+            cv.target(x, y, cw, ch, () => a.platform(c.index), 'PLATFORM_' + c.index, 14);
         });
-        const platformRows = Math.ceil(m.platforms.length / columns);
-        const list = m.list, y0 = TOP + platformRows * (chipH + 6) + 10, rowH = 74, colW = (W - 2 * EDGE - 16) / LIST_COLS;
-        const spec = m.platforms[m.platform];
+        const total = m.consoles.reduce((n, c) => n + c.count, 0), paging = [
+            pages > 1 && {text: 'Previous', w: 170, key: 'HOME_PREV', run: () => a.homeTurn(-1), off: page === 0},
+            pages > 1 && {text: 'Next', w: 130, key: 'HOME_NEXT', run: () => a.homeTurn(1), off: page >= pages - 1}];
+        if (m.arranging) {
+            const at = m.arrangeSel ? m.consoles.findIndex(c => c.id === m.arrangeSel) : -1;
+            footer(cv, t, m, at < 0 ? 'Tap a console, then move it.' : 'Position ' + (at + 1) + ' of ' + m.consoles.length, [
+                {text: 'Earlier', w: 150, key: 'ARRANGE_EARLIER', run: () => a.arrangeMove(-1), off: at <= 0},
+                {text: 'Later', w: 130, key: 'ARRANGE_LATER', run: () => a.arrangeMove(1), off: at < 0 || at >= m.consoles.length - 1},
+            ].concat(paging, [
+                m.customOrder && {text: 'Reset', w: 125, key: 'ARRANGE_RESET', run: a.arrangeReset},
+                {text: 'Done', w: 120, key: 'ARRANGE_DONE', run: a.arrange, primary: true},
+            ]));
+            return;
+        }
+        footer(cv, t, m, !m.allowed ? m.lockHint : total + (total === 1 ? ' game' : ' games') + ' on ' +
+            m.consoles.filter(c => c.count).length + ' consoles' + (pages > 1 ? '  ·  page ' + (page + 1) + ' of ' + pages : ''), paging.concat([
+            a.arrange && {text: 'Arrange', w: 150, key: 'ARRANGE', run: a.arrange},
+            a.refresh && {text: 'Refresh', w: 125, key: 'REFRESH', run: a.refresh},
+        ]));
+    }
+    function drawGames(cv, t, m, a) {
+        if (m.home) return drawHome(cv, t, m, a);
+        const S = t.sel || t.accent, spec = m.platforms[m.platform], look = LOOK[spec.id] || [S, ''];
+        // Header: back to the consoles, the console's name and count.
+        button(cv, t, EDGE, TOP + 4, 170, 48, 'Consoles', a.home, 'HOME');
+        cv.roundRect(EDGE + 186, TOP + 4, 8, 48, 4, look[0]);
+        label(cv, spec.title, EDGE + 206, TOP + 30, 24, t.text, 700, {font: 'bold'});
+        label(cv, (look[1] ? look[1] + '  ·  ' : '') + spec.count + (spec.count === 1 ? ' game' : ' games') + (spec.experimental ? '  ·  Trial' : ''),
+            EDGE + 206, TOP + 50, 15, t.dim, 700);
+        const list = m.list, y0 = TOP + 64, gapY = 10, gapX = 16;
+        const rowH = Math.floor((FOOT_Y - 14 - y0 - (LIST_ROWS - 1) * gapY) / LIST_ROWS), colW = (W - 2 * EDGE - (LIST_COLS - 1) * gapX) / LIST_COLS;
         if (!list.total) {
             card(cv, EDGE, y0, W - 2 * EDGE, FOOT_Y - y0 - 14);
-            cv.text('No ' + spec.short + ' games yet', W / 2, y0 + 65, 32, t.text, {align: 'center', font: 'bold', literal: true});
+            cv.text('No ' + spec.short + ' games yet', W / 2, y0 + 85, 32, t.text, {align: 'center', font: 'bold', literal: true});
             cv.text('Open Controllers, scan a QR code with your phone and upload a game you own.',
-                W / 2, y0 + 105, 21, t.dim, {align: 'center', literal: true});
-            button(cv, t, W / 2 - 170, y0 + 131, 340, 56, 'Open Controllers', () => a.open(PAGE.PADS), 'EMPTY_PADS', {primary: true});
+                W / 2, y0 + 125, 21, t.dim, {align: 'center', literal: true});
+            button(cv, t, W / 2 - 170, y0 + 155, 340, 56, 'Open Controllers', () => a.open(PAGE.PADS), 'EMPTY_PADS', {primary: true});
         }
+        // Game tiles: box art on the left (the console tag until a cover exists), title, details, play.
         list.items.forEach((item, k) => {
             const col = k % LIST_COLS, row = Math.floor(k / LIST_COLS);
-            const x = EDGE + col * (colW + 16), y = y0 + row * (rowH + 10);
+            const x = EDGE + col * (colW + gapX), y = y0 + row * (rowH + gapY);
             const current = m.running && m.running.kind === item.kind && m.running.name === item.name;
             const armed = m.deleting && m.armed === item.kind + '/' + item.name;
+            const tint = m.deleting ? t.crit : look[0];
             card(cv, x, y, colW, rowH, current ? 0.13 : 0.07);
             if (current) cv.fillRect(x, y + 12, 4, rowH - 24, S);
-            cv.roundRect(x + 16, y + 14, 76, rowH - 28, 8, withAlpha(m.deleting ? t.crit : t.accent2 || t.accent, 0.14));
-            cv.text(spec.tag, x + 54, y + rowH / 2 + 7, 19, m.deleting ? t.crit : t.accent2 || t.accent, {align: 'center', font: 'bold', spacing: 1, literal: true});
-            label(cv, item.title, x + 110, y + 37, 24, t.text, colW - 200);
-            label(cv, item.detail, x + 110, y + 64, 17, t.dim, colW - 200);
+            const bx = x + 12, by = y + 10, bh = rowH - 20, bw = Math.round(bh * 0.95);
+            cv.roundRect(bx, by, bw, bh, 8, withAlpha(tint, 0.2));
+            if (!(item.cover && coverOp(cv, item.cover, bx, by, bw, bh)))
+                cv.text(spec.tag, bx + bw / 2, by + bh / 2 + 7, 19, t.text, {align: 'center', font: 'bold', spacing: 1, literal: true});
+            const tx = bx + bw + 16, tw = colW - (tx - x) - (m.deleting ? 150 : 70);
+            paragraph(cv, item.title, tx, y + 34, 22, t.text, tw, 2);
+            label(cv, item.detail, tx, y + rowH - 16, 16, t.dim, tw);
             if (m.deleting) {
-                const bw = armed ? 150 : 120;
-                button(cv, t, x + colW - bw - 16, y + (rowH - 44) / 2, bw, 44, armed ? 'Confirm' : 'Delete',
+                const bw2 = armed ? 130 : 110;
+                button(cv, t, x + colW - bw2 - 12, y + (rowH - 44) / 2, bw2, 44, armed ? 'Confirm' : 'Delete',
                     () => a.remove(item), 'DEL_' + (list.start + k), {color: t.crit, primary: armed});
             } else {
-                cv.circle(x + colW - 44, y + rowH / 2, 22, withAlpha('#ffffff', 0.08));
-                playGlyph(cv, x + colW - 44, y + rowH / 2, 9, current ? S : t.text);
+                cv.circle(x + colW - 40, y + rowH / 2, 22, withAlpha('#ffffff', 0.08));
+                playGlyph(cv, x + colW - 40, y + rowH / 2, 9, current ? S : t.text);
                 cv.target(x, y, colW, rowH, () => a.play(item), 'GAME_' + (list.start + k), 10);
             }
         });
-        const paged = list.pages > 1, arcade = spec.id === 'arcade' || spec.builtIn === true;
+        const paged = list.pages > 1;
         const hint = !m.allowed ? m.lockHint : m.deleting ? 'Delete keeps battery saves and save states. Press Delete twice.' :
             list.total ? list.total + (list.total === 1 ? ' game' : ' games') + (paged ? '  ·  page ' + (list.page + 1) + ' of ' + list.pages : '') +
-            (arcade ? '' : '  ·  in-game saves are kept automatically') : '';
+            '  ·  in-game saves are kept automatically' : '';
         const last = !m.deleting && m.last && !m.running ? m.last : null;
         footer(cv, t, m, hint, [
             paged && {text: 'Previous', w: 170, key: 'PREV', run: () => a.turn(-1), off: list.page === 0},
             paged && {text: 'Next', w: 130, key: 'NEXT', run: () => a.turn(1), off: list.page >= list.pages - 1},
             m.running && !m.deleting && {text: 'Back to game', w: 250, key: 'TO_GAME', run: () => a.open(PAGE.PLAY), primary: true},
             last && {text: 'Continue ' + last.title, w: 330, key: 'CONTINUE', run: a.resumeLast, primary: true, off: !m.allowed},
-            a.refresh && !arcade && !m.deleting && {text: 'Refresh', w: 125, key: 'REFRESH', run: a.refresh},
-            !arcade && list.total && {text: m.deleting ? 'Done' : 'Delete games', w: m.deleting ? 130 : 220, key: 'DELETE_MODE', run: a.toggleDelete,
+            a.refresh && !m.deleting && {text: 'Refresh', w: 125, key: 'REFRESH', run: a.refresh},
+            list.total && {text: m.deleting ? 'Done' : 'Delete games', w: m.deleting ? 130 : 220, key: 'DELETE_MODE', run: a.toggleDelete,
                 color: m.deleting ? null : t.crit},
         ]);
     }
@@ -212,16 +314,11 @@ function makeUi(G, colors) {
 
     function picture(cv, g, a, box, exact) {
         cv.fillRect(box.x, box.y, box.w, box.h, '#000000');
-        if (!g.arcade && !g.width) return;
-        if (g.arcade && !exact && (!g.scale || g.scale === 'fit')) {
-            a.drawArcade(cv, box.x, box.y, box.w, box.h);
-            return;
-        }
-        const r = fitRect(box, g.arcade ? 900 : g.width, g.arcade ? 450 : g.height, g.scale,
+        if (!g.width) return;
+        const r = fitRect(box, g.width, g.height, g.scale,
             exact && cv.place ? cv.place.scale : 1);
         if (g.scale === 'crop') cv.clip(box.x, box.y, box.w, box.h);
-        if (g.arcade) a.drawArcade(cv, r.x, r.y, r.w, r.h, true);
-        else if (g.direct && typeof cv._grow === 'function') videoOp(cv, VIDEO_ID, r.x, r.y, r.w, r.h);
+        if (g.direct && typeof cv._grow === 'function') videoOp(cv, VIDEO_ID, r.x, r.y, r.w, r.h);
         else cv.image(IMAGE, r.x, r.y, r.w, r.h);
         if (a.pictureRect) a.pictureRect(g.scale === 'crop' ? {x: Math.max(r.x, box.x), y: Math.max(r.y, box.y),
             w: Math.min(r.w, box.w), h: Math.min(r.h, box.h), full: r} : r);
@@ -229,12 +326,18 @@ function makeUi(G, colors) {
     }
 
     function drawFullscreen(cv, t, m, a) {
-        const g = m.game, top = cv.chrome ? 0 : TOP;
-        const extra = g.displayMode === 'immersive' && cv.own ? cv.extra || 0 : 0;
+        const g = m.game, bare = bareOn(cv), top = cv.chrome || bare ? 0 : TOP;
+        const extra = (g.displayMode === 'immersive' || bare) && cv.own ? cv.extra || 0 : 0;
         cv.extraUsed = extra > 0;
         const area = {x: 0, y: top, w: W, h: H + extra - top};
         picture(cv, g, a, area, true);
         const paused = held(g, m);
+        if (bare && !g.gameMenu && !paused) {
+            // Absolute: nothing over the picture. A tap (or the knob's press) opens the game menu;
+            // the DS keeps its picture for the stylus.
+            if (!g.touch) cv.target(area.x, area.y, area.w, area.h, a.gameMenu, 'GAME_MENU', 0);
+            return;
+        }
         if (!g.gameMenu && !paused) {
             button(cv, t, W - 134, top + 10, 122, 40, 'Game menu', a.gameMenu, 'GAME_MENU');
             // Standard GPU layout uses a bounded hit area to keep the BMW bar live.
@@ -263,6 +366,9 @@ function makeUi(G, colors) {
         if (g.fps !== undefined) label(cv, g.fps + ' EMU FPS / ' + g.videoFps + ' VIDEO', x + 388, y + 135, 16, t.dim, 215);
         if (!cv.own) cv.scroll = {bounds: area};
     }
+
+    /** The kit shows this frame on the whole screen (ctx.bare): no header, bar or BMW column. */
+    function bareOn(cv) { return !!(cv.place && cv.place.bare); }
 
     function drawPlay(cv, t, m, a) {
         const g = m.game;
@@ -306,14 +412,16 @@ function makeUi(G, colors) {
         const bw = SIDE - 44, bx = rx + 22;
         button(cv, t, bx, TOP + 26, bw, 62, g.videoIssue ? 'Retry video' : g.paused ? 'Resume' : 'Pause', a.togglePause, 'PAUSE',
             {primary: g.paused, off: !m.allowed && !g.paused});
-        button(cv, t, bx, TOP + 104, bw, 56, 'Games', () => a.open(PAGE.GAMES), 'TO_GAMES');
-        button(cv, t, bx, TOP + 172, bw, 56, 'Controllers', () => a.open(PAGE.PADS), 'TO_PADS');
-        button(cv, t, bx, TOP + 240, bw, 56, 'Quit game', a.quit, 'QUIT', {color: t.crit});
-        cv.text(g.states ? 'SAVE SLOTS IN DIAGNOSTICS' : g.saved ? 'SAVES ARE KEPT' : g.arcade ? 'ARCADE' : 'NO BATTERY SAVE', bx + bw / 2, TOP + 336, 14, t.dim,
+        // Back to fullscreen right here, without a trip to Settings.
+        if (a.fullscreen) button(cv, t, bx, TOP + 98, bw, 52, 'Fullscreen', a.fullscreen, 'FULLSCREEN');
+        button(cv, t, bx, TOP + 160, bw, 52, 'Games', () => a.open(PAGE.GAMES), 'TO_GAMES');
+        button(cv, t, bx, TOP + 222, bw, 52, 'Controllers', () => a.open(PAGE.PADS), 'TO_PADS');
+        button(cv, t, bx, TOP + 284, bw, 52, 'Quit game', a.quit, 'QUIT', {color: t.crit});
+        cv.text(g.states ? 'SAVE SLOTS IN DIAGNOSTICS' : g.saved ? 'SAVES ARE KEPT' : 'NO BATTERY SAVE', bx + bw / 2, TOP + 362, 14, t.dim,
             {align: 'center', font: 'bold', spacing: 2, literal: true});
-        if (g.fps !== undefined) cv.text(g.fps + ' EMU FPS' + (g.arcade ? '' : ' / ' + g.videoFps + ' VIDEO') + (g.audio === 'PCM' ? ' / PCM' : ''), bx + bw / 2, TOP + 364, 14, g.fps < 40 ? t.warn : t.dim,
+        if (g.fps !== undefined) cv.text(g.fps + ' EMU FPS / ' + g.videoFps + ' VIDEO' + (g.audio === 'PCM' ? ' / PCM' : ''), bx + bw / 2, TOP + 388, 14, g.fps < 40 ? t.warn : t.dim,
             {align: 'center', font: 'num', literal: true});
-        if (m.notice) paragraph(cv, m.notice.text, bx, TOP + 400, 16, m.notice.level === 'info' ? t.dim : t.warn, bw, 3);
+        if (m.notice) paragraph(cv, m.notice.text, bx, TOP + 414, 16, m.notice.level === 'info' ? t.dim : t.warn, bw, 2);
     }
 
     /* ---------------- Controllers ---------------- */
@@ -380,22 +488,24 @@ function makeUi(G, colors) {
         }
         footer(cv, t, m, 'Copy or download the log from the paired phone.', [
             d.states && {text: 'Slot ' + d.slot, w: 120, key: 'STATE_SLOT', run: a.nextSlot},
-            d.states && {text: 'Save', w: 110, key: 'STATE_SAVE', run: a.storeState, off: !m.allowed},
-            d.states && {text: 'Load', w: 110, key: 'STATE_LOAD', run: a.loadState, off: !m.allowed},
-            a.gpuTest && {text: d.gpuTest ? 'Stop GPU test' : 'Test GPU Image', w: 195, key: 'GPU_TEST', run: a.gpuTest, off: !m.allowed},
+            d.states && {text: 'Save', w: 110, key: 'STATE_SAVE', run: a.storeState, off: m.parked === false || !m.allowed},
+            d.states && {text: 'Load', w: 110, key: 'STATE_LOAD', run: a.loadState, off: m.parked === false || !m.allowed},
+            a.gpuTest && {text: d.gpuTest ? 'Stop GPU test' : 'Test GPU Image', w: 195, key: 'GPU_TEST', run: a.gpuTest, off: m.parked === false || !m.allowed},
             a.audioDiagnostics && {text: d.audioPage ? 'Performance' : 'Audio diagnostics', w: 205, key: 'AUDIO_DIAG', run: a.audioDiagnostics},
-            {text: d.tone ? 'Stop speaker test' : 'Test Speaker', w: 195, key: 'TONE', run: a.tone, off: !m.allowed},
+            {text: d.tone ? 'Stop speaker test' : 'Test Speaker', w: 195, key: 'TONE', run: a.tone, off: m.parked === false || !m.allowed},
         ]);
     }
 
     function draw(cv, t, m, a) {
         cv.clear(t.bg);
-        const badge = m.allowed ? {text: 'PARKED', color: t.ok || t.accent} :
+        const badge = m.allowed ? (m.lock === 'moving' ? {text: 'PASSENGER PLAY', color: t.warn} :
+            {text: 'PARKED', color: t.ok || t.accent}) :
             {text: m.lock === 'moving' ? 'MOVING' : 'NO SPEED SIGNAL', color: t.crit};
         const badges = [m.game && m.page !== PAGE.PLAY ? {text: m.game.paused ? 'GAME PAUSED' : 'GAME RUNNING', color: t.accent2 || t.accent} : null, badge];
-        const immersive = m.page === PAGE.PLAY && m.game && m.game.displayMode === 'immersive' && cv.own &&
-            !m.game.gameMenu && !held(m.game, m);
-        G.frame(cv, t, immersive ? [] : TABS, immersive ? -1 : m.page, badges);
+        const immersive = m.page === PAGE.PLAY && m.game && (m.game.displayMode === 'immersive' || m.game.displayMode === 'absolute') &&
+            cv.own && !m.game.gameMenu && !held(m.game, m);
+        // Absolute fullscreen on the whole screen: no tab bar either (the kit leaves its header out)
+        if (!(immersive && bareOn(cv))) G.frame(cv, t, immersive ? [] : TABS, immersive ? -1 : m.page, badges);
         if (m.page === PAGE.PLAY) drawPlay(cv, t, m, a);
         else if (m.page === PAGE.PADS) drawPads(cv, t, m, a);
         else if (m.page === PAGE.DIAG) drawDiagnostics(cv, t, m, a);

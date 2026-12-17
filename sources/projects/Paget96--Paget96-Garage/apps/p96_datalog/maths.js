@@ -5,7 +5,8 @@
  * Datalog maths: everything a run is measured with, free of the car and the screen so it can be tested
  * (tools/tests/test_datalog.js).
  *
- *   splitsFor(length)            the splits timed for a run length (201, 402 or 804 m)
+ *   splitsFor(length, own)       the splits timed for a run length (201, 402, 804 or 1000 m), with the driver's window
+ *   ownWindow(from, to)          the driver's own speed window [from, to] from the settings, or null
  *   Reaction                     the time from the throttle opening to the car moving
  *   sae(tempC, kPa)              the SAE J1349 correction factor
  *   densityAltitude(tempC, kPa)  the height in the standard atmosphere with the same air density
@@ -24,14 +25,28 @@
 /* ---------- run lengths and splits ---------- */
 
 const MILE_8 = 201.168, MILE_4 = 402.336, MILE_2 = 804.672;
-const LENGTHS = { 201: MILE_8, 402: MILE_4, 804: MILE_2 };
-const LENGTH_NAME = { 201: '201 m', 402: '402 m', 804: '1/2 mile' };
+const LENGTHS = { 201: MILE_8, 402: MILE_4, 804: MILE_2, 1000: 1000 };
+const LENGTH_NAME = { 201: '201 m', 402: '402 m', 804: '1/2 mile', 1000: '1000 m' };
 
 /**
- * The splits of a run of `length` (201, 402 or 804): speed windows in km/h and distances in metres, in the
- * shape kit/run_timer.js takes. The run ends when the longest distance is reached.
+ * The driver's own speed window (Settings: from and to, km/h, I101) as [from, to], or null: off (to 0), not a
+ * window (to not above from), out of range, or the same as one every run already times.
  */
-function splitsFor(length) {
+function ownWindow(from, to) {
+    from = Number(from); to = Number(to);
+    if (!isFinite(from) || !isFinite(to) || !(to > 0) || from < 0 || to > 400 || to <= from) return null;
+    if ((from === 0 || from === 60) && to === 100) return null;
+    return [from, to];
+}
+
+/**
+ * The splits of a run of `length` (201, 402, 804 or 1000): speed windows in km/h and distances in metres, in the
+ * shape kit/run_timer.js takes. `own`: the driver's speed window [from, to] (ownWindow), timed as the split
+ * 'own'. The run ends when every split is done or the car slows down. opts.mph: 0 to 60 mph first (T277); the timer
+ * always times it, the screen lists it when the speed shows in mph.
+ */
+const MPH_60 = 60 * 1.609344;
+function splitsFor(length, own, opts) {
     const out = [
         { key: '0-100', label: '0 - 100 km/h', from: 0, to: 100 },
         { key: '60-100', label: '60 - 100 km/h', from: 60, to: 100 },
@@ -41,6 +56,46 @@ function splitsFor(length) {
     if (length >= 804) {
         out.push({ key: '100-200', label: '100 - 200 km/h', from: 100, to: 200 });
         out.push({ key: 'd804', label: '804 m (1/2 mile)', dist: MILE_2 });
+    }
+    if (length >= 1000) out.push({ key: 'd1000', label: '1000 m', dist: 1000 });
+    const w = own ? ownWindow(own[0], own[1]) : null;
+    if (w && !(w[0] === 100 && w[1] === 200 && length >= 804)) out.push({ key: 'own', label: w[0] + ' - ' + w[1] + ' km/h', from: w[0], to: w[1] });
+    if (opts && opts.mph) out.unshift({ key: '0-60mph', label: '0 - 60 mph', from: 0, to: MPH_60 });
+    return out;
+}
+/**
+ * A saved run read again (T247, I182): its trace keeps the speed every 0.2 s, so times the timer did not take can be
+ * read from it afterwards. traceCross: the first time (s from the launch) the speed reached `v` km/h, between the two
+ * rows round it; null when it never did. traceWindow: from reaching `from` to reaching `to`, rounded to 0.01 s.
+ * speedSplits: the time to every `step` km/h the run reached ([{ v, t }]; a 10 mph step is 16.09344).
+ */
+function traceCross(trace, v) {
+    if (!Array.isArray(trace) || !(v >= 0)) return null;
+    let prev = null;
+    for (let i = 0; i < trace.length; i++) {
+        const row = trace[i];
+        if (!row || typeof row[0] !== 'number' || typeof row[1] !== 'number' || !isFinite(row[1])) continue;
+        if (row[1] >= v) {
+            if (!prev || v <= 0) return row[0];
+            const dv = row[1] - prev[1];
+            return dv > 0 ? prev[0] + ((v - prev[1]) / dv) * (row[0] - prev[0]) : row[0];
+        }
+        prev = row;
+    }
+    return null;
+}
+function traceWindow(trace, from, to) {
+    if (!(to > from)) return null;
+    const a = traceCross(trace, from), b = traceCross(trace, to);
+    return a === null || b === null || !(b >= a) ? null : Math.round((b - a) * 100) / 100;
+}
+function speedSplits(trace, step) {
+    const out = [];
+    if (!(step > 0)) return out;
+    for (let v = step; v < 500; v += step) {
+        const t = traceCross(trace, v - 1e-9);
+        if (t === null) break;
+        out.push({ v: v, t: Math.round(t * 100) / 100 });
     }
     return out;
 }
@@ -225,8 +280,10 @@ const wastegateState = (w) => (typeof w !== 'number' || !isFinite(w) ? '--' : w 
  * The values in a positive reply to 22 with several identifiers (62 <DID> <data> <DID> <data> ...).
  * defs: { 'DID hex': { bytes, factor, offset, signed } }. Returns { 'DID hex': value }; an identifier the reply
  * left out is missing. Stops at an identifier it has no definition for (its length is unknown).
+ * raws, when given, gets each identifier's data bytes as they came ({ 'DID hex': [bytes] }), also for a no value code
+ * (the Engine page, T321).
  */
-function parseMulti(uds, defs) {
+function parseMulti(uds, defs, raws) {
     const out = {};
     if (!uds || uds[0] !== 0x62) return out;
     let i = 1;
@@ -238,6 +295,7 @@ function parseMulti(uds, defs) {
         if (i + 2 + n > uds.length) break;
         let raw = 0;
         for (let k = 0; k < n; k++) raw = raw * 256 + uds[i + 2 + k];
+        if (raws) raws[key] = Array.prototype.slice.call(uds, i + 2, i + 2 + n);
         if (d.signed && raw >= Math.pow(2, 8 * n - 1)) raw -= Math.pow(2, 8 * n);
         if (!(d.invalid != null && raw === d.invalid)) out[key] = raw * (d.factor == null ? 1 : d.factor) + (d.offset || 0);
         i += 2 + n;
@@ -331,6 +389,9 @@ class BankWatch {
 const G = 9.80665;
 const SLOPE_MAX = 0.12;      // a grade above 12 % is not a place for a run: a reading like that is a fault, not a hill
 const SLOPE_COVER = 0.8;     // the acceleration sensor must have answered for 80 % of the run's time
+const SLOPE_WIN_MS = 800;    // the grade along a run: the sensor's window around each step (T283)
+const SLOPE_STEP_KMH = 0.5;  // and the step of speed it is corrected in
+const SLOPE_SAMPLES = 4000;  // samples kept for it: some 3 min at 20 Hz, more than any run
 
 /**
  * Collects what the slope needs while a run goes on. The car's longitudinal acceleration (the DSC sensor at the centre
@@ -341,7 +402,7 @@ const SLOPE_COVER = 0.8;     // the acceleration sensor must have answered for 8
  */
 class SlopeMeter {
     constructor() { this.t = null; }
-    start(t, kmh) { this.t = t; this.v0 = kmh; this.v = kmh; this.T = 0; this.cov = 0; this.g = 0; }
+    start(t, kmh) { this.t = t; this.v0 = kmh; this.v = kmh; this.T = 0; this.cov = 0; this.g = 0; this.s = [[t, kmh, null]]; }
     feed(t, kmh, gLong) {
         if (this.t === null || typeof t !== 'number') return;
         const dt = (t - this.t) / 1000;
@@ -349,7 +410,56 @@ class SlopeMeter {
         if (!(dt > 0) || dt > 1) return;                     // a gap of a second or more: not counted
         this.T += dt;
         if (typeof kmh === 'number' && isFinite(kmh)) this.v = kmh;
-        if (typeof gLong === 'number' && isFinite(gLong) && Math.abs(gLong) < 2) { this.g += gLong * dt; this.cov += dt; }
+        const gOk = typeof gLong === 'number' && isFinite(gLong) && Math.abs(gLong) < 2;
+        if (gOk) { this.g += gLong * dt; this.cov += dt; }
+        // every sample of the run, for the grade as it changes along it (flatAlong)
+        if (this.s.length < SLOPE_SAMPLES && typeof kmh === 'number' && isFinite(kmh)) this.s.push([t, kmh, gOk ? gLong : null]);
+    }
+    /**
+     * The road's grade around time tm (ms), from the samples within SLOPE_WIN_MS of it: the sensor's mean less the
+     * change of the speed over the same samples. null with fewer than two sensor readings or under 0.2 s of them.
+     */
+    gradeAt(tm) {
+        const w = (this.s || []).filter((x) => x[2] !== null && Math.abs(x[0] - tm) <= SLOPE_WIN_MS / 2);
+        if (w.length < 2) return null;
+        const a = w[0], b = w[w.length - 1], span = (b[0] - a[0]) / 1000;
+        if (span < 0.2) return null;
+        const sensed = w.reduce((n, x) => n + x[2], 0) / w.length * G, moved = (b[1] - a[1]) / 3.6 / span;
+        const s = (sensed - moved) / G;
+        return isFinite(s) && Math.abs(s) <= SLOPE_MAX ? s : null;
+    }
+    /**
+     * The time from `from` to `to` km/h on a flat road with the grade as it changed along the run (T283): each 0.5 km/h
+     * step's time with gravity's share at that moment (an 0.8 s window) put back into the car's acceleration, summed.
+     * null when a step's speed was never crossed, its grade is not known or the result is not plausible.
+     */
+    flatAlong(from, to) {
+        const s = this.s || [];
+        if (s.length < 3 || !(to > from)) return null;
+        const cross = (v) => {
+            if (s[0][1] >= v) return s[0][0];
+            for (let i = 1; i < s.length; i++) {
+                const a = s[i - 1], b = s[i];
+                if (a[1] < v && b[1] >= v) return a[0] + ((v - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
+            }
+            return null;
+        };
+        let flat = 0, ta = cross(from);
+        if (ta === null) return null;
+        for (let v = from; v < to - 1e-9; v += SLOPE_STEP_KMH) {
+            const vb = Math.min(to, v + SLOPE_STEP_KMH), tb = cross(vb);
+            if (tb === null) return null;
+            const dt = (tb - ta) / 1000;
+            if (dt > 0) {
+                const g = this.gradeAt((ta + tb) / 2);
+                if (g === null) return null;
+                const dv = (vb - v) / 3.6, af = dv / dt + G * g;
+                if (!(af > 0.2)) return null;
+                flat += dv / af;
+            }
+            ta = tb;
+        }
+        return flat > 0 ? flat : null;
     }
     /** The grade as a fraction (0.02: 2 % uphill, negative downhill), or null when the slope is unknown. */
     grade() {
@@ -366,9 +476,9 @@ class SlopeMeter {
  * a standstill: the same distance at an even acceleration (d = a t^2 / 2), which is close enough for a few percent of
  * grade. null when the grade is unknown or the result is not plausible.
  */
-function flatTime(key, raw, grade) {
+function flatTime(key, raw, grade, own) {
     if (typeof raw !== 'number' || !(raw > 0) || typeof grade !== 'number' || !isFinite(grade)) return null;
-    const sp = splitsFor(804).filter((x) => x.key === key)[0];
+    const sp = splitsFor(1000, own, { mph: true }).filter((x) => x.key === key)[0];
     if (!sp) return null;
     if (sp.dist) {
         const a = 2 * sp.dist / (raw * raw), af = a + G * grade;
@@ -430,6 +540,44 @@ class Shifts {
 }
 
 /**
+ * One word for an upshift (I213, T282), from the highest engine speed of the second before the gear went up and the shift
+ * point of the moment (lib/warmup.js shift: the red line less 300 rpm, pulled down while the oil is cold). at = { rpm,
+ * cold } that shift point, limit = the red line, or the Warm-up page's safe limit while cold. LIMITER (COLD REV cold)
+ * within 50 rpm of the limit; more than 150 over the shift point LATE (COLD REV cold); up to 400 under SPOT ON; up to
+ * 1500 under EARLY; lower is an ordinary gentle shift: no word.
+ */
+const isNum = (x) => typeof x === 'number' && isFinite(x);
+function upshiftWord(rpm, at, limit) {
+    if (!isNum(rpm) || !at || !isNum(at.rpm)) return null;
+    const cold = !!at.cold, d = rpm - at.rpm;
+    if (isNum(limit) && rpm >= limit - 50) return cold ? 'COLD REV' : 'LIMITER';
+    if (d > 150) return cold ? 'COLD REV' : 'LATE';
+    if (d >= -400) return 'SPOT ON';
+    return d >= -1500 ? 'EARLY' : null;
+}
+
+/** Grades each upshift: feed(t ms, gear, rpm, point() -> { at, limit }) -> { t, gear, rpm, word } when a gear went up. */
+class UpshiftGrade {
+    constructor() { this.gear = null; this.revs = []; this.last = null; }
+    feed(t, gear, rpm, point) {
+        if (isNum(rpm)) { this.revs.push([t, rpm]); while (this.revs.length && t - this.revs[0][0] > 1000) this.revs.shift(); }
+        if (!isNum(gear) || !(gear >= 1 && gear <= 10)) return null;
+        const was = this.gear;
+        this.gear = gear;
+        if (was === null || gear <= was) return null;
+        // a jump of two within 0.6 s is one change, graded once
+        if (this.last && t - this.last.t < 600) { this.last.gear = gear; return null; }
+        let top = null;
+        this.revs.forEach((q) => { if (top === null || q[1] > top) top = q[1]; });
+        const p = point() || {}, word = upshiftWord(top, p.at, p.limit);
+        this.last = { t: t, gear: gear, rpm: top, word: word };
+        return word ? this.last : null;
+    }
+    /** The newest graded upshift for hold ms, else null. */
+    shown(t, hold) { const l = this.last; return l && l.word && t - l.t >= 0 && t - l.t < hold ? l : null; }
+}
+
+/**
  * The best of a list of runs by their final time (the corrected one when corrected is true), or null. Downhill runs steeper
  * than `limit` percent do not count, and only runs timed as the newest one was (with or without rollout) are compared.
  */
@@ -471,10 +619,46 @@ function clockWatch(wall, steady) {
     return () => { const o = wall() - steady(), was = off; off = o; return was !== null && Math.abs(o - was) > 20; };
 }
 
+/**
+ * The car's own boost (FES displayBoostPressure) is measured before the throttle, so when the throttle snaps shut it
+ * jumps past the real boost for a moment. BoostGate holds that spike off the gauge and the peak (T241, I176):
+ *   the throttle counts as shut while the crank torque (FES, negative as 0) is under 40 Nm or more than 35 % below its
+ *   top of the last 300 ms; torque older than 600 ms or none at all means not known, and boost shows as it comes;
+ *   while shut the shown boost may fall but never rise.
+ * The engine unit's own manifold pressure is after the throttle and needs none of this.
+ */
+class BoostGate {
+    constructor() { this.tq = []; this.out = null; }
+    torque(t, nm) {
+        if (typeof nm !== 'number' || !isFinite(nm) || typeof t !== 'number') return;
+        const last = this.tq[this.tq.length - 1];
+        if (last && last[0] === t) return;
+        this.tq.push([t, Math.max(0, nm)]);
+        while (this.tq.length && this.tq[0][0] < t - BoostGate.WINDOW) this.tq.shift();
+    }
+    /** true: the throttle is shut; false: open; null: not known (no torque in the last 600 ms) */
+    shut(t) {
+        const last = this.tq[this.tq.length - 1];
+        if (!last || t - last[0] > BoostGate.STALE) return null;
+        let top = 0;
+        this.tq.forEach((s) => { if (s[0] >= last[0] - BoostGate.WINDOW && s[1] > top) top = s[1]; });
+        return last[1] < BoostGate.SHUT_NM || last[1] < top * (1 - BoostGate.DROP);
+    }
+    /** The boost to show for this reading of the car's boost, in bar. */
+    boost(t, b) {
+        if (typeof b !== 'number' || !isFinite(b)) return b;
+        if (this.shut(t) === true && typeof this.out === 'number' && b > this.out) return this.out;
+        this.out = b;
+        return b;
+    }
+}
+BoostGate.SHUT_NM = 40; BoostGate.DROP = 0.35; BoostGate.WINDOW = 300; BoostGate.STALE = 600;
+
 module.exports = {
-    clockWatch, MILE_8, MILE_4, MILE_2, LENGTHS, LENGTH_NAME, splitsFor, finalKey, isDist, Reaction,
+    BoostGate,
+    clockWatch, MILE_8, MILE_4, MILE_2, LENGTHS, LENGTH_NAME, splitsFor, ownWindow, traceCross, traceWindow, speedSplits, finalKey, isDist, Reaction,
     sae, densityAltitude, correctTime, correctTrap, airWords, boost, timeToTarget, parseMulti,
     WG_CLOSED, WG_OPEN, wastegateStory, wastegateWords, wastegateState,
     W, ZONES, zone, zoneWords, WHEELS, WHEEL_NAME, tyreNote, bestRun, sessions, heatSoaked,
-    SlopeMeter, flatTime, slopeWords, tooSteep, SpinMeter, Shifts, BankWatch,
+    G, SlopeMeter, flatTime, slopeWords, tooSteep, SpinMeter, Shifts, BankWatch, upshiftWord, UpshiftGrade,
 };

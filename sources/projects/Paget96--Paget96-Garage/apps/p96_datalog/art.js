@@ -368,6 +368,38 @@ function xdriveArt(cv, x, y, w, h, t) {
     lbl(cv, on ? 'xDrive normal: front and rear' : 'xDrive off: the rear alone', cx, y + h - 14, on ? C.green : C.amber, 16, true);
 }
 
+/* ---------- Incline (pageIncline, T447): the car from the side and from behind, tilted ---------- */
+/**
+ * The car tilted by deg on its ground line, centred at cx, cy (the ground under the wheels), k its scale. view 'side':
+ * nose to the right, + nose up; 'rear': seen from behind, + the right side down.
+ */
+function tiltCar(cv, cx, cy, k, deg, view) {
+    const a = (typeof deg === 'number' && isFinite(deg) ? (view === 'rear' ? -deg : deg) : 0) * Math.PI / 180;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const P = (px, py) => [cx + (px * ca + py * sa) * k, cy + (-px * sa + py * ca) * k];
+    // the level ground, faint, and the slope the car stands on
+    cv.line(cx - 170 * k, cy, cx + 170 * k, cy, 2, UI.withAlpha(C.soft, 0.35));
+    const g0 = P(-160, 0), g1 = P(160, 0);
+    cv.line(g0[0], g0[1], g1[0], g1[1], 3, C.line);
+    const body = view === 'rear'
+        ? [[-80, -14], [80, -14], [82, -40], [58, -74], [-58, -74], [-82, -40]]
+        : [[-112, -14], [112, -14], [114, -36], [78, -44], [40, -72], [-50, -72], [-92, -44], [-114, -40]];
+    cv.fill(body.map((q) => P(q[0], q[1])), UI.withAlpha(C.accent, 0.85));
+    if (view === 'rear') {
+        [[-84, -64], [64, 84]].forEach((x) => cv.fill([P(x[0], 0), P(x[1], 0), P(x[1], -26), P(x[0], -26)], C.text));
+        cv.fill([P(-50, -66), P(50, -66), P(44, -46), P(-44, -46)], UI.withAlpha(C.ink, 0.55));
+    } else {
+        [-70, 70].forEach((wx) => { const c = P(wx, -17); cv.circle(c[0], c[1], 17 * k, C.text); cv.circle(c[0], c[1], 7 * k, C.soft); });
+        cv.fill([P(36, -66), P(66, -46), P(-8, -46), P(-8, -66)], UI.withAlpha(C.ink, 0.55));
+    }
+}
+/** The info picture: the car rolling over a hump, from the side, then from behind on a camber. */
+function inclineArt(cv, x, y, w, h, t) {
+    const side = (t % 8) < 4, d = (side ? 8 : 5) * Math.sin(t * 1.4), cx = x + w / 2, cy = y + h * 0.62, k = Math.min(1, (w - 40) / 360);
+    tiltCar(cv, cx, cy, k, d, side ? 'side' : 'rear');
+    lbl(cv, (side ? 'pitch ' : 'roll ') + d.toFixed(1) + '°', cx, y + h - 14, C.text, 16, true);
+}
+
 /* ---------- a temperature and its zones ---------- */
 
 /** A bar with the zones (warming, ok, warm, too hot) of a temperature kind, a marker sweeping over it. */
@@ -531,4 +563,59 @@ function heatSoakArt(cv, x, y, w, h, t) {
     cv.circle(bx + 120, y + 40, 6, C.amber); cv.text('charge air', bx + 132, y + 45, 14, C.dim, { literal: true });
 }
 
-module.exports = { xdriveArt, setEngine, warmLimitArt, warmEtaArt, warmAdviceArt, heatSoakArt, airPath, boostArt, wastegateArt, runArt, splitsArt, correctionArt, pressureArt, tyreArt, thermoArt, logArt, compareArt, dynoArt, miniGauge };
+/* ---------- Shifts (T200): an upshift, a kickdown, the pull per gear ---------- */
+/** Revs over time through one upshift: the climb in the old gear, the drop to the new gear's revs, the time marked. */
+function shiftArt(cv, x, y, w, h, t) {
+    const px = x + 30, py = y + 30, pw = w - 60, ph = h - 90, f = clamp(((t || 0) % 4) / 3, 0, 1);
+    cv.line(px, py + ph, px + pw, py + ph, 1, C.hair);
+    const at = (u) => {
+        if (u < 0.45) return 0.25 + 0.7 * u / 0.45;
+        if (u < 0.62) return 0.95 - 0.33 * ease((u - 0.45) / 0.17);
+        return 0.62 + 0.3 * (u - 0.62) / 0.38;
+    };
+    const pts = [];
+    for (let i = 0; i <= Math.round(60 * f); i++) { const u = i / 60; pts.push([px + u * pw, py + ph - at(u) * ph]); }
+    if (pts.length > 1) cv.polyline(pts, 4, C.orange);
+    if (f >= 0.62) {
+        const xa = px + 0.45 * pw, xb = px + 0.62 * pw, yb = py + ph + 22;
+        cv.line(xa, py + 4, xa, py + ph, 1, C.dim);
+        cv.line(xb, py + 4, xb, py + ph, 1, C.dim);
+        cv.line(xa, yb, xb, yb, 2, C.green);
+        cv.text('0.23 s', (xa + xb) / 2, yb + 26, 18, C.green, { align: 'center', font: 'num', literal: true });
+    }
+    cv.text('rpm', px, py - 8, 14, C.orange, { font: 'label', literal: true });
+}
+/** Torque over time after the pedal goes down: the step, the 85 % line, the time to it. */
+function kickArt(cv, x, y, w, h, t) {
+    const px = x + 30, py = y + 30, pw = w - 60, ph = h - 90, f = clamp(((t || 0) % 4) / 3, 0, 1), lvl = py + ph - 0.85 * ph;
+    cv.line(px, py + ph, px + pw, py + ph, 1, C.hair);
+    cv.line(px, lvl, px + pw, lvl, 1, C.dim);
+    cv.text('85 %', px + pw, lvl - 8, 13, C.dim, { align: 'right', font: 'label', literal: true });
+    const tq = (u) => (u < 0.2 ? 0.25 : u < 0.5 ? 0.25 + 0.7 * Math.pow((u - 0.2) / 0.3, 1.6) : 0.95);
+    const pts = [];
+    for (let i = 0; i <= Math.round(60 * f); i++) { const u = i / 60; pts.push([px + u * pw, py + ph - tq(u) * ph]); }
+    if (pts.length > 1) cv.polyline(pts, 4, C.blue);
+    if (f >= 0.5) {
+        const xa = px + 0.2 * pw, xb = px + 0.47 * pw, yb = py + ph + 22;
+        cv.line(xa, py + 4, xa, py + ph, 1, C.dim);
+        cv.line(xa, yb, xb, yb, 2, C.green);
+        cv.text('0.41 s', (xa + xb) / 2, yb + 26, 18, C.green, { align: 'center', font: 'num', literal: true });
+        cv.text('foot down', xa + 6, py + 16, 13, C.dim, { font: 'label', literal: true });
+    }
+    cv.text('torque', px, py - 8, 14, C.blue, { font: 'label', literal: true });
+}
+/** The pull grid filling in, a gear at a time. */
+function pullArt(cv, x, y, w, h, t) {
+    const rows = 6, cols = 18, cw = (w - 60) / cols, ch = Math.min(34, (h - 60) / rows), shown = Math.floor(clamp(((t || 0) % 5) / 4, 0, 1) * rows * cols);
+    let k = 0;
+    for (let gi = 0; gi < rows; gi++) {
+        for (let ci = 0; ci < cols; ci++) {
+            const rpm = 2000 + ci * 250, shape = rpm < 2500 ? 0.65 + (rpm - 2000) / 1500 : rpm < 4800 ? 1 : 1 - (rpm - 4800) / 4500;
+            const v = [0.62, 0.48, 0.36, 0.27, 0.21, 0.16][gi] * shape, cx = x + 30 + ci * cw, cy = y + 30 + gi * ch;
+            if (k++ > shown) { cv.roundRect(cx + 1, cy + 1, cw - 2, ch - 2, 3, C.track); continue; }
+            cv.alpha(0.2 + 0.8 * v / 0.62); cv.roundRect(cx + 1, cy + 1, cw - 2, ch - 2, 3, C.orange); cv.alpha(1);
+        }
+    }
+}
+
+module.exports = { shiftArt, kickArt, pullArt, tiltCar, inclineArt, xdriveArt, setEngine, warmLimitArt, warmEtaArt, warmAdviceArt, heatSoakArt, airPath, boostArt, wastegateArt, runArt, splitsArt, correctionArt, pressureArt, tyreArt, thermoArt, logArt, compareArt, dynoArt, miniGauge };

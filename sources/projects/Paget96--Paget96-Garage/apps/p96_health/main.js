@@ -9,13 +9,16 @@
  *   broadcast (always, also in the background, nothing is sent to the car):
  *     CDS statusEngineSpeed2, statusEngineTemperature, statusBattery2 (12 V charge %); Vehicle2 statusCarSpeed2 (the
  *     km Health counts itself, also read every second); TPMS statusTyrePressure (read every 10 s, as BMW's own x_call does)
+ *     and the gear: VehicleInformation statusGearboxDrive, else Powertrain dataDisplayGearboxSecure, else (a manual G8x)
+ *     DisplayDataServer functionalLibraryData (kit/cluster-gear.js)
  *   broadcast, only while the screen is shown (watching the cluster unasked disturbed other apps upstream):
  *     KombiInterface_2 cbsDataServiceList (service items), ccList / newCCMessage (Check Control names);
  *     CheckControlMaster basicList (the messages on now)
  *   diagnostic requests, only while the screen is shown (diaglink.js checks every one):
  *     19 02 / 19 17 to all units (fault and info memory), 0A to the engine (permanent emission faults), 19 03 / 04 /
  *     06 for an opened fault; 01 01 / 01 41 (OBD readiness, only while the Faults page is shown); 22 5853 or F442 (12 V voltage, lib/volts.js: the engine unit, else the gearbox or the high voltage battery's unit), 22 5811 (oil level), 22 4404 (oil km), 22 4163 (spark plug
- *     km) from the engine unit; 22 1001 / 1002 from the cluster before a service reset
+ *     km) from the engine unit; 22 1001 / 1002 from the cluster before a service reset; 22 DC98 to DC9B from the brake
+ *     unit (tyres, only when the car sent no tyre pressures for 150 s, at most every 2 min, T380)
  * The 12 V resting voltage has no broadcast signal: Health reads it the first time the screen is shown after the car
  * slept (setting Nightly battery check), never in the background.
  *
@@ -46,44 +49,66 @@ const Live = require('./garage_live');     // units that went quiet, asked again
 const Reads = (function () { try { return require('./garage_reads'); } catch (e) { return require('../../lib/reads'); } })();   // several values in one request (F110)
 const GearOil = (function () { try { return require('./garage_gearoil'); } catch (e) { return require('../../lib/gearoil'); } })().GearOil;   // the gearbox oil's two sources (F137)
 const Volts = (function () { try { return require('./garage_volts'); } catch (e) { return require('../../lib/volts'); } })();   // the 12 V voltage's source, per car (F136)
+const BR = require('./battread');   // the battery's reads shared with our other apps (T709, I217)
 const DC = require('./drivecheck');
 const ML = require('./misfires');
+const EV = require('./events');
 const MON = require('./monitors');
+const Variant = require('./variant');   // the cluster and head unit variant, from two files (I146)
+const Storage = require('./storage');   // the wear of the head unit's eMMC, from two kernel files (I459)
+const NetIp = require('./netip');   // the head unit's own IPv4 addresses, for SSH users, on the Share page only (T551)
 const ClusterGear = require('./kit/cluster-gear');
 const PL = require('./plausible');          // each unit: answers in time, values that make sense (T55)
 const BC = require('./buscheck');           // what the car sends by itself, against itself (T124)
 const UN = require('./garage_units');
 const { HealthLink, ENGINE } = require('./diaglink');
+const BODY = 0x40;                     // the body unit (BDC), the second VIN (I271)
+const HU = require('./headunit');          // the head unit's processor, memory and apps, read only
+const Keep = require('./keep');            // health.json with a .bak, a damaged one never written over (T231)
+const ZF = require('./zf8hp');            // the ZF 8HP gearbox (T202), read only
+const CF = require('./comfort');
+const HT = require('./hunter');           // Compare, the developer page (T201, T308), read only
+const WR = require('./watch');            // Rules, the Watchdog folded into Health (T5)
+const DG = require('./diagnose');         // Diagnose, the Diagnose app folded into Health (T5), on the broadcasts only
+const MDIFF = require('./mdiff');          // the rear M differential's lock (T448), read only
 const CHG = require('./charging');         // how the 12 V battery is charged (owner 2026-12-10)
 const DM = (function () { try { return require('./garage_drivemode'); } catch (e) { return require('../../lib/drivemode'); } })();   // Comfort, Sport, Eco Pro
+const SC = require('./selfcheck');        // twelve rows to photograph instead of SSH (T497)
+const { Guard } = (function () { try { return require('./garage_guard'); } catch (e) { return require('../../lib/guard'); } })();   // its own timers, guarded (T656)
 
-const PT = 'de.bmw.powertrain.Powertrain', VI = 'de.bmw.infrastructure.VehicleInformation';
-const GEARS = { G1: 1, G2: 2, G3: 3, G4: 4, G5: 5, G6: 6, G7: 7, G8: 8, G9: 9, G10: 10, R: -1, N_OR_P: 0 };
-const gearOf = (x) => (typeof x === 'number' ? (x >= 3 && x <= 12 ? x - 2 : x === 1 ? -1 : x === 2 ? 0 : undefined) : GEARS[x]);
+const PT = 'de.bmw.powertrain.Powertrain', VI = 'de.bmw.infrastructure.VehicleInformation', DDS = ClusterGear.DISPLAY_IFACE;
+const FD = require('./fields');          // the car's broadcast fields, each tested against a known value (F230, T675)
+const gearOf = FD.gear;
 const CDS = 'de.bmw.infotainment.vehicle.CDS', VEH = 'de.bmw.infotainment.vehicle.Vehicle2', TPMS = 'de.bmw.infotainment.vehicle.TPMS';
 const FES = 'de.bmw.infotainment.drivingexcitement.FES', MDRIVE = 'de.bmw.infotainment.misc.MDrive';
 const KOMBI = 'de.bmw.infotainment.KombiInterface_2', CCM = 'de.bmw.infotainment.checkcontrol.CheckControlMaster';
 const HOUR = 3600000, DAY = M.DAY;
 const REST_AFTER = 3 * HOUR;          // parked this long: the voltage is a resting voltage
-const ENGINE_STOPPED_RPM = 400;       // a hybrid's stopped engine leaves its run-down value (kit/car.js)
 
 mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
+        // a timer that throws or rejects is logged with its place, at most a line a minute per name with the count, and
+        // keeps running: uncaught, the kit ends the app (F229, T656: lib/guard.js, the same guard as the other apps)
+        const guard = new Guard(log, { tag: 'health' });
+        const safe = (name, fn) => guard.wrap(name, fn);
         UI.attach(ctx);         // the layout setting, and touch in the Standard layout
         const t0 = Date.now();
 
         /* ---------- what Health keeps (data/health.json) ---------- */
         const FILE = path.join(ctx.dataDir, 'health.json');
         T.setOnline(Online.load(ctx.dataDir));      // the words fetched earlier stay when the car is offline
-        let P = {};
-        try { P = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) { /* first start */ }
-        P = Object.assign({ log: {}, nights: [], starts: [], socHist: [], cold: {}, km: 0, done: {}, parts: [], partsOff: [], scores: [],
-            changes: [], seen: {}, reminded: {}, dcLearned: {}, dcDrives: [], obd: null, readyLast: null, lastDriveEnd: null, warm: null, rest: null, restAt: null, startMin: null, caps: {}, carKey: 'car' }, P);
+        // a damaged file is moved aside, never written over, and Health goes on from the save before it (T231)
+        const kept = Keep.load(fs, FILE, Date.now());
+        let P = kept.data || {};
+        if (kept.damaged || kept.from === 'bak') log.warn('health.json ' + (kept.damaged ? 'could not be read, kept as ' + path.basename(kept.damaged) : 'missing') + (kept.from === 'bak' ? ', went on from the save before' : ', started empty'));
+        P = Object.assign({ log: {}, nights: [], starts: [], socHist: [], cold: {}, km: 0, engKm: 0, done: {}, parts: [], partsOff: [], scores: [],
+            changes: [], seen: {}, mods: [], odo: null, reminded: {}, dcLearned: {}, dcDrives: [], obd: null, readyLast: null, lastDriveEnd: null, warm: null, rest: null, restAt: null, startMin: null, caps: {}, carKey: 'car' }, P);
         /** What this car supports, remembered per car (by its VIN, read from the engine unit when the screen first shows). */
         const caps = () => (P.caps[P.carKey] = P.caps[P.carKey] || {});
         const found = (k, yes) => { if (M.found(caps(), k, yes)) { save(); changed(); } };
         const charging = new CHG.Charging(P.charging);
+        const headunit = new HU.HeadUnit(P.headunit);
         /*
          * The car slept: Health was last running more than REST_AFTER ago and the engine has not run since it started.
          * The engine's stop is not always seen (the head unit may go down with it), so this counts as parked too; the
@@ -93,12 +118,12 @@ mgu.run({
         let slept = !!(P.seenAt && t0 - P.seenAt > REST_AFTER), ranSinceStart = false, tickAt = t0, ticks = 0;
         const parkedNow = () => !!((P.lastDriveEnd && Date.now() - P.lastDriveEnd > REST_AFTER) || (slept && !ranSinceStart));
         // a tick a minute; a save every 5, so seenAt says when the car was last awake
-        setInterval(() => {
+        setInterval(safe('minute tick', () => {
             const now = Date.now();
             if (now - tickAt > REST_AFTER) { slept = true; ranSinceStart = false; }
             tickAt = now;
             if (++ticks % 5 === 0) save();
-        }, 60000);
+        }), 60000);
         /*
          * F111: "this car has none" was noted from a read that got no answer or a stray refusal (every app sees every
          * unit's replies), and a value noted so is never asked again, so whole pages and values stayed away on cars that
@@ -110,16 +135,17 @@ mgu.run({
             if (P.dcCaps) Object.keys(P.dcCaps).forEach((k) => { if (P.dcCaps[k] === false) delete P.dcCaps[k]; });
             P.capsV = 2;
         }
+        delete P.vinRead;       // the VIN is now read once per start (I271), not once ever
         /** A unit's own "no such value" (not busy, not "not now"): the only answer that says "not on this car". */
         const refusal = Reads.none;
         let saveTimer = null;
         const save = () => {
             if (saveTimer) return;
-            saveTimer = setTimeout(() => {
+            saveTimer = setTimeout(safe('save', () => {
                 saveTimer = null;
-                P.charging = charging.toJSON(); P.seenAt = Date.now();
-                try { fs.writeFileSync(FILE + '.tmp', JSON.stringify(P)); fs.renameSync(FILE + '.tmp', FILE); } catch (e) { log.warn('save: ' + e); }
-            }, 2000);
+                P.charging = charging.toJSON(); P.headunit = headunit.toJSON(); P.seenAt = Date.now();
+                try { Keep.write(fs, FILE, JSON.stringify(P)); } catch (e) { log.warn('save: ' + e); }
+            }), 2000);
         };
         const change = (kind, text) => {
             P.changes.unshift({ t: Date.now(), kind: kind, text: text });
@@ -128,20 +154,21 @@ mgu.run({
         };
 
         /* ---------- live values ---------- */
-        const bus = Bus.start(ctx, log, ['boost', 'gLong']);   // gLong: the forward g, for the Drive check (T124)
+        const bus = Bus.start(ctx, log, ['boost', 'gLong', 'torque', 'gLat', 'steer']);   // gLong: the forward g, for the Drive check (T124); torque, gLat, steer for Diagnose (T5)
         const live = { rpm: null, rpmAt: 0, speed: null, speedAt: 0, oil: null, coolant: null, soc: null, pressures: {}, pAt: 0, tyreTemps: {}, tAt: 0,
             cbs: null, cc: null, ccNames: new Map(), ccOn: new Map(), units: null, oilCl: null, oilKm: null, plugKm: null, volts: null };
         const gearOil = new GearOil();
         let shown = false, reading = false, version = 0;
         const changed = () => { version++; if (loop) loop.kick(); };
+        const noValueFor = M.noValueDrop(live, safe('no value', changed));   // I366: a "no value" from the car drops the reading after 10 s
         /*
          * The engine is off: the car says ignition on without the engine (VehicleCondition 5 or 7), or the last engine speed
          * was 0. The car sends no new engine speed while the engine stands, so "within 5 s" said "running or not known" to an
          * engine that was off (owner 2026-12-09 04:33: "motor ugasen, i dalje pokazuje da ugasim motor").
          */
-        let carState = null;
+        let carState = null, sigAt = 0;     // sigAt: when the car last sent a value (the Self check, T497)
         const engineStopped = () => !(live.speed > 0.5) && (carState != null && carState <= 7 ? !(live.rpm > 0 && Date.now() - live.rpmAt < 3000) : live.rpm === 0);
-        const stateNow = (v) => { const n = Sleep.stateOf(v); if (n !== null) carState = n; };
+        const stateNow = (v) => { sigAt = Date.now(); const n = Sleep.stateOf(v); if (n !== null) carState = n; };
         ctx.signals.watch('de.bmw.infrastructure.VehicleCondition', '1', { VehicleCondition: stateNow, vehicleConditionNoCrc: stateNow }, log, { pollMs: 2000 }).catch(() => {});
 
         const link = new HealthLink(ctx.signals, log, { engineStopped: engineStopped });
@@ -150,7 +177,7 @@ mgu.run({
         const unitWatch = new Live.Units();            // which unit answers (lib/live.js, T51)
         const plaus = new PL.Plausible();              // each unit's timing and odd values (T55)
         const busc = new BC.BusCheck(P.busLearned);    // the car's own broadcasts against each other, no requests (T124)
-        bus.onChange((id, v) => { if (id === 'gLong') busc.feed('gLong', v, Date.now()); });
+        bus.onChange((id, v) => { sigAt = Date.now(); if (id === 'gLong') { busc.feed('gLong', v, Date.now()); live.gLong = v; live.gLongAt = Date.now(); } });
         const reader = new Reads.Reader({
             // a read while the screen is not shown is not sent (undefined): it never counts as a unit that does not answer
             read: (addr, did) => (link.shown ? link.read(addr, did) : Promise.resolve(undefined)),
@@ -174,12 +201,13 @@ mgu.run({
             [MDRIVE, { controlDisplayMSystems: (x) => { driveMode.fromM(x); } }],
             // the gear, for the misfire log: the gearbox's own, else (a manual) the one the cluster shows
             [VI, { statusGearboxDrive: (x) => { const g = gearOf(x && x.statusActualGearDrive); if (g !== undefined) { live.gear = g; live.ownGear = true; busc.feed('gear', g, Date.now()); } } }],
-            [PT, { dataDisplayGearboxSecure: (x) => { if (live.ownGear) return; const g = ClusterGear.read(x); live.gear = g ? g.gear : null; busc.feed('gear', live.gear, Date.now()); } }],
+            [PT, { dataDisplayGearboxSecure: (x) => { if (live.ownGear) return; const g = ClusterGear.read(x); live.clusterShows = !!g; if (!g && live.displayShows) return; live.gear = g ? g.gear : null; busc.feed('gear', live.gear, Date.now()); } }],
+            // a manual G8x sends neither: its gear is in the cluster's display data, used only when the two above show none
+            [DDS, { functionalLibraryData: (x) => { const g = ClusterGear.readDisplay(x); live.displayShows = !!g; if (live.ownGear || live.clusterShows) return; live.gear = g ? g.gear : null; busc.feed('gear', live.gear, Date.now()); } }],
             [CDS, {
                 statusEngineSpeed2: (v) => {
-                    const r = v && v.actualValueRPMEngineCrankshaft;
-                    if (typeof r !== 'number' || r === 65535) return;
-                    const rpm = r * 0.25 < ENGINE_STOPPED_RPM ? 0 : r * 0.25, was = live.rpm;
+                    const rpm = FD.rpm(v), was = live.rpm;
+                    if (rpm === null) return;
                     live.rpm = rpm; live.rpmAt = Date.now(); busc.feed('rpm', rpm, live.rpmAt);
                     if (rpm > 0) { P.lastDriveEnd = null; ranSinceStart = true; }
                     if (rpm === 0 && was > 0) { P.lastDriveEnd = Date.now(); join.stopped(P.lastDriveEnd); keepDrive(P.lastDriveEnd); save(); }
@@ -192,12 +220,18 @@ mgu.run({
                 statusEngineTemperature: (v) => {
                     const o = v && v.temperatureEngineOilDrive, c = v && v.temperatureEngineDrive;
                     const oc = E.engineTemp(o, 'oil'), cc = E.engineTemp(c, 'coolant');   // F307: out of range is no value
+                    // why it went to "--" (T420): raw 255 is the car's own no value, any other a reading out of range
+                    const why = (raw) => (typeof raw === 'number' && raw !== 255 ? { c: raw - 48 } : { none: true });
+                    noValueFor('oil', o !== undefined && o !== null && oc === null, why(o));
+                    noValueFor('coolant', c !== undefined && c !== null && cc === null, why(c));
+                    if (oc !== null) noValueFor.ok('oil');
+                    if (cc !== null) noValueFor.ok('coolant');
                     if (oc !== null) { live.oil = oc; busc.feed('oil', oc, Date.now()); if (!caps().oilTemp) found('oilTemp', true); }
                     if (cc !== null) { live.coolant = cc; busc.feed('coolant', cc, Date.now()); if (!caps().coolantTemp) found('coolantTemp', true); }
                 },
                 statusBattery2: (v) => {
-                    const c = v && v.conditionBatteryChargingCondition;
-                    if (typeof c !== 'number' || c < 0 || c > 100) return;
+                    const c = FD.soc(v);
+                    if (c === null) return;
                     live.soc = c;
                     if (!caps().soc) found('soc', true);
                     const now = Date.now(), last = P.socHist[P.socHist.length - 1];
@@ -206,10 +240,15 @@ mgu.run({
             }],
             [VEH, {
                 statusCarSpeed2: (v) => {
-                    const s = v && v.speedVehicleCentreOfGravity;
-                    if (typeof s !== 'number' || s === 65535) return;
-                    const kmh = s * 0.015625, now = Date.now();
-                    if (lastSpeedT && now - lastSpeedT < 5000 && kmh > 0.5) { P.km += kmh * (now - lastSpeedT) / HOUR; if (Math.random() < 0.02) save(); }
+                    const kmh = FD.speed(v), now = Date.now();
+                    if (kmh === null) return;
+                    if (lastSpeedT && now - lastSpeedT < 5000 && kmh > 0.5) {
+                        const d = kmh * (now - lastSpeedT) / HOUR;
+                        P.km += d;
+                        // the km the engine ran (T203): a plug-in hybrid's electric km do not age the air filter
+                        if (!M.engineKnownOff(live.rpm, live.rpmAt, now)) P.engKm += d;
+                        if (Math.random() < 0.02) save();
+                    }
                     lastSpeedT = now; live.speed = kmh; live.speedAt = now; join.speed(now, kmh); busc.feed('speed', kmh, now);
                     if (!caps().speed) found('speed', true);
                 },
@@ -221,7 +260,7 @@ mgu.run({
                     const p = { FL: bar(v && v.actualValuePressureTyreFLH), FR: bar(v && v.actualValuePressureTyreFRH),
                         RL: bar(v && v.actualValuePressureTyreRLH), RR: bar(v && v.actualValuePressureTyreRRH) };
                     if (M.WHEELS.every((w) => p[w] == null)) return;
-                    live.pressures = p; live.pAt = Date.now();
+                    live.pressures = p; live.pAt = live.pCastAt = Date.now(); live.pRead = false;
                     if (!caps().tpms) found('tpms', true);
                     coldReading(p);
                 },
@@ -234,20 +273,39 @@ mgu.run({
                     if (M.WHEELS.every((w) => t[w] == null)) return;
                     live.tyreTemps = t; live.tAt = Date.now();
                 },
+                // the pressure the car itself asks for on each wheel (I206), as Datalog and HUD read it
+                statusTargetTyrePressure: (v) => {
+                    const bar = Bus.tyreBar;
+                    const t = { FL: bar(v && v.targetPressureTyreFLH), FR: bar(v && v.targetPressureTyreFRH),
+                        RL: bar(v && v.targetPressureTyreRLH), RR: bar(v && v.targetPressureTyreRRH) };
+                    if (M.WHEELS.every((w) => t[w] == null)) return;
+                    live.targets = t; live.tgAt = Date.now();
+                },
             }],
             // the Drive check's outside air and gearbox oil (as Datalog reads them)
             ['de.bmw.infrastructure.EnvironmentalInformation', {
-                ExteriorTemperature: (v) => { const raw = v && v.temperatureExterior; if (typeof raw === 'number' && raw !== 255) { live.outside = raw * 0.5 - 40; busc.feed('outside', live.outside, Date.now()); } },
+                ExteriorTemperature: (v) => { const c = FD.outside(v); if (c !== null) { live.outside = c; busc.feed('outside', c, Date.now()); } },
             }],
             ['de.bmw.infrastructure.analytics.BasicDataSet', {
                 basicDataSet: (v) => {
-                    gearOil.broadcast(v && v.valueTemperatureTransmissionOil, live.oil);
+                    // a 0, 255 or 65535 the car never filled is no value, never a number on the page (F277, T668)
+                    const raw = FD.gearboxRaw(v);
+                    if (raw !== null) gearOil.broadcast(raw, live.oil);
                     live.gearbox = gearOil.sure(Date.now());                         // a car that never fills it: asked in sampleDrive
                 },
             }],
         ];
         // re-read as often: the car sends its speed only when it changes, so at a steady speed the km went uncounted (F315)
         const POLL = {}; POLL[TPMS] = 10000; POLL[CDS] = 2000; POLL[VEH] = 1000;
+        // every field Health listens to also goes to the Signal Hunter, only while it runs (T201)
+        const hunt = new HT.Hunter();
+        bg.forEach((b) => {
+            const svc = b[0].split('.').pop();
+            Object.keys(b[1]).forEach((k) => {
+                const f = b[1][k];
+                b[1][k] = function (x) { if (hunt.running) { try { hunt.feed(svc + '.' + k, x, Date.now()); } catch (e) { log.warn('hunter: ' + e); } } return f.apply(this, arguments); };
+            });
+        });
         Promise.all(bg.map((b) => ctx.signals.watch(b[0], '1', b[1], log, POLL[b[0]] ? { pollMs: POLL[b[0]] } : undefined)))
             .then((all) => log.info('signals: ' + all.map((s) => s.iface.split('.').pop() + (s.error ? ' (' + s.error + ')' : '')).join(', ')))
             .catch((e) => log.warn('signals: ' + e));
@@ -281,7 +339,7 @@ mgu.run({
                 if (w.oil.length > 20 || Date.now() - w.at > 10.5 * 60000) { clearInterval(warmTimer); warmTimer = null; save(); }
             };
             take();
-            warmTimer = setInterval(take, 30000);
+            warmTimer = setInterval(safe('warm-up', take), 30000);
         }
 
         /* ---------- while the screen is shown ---------- */
@@ -296,7 +354,7 @@ mgu.run({
             // the first message still too new to tell a hint from a warning: not heard yet, rather than clear
             if (on.length || !ccMenu.length || live.cc !== null) live.cc = on.length;
             found('cc', true); changed();
-            if (on.length < ccMenu.length) ccTimer = setTimeout(fromMenu, 5000);
+            if (on.length < ccMenu.length) ccTimer = setTimeout(safe('check control', fromMenu), 5000);
         }
         function watchShown(on) {
             if (on && !fg) {
@@ -321,7 +379,10 @@ mgu.run({
                     ctx.signals.watch(KOMBI, '1', {
                         ccList: names, newCCMessage: names,
                         cbsDataServiceList: (v) => {
-                            const arr = Array.isArray(v) ? v : (v && (v.cbsDataServiceList || v.value)) || [];
+                            // a list, a struct around one, one item alone or an object of items; anything else is none
+                            const inner = Array.isArray(v) ? v : (v && typeof v === 'object' && (v.cbsDataServiceList || v.value)) || v;
+                            const arr = Array.isArray(inner) ? inner
+                                : (inner && typeof inner === 'object') ? ('cBSIdentifier' in inner ? [inner] : Object.values(inner)) : [];
                             const list = arr.map((e) => {
                                 const s = find(e, 'cBSIdentifier') || {};
                                 return { id: s.cBSIdentifier, name: txt(s.cBSServcieName || s.cBSServiceName), way: txt(s.cBSServiceWay), date: txt(s.cBSServiceDate), colour: s.cBSColor };
@@ -419,39 +480,82 @@ mgu.run({
         const u16 = (r) => (r && r[0] === 0x62 && r.length >= 5 ? (r[3] << 8) | r[4] : null);
         const u32 = (r, at) => (r && r[0] === 0x62 && r.length >= 3 + at + 4 ? ((r[3 + at] << 24) | (r[4 + at] << 16) | (r[5 + at] << 8) | r[6 + at]) >>> 0 : null);
         /** Where this car's 12 V voltage comes from, found once and kept per car. */
-        let voltsOf = null, voltsCar = null;
+        let voltsOf = null, voltsCar = null, vinDone = false, vinTries = 0;
+        const batt = new BR.BattRead();
         const volts = () => {
             if (!voltsOf || voltsCar !== P.carKey) { voltsCar = P.carKey; voltsOf = new Volts.Volts({ saved: caps().voltSource, confirm: 1 }); }
             return voltsOf;
         };
+        /** Health's own 12 V read, for lib/battshare.js: { volts, source } (T709). */
+        const ownVolts = async () => {
+            const v = await volts().read((unit, did) => reader.read(unit, [did]).then((o) => (link.shown ? o[did] : undefined)));
+            return { volts: v, source: v != null && volts().source ? volts().source.id : null };
+        };
+        /*
+         * Tyres by a read (I313, T380): only while the screen is shown, only when the car sent no tyre pressures for
+         * 150 s, at most every 2 min, 22 DC98 to DC9B from the brake unit (fields.js). Not asked again on this car once
+         * the unit itself said it has no such value (F111); a missed read is no proof.
+         */
+        const RDC_STALE_MS = 150000, RDC_EVERY_MS = 120000;
+        let rdcAt = 0;
+        async function readRdc() {
+            const now = Date.now();
+            if (caps().rdc === false || (live.pCastAt && now - live.pCastAt < RDC_STALE_MS) || now - rdcAt < RDC_EVERY_MS) return;
+            rdcAt = now;
+            const dids = Object.keys(FD.RDC_DIDS).map((w) => FD.RDC_DIDS[w]);
+            const got = await reader.read(FD.RDC, dids);
+            if (!link.shown) return;
+            const t = FD.rdcTyres(got);
+            if (t) {
+                if (!caps().rdc) found('rdc', true);
+                if (live.pCastAt && Date.now() - live.pCastAt < RDC_STALE_MS) return;   // the car spoke meanwhile
+                const at = Date.now();
+                live.pressures = t.pressures; live.pAt = at; live.pRead = true;
+                if (M.WHEELS.some((w) => t.temps[w] != null)) { live.tyreTemps = t.temps; live.tAt = at; }
+                if (M.WHEELS.some((w) => t.targets[w] != null)) { live.targets = t.targets; live.tgAt = at; }
+                coldReading(t.pressures);
+            } else if (dids.every((d) => reader.none(FD.RDC, d))) found('rdc', false);
+        }
         /** The engine unit's values: 12 V voltage (a resting one after the car slept), oil level, oil and spark plug km. */
         async function readEngine() {
             if (useDemo() || !shown) return;
             await getLink();
             try {
-                if (!P.vinRead) {
-                    const r = await link.read(ENGINE, 0xF190);
-                    if (r && r[0] === 0x62 && r.length >= 20) {
-                        const vin = String.fromCharCode.apply(null, r.slice(3, 20)).replace(/[^A-Z0-9]/g, '');
-                        if (vin.length === 17 && vin !== P.carKey) {
+                /*
+                 * The VIN from the engine and the body unit, once per start (I271, F256): a head unit moved to another car
+                 * reads the new one; a start where neither answered asks again, up to three times. When the two differ
+                 * (a unit from another car) Health keeps the car it had, takes neither, and the change list says so once.
+                 */
+                if (!vinDone && vinTries < 3) {
+                    vinTries++;
+                    const read = (unit) => link.read(unit, 0xF190).then(M.vinOf, () => null);
+                    const pick = M.vinPick(await read(ENGINE), await read(BODY));
+                    if (pick.mismatch) {
+                        vinDone = true;
+                        if (!P.vinMismatch) { P.vinMismatch = true; change('warm', 'The engine unit and the body unit report different VINs: one of them may come from another car'); }
+                    } else if (pick.vin) {
+                        vinDone = true; P.vinMismatch = false;
+                        if (pick.vin !== P.carKey) {
                             // a new car (or the first time the VIN is read): keep what was found so far for it
-                            if (P.carKey === 'car' && P.caps.car) { P.caps[vin] = Object.assign(P.caps[vin] || {}, P.caps.car); delete P.caps.car; }
-                            P.carKey = vin; save();
+                            if (P.carKey === 'car' && P.caps.car) { P.caps[pick.vin] = Object.assign(P.caps[pick.vin] || {}, P.caps.car); delete P.caps.car; }
+                            P.carKey = pick.vin;
                         }
+                        save();
                     }
-                    P.vinRead = true;
                 }
                 // oil level, oil and plug km in one round (lib/reads.js); not asked once the car did not answer
                 const want = [['oilLevel', 0x5811], ['oilKm', 0x4404], ['plugKm', 0x4163]].filter((q) => caps()[q[0]] !== false);
                 const got = await reader.read(ENGINE, want.map((q) => q[1]));
-                // the 12 V voltage, from whichever unit of this car has it (lib/volts.js)
-                const v = await volts().read((unit, did) => reader.read(unit, [did]).then((o) => (link.shown ? o[did] : undefined)));
+                // the 12 V voltage, from whichever unit of this car has it (lib/volts.js); one of our apps' reading of the
+                // last 3 s first, the car asked only when no other of our apps is asking (lib/battshare.js, T709)
+                const br = await batt.read(['volts'], () => ownVolts());
+                const v = br.volts;
                 // "not on this car" only from the unit's confirmed refusal, never from a missed read (F111)
-                if (v != null) found('volts', true); else if (volts().none) found('volts', false);
+                if (v != null) found('volts', true); else if (br.own && volts().none) found('volts', false);
                 const parked = parkedNow();
                 if (v != null) {
                     live.voltsAt = Date.now(); live.voltsOff = engineStopped();
-                    if (caps().voltSource !== volts().source.id) { caps().voltSource = volts().source.id; save(); }
+                    if (br.own && volts().source && caps().voltSource !== volts().source.id) { caps().voltSource = volts().source.id; save(); }
                     live.volts = v;
                     if (engineStopped() && parked && settings.get('nightly') !== 'off') restReading(live.volts);
                 }
@@ -465,6 +569,7 @@ mgu.run({
                 const pk = u32(ask('plugKm', 0x4163), 6);
                 if (pk != null && pk < 1000000) found('plugKm', true); else if (reader.none(ENGINE, 0x4163)) found('plugKm', false);
                 if (pk != null && pk < 1000000) live.plugKm = pk;
+                await readRdc();
                 // which service items the cluster knows how to reset (22 10 02, a read): only those get a Reset
                 if (caps().cbs && !caps().cbsIds) {
                     const r = await link.cbsResettable();
@@ -497,6 +602,39 @@ mgu.run({
             } catch (e) { log.warn('readiness: ' + e); } finally { readingReady = false; changed(); }
         }
         let readingReady = false, readyTimer = null;
+        /*
+         * The car's odometer (I201, T269): OBD 01 A6 from the engine unit, read only, now and once a minute while the
+         * Service page is shown, after the cluster's own (22 D122). ODO_REFUSED refusals and a source is not asked
+         * again until Health starts again.
+         */
+        const odoRefused = { cluster: 0, engine: 0 };
+        let odoState = null, readingOdo = false, odoTimer = null;
+        async function readOdometer() {
+            const order = M.odoOrder(P.odo && P.odo.src).filter((src) => odoRefused[src] < M.ODO_REFUSED);
+            if (useDemo() || !shown || V.page !== 3 || readingOdo || !order.length) return;
+            readingOdo = true;
+            try {
+                await getLink();
+                // the cluster's own odometer first (I313, T380), then OBD 01 A6; the one that answered is asked first next time
+                for (let i = 0; i < order.length; i++) {
+                    const src = order[i], raw = src === 'cluster' ? await link.clusterOdometer() : await link.readOdometer();
+                    const km = src === 'cluster' ? M.parseClusterOdometer(raw) : M.parseOdometer(raw);
+                    if (km != null) { P.odo = { km: km, at: Date.now(), counted: P.km, src: src }; odoState = null; odoRefused[src] = 0; save(); return; }
+                    if (refusal(raw)) odoRefused[src]++;
+                }
+                odoState = M.ODO_SOURCES.every((src) => odoRefused[src] >= M.ODO_REFUSED) ? 'unsupported' : 'error';
+            } catch (e) { odoState = 'error'; log.warn('odometer: ' + e); } finally { readingOdo = false; changed(); }
+        }
+        function watchOdometer() {
+            const on = shown && V.page === 3;
+            if (on && !odoTimer) { readOdometer(); odoTimer = setInterval(safe('odometer', readOdometer), 60000); }
+            if (!on && odoTimer) { clearInterval(odoTimer); odoTimer = null; }
+        }
+        /** The odometer line with its source and quality, as the Done today and Modifications dialogs show it. */
+        const odoLine = () => (useDemo() ? M.odoReading({ km: 48212.4, at: Date.now() - 30000, counted: 0 }, 0, null, Date.now(), settings.get('units'))
+            : M.odoReading(P.odo, P.km, odoState, Date.now(), settings.get('units')));
+        /** The odometer to write into a log entry: only a reading from the car of the last few minutes. */
+        const odoNow = () => (P.odo && Date.now() - P.odo.at < M.ODO_LIVE_MS ? P.odo.km : null);
 
         /* ---------- the engine (lib/engine.js) and the Engine page's per-cylinder values ---------- */
         const engineStore = E.fileStore(fs, path.join(ctx.dataDir, 'engine.json'));
@@ -504,7 +642,7 @@ mgu.run({
         const eng = { cyl: { misfire: {}, rough: {}, ignition: {} } };
         const demoCar = () => E.demoCar(settings.get('demoCar'));
         const engineNow = () => (useDemo() ? demoCar() : E.profile(detector ? detector.facts : engineStore.get() || {}));
-        let readingEngine = false, engineValTimer = null, railMisses = 0;
+        let readingEngine = false, engineValTimer = null, railMisses = 0, railSeen = false;
         /*
          * Which unit answers (lib/live.js, T51): a value is taken as "this car has none" only from a unit that answers
          * (a refusal is an answer), never from one that is asleep or went quiet (before, an engine unit asleep when
@@ -529,7 +667,8 @@ mgu.run({
         /** Temperatures and pressures in the sentences as the shared Units setting shows them. */
         const unitFmt = () => {
             const u = UN.of(settings.get('units'));
-            return { temp: (c) => Math.round(u.temp(c)) + ' ' + u.tempU, press: (b) => u.press(b).toFixed(u.pressD) + ' ' + u.pressU };
+            return { temp: (c) => Math.round(u.temp(c)) + ' ' + u.tempU, press: (b) => u.press(b).toFixed(u.pressD) + ' ' + u.pressU,
+                pressN: (b, d) => u.press(b).toFixed(d) + ' ' + u.pressU };
         };
         /*
          * An engine unit that refuses BMW's misfire counters (caps misfire false) is asked for the standard monitors
@@ -574,9 +713,10 @@ mgu.run({
                     let v = M.decodeNum(d, d.did, replyOf(got, 0x12, d.did)), no = reader.none(0x12, d.did);
                     if (v == null && k === 'rail' && el) {
                         // the standard OBD form (01 23: rail pressure, kPa x 10), as diesels report it
-                        // (three times without an answer: not asked again until the next start)
-                        const r = railMisses >= 3 ? null : await el.physical(0x12, 0x01, [0x23], 1500, (x) => (x[0] === 0x41 && x[1] === 0x23) || (x[0] === 0x7F && x[1] === 0x01)).catch(() => null);
-                        if (r && r[0] === 0x41 && r.length >= 4) v = ((r[2] << 8) | r[3]) * 10 / 100;
+                        // (three times without an answer: not asked again until the next start, unless it answered before:
+                        // a unit quiet for a moment on the road is asked again)
+                        const r = railMisses >= 3 && !railSeen ? null : await el.physical(0x12, 0x01, [0x23], 1500, (x) => (x[0] === 0x41 && x[1] === 0x23) || (x[0] === 0x7F && x[1] === 0x01)).catch(() => null);
+                        if (r && r[0] === 0x41 && r.length >= 4) { v = ((r[2] << 8) | r[3]) * 10 / 100; railSeen = true; }
                         railMisses = r ? 0 : railMisses + 1;
                         no = no && Reads.none(r);          // neither form
                     }
@@ -593,6 +733,8 @@ mgu.run({
          * not asked again on this car (caps). At the engine's stop the drive's findings and what it learned are kept.
          */
         const misfires = new ML.MisfireLog(P.misfires);
+        // what happened to the engine, one after the other, with the seconds before it (events.js; owner 2026-12-11)
+        const evlog = new EV.EventLog(P.events);
         let dc = new DC.DriveCheck({ cylinders: 0, learned: P.dcLearned }), dcStart = null, readingDrive = false;
         const DRIVE_DIDS = M.DRIVE_DIDS;       // with the targets of the camshafts, mixture and fuel pressure (F199)
         async function sampleDrive() {
@@ -636,9 +778,12 @@ mgu.run({
                 const pr = live.pressures || {};
                 if (Date.now() - live.pAt < 60000) x.tyres = M.WHEELS.map((w) => pr[w]);
                 if (dcStart == null) dcStart = x.t;
+                dc.units = UN.of(settings.get('units'));      // its words in the driver's Units (T524)
                 dc.feed(x);
                 x.drive = dcStart;
                 if (misfires.feed(x)) { P.misfires = misfires.save(); save(); }
+                evlog.diesel = !!p.diesel;
+                if (evlog.feed(x)) { P.events = evlog.save(); save(); }
                 plaus.feed(x, p, unitFmt());
             } catch (e) { log.warn('drive check: ' + e); } finally { readingDrive = false; changed(); }
         }
@@ -663,7 +808,7 @@ mgu.run({
         }
         /** A new drive: a fresh Drive check from what was learned. */
         function newDrive() { dc = new DC.DriveCheck({ cylinders: 0, learned: P.dcLearned }); dcStart = null; dcSaid = {}; plaus.clear(); busc.clear(); }
-        setInterval(sampleDrive, 3000);
+        setInterval(safe('drive check', sampleDrive), 3000);
 
         /** Once a start, after the first engine read: which Engine page values this car answers (the page shows only then). */
         let engineProbed = false, probing = false;
@@ -678,21 +823,218 @@ mgu.run({
         /** Every second while the Engine page is shown (a few shared requests, lib/reads.js); stops when it is left. Also once at start, for the page to appear. */
         function watchEngine() {
             const on = shown && V.page === 8;
-            if (on && !engineValTimer) { readEngineValues(); engineValTimer = setInterval(readEngineValues, 1000); }
+            if (on && !engineValTimer) { readEngineValues(); engineValTimer = setInterval(safe('engine values', readEngineValues), 1000); }
             if (!on && engineValTimer) { clearInterval(engineValTimer); engineValTimer = null; }
         }
         /** Reads the readiness now and every 15 s while the Faults page is shown; stops when it is left. */
         function watchReadiness() {
             const on = shown && V.page === 1;
-            if (on && !readyTimer) { readReadiness(); readyTimer = setInterval(readReadiness, 15000); }
+            if (on && !readyTimer) { readReadiness(); readyTimer = setInterval(safe('readiness', readReadiness), 15000); }
             if (!on && readyTimer) { clearInterval(readyTimer); readyTimer = null; }
+        }
+
+        /*
+         * ---------- Rear M differential (T448): its variant once per start, its lock every 2 s while Fluids is shown ----------
+         * Only the variants mdiff.js knows are read; a unit that names another one, or refuses 22 F150, is not asked again
+         * for this car. Silence (no such unit) is asked again at the next start only.
+         */
+        let mdTimer = null, mdAsked = false, mdBusy = false;
+        function watchMdiff() {
+            const on = shown && V.page === 5 && caps().mdiff !== false;
+            if (on && !mdTimer) { readMdiff(); mdTimer = setInterval(safe('rear differential', readMdiff), 2000); }
+            if (!on && mdTimer) { clearInterval(mdTimer); mdTimer = null; }
+        }
+        async function readMdiff() {
+            if (useDemo() || !shown || mdBusy) return;
+            mdBusy = true;
+            try {
+                await getLink();
+                if (!caps().mdiffVariant && !mdAsked) {
+                    mdAsked = true;
+                    const got = await reader.read(MDIFF.UNIT, [MDIFF.VARIANT_DID]);
+                    const v = MDIFF.variantOf(got[MDIFF.VARIANT_DID]);
+                    if (v && MDIFF.plan(v)) { caps().mdiffVariant = v; found('mdiff', true); save(); }
+                    else if (v || reader.none(MDIFF.UNIT, MDIFF.VARIANT_DID)) found('mdiff', false);
+                }
+                const v = caps().mdiffVariant, p = v && MDIFF.plan(v);
+                if (!p) return;
+                const d = MDIFF.decode(v, await reader.read(MDIFF.UNIT, p.dids));
+                if (d) { live.mdiff = Object.assign(d, { variant: p.name }); live.mdiffAt = Date.now(); changed(); }
+            } catch (e) { log.warn('rear differential: ' + e); } finally { mdBusy = false; }
+        }
+
+        /*
+         * ---------- ZF 8HP gearbox (T202): its variant once per start after the scan, its values every 2 s (the slow ones
+         * every 30 s) while its page is shown. Only the variants zf8hp.js knows are read; a unit that names another one, or
+         * refuses 22 F150, is not asked again for this car. Read only: 22 and nothing else. ----------
+         */
+        let zfTimer = null, zfAsked = false, zfBusy = false, zfSlowAt = 0;
+        async function probeZf() {
+            if (useDemo() || !shown || zfAsked || caps().zfVariant || caps().zf === false) return;
+            if (!live.units || !live.units.some((u) => u.addr === ZF.UNIT)) return;     // no gearbox unit answered the scan
+            zfAsked = true;
+            try {
+                const got = await reader.read(ZF.UNIT, [ZF.VARIANT_DID]);
+                const v = ZF.variantOf(got[ZF.VARIANT_DID]);
+                if (v && ZF.plan(v)) { caps().zfVariant = v; found('zf', true); save(); }
+                else if (v || reader.none(ZF.UNIT, ZF.VARIANT_DID)) found('zf', false);
+            } catch (e) { log.warn('gearbox: ' + e); }
+        }
+        function watchZf() {
+            const on = shown && V.page === M.ZF_PAGE && !!caps().zfVariant;
+            if (on && !zfTimer) { zfSlowAt = 0; readZf(); zfTimer = setInterval(safe('gearbox', readZf), 2000); }
+            if (!on && zfTimer) { clearInterval(zfTimer); zfTimer = null; }
+        }
+        async function readZf() {
+            if (useDemo() || !shown || zfBusy || reading) return;
+            const v = caps().zfVariant, p = v && ZF.plan(v);
+            if (!p) return;
+            zfBusy = true;
+            try {
+                await getLink();
+                const now = Date.now(), slow = now - zfSlowAt >= 30000;
+                const d = ZF.decode(v, await reader.read(ZF.UNIT, slow ? p.live.concat(p.slow) : p.live));
+                if (slow) zfSlowAt = now;
+                if (d) {
+                    // the slow values stay between their reads; a live one not sent this time is no value
+                    const keep = live.zf || {}, z = Object.assign({}, d, { name: p.name });
+                    ['oilWindow', 'rpmWindow', 'hours', 'fill', 'bands'].forEach((k) => { if (z[k] == null && keep[k] != null) z[k] = keep[k]; });
+                    live.zf = z; live.zfAt = now; changed();
+                }
+            } catch (e) { log.warn('gearbox: ' + e); } finally { zfBusy = false; }
+        }
+
+        /*
+         * ---------- Comfort (T380, T376): nothing is asked until Read is tapped (the page lists the units and identifiers
+         * first); then every 5 s while its page is shown, all of CF.PLAN on the first round, the heating after that.
+         * Read only: 22 and the identifiers in comfort.js. ----------
+         */
+        const comfort = { got: null, at: null, on: false, first: true, busy: false, wheel: null };
+        let comfortTimer = null;
+        function watchComfort() {
+            const on = shown && V.page === M.COMFORT_PAGE && comfort.on;
+            if (on && !comfortTimer) { comfort.first = true; readComfort(); comfortTimer = setInterval(safe('comfort', readComfort), 5000); }
+            if (!on && comfortTimer) { clearInterval(comfortTimer); comfortTimer = null; }
+        }
+        async function readComfort() {
+            if (useDemo() || !shown || comfort.busy || reading) return;
+            comfort.busy = true; changed();
+            try {
+                await getLink();
+                const first = comfort.first;
+                for (const p of CF.round(first)) {
+                    if (!shown) return;
+                    const got = await reader.read(p.addr, p.dids);
+                    comfort.got = CF.merge(comfort.got, p.addr, got);
+                    if (got && got[CF.WHEEL_DID] && p.addr === CF.BDC) comfort.wheel = CF.wheel(got[CF.WHEEL_DID], comfort.wheel);
+                }
+                comfort.first = false; comfort.at = Date.now();
+            } catch (e) { log.warn('comfort: ' + e); } finally { comfort.busy = false; changed(); }
+        }
+
+        /*
+         * ---------- Compare (T201, T308): the developer page, off by default. Only while its page is shown and running:
+         * the body controller's LIN modules and what Learn found every 4 s; Learn one batch at a time. Read only: 22
+         * through Health's read path, nothing else. ----------
+         */
+        const finder = { got: null, at: null, snaps: { on: [], off: [] }, learning: false, busy: false };
+        let finderTimer = null;
+        const devOn = () => settings.get('devPage') === 'on';
+        function watchFinder() {
+            const on = shown && devOn() && V.page === M.HUNTER_PAGE && hunt.running;
+            if (on && !finderTimer) { finderTimer = setInterval(safe('finder', finderRound), HT.POLL_MS); finderRound(); }
+            if (!on && finderTimer) { clearInterval(finderTimer); finderTimer = null; finder.learning = false; }
+        }
+        async function finderRound() {
+            if (useDemo() || !shown || finder.busy || reading) return;
+            finder.busy = true;
+            try {
+                await getLink();
+                for (const p of HT.pollPlan(P.learn)) {
+                    if (!shown) return;
+                    const got = await reader.read(p.unit, p.dids);
+                    finder.got = CF.merge(finder.got, p.unit, got);
+                }
+                finder.at = Date.now();
+                // Learn: a few batches each round, so the reads above keep their pace
+                for (let i = 0; finder.learning && i < 4 && shown; i++) {
+                    const st = P.learn || (P.learn = HT.newLearn()), b = HT.learnNext(st);
+                    if (!b) { finder.learning = false; save(); break; }
+                    const r = await link.readMany(b.unit, b.ids);
+                    let singles = null;
+                    if (r && r[0] === 0x62) { singles = {}; for (const d of b.ids) singles[d] = await link.read(b.unit, d); }
+                    HT.learnBatch(st, b, r === undefined ? null : r, singles);
+                }
+                if (finder.learning) save();
+            } catch (e) { log.warn('finder: ' + e); } finally { finder.busy = false; changed(); }
+        }
+        const hunterView = (now) => {
+            const mk = hunt.marks.length ? hunt.marks[hunt.marks.length - 1] : null;
+            return { running: hunt.running, quiet: hunt.quiet(now), quietLeft: hunt.running ? Math.max(0, Math.ceil((hunt.start + HT.QUIET_MS - now) / 1000)) : 0,
+                fields: hunt.fields(), noise: hunt.noiseCount(), mark: mk, marks: hunt.marks.length, changes: mk != null ? hunt.changes(mk, now) : null,
+                lin: HT.snapshot(finder.got), at: finder.at, learning: finder.learning, learn: HT.learnProgress(P.learn), learned: HT.learnedCount(P.learn),
+                learnDone: !!(P.learn && P.learn.done), absent: P.learn ? P.learn.absent.slice() : [],
+                snaps: { on: finder.snaps.on.length, off: finder.snaps.off.length }, found: HT.compare(finder.snaps) };
+        };
+
+        /* ---------- Head unit: every 10 s while its page is shown, the second reading a second after the first ---------- */
+        let huTimer = null, huFirst = null, huNone = false, freeMb = null, freeAt = 0;
+        function watchHeadUnit() {
+            const on = shown && V.page === M.HEADUNIT_PAGE;
+            if (on && !huTimer) {
+                readHeadUnit();
+                huFirst = setTimeout(safe('head unit', readHeadUnit), 1000);      // the processor's share needs two readings
+                huTimer = setInterval(safe('head unit', readHeadUnit), 10000);
+            }
+            if (!on && huTimer) { clearInterval(huTimer); clearTimeout(huFirst); huTimer = huFirst = null; headunit.rest(); save(); }
+        }
+        function readHeadUnit() {
+            if (useDemo()) return;
+            huNone = headunit.read(Date.now()) === null;
+            changed();
+        }
+        /*
+         * Self check (T497): on a tap only, every row at once, done within 8 s. The internet rows ask our own pages, the
+         * host Describe faults asks, and send nothing about the car; the rest read what Health has or one small file.
+         */
+        const check = { rows: null, at: null, running: false };
+        let drawnAt = 0;
+        async function selfCheck() {
+            if (check.running) return;
+            check.running = true; changed();
+            try { await selfCheckRun(); } finally { check.running = false; changed(); }
+        }
+        async function selfCheckRun() {
+            const l = Online.lease(ctx.dataDir);
+            const dnsOf = () => new Promise((res, rej) => Uplink.lookupVia(l.dns, { allMs: SC.NET_MS })(Online.HOST, (e, a) => (e ? rej(new Error(Online.failWords(e))) : res(a))));
+            const facts = await SC.gather({
+                lease: () => l,
+                dns: () => (l ? dnsOf() : null),
+                tls: () => (l ? Online.get(Online.BASE + 'MANIFEST.json', l.dns, false, SC.NET_MS).then(() => true, (e) => { throw new Error(Online.failWords(e)); }) : null),
+                clock: () => ({ now: Date.now(), floor: Online.CLOCK_FLOOR }),
+                link: () => !!link.available,
+                units: () => (live.units ? live.units.length : null),
+                signals: () => (sigAt ? Date.now() - sigAt : null),
+                saved: () => { try { return Date.now() - fs.statSync(FILE).mtime.getTime(); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } },
+                dataBytes: () => fs.readdirSync(ctx.dataDir).reduce((n, f) => { try { const s = fs.statSync(path.join(ctx.dataDir, f)); return n + (s.isFile() ? s.size : 0); } catch (e) { return n; } }, 0),
+                storage: () => storageNow(),
+                freeMb: () => HU.HeadUnit.free(),
+                renderer: () => ({ kind: settings.get('renderer'), drawnMs: drawnAt ? Date.now() - drawnAt : null }),
+            }, { deadlineMs: SC.DEADLINE_MS });
+            check.rows = SC.rows(facts); check.at = Date.now();
+            log.info('self check: ' + SC.logLine(check.rows));
+        }
+        /** The free memory for the Overview: one small file, at most every 10 s while the screen is shown. */
+        function freeNow(now) {
+            if (shown && Math.abs(now - freeAt) >= 10000) { freeAt = now; freeMb = HU.HeadUnit.free(); }
+            return freeMb;
         }
 
         /* ---------- Charging (owner 2026-12-10): every 2 s while its page is shown ---------- */
         let chargeTimer = null, chargeBusy = false;
         function watchCharging() {
             const on = shown && V.page === M.CHARGING_PAGE;
-            if (on && !chargeTimer) { readCharging(); chargeTimer = setInterval(readCharging, 2000); }
+            if (on && !chargeTimer) { readCharging(); chargeTimer = setInterval(safe('charging', readCharging), 2000); }
             if (!on && chargeTimer) { clearInterval(chargeTimer); chargeTimer = null; }
         }
         async function readCharging() {
@@ -701,14 +1043,29 @@ mgu.run({
             try {
                 await getLink();
                 const c = caps(), keys = Object.keys(CHG.DIDS).filter((k) => c['chg_' + k] !== false);
-                const got = keys.length ? await reader.read(ENGINE, keys.map((k) => CHG.DIDS[k].did)) : {};
-                const v = await volts().read((unit, did) => reader.read(unit, [did]).then((o) => (link.shown ? o[did] : undefined)));
+                // the battery's own values (12 V, the sensor's current and temperature) shared with our other apps
+                // (lib/battshare.js, T709); the alternator's load is the engine unit's and asked as before
+                const battKeys = keys.filter((k) => CHG.BATTERY[k]), restKeys = keys.filter((k) => !CHG.BATTERY[k]);
+                const got = {}, asked = {};
+                const readDids = async (ks) => {
+                    if (!ks.length) return;
+                    const o = await reader.read(ENGINE, ks.map((k) => CHG.DIDS[k].did));
+                    ks.forEach((k) => { asked[k] = true; got[CHG.DIDS[k].did] = o[CHG.DIDS[k].did]; });
+                };
+                const br = await batt.read(['volts'].concat(battKeys.map((k) => CHG.BATTERY[k])), async (missing) => {
+                    await readDids(battKeys.filter((k) => missing.indexOf(CHG.BATTERY[k]) >= 0));
+                    const r = missing.indexOf('volts') >= 0 ? await ownVolts() : {};
+                    battKeys.forEach((k) => { if (asked[k]) r[CHG.BATTERY[k]] = M.decodeNum(CHG.DIDS[k], CHG.DIDS[k].did, got[CHG.DIDS[k].did]); });
+                    return r;
+                });
+                await readDids(restKeys);
+                const v = br.volts;
                 if (!shown) return;
                 if (v != null) { live.volts = v; live.voltsAt = Date.now(); live.voltsOff = engineStopped(); }
                 const val = {};
                 keys.forEach((k) => {
-                    const d = CHG.DIDS[k], x = M.decodeNum(d, d.did, got[d.did]);
-                    if (x != null) { val[k] = x; if (!c['chg_' + k]) found('chg_' + k, true); } else if (c['chg_' + k] !== true && reader.none(ENGINE, d.did)) found('chg_' + k, false);
+                    const d = CHG.DIDS[k], x = CHG.BATTERY[k] && br.shared.indexOf(CHG.BATTERY[k]) >= 0 ? br[CHG.BATTERY[k]] : M.decodeNum(d, d.did, got[d.did]);
+                    if (x != null) { val[k] = x; if (!c['chg_' + k]) found('chg_' + k, true); } else if (asked[k] && c['chg_' + k] !== true && reader.none(ENGINE, d.did)) found('chg_' + k, false);
                 });
                 charging.sample({ t: Date.now(), volts: v, current: val.current, alt: val.alt, temp: val.temp, rpm: engineStopped() ? 0 : live.rpm, speed: live.speed, mode: DM.modeClass(driveMode.now()) });
             } catch (e) { log.warn('charging: ' + e); } finally { chargeBusy = false; changed(); }
@@ -738,39 +1095,116 @@ mgu.run({
             if (on && !startProbe) {
                 startProbe = { min: null, started: null, timer: null };
                 const sp = startProbe;
-                sp.timer = setInterval(async () => {
+                sp.timer = setInterval(safe('start dip', async () => {
                     if (!shown || useDemo() || reading) return;
                     const now = Date.now();
                     if (!engineStopped() && !(sp.started && now - sp.started < 4000)) return;
                     const src = volts().source;
                     if (!src) return;
-                    const v = Volts.decode(src, await link.read(src.unit, src.did).catch(() => null));
+                    // the dip needs the car's own value of this moment: never a shared one, and asked only while no
+                    // other of our apps is asking the battery's unit, what it read put there for them (T709)
+                    if (!batt.mayAsk()) return;
+                    let v = null;
+                    try {
+                        v = Volts.decode(src, await link.read(src.unit, src.did).catch(() => null));
+                        if (v != null) batt.put({ volts: v, source: src.id });
+                    } finally { batt.release(); }
                     if (v == null) return;
                     if (sp.started && now - sp.started < 4000) sp.min = sp.min == null ? v : Math.min(sp.min, v);
                     else if (sp.started && sp.min != null) {
                         P.startMin = sp.min; P.starts.push([now, sp.min]); P.starts = P.starts.slice(-14);
                         sp.started = null; sp.min = null; save(); changed();
                     }
-                }, 500);
+                }), 500);
             } else if (!on && startProbe) { clearInterval(startProbe.timer); startProbe = null; }
         }
 
         /* ---------- the state the pages draw ---------- */
         let faultMsg = '', faultMsgColor = null, serviceMsg = '', serviceMsgColor = null, savedText = '';
         let demo = null, demoAt = 0;
+        // the cluster and head unit variant do not change while the app runs: two small file reads, once (I146, T206)
+        let variant = null;
+        const variantNow = () => variant || (variant = Variant.read());
+        // the eMMC wear moves by a tenth of its life in years: read once per start too (I459, T551)
+        let storage = null;
+        const storageNow = () => storage || (storage = Storage.read());
+        // the unit's addresses change when it joins a hotspot: asked again at most every 30 s, never for the report (Q62)
+        let ip = null, ipAt = 0, ipSeen = [];
+        const ipNow = (now) => {
+            // with the devices the unit already talks to, from the kernel's own table: no request sent (T194)
+            if (!ip || now - ipAt > 30000) { ip = NetIp.list(); ipSeen = NetIp.neighbours(NetIp.readArp(), ip); ipAt = now; }
+            return ip;
+        };
         const values = () => {
             const o = {};
             VIEW.APP_ROWS.concat(UI.DISPLAY_SETTINGS, [E.DEMO_ROW]).forEach((r) => { o[r.key] = settings.get(r.key); });
             M.OURS.forEach((r) => { o[r.setting] = settings.get(r.setting); });
             return o;
         };
+        // the gearbox oil for the car from above (T499): a value only while it is real, -- once it went quiet, nothing
+        // on a car that never sent it
+        let gearboxSeen = false;
+        const gearboxNow = (now) => { const v = gearOil.sure(now); if (typeof v === 'number') gearboxSeen = true; return typeof v === 'number' ? v : gearboxSeen ? undefined : null; };
+        /*
+         * ---------- Rules (T5, the Watchdog folded into Health): every second, with or without Health's screen, on the
+         * values Health already has from the car's broadcasts; nothing is asked of a unit for them. A firing is kept on
+         * the Rules page (the newest first) and counted as new until the page is opened. ----------
+         */
+        P.rules = WR.normalize(P.rules);
+        if (!Array.isArray(P.ruleEvents)) P.ruleEvents = [];
+        const ruleEngine = new WR.Engine();
+        const fresh = (v, at, now, ms) => (typeof v === 'number' && at && now - at < ms ? v : null);
+        const ruleValues = (now) => {
+            const gb = gearboxNow(now);
+            return { oil: live.oil, coolant: live.coolant, gearbox: typeof gb === 'number' ? gb : null, outside: live.outside,
+                speed: fresh(live.speed, live.speedAt, now, 10000), rpm: fresh(live.rpm, live.rpmAt, now, 10000), volts: fresh(live.volts, live.voltsAt, now, 120000),
+                soc12: live.soc, brake: fresh(live.gLong, live.gLongAt, now, 3000) == null ? null : Math.max(0, -live.gLong) };
+        };
+        setInterval(safe('rules', () => {
+            if (useDemo()) return;
+            const now = Date.now(), fired = ruleEngine.step(P.rules, ruleValues(now), now, WR.COOLDOWN_MS);
+            if (!fired.length) return;
+            fired.forEach((f) => { P.ruleEvents = WR.addEvent(P.ruleEvents, P.rules, f); log.info('rule ' + (f.i + 1) + ' fired: ' + WR.text(P.rules[f.i])); });
+            P.rulesUnseen = shown && V.page === M.RULES_PAGE ? 0 : (P.rulesUnseen || 0) + fired.length;
+            save(); changed();
+        }), 1000);
+        const rulesView = (now) => {
+            const vals = ruleValues(now);
+            return { rules: P.rules, events: P.ruleEvents, unseen: P.rulesUnseen || 0, values: vals,
+                states: P.rules.map((r, i) => ruleEngine.state(i, r, vals, now, WR.COOLDOWN_MS)) };
+        };
+        /*
+         * ---------- Diagnose (T5, the Diagnose app folded into Health): 10 samples a second while the engine runs, with
+         * or without Health's screen, on the values the car broadcasts; nothing is asked of a unit. What it learned is
+         * kept in diagnose.json, what it found in diagnose-caught.json. ----------
+         */
+        const diag = new DG.Diag({ fs, dir: ctx.dataDir, log });
+        const diagValues = (now) => {
+            const rpm = fresh(live.rpm, live.rpmAt, now, 3000), torque = bus.get('torque');
+            return { t: now, rpm, speed: fresh(live.speed, live.speedAt, now, 3000), gLong: fresh(live.gLong, live.gLongAt, now, 2000), gLat: bus.get('gLat'),
+                torque, boost: bus.get('boost'), kW: typeof torque === 'number' && typeof rpm === 'number' ? torque * rpm / 9549 : null,
+                oil: live.oil, coolant: live.coolant, outside: live.outside, soc12: live.soc, steer: bus.get('steer'), gear: typeof live.gear === 'number' ? live.gear : null };
+        };
+        let diagTick = 0;
+        setInterval(safe('diagnose', () => {
+            const now = Date.now(), onPage = shown && V.page === M.DIAG_PAGE;
+            if (onPage && ++diagTick % 10 === 0) changed();          // the page follows once a second
+            if (useDemo()) return;
+            const v = diagValues(now);
+            if (v.rpm > 0) diag.sample(v);                            // only while the engine runs
+        }), 100);
+        process.on('exit', () => { try { diag.save(Date.now()); } catch (e) { /* the last few minutes of learning */ } });
+        const diagView = M.every(M.DIAG_VIEW_MS, (now) => diag.view(now));   // the page's numbers every 0.9 s, not every frame (T702)
         function build() {
             const now = Date.now(), vals = values(), d = useDemo();
             let S;
             if (d) {
                 if (!demo || now - demoAt > 60000 || demo.carId !== settings.get('demoCar')) { demo = DEMO.state(now, demoCar()); demo.carId = settings.get('demoCar'); demoAt = now; }
-                S = Object.assign({}, demo, { demo: true, live: false, eng: DEMO.engineValues(now, demoCar()), dc: DEMO.driveCheck(now, demoCar()), misfires: DEMO.misfires(now, demoCar()) });
+                S = Object.assign({}, demo, { demo: true, live: false, eng: DEMO.engineValues(now, demoCar()), dc: DEMO.driveCheck(now, demoCar(), UN.of(settings.get('units'))), misfires: DEMO.misfires(now, demoCar()), events: DEMO.events(now, demoCar()) });
                 S.used = demo.used;
+                S.comfort = CF.demo();
+                S.hunter = HT.demo(now); S.dev = devOn(); S.watch = WR.demo(now);
+                S.diag = V.page === M.DIAG_PAGE ? DG.demoDiag(now).view(now) : null;   // learned once, on the page only
             } else {
                 const coolantLow = live.cc == null ? null : M.ccSays(Array.from(live.ccOn.keys()), live.ccNames, /coolant|kuehlm|kühlm/i);
                 const washerLow = live.cc == null ? null : M.ccSays(Array.from(live.ccOn.keys()), live.ccNames, /washer|wasch/i);
@@ -783,15 +1217,20 @@ mgu.run({
                     battery: { rest: P.rest, restAt: P.restAt, startMin: P.startMin, soc: live.soc, nights: P.nights, starts: P.starts, socHist: P.socHist.map((p) => p[1]),
                         // the last voltage read with the engine off, when there is no resting one yet
                         offNow: live.volts != null && live.voltsOff && now - live.voltsAt < 10 * 60000 ? live.volts : null },
-                    charging: chargingState(now),
+                    charging: chargingState(now), headunit: headunit.now, headunitNone: huNone,
+                    hunter: hunterView(now), dev: devOn(), watch: rulesView(now), diag: V.page === M.DIAG_PAGE ? diagView(now) : null,
+                    comfort: Object.assign(CF.summary(comfort.got, live.units, comfort.wheel), { at: comfort.at, busy: comfort.busy, on: comfort.on }),
+                    mdiff: live.mdiff && now - live.mdiffAt < 10000 ? live.mdiff : null, zf: live.zf && now - live.zfAt < 10000 ? live.zf : null, freeMb: freeNow(now),
                     cbs: live.cbs || [],
-                    used: { oil: live.oilKm, plugs: live.plugKm, air: kmSince('air'), gearbox: kmSince('gearbox'),
+                    used: { oil: live.oilKm, plugs: live.plugKm, air: M.engineKmSince(done.air, P.km, P.engKm), gearbox: kmSince('gearbox'),
                         coolant: done.coolant && done.coolant.t ? (now - done.coolant.t) / (365.25 * DAY) : null },
-                    parts: P.parts, partsOff: P.partsOff,
-                    pressures: live.pressures, tyreTemps: Date.now() - live.tAt < 5 * 60000 ? live.tyreTemps : {}, cold: P.cold, coldNow: parkedNow(),
-                    fluids: { oilCl: live.oilCl, oilTemp: live.oil, coolantTemp: live.coolant, coolantLow: coolantLow, washerLow: washerLow },
+                    parts: P.parts, partsOff: P.partsOff, variant: variantNow(), storage: storageNow(), ip: ipNow(now), ipSeen: ipSeen,
+                    pressures: live.pressures, pRead: !!live.pRead, tyreTemps: Date.now() - live.tAt < 5 * 60000 ? live.tyreTemps : {}, cold: P.cold, coldNow: parkedNow(),
+                    targets: live.targets && Date.now() - live.tgAt < 5 * 60000 ? live.targets : null,
+                    fluids: { oilCl: live.oilCl, oilTemp: live.oil, coolantTemp: live.coolant, coolantLow: coolantLow, washerLow: washerLow, gearboxTemp: gearboxNow(now),
+                        noValue: live.noValue && (live.noValue.oil || live.noValue.coolant) ? { oil: live.noValue.oil, coolant: live.noValue.coolant } : null },
                     warm: P.warm ? { oil: P.warm.oil, coolant: P.warm.coolant, minutes: Math.max(1, P.warm.oil.length / 2), when: M.ago(P.warm.at, now) } : null,
-                    scores: P.scores, changes: P.changes, obd: P.obd, eng: eng, misfires: misfires.list,
+                    scores: P.scores, changes: P.changes, obd: P.obd, eng: eng, misfires: misfires.list, events: evlog.list,
                     // the engine unit stopped answering (lib/live.js): the Engine page names it and says it is asked again
                     engineQuiet: unitWatch.quiet(ENGINE, now) ? Live.unitName(ENGINE) : null,
                     dc: { checks: dc.checks(), findings: dc.findings(), drives: P.dcDrives, readings: dc.n, minutes: dcStart ? Math.round((now - dcStart) / 60000) : 0, driving: live.rpm > 400,
@@ -799,6 +1238,7 @@ mgu.run({
                         units: busc.lines(now, unitFmt()).concat(plaus.lines(now, { quiet: quietNow, name: Live.unitName })) },
                 };
             }
+            S.mods = M.modsFitted(P.mods);                                // your modifications, the same with the demo on (T269)
             S.engine = engineNow();
             M.derive(S, vals, (c) => T.faultShort(c, S.demo));
             S.reading = reading;
@@ -806,7 +1246,10 @@ mgu.run({
             else S.checkedText = lastScanAt ? 'checked ' + (now - lastScanAt < 60000 ? 'just now' : Math.round((now - lastScanAt) / 60000) + ' min ago') : reading ? 'checking...' : 'not checked yet';
             S.faultMsg = faultMsg; S.faultMsgColor = faultMsgColor; S.serviceMsg = serviceMsg; S.serviceMsgColor = serviceMsgColor;
             S.savedText = savedText;
+            S.check = { rows: check.rows, at: check.at, running: check.running };   // the head unit's own, demo or not
+            S.tyreSets = M.tyreSetsOf(P.tyreSets);                        // your own, the same with the demo on (T231)
             S.downBecause = d ? 'the rear left tyre and the stored charge air fault.' : '';
+            S.baseline = baselineNow(S, d);
             if (!d && S.score.value != null && S.units) dailyScore(S.score.value);
             return S;
         }
@@ -848,9 +1291,28 @@ mgu.run({
         }
 
         const A = {
-            tab: (i) => { V.page = i; V.detail = null; watchReadiness(); watchEngine(); watchCharging(); changed(); },
+            tab: (i) => { V.page = i; V.detail = null; if (i === M.RULES_PAGE && P.rulesUnseen) { P.rulesUnseen = 0; save(); } watchReadiness(); watchOdometer(); watchEngine(); watchCharging(); watchHeadUnit(); watchMdiff(); watchZf(); watchComfort(); watchFinder(); changed(); },
+            hunterRun: () => { if (hunt.running) hunt.stop(); else { hunt.run(Date.now()); finder.snaps = { on: [], off: [] }; } watchFinder(); changed(); },
+            hunterMark: () => { hunt.mark(Date.now()); changed(); },
+            learn: () => { if (useDemo()) return; finder.learning = !finder.learning; if (finder.learning && P.learn && P.learn.done) P.learn = HT.newLearn(); changed(); },
+            snap: (k) => { const s = HT.snapshot(finder.got); if (!Object.keys(s).length) return; const l = finder.snaps[k]; l.push(s); if (l.length > 2) l.shift(); changed(); },
+            snapClear: () => { finder.snaps = { on: [], off: [] }; changed(); },
+            rule: (i, what) => { P.rules = WR.edit(P.rules, i, what); ruleEngine.reset(i); save(); changed(); },
+            rulesClear: () => { P.ruleEvents = []; P.rulesUnseen = 0; save(); changed(); },
+            diagFreeze: () => { if (useDemo()) return; diag.freeze(Date.now()); changed(); },
+            diagHealthy: () => { if (useDemo()) return; diag.saveHealthy(Date.now()); changed(); },
+            diagTest: () => {
+                if (useDemo()) return;
+                if (diag.test) { if (!diag.testStop(Date.now())) okDialog('Diagnose', 'Too short to keep', 'A test needs at least one second of driving with the engine running. Start it again and drive the sweep a little longer.'); }
+                else diag.testStart(DG.TEST);
+                changed();
+            },
+            comfortRead: () => { if (useDemo()) return; comfort.on = true; comfort.first = true; if (comfortTimer) readComfort(); else watchComfort(); changed(); },
             cyl: (k) => { V.cyl = k; changed(); },
+            selfCheck: safe('self check', selfCheck),
             misfires: (off) => { V.mfOff = off; changed(); },
+            evSel: (i) => { V.evSel = i; changed(); },
+            events: (off) => { V.evOff = off; V.evSel = off; changed(); },
             mem: (m) => { V.mem = m; V.first = 0; V.detail = null; changed(); },
             unit: (a) => { V.unit = V.unit === a ? null : a; V.first = 0; V.detail = null; if (V.mem === 'history') V.mem = 'fault'; changed(); },
             scroll: (d) => { V.first = Math.max(0, V.first + d); changed(); },
@@ -860,13 +1322,8 @@ mgu.run({
                 if (useDemo() || d.mem === 'perm') return;
                 V.context = { reading: true };
                 getLink().then(() => link.readContext(d.addr, d.code)).then((c) => {
-                    const rows = [];
-                    if (c.snapshot) {
-                        rows.push(['Record ' + c.snapshot.record, 'id ' + ('000' + c.snapshot.did.toString(16).toUpperCase()).slice(-4)]);
-                        for (let i = 0; i < c.snapshot.data.length && rows.length < 8; i += 2) rows.push(['Bytes ' + (i + 1) + '-' + (i + 2), c.snapshot.data.slice(i, i + 2).map((b) => ('0' + b.toString(16).toUpperCase()).slice(-2)).join(' ')]);
-                    }
-                    if (V.detail === d) { V.context = { rows: rows }; changed(); }
-                }).catch((e) => { log.warn('fault details: ' + e); if (V.detail === d) { V.context = { rows: [] }; changed(); } });
+                    if (V.detail === d) { V.context = M.contextRows(c, T.unitFrames(d.addr)); changed(); }
+                }).catch((e) => { log.warn('fault details: ' + e); if (V.detail === d) { V.context = { rows: [], failed: true }; changed(); } });
             },
             back: () => {
                 if (V.mode !== 'main') V.mode = 'main'; else V.detail = null;
@@ -913,6 +1370,9 @@ mgu.run({
             },
             askReset: (it) => askReset(it),
             askDone: (o) => askDone(o),
+            askTyreSets: () => askTyreSets(),
+            askMods: () => askMods(),
+            askBaseline: () => askBaseline(),
             togglePart: (p) => {
                 const on = P.parts.indexOf(p) >= 0;
                 P.parts = P.parts.filter((x) => x !== p); P.partsOff = P.partsOff.filter((x) => x !== p);
@@ -990,7 +1450,8 @@ mgu.run({
             openDialog({ label: 'Describe faults', labelColor: 'warm', h: 420, title: w.title, text: w.text,
                 buttons: [{ label: 'Cancel', run: closeDialog }, { label: 'Install Internet uplink', kind: 'primary', run: async () => {
                     openDialog({ label: 'Internet uplink', labelColor: 'info', title: 'Asking the MGU Store...', text: 'It downloads and installs Internet uplink.', h: 300, buttons: [] });
-                    const r = await Uplink.install({ app: 'p96_health' });
+                    // the waiting dialog always ends, also when asking the Store throws (F249)
+                    const r = await Uplink.install({ app: 'p96_health' }).catch((e) => ({ ok: false, text: 'The MGU Store could not be asked: ' + String((e && e.message) || e).slice(0, 160) + '.' }));
                     log.info('uplink install: ' + (r.ok ? 'asked' : r.text));
                     okDialog('Internet uplink', r.ok ? 'Installing' : 'Not installed', r.text, r.ok ? 'ok' : 'warm');
                 } }] });
@@ -1048,7 +1509,7 @@ mgu.run({
 
         /** D20: is the item one Health resets, does the cluster allow it now, then the confirmation. */
         async function askReset(it) {
-            if (!it.resettable) return okDialog('Service item', it.name, 'Health does not reset this item. A workshop resets it after the work.', 'dim');
+            if (!it.resettable) return okDialog('Service item', it.name, (it.left ? 'The car says: ' + it.left + '.\n\n' : '') + 'Health does not reset this item. A workshop resets it after the work.', it.color || 'dim');   // every item opens its detail (I251, T337)
             if (useDemo()) return confirmReset(it);
             if (!engineStopped()) return okDialog('Not now', 'Switch the engine off first', 'A service item is reset only with the engine off and the ignition on.', 'warm');
             try {
@@ -1093,7 +1554,7 @@ mgu.run({
             const u = def.unit === 'km' ? 'km' : 'y';
             const get = (k, d) => { const v = settings.get(k); return v == null ? d : v; };
             const bump = (k, d, dir, lo) => { settings.set(k, Math.max(lo, Math.min(max, get(k, d) + dir * step)), 'user'); changed(); };
-            const dlg = { label: 'Service interval', title: o.name, h: 440,
+            const dlg = { label: 'Service interval', title: o.name, h: 470,
                 body: (cv, x, y, w, h) => {
                     UI.wrap(cv, byEngine ? 'The engine unit counts this one itself: it starts again when the car\'s ' + (o.key === 'oil' ? 'oil service' : 'spark plug item') + ' is reset.'
                         : 'Mark it done when the work was done: Health counts the km (or years) again from today.', 17, 560).forEach((ln, i) => cv.text(ln, x, y + 4 + i * 28, 17, UI.C.soft, { literal: true }));
@@ -1106,9 +1567,26 @@ mgu.run({
                         onMinus: () => bump(def.facSetting, def.fac, -1, 0), onPlus: () => bump(def.facSetting, def.fac, 1, 0) });
                     cv.text(def.unit === 'km' ? 'Past your interval: a reminder every ' + M.distText(M.REMIND_KM, settings.get('units')) + ' until it is done.' : 'Past your interval: a reminder every month until it is done.',
                         x, y + 250, 15, UI.C.dim, { literal: true });
+                    // what the maintenance log holds for it (T231)
+                    const before = M.doneLine(P.doneLog, o.key, settings.get('units'));
+                    if (before) UI.fitText(cv, before, x, y + 280, 15, UI.C.dim, { literal: true }, w);
+                    // the km Health counts, last seen: no speed for 90 s while the engine runs (I171, T231)
+                    const now = Date.now(), stale = useDemo() || def.unit !== 'km' ? null : M.kmStale(live.speedAt, now, engineStopped());
+                    if (stale != null) UI.fitText(cv, live.speedAt ? 'Km last counted at ' + UI.T.hhmm(live.speedAt) + ': no speed from the car since.' : 'No speed from the car yet: the km are not counted.',
+                        x, y + (before ? 304 : 280), 15, UI.C.amber, { literal: true }, w);
+                    // the car's odometer, with where it comes from (T269): Done today writes it into the log when it is fresh
+                    if (def.unit === 'km') { const o = odoLine(); UI.fitText(cv, o.text, x, y + 280 + (before ? 24 : 0) + (stale != null ? 24 : 0), 15, o.color === 'ok' ? UI.C.green : UI.C.dim, { literal: true }, w); }
                 },
                 buttons: byEngine ? [{ label: 'Close', kind: 'primary', run: closeDialog }] : [{ label: 'Close', run: closeDialog }, { label: 'Done today', kind: 'primary', run: () => {
-                    P.done[o.key] = { km: P.km, t: Date.now() };
+                    // a km count that stopped while the engine runs is not written into the log (I171, T231)
+                    const stale = useDemo() || def.unit !== 'km' ? null : M.kmStale(live.speedAt, Date.now(), engineStopped());
+                    if (stale != null) {
+                        return okDialog('Not saved', 'The km count is behind', (live.speedAt ? 'Health has had no speed from the car for ' + Math.round(stale / 60000) + ' min'
+                            : 'Health has had no speed from the car since it started') + ' while the engine runs, so its km may be short. Mark it done again once the car sends its speed, or with the engine off.', 'warm');
+                    }
+                    P.done[o.key] = { km: P.km, engKm: P.engKm, t: Date.now() };
+                    const odo = useDemo() ? null : odoNow();
+                    P.doneLog = M.logDone(P.doneLog, odo == null ? { key: o.key, km: P.km, t: Date.now() } : { key: o.key, km: P.km, odo: odo, t: Date.now() });
                     if (demo) demo.used[o.key] = 0;
                     change('ok', o.name + ' marked done');
                     closeDialog();
@@ -1116,12 +1594,83 @@ mgu.run({
             openDialog(dlg);
         }
 
+        /*
+         * Your tyre sets (I171, T231): summer, winter, all-season, each with its pressure and size per axle, and which
+         * one is on the car. Kept in health.json, never sent to the car.
+         */
+        let tyreSel = null;
+        function askTyreSets() {
+            const ts0 = M.tyreSetsOf(P.tyreSets);
+            tyreSel = ts0.on || tyreSel || M.TYRE_SETS[0][0];
+            const put = (ts) => { P.tyreSets = ts; save(); changed(); };
+            const step = (axle, f, dir) => put(M.tyreStep(P.tyreSets, tyreSel, axle, f, dir));
+            const h = {
+                sel: () => tyreSel,
+                pick: (k) => { tyreSel = k; changed(); },
+                step: step,
+                onCar: (on) => { const t = M.tyreSetsOf(P.tyreSets); t.on = on ? tyreSel : null; put(t); },
+            };
+            openDialog({ label: 'Tyre sets', title: 'Your tyre sets', h: 470,
+                body: VIEW.tyreSetsBody(() => P.tyreSets, () => settings.get('units'), h),
+                buttons: [{ label: 'Close', kind: 'primary', run: closeDialog }] });
+        }
+
+        /*
+         * Modifications (I201, T269): pick one, then Fitted today or Removed today; the date and the km go into the log
+         * (the car's odometer when it was read in the last minutes). Kept in health.json, never sent to the car.
+         */
+        /*
+         * A baseline (I266, T344): a snapshot taken when you tap Set baseline now on the History page, then only what
+         * differs from it. Kept in health.json, never sent. The demo shows one of a month ago and never saves.
+         */
+        function baselineNow(S0, demoOn) {
+            if (demoOn) {
+                const b = M.baselineOf(S0, S0.at - 30 * M.DAY);
+                if (b.score != null) b.score += 4;
+                if (b.faults) b.faults = b.faults.slice(1);
+                b.rest = 12.62;
+                return { t: b.t, diff: M.baselineDiff(b, S0) };
+            }
+            return P.baseline && typeof P.baseline.t === 'number' ? { t: P.baseline.t, diff: M.baselineDiff(P.baseline, S0) } : null;
+        }
+        function askBaseline() {
+            const set = () => {
+                if (useDemo()) return okDialog('Demo', 'Not saved', 'Demo data: the baseline is set from the car, with the demo off.', 'dim');
+                const S0 = build();
+                P.baseline = M.baselineOf(S0, Date.now());
+                save();
+                change('ok', 'Baseline set');
+                closeDialog();
+            };
+            const b = build().baseline;
+            openDialog({ label: 'Baseline', title: b ? 'Since your baseline of ' + M.dayMonthYear(b.t) : 'No baseline yet', w: 1080, h: 520,
+                body: VIEW.baselineBody(() => (S && S.baseline) || null),
+                buttons: [{ label: 'Close', run: closeDialog }, { label: b ? 'Set again now' : 'Set baseline now', kind: 'primary', run: set }] });
+        }
+
+        let modSel = null;
+        function askMods() {
+            modSel = modSel || M.MODS[0];
+            const mark = (on) => {
+                const odo = useDemo() ? null : odoNow(), e = { name: modSel, on: on, t: Date.now(), km: P.km };
+                if (odo != null) e.odo = odo;
+                P.mods = M.logMod(P.mods, e);
+                save();
+                change('ok', modSel + (on ? ' fitted' : ' removed'));
+                changed();
+            };
+            const h = { sel: () => modSel, pick: (k) => { modSel = k; changed(); } };
+            openDialog({ label: 'Modifications', title: 'What you fitted or removed', w: 1080, h: 500,
+                body: VIEW.modsBody(() => P.mods, () => settings.get('units'), h, odoLine),
+                buttons: [{ label: 'Close', run: closeDialog }, { label: 'Removed today', run: () => mark(false) }, { label: 'Fitted today', kind: 'primary', run: () => mark(true) }] });
+        }
+
         /* ---------- reminders (I11): once a day per item, when Health is opened; and the widget ---------- */
         function reminders(S0) {
             const due = [];
             (S0.service || []).forEach((s) => { if (s.color !== 'ok') due.push(s.name + ': ' + s.left); });
             (S0.ours || []).forEach((o) => { if (o.remindText) due.push(o.name + ': ' + o.remindText); else if (o.frac != null && o.frac < 0.1) due.push(o.name + ' (your interval): ' + o.leftText); });
-            if (S0.tyres && S0.tyres.leak) due.push(M.WHEEL_NAMES[S0.tyres.leak] + ' tyre: losing about ' + S0.tyres.perWeek.toFixed(2) + ' bar a week more than the others');
+            if (S0.tyres && S0.tyres.leak) due.push(M.WHEEL_NAMES[S0.tyres.leak] + ' tyre: losing about ' + S0.tyres.perWeekText + ' a week more than the others');
             const bv = M.batteryVerdict(S0.battery && S0.battery.rest, S0.values.batteryWarn);
             if (bv.color === 'warm' || bv.color === 'bad') due.push('12 V battery: ' + bv.word.toLowerCase());
             return due;
@@ -1165,7 +1714,7 @@ mgu.run({
         }
         if (ctx.widget) ctx.widget.loop(1, renderWidget);
         // the reminders also while Health is open: a 500 km step passed on this drive shows without opening it again
-        setInterval(() => { if (shown) { try { remindOnOpen(); } catch (e) { log.warn('reminder: ' + e); } } }, 30000);
+        setInterval(safe('reminder', () => { if (shown) remindOnOpen(); }), 30000);
 
         /* ---------- drawing ---------- */
         let lastFrame = 0, drawnVersion = -1;
@@ -1190,6 +1739,7 @@ mgu.run({
             drawnVersion = version;
             UI.frameDrawn(cv, sig, now);
             await ui.image('MAIN_GFX', cv);
+            drawnAt = Date.now();
         }
         if (ctx.onTab) ctx.onTab((i) => {
             const pages = M.pagesFor(S.caps, S), pick = UI.menuPick(pages, i);
@@ -1208,14 +1758,20 @@ mgu.run({
             watchShown(on);
             probeStart(on);
             watchReadiness();
+            watchOdometer();
             watchEngine();
             watchCharging();
+            watchHeadUnit();
+            watchMdiff();
+            watchZf();
+            watchComfort();
+            watchFinder();
             clearInterval(engineTimer); engineTimer = null;
             if (on) {
                 getLink().then(() => {
                     if (!shown) return;
-                    (parkedNow() && engineStopped() ? readEngine() : Promise.resolve()).then(() => scan()).then(() => { lastScanAt = live.units ? Date.now() : lastScanAt; changed(); return readEngine(); }).then(() => probeEngine()).then(() => { if (shown) remindOnOpen(); });
-                    engineTimer = setInterval(() => { if (shown && !reading) readEngine(); }, 60000);
+                    (parkedNow() && engineStopped() ? readEngine() : Promise.resolve()).then(() => scan()).then(() => { lastScanAt = live.units ? Date.now() : lastScanAt; changed(); return readEngine(); }).then(() => probeEngine()).then(() => probeZf()).then(() => { if (shown) remindOnOpen(); });
+                    engineTimer = setInterval(safe('engine read', () => { if (shown && !reading) return readEngine(); }), 60000);
                 });
             } else { V.dialog = null; save(); }
             changed();

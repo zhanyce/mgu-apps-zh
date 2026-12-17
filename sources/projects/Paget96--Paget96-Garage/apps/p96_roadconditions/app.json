@@ -2,7 +2,7 @@
   "id": "p96_roadconditions",
   "title": "车机路况面板（简中）",
   "description": "Ice risk from the outside temperature and its last 30 minutes, and an estimate of the side wind from your steering on straight roads. Read only",
-  "version": "1.0.36",
+  "version": "1.0.81",
   "vendor": "custom",
   "loggingId": "PGR1",
   "iconGlyph": "temp",
@@ -12,7 +12,7 @@
     "ID8"
   ],
   "requires": {
-    "p96-renderd": "0.3.7",
+    "p96-renderd": "0.3.9",
     "idrive7-renderd": "2.1.18",
     "mgu-inputgate": "1.1.0"
   },
@@ -35,7 +35,8 @@
     },
     "de.bmw.chassis.SteeringAngle": {
       "_optional": "the steering corrections, for the side wind estimate",
-      "ActualSteeringAngleDriver": "s"
+      "ActualSteeringAngleDriver": "s",
+      "actualSteeringAngleDriverNoCRC": "s"
     },
     "de.bmw.infotainment.vehicle.CDS2": {
       "_optional": "sideways acceleration: curves are left out, and the estimate on a car without the steering angle",

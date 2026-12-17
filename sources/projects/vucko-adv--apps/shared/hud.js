@@ -12,10 +12,7 @@
  * config.statusName names it on the status row ("HUD", "Cluster").
  * Which layout: with the "byMode" setting on and the car's drive mode known (FES
  * statusFESVehicleDynamicSwitchHMI), the "inComfort" / "inSport" / "inEco" setting; otherwise "hudLayout".
- * The layout name "off" draws nothing, so BMW's own HUD or cluster shows (and the other app can have the
- * shared scene: cluster-render never shows the HUD and the cluster panel at once). The two apps tell each other
- * what they show (screen.js): when the driver gives the screen to the other one (page.js asks first), this one
- * draws nothing until a theme or layout is picked on its own page again.
+ * The layout name "off" draws nothing, so BMW's own HUD or cluster shows.
  * The colour theme is the layout's own "theme" when it has one (the cluster themes), else the "hudTheme"
  * setting (auto = Night after sunset).
  *
@@ -129,7 +126,7 @@
  *             (3), "barH" (6) px. The labels and values are text widgets on top.
  *   picture   image layer of its own: a picture from hud/pictures (pictures.js) as it is, "picture" its name; the
  *             widget's w / h must be the picture's. A theme drawn in a design tool is a picture (the face) under the
- *             live widgets (bimmer-lab-apps fork addition, Speed Meter theme)
+ *             live widgets (added for the Speed Meter theme)
  *   needle    image layer of its own: a needle picture (drawn pointing straight up) turned about "pivot" [x, y] (layer
  *             px from its top-left; else the picture's own px, py) by "measure" (speed in km/h, rpm, fuel 0..1, oil,
  *             coolant, or any _raw() name) through "table": [[value, degrees clockwise from 12 o'clock], ...] in
@@ -146,7 +143,7 @@
  *             first to light first; "steps" [v, ...] the value each segment lights at (segment i is lit while the
  *             value >= steps[i]); "measure" as a needle's (rpm, speed km/h, fuel 0..1, oil, coolant, any _raw()
  *             name). Unlit segments are see-through, so the face under it shows them dark. Only the segments that
- *             changed are sent (bimmer-lab-apps fork addition, Vintage theme). "one": true (Zeiger addition, VFD's
+ *             changed are sent (added for the Vintage theme). "one": true (Zeiger addition, VFD's
  *             coolant block and low-fuel pump) lights only the last segment reached, a marker riding along the scale.
  *             "zone": true (Zeiger addition, 0.27.0; rpm bars): the rev range's colours. Each segment is drawn in the
  *             colour of the zone its step is in: normal, yellow from the "yellowLine", red from the "redline" (both
@@ -158,7 +155,8 @@
  *             it was. Unlit yellow and red segments show in their colour at "dim" (0.3) opacity over the face; 0
  *             leaves them dark.
  *             "zoneSteps": [yellowAt, redAt] (Zeiger 0.30.0, Apex): the zone each segment is drawn in comes from its step,
- *             not its colour; "zoneColors": [normal, yellow, red], each an [r, g, b] or null (the picture's own): a lit
+ *             not its colour; "zoneColors": [normal, yellow, red], each an [r, g, b], a theme colour's name ("rev.to",
+ *             "bar.low", "fg": a path in hud_themes.js, Zeiger 0.90.11) or null (the picture's own): a lit
  *             segment in a zone with a colour given is always drawn in it (Apex's orange 6000-6500 as the yellow zone's
  *             amber); "zoneTrack": [r, g, b], an unlit normal segment over a face drawn in a zone colour, and every
  *             unlit yellow or red one in its colour at "zoneDark" (0.25), opaque, so the face's own dark orange and red
@@ -288,7 +286,7 @@
  * {{spd:<i>}} (speed scale label i of SPEED_SCALE: 0..200 mph, 0..320 km/h) {{range}} {{u:distLc}} (mi, km) {{u:dist}} (MI, KM) {{ambient}} (outside, signed: +75) {{u:speedLc}} (mph, km/h) {{ampmLc}} (am, pm) {{torque}} {{u:torque}} (lb-ft, Nm) {{torquePct}} {{powerPct}} (% of config.engine's peak) {{boostHi}} {{boostMid}}
  * (gauge labels for 1.4 / 0.7 bar in the display unit) {{stage}} (P R N, D / S / M by the shifter programme) {{gearInD}} (gear number while in D) {{stageOrGear}} (P R N, D / S, the gear number in manual) {{mode}} (COMFORT, SPORT, SPORT PLUS, SPORT INDIVIDUAL, ECO PRO, ...)
  * {{temp:<deg C>}} (that temperature in the display unit, °F rounded to 10, for gauge labels) {{setup:engine|chassis|steering|gearbox}} (what that part is set to in the drive mode now)
- * {{time}} {{ampm}} {{u:temp}} (°F / °C) {{gLat}} {{gLong}} (g, 2 decimals) {{brakeG}} (braking g, 0.00 while not slowing; {{accelG}} the same while speeding up;
+ * {{u:cons}} (mpg, l/100: {{consNow}} {{consTrip}} {{consAvg}} follow it) {{time}} {{ampm}} {{u:temp}} (°F / °C) {{gLat}} {{gLong}} (g, 2 decimals) {{brakeG}} (braking g, 0.00 while not slowing; {{accelG}} the same while speeding up;
  * also a needle's / segments' "measure") {{isnt:<token>:<value>[:<other>...]}} (the value unless the token shows it or
  * one of the others; {{is:...}}'s opposite) {{gSide}} ("0.42 L", "0.42 R")
  * {{gFwd}} ("0.31 ACC", "0.31 BRK") {{gBest}} (the most g this drive) {{gMax}} (the G-meter's range, "1.2") {{signal:<car.data() key>}} (raw, 1 decimal).
@@ -334,7 +332,6 @@ const shaders = require('./shaders');
 const calibration = require('./calibration');
 const Car = require('./kit/car');
 const Waze = require('./waze');
-const Screen = require('./screen');
 const badges = require('./badges');
 const Runs = require('./runs');
 const tz = require('./tz');
@@ -386,6 +383,9 @@ const REBUILD_SOON_MS = 30;      // setting changes this close together make one
 // again when the widget is made
 const KEEP_EFFECTS = { glowbg: true, ringtint: true, shiftbar: true, arc: true, revbar: true, lights: true, box: true, grid: true, segbar: true,
     mdash: true, mtach: true, sdash: true, boxes: true, dial: true, meter: true, gmeter: true, revarc: true, tiles: true };
+// (0.88.2, the user: Apex's white head faded in rectangles) the head's brightness in 12 steps (4 before: 16 px bands)
+const HEAD_STEPS = 12;
+const CURTAIN_PARTS = 6;           // (0.88.2) a partial curtain of more pieces than this covers the whole panel
 const HOLD_Z = 200, HOLD_MAX_MS = 5000, HOLD_PX_FRAC = 0.96, HOLD_CONN_LAYERS = 64, HOLD_ALL_LAYERS = 90;
 const CURTAIN_CONN = 3, CURTAIN_Z = 90, CURTAIN_MAX_MS = 4000, CURTAIN_FADE_MS = 350, CURTAIN_LINE = [960, 360, 240, 3];
 const MAX_CONN = 4;              // connections a layout may ask for ("conn"): 32 layers service-wide / 8 per connection
@@ -413,14 +413,40 @@ const REFUSED_RETRIES = 2;       // ... at most this many times until something 
 // Not shown INTRO_WAIT_MS after the layout was made: it plays if some layers are shown, else it's dropped. It ends at
 // once when the car moves faster than INTRO_STILL_KMH (the demo drive plays it anyway, for the bench), redraws its texts
 // every INTRO_TEXT_MS, and moves layers with the renderer's animation number INTRO_ANIM
+// (0.85.0) a GPU zone bar's two assets only while its connection holds no more than this after them
+const SEG_GPU_ASSETS = 14;
 const INTRO_LEAD_MS = 300, INTRO_WAIT_MS = 15000, INTRO_STILL_KMH = 3, INTRO_TEXT_MS = 50, INTRO_ANIM = 98;
 const NO_PASS_END_MS = 5000;
 // the cruise control / ACC (0.50.6, a first try: the fields' names on a G20 are not known yet, see _cruiseIn): where
 // the cluster's own display of it is, the instances tried (the catalog lists none), how often the fields are read
-const CRUISE_IFACE = 'de.bmw.dass.driverassistanceapplications.StatusDisplayXADAndSpeed', CRUISE_FIELDS = ['statusDisplayXAD', 'statusDisplaySpeed'];
+// (0.88.4) more sources, from the Lab's hunt on a G20 (Dec 14 2026): the cluster's assisted-driving view's input (an
+// event), the driver-assistance settings (the urban cruise control's state, DCC) and HMIControlAD's speed lock. Each is
+// read on the instances our own config lists (the car's catalog lists none; 0.88.3 tried 1-4, and 2 and 4 are refused)
+// (0.88.6) none of those answered on a G20 (0.88.4/0.88.5): they stay in the Lab only. The themes read what BMW's own HUD
+// and cluster draw the assistance from, DisplayDataServer's functionalLibraryData (two authors of cluster themes read the
+// cruise control there, one on an F98 X4 M): DisplayDataServer2's ldmSetSpeed first, the older DisplayDataServer's ldm
+// fields where the car has no 2. Both on the instances our config lists
+const CRUISE_SOURCES = [
+    { iface: 'de.bmw.infotainment.displaydata.DisplayDataServer2', names: ['functionalLibraryData'], key: 'dds2' },
+    { iface: 'de.bmw.infotainment.displaydataserver.DisplayDataServer', names: ['functionalLibraryData'], key: 'dds' },
+];
 const CLOCK_RAW = { clockH: true, clockM: true, clockS: true };   // _raw()'s clock measures (Concours's clock)
 const CRUISE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true };   // _raw()'s cruise names
-const CRUISE_INSTANCES = ['1', '2', '3', '4'];   // subscribed only (0.50.7: a G20 does not let them be read)
+// (0.90.7, VFD car test Dec 16 2026) states, not amounts (0 / 1, 1 + ACC's distance): a segments bar on one lights at
+// once. Eased as a bar is, 0 -> 1 crept up on a step of 1 and reached it only after ~10 s (VFD's ACC car)
+const STATE_RAW = { accOn: true, accRdy: true, accBars: true, ccOn: true, ccRdy: true, noPassing: true, noPassEnd: true, nextLimitOn: true, leadOn: true, parkBrake: true, autoHold: true };
+// a segments bar's measure eased toward the car's value (120 ms), states at once; near enough snaps (it never quite gets there)
+function easeBar(x, raw, now, measure) {
+    const dt = x.t ? Math.min(500, now - x.t) : 0;
+    x.t = now;
+    if (!isNum(raw)) x.value = null;
+    else if (!isNum(x.value) || STATE_RAW[measure] === true) x.value = raw;
+    else {
+        const v = x.value + (raw - x.value) * (1 - Math.exp(-dt / 120));
+        x.value = Math.abs(raw - v) <= Math.abs(raw) * 1e-4 + 1e-6 ? raw : v;
+    }
+    return x.value;
+}
 // the "spring" needles and bands: ~30 Hz (0.50.8; 60 Hz in the car outran cluster-render, which writes an image layer at
 // most 30 times a second, and the head unit's CPU, so they trailed the engine), a late tick logged (once a minute at most)
 const NEEDLE_MS = 33, NEEDLE_LATE_MS = 150, NEEDLE_LOG_MS = 60000;
@@ -490,6 +516,8 @@ const LEAD_STALE_MS = 2500, LEAD_REL_MS = [250, 2200], LEAD_REL_KEEP = 0.6, LEAD
 // KombiIF statusKombiSelection (the cluster's BC page). Either, at most once per BC_GAP_MS, steps the layout's
 // "bcCycle" setting to its next choice (Corsa: its right ring), with the setting "bcButton" on
 const BC_PRESS_MS = [20, 1100], BC_TURN_MS = 320, BC_GAP_MS = 600, BC_HOLD_MS = 5000;
+const BC_QUEUE_MS = 8000;   // (0.89) a BC press made while the layout was being made waits this long at most
+const ICE_C = 3;                 // (0.90.2) outside temperature at or under this (°C): {{ambientIce}}, as BMW's ice warning
 // (0.83.0, the user) a long press, 1.1 to 5 s, resets the average the page shows (VFD's BC window: the average speed,
 // the average fuel use); past BC_HOLD_MS the lever is taken as left there
 const BC_LONG_MS = [1100, BC_HOLD_MS];
@@ -828,7 +856,8 @@ class HudApp {
         this.tripMs = 0;                 // ms moving, for {{avgSpeed}}
         // (0.83.0) fuel burnt (l, from the engine unit's fuel rate) over km driven, for {{consTrip}}; fuelOwn once a
         // long BC press reset it (before that the car's own average shows until ours has 1 km)
-        this.fuelL = 0; this.fuelKm = 0; this.fuelOwn = false;
+        // (0.90.8) its own field: this.fuelL is the tank's level (KombiIF), which made the average 99.9 (Apex car test)
+        this.tripFuelL = 0; this.fuelKm = 0; this.fuelOwn = false;
         this.tripT = 0;
         this.driveMode = null;           // 'comfort' | 'sport' | 'eco', once the car has said
         this.driveRaw = null;            // a drive mode value the car sent that we don't know (shown in the status)
@@ -875,10 +904,6 @@ class HudApp {
         this.hasWithMap = false;         // the chosen layout has a "withMap"
         this.mapVariantT = null;
         this.noSelfTestOnce = false;
-        // the screen shared with the other app (screen.js): stepping aside while the driver gave it to the other one
-        this.screen = new Screen(this.target === 'panel' ? 'cluster' : 'hud', ctx.dataDir, this.log,
-            () => !!(this.started && this.activeName && this.activeName !== 'off'), () => this._guard('screen', () => this._rebuild()),
-            () => this.scenesApart === true);
         // cluster-render 0.5.1+ gives the panel its own scene id, so the cluster and the HUD can show at once; null until
         // its status says (sceneIdsOf), false while they share one (older versions, or a panel fallen back after the guard)
         this.scenesApart = null;
@@ -892,8 +917,6 @@ class HudApp {
         this._setupVehicleData();
         this.layouts.onChange(() => this._rebuild());
         ctx.settings.onChange((key) => {
-            // a theme or layout picked anywhere (the page asks first, the kit's All settings list doesn't): no longer stepping aside
-            if (['hudLayout', 'inComfort', 'inSport', 'inEco', 'byMode'].indexOf(key) >= 0 && this.screen.yielded) this.screen.release();
             if (PLACE_KEYS.indexOf(key) >= 0) this._guard('place', () => this._place());
             else if (LIVE_KEYS.indexOf(key) >= 0) this.widgets.forEach((x) => { x.last = null; });
             else if (QUIET_KEYS.indexOf(key) >= 0) { /* the home-screen widget's, the probe's: not the cluster's */ }
@@ -973,7 +996,8 @@ class HudApp {
         // (0.83.5) a live BC page counts only while it shows, and a "pages" bar not by its picture names (VFD asked the
         // engine unit for boost 4 times a second from 0.83.2 on, its BC window on any page)
         const now = shown.filter((w) => !(this.bcLive && this._bcClause(w, true) && !this._toggleOn(w.toggle)));
-        const j = JSON.stringify(now, (k, v) => (k === 'pages' || k === 'picture' ? undefined : v)) + ' ' + ids.join(' ');
+        // (0.89) a "pages" bar by the page it shows now (its own measure: Apex's left block)
+        const j = JSON.stringify(now.map((w) => (w.pages ? this._pageW(w) : w)), (k, v) => (k === 'pages' || k === 'picture' ? undefined : v)) + ' ' + ids.join(' ');
         this.needsBoost = /boost/.test(j);
         this.needsIntake = /intake/.test(j);
         this.needsHv = /hvSoc/.test(j);
@@ -1152,13 +1176,14 @@ class HudApp {
     }
 
     /** (0.83.0) A long BC press: the page the layout's "bcCycle" setting shows is reset, when it is an average of ours:
-     *  "avgSpeed" (this drive's average speed) or "consAvg" (the average fuel use, {{consTrip}}). */
+     *  "avgSpeed" (this drive's average speed) or "consAvg" (the average fuel use, {{consTrip}}); (0.89) Apex's left
+     *  block "consumption" (instant and average fuel use) resets the same average. */
     _bcLong(why) {
         const key = this.bcCycle, st = this.ctx.settings;
         if (!key || this.setting('bcButton') === false || !st.item(key)) { this.log.info('BC long press (' + why + ')'); return; }
         const page = st.get(key);
         if (page === 'avgSpeed') { this.tripKm = 0; this.tripMs = 0; }
-        else if (page === 'consAvg') { this.fuelL = 0; this.fuelKm = 0; this.fuelOwn = true; }
+        else if (page === 'consAvg' || page === 'consumption') { this.tripFuelL = 0; this.fuelKm = 0; this.fuelOwn = true; }
         else { this.log.info('BC long press (' + why + '): nothing to reset on ' + page); return; }
         this.log.info('BC long press (' + why + '): ' + page + ' reset');
     }
@@ -1179,10 +1204,29 @@ class HudApp {
         const now = Date.now();
         if (now - (this.bcAt || 0) < BC_GAP_MS) return;
         this.bcAt = now;
+        // (0.89, the Apex chat: a press while the layout was still being made sometimes stuck) while a layout is made (a
+        // rebuild due, the old one held, the curtain up) the press waits and is done once it shows (_bcQueueTick)
+        if (this._building()) {
+            this.bcQueued = { why, at: now };
+            this.log.info('BC button (' + why + '): the layout is being made, done once it shows');
+            return;
+        }
         const key = this.bcCycle, st = this.ctx.settings;
         if (!key || this.setting('bcButton') === false || !st.item(key) || typeof st.cycle !== 'function') { this.log.info('BC button (' + why + ')'); return; }
         st.cycle(key);
         this.log.info('BC button (' + why + '): ' + key + ' ' + st.get(key));
+    }
+
+    /** (0.89) A layout being made: a rebuild due, the old one held, or the curtain up. */
+    _building() { return !!(this.rebuildT || this.held || this.curtain); }
+
+    /** (0.89) A BC press that came while the layout was made: done once it shows (BC_QUEUE_MS at most, else let go). */
+    _bcQueueTick(now) {
+        const q = this.bcQueued;
+        if (!q || this._building()) { if (q && now - q.at > BC_QUEUE_MS) { this.bcQueued = null; this.log.info('BC button (' + q.why + '): let go, the layout took too long'); } return; }
+        this.bcQueued = null;
+        this.bcAt = 0;
+        this._bcPress(q.why + ', waited ' + (now - q.at) + ' ms');
     }
 
     /** (0.83.2) Whether toggle `t` (a widget's, with `w`: any of its clauses) is the layout's BC page ("<bcCycle>=..."). */
@@ -1194,12 +1238,30 @@ class HudApp {
     /** (0.83.2) A widget shown by the BC page, live (bcLive): one with a "<bcCycle>=<page>" toggle, or (0.83.3) a
      *  segments bar with "pages" { <page>: picture }, one place whose picture is the page's. */
     _bcWidget(x) {
-        return !!this.bcLive && (this._bcClause(x.w, true) || (x.w.type === 'segments' && !!x.w.pages));
+        return !!this.bcLive && (this._bcClause(x.w, true) || ((x.w.type === 'segments' || x.w.type === 'text') && !!x.w.pages));
     }
 
-    /** (0.83.3) A widget's picture now: with "pages", the BC page's (else its "picture"). */
+    /** (0.83.3) A widget's picture now: with "pages", the BC page's (else its "picture"). (0.89) A page may be an object
+     *  { picture, measure, steps, segs }: a bar of its own on that page (_pageW). */
     _pagePic(w) {
-        return w.pages && this.bcCycle ? (w.pages[this._look(this.bcCycle)] || w.picture) : w.picture;
+        const pg = w.pages && this.bcCycle ? w.pages[this._look(this.bcCycle)] : null;
+        return typeof pg === 'string' ? pg : pg && typeof pg === 'object' && pg.picture ? pg.picture : w.picture;
+    }
+
+    /** (0.89, the Apex chat) A "pages" bar as the BC page now has it: a page given as an object { picture, measure, steps,
+     *  segs } is merged over the widget, so the bar lights by that page's value (Apex's left block: boost, oil, water...);
+     *  a page given as a picture name keeps the widget as it is (the page's picture all lit, 0.83.3). A text widget's
+     *  pages are objects { text, color, ... } the same way, on one text layer (its font, place and size stay the widget's). */
+    _pageW(w) {
+        const pg = w && w.pages && this.bcCycle ? w.pages[this._look(this.bcCycle)] : null;
+        if (!pg || typeof pg !== 'object') return w;
+        // (a page never moves or resizes the widget, and a text layer keeps its font: its glyphs were sent with it)
+        return Object.assign({}, w, pg, { picture: pg.picture || w.picture, pages: w.pages, x: w.x, y: w.y, w: w.w, h: w.h }, w.type === 'text' ? { font: w.font } : {});
+    }
+    /** (0.89) Whether a "pages" bar's page now is a measured bar of its own (an object with "measure"). */
+    _pageMeasured(w) {
+        const pg = w && w.pages && this.bcCycle ? w.pages[this._look(this.bcCycle)] : null;
+        return !!(pg && typeof pg === 'object' && pg.measure);
     }
 
     /** (0.83.2) The BC page changed: its widgets painted, the other pages' cleared; nothing else made again. */
@@ -1210,10 +1272,18 @@ class HudApp {
             if (!x || !x.w || !this._bcWidget(x)) return;
             if (x.w.type === 'segments') this._guard('bc page', () => {
                 // (0.83.3) one place for every page: the new page's picture written into it
-                if (x.w.pages) { const p = pictures.rgbaOf(this._pagePic(x.w)); if (p && p.w === x.w.w && p.h === x.w.h) { x.pic = p; x.plainCache = null; } }
+                if (x.w.pages) {
+                    // (0.89) the page's own measure, steps and segments with its picture (_pageW), its value from nothing
+                    x.baseW = x.baseW || x.w; x.w = this._pageW(x.baseW); x.value = null; x.t = 0;
+                    const p = pictures.rgbaOf(this._pagePic(x.w)); if (p && p.w === x.w.w && p.h === x.w.h) { x.pic = p; x.plainCache = null; }
+                }
                 this._updateSegments(x, now, true);
             });
-            else { x.last = null; x.lastPaint = 0; this._guard('bc page', () => this._update(x, now, true)); }
+            else {
+                // (0.89, the Apex chat) a text with "pages": the page's own text and colour on the same layer (_pageW)
+                if (x.w.type === 'text' && (x.baseW || x.w).pages) { x.baseW = x.baseW || x.w; x.w = this._pageW(x.baseW); }
+                x.last = null; x.lastPaint = 0; this._guard('bc page', () => this._update(x, now, true));
+            }
         });
     }
 
@@ -1415,7 +1485,13 @@ class HudApp {
     _wireClientEvents(c, ci) {
         const tag = ci ? ' [connection ' + (ci + 1) + ']' : '';
         c.on('ready', () => { this.log.info('cluster-render ready' + tag + ' (backend=' + c.backend + ')'); if (ci === 0) this._rebuild(); else { this._status(); this._textsReady(ci); } });
-        c.on('disconnected', () => { this.log.warn('cluster-render disconnected' + tag + ', client will retry'); this._status(); });
+        c.on('disconnected', () => {
+            // (0.90.10) counted for the Lab log's top line: the cluster went to BMW's own for a moment (a theme change?)
+            const d = this.drops = this.drops || { n: 0 };
+            d.n++; d.at = Date.now(); d.layout = this.activeName; d.lastChange = this.changedAt ? Math.round((Date.now() - this.changedAt) / 1000) : null;
+            this.log.warn('cluster-render disconnected' + tag + ', client will retry (layout ' + this.activeName + (d.lastChange !== null ? ', ' + d.lastChange + ' s after the last layout change' : '') + ')');
+            this._status();
+        });
         // cluster-render 0.9.0: this app's layers kept restarting the cluster or the HUD; off them until the next ignition
         c.on('quarantine', (reason) => { this.log.warn('cluster-render quarantine' + tag + ': ' + reason + ' (off until the next ignition)'); this._status(); });
         c.on('layer', (ref, state, reason) => {
@@ -1456,6 +1532,9 @@ class HudApp {
                 this.fsOff = true;
                 return;
             }
+            // (0.87.2) a refused font (its atlas found no room): forgotten here too, so the retry makes it again; before,
+            // the dead ref stayed in tfonts and every text layer of that font was refused until the app restarted
+            if (op === 'font') this.tfonts.forEach((f, k) => { if (f.c === c && f.ref === ref) { this.tfonts.delete(k); this._guard('font drop', () => c.drop(ref)); } });
             let w = this._widgetOf(ci, ref);
             if (!w && op === 'asset') this.widgets.forEach((x) => { if (!w && x.ci === ci && x.asset === ref) w = x.w.id; });   // a compressed picture's
             this.log.warn('refused ' + op + ' on ' + ref + tag + (w ? ' (' + w + ')' : '') + ': ' + reason);
@@ -1474,7 +1553,9 @@ class HudApp {
                 this._guard('curtain', () => this._curtainUp());
             }
             // a layer of this layout that found no room: the layout again a little later (not for the layout before's)
-            if (w && room) this._refusedRetry();
+            // (0.87.0) a font's atlas too: its text layers are refused after it ("no such font"), not for room
+            // (0.87.2) a font's atlas refused (an asset with no widget) or the font after it: a retry too
+            if ((w || op === 'font' || op === 'asset') && room || op === 'font') this._refusedRetry();
             this._statusSoon();
         });
         c.on('budget', (capKb, maxKb, reason) => this.log.info('budget' + tag + ' ' + capKb + '/' + maxKb + ' kb/s (' + reason + ')'));
@@ -1506,7 +1587,6 @@ class HudApp {
             this.scenesApart = apart;
             this.log.info(apart ? 'cluster and HUD on their own scenes (panel ' + ids.panel + ', hud ' + ids.hud + '): both apps can show at once'
                 : 'cluster and HUD share scene ' + ids.panel + ': one app at a time');
-            this.screen.beat();
         });
     }
 
@@ -1542,7 +1622,6 @@ class HudApp {
         this._status();
         this._startDme();
         if (this.waze) { this.waze.start(); this._wazeWant(); }
-        this.screen.start();
     }
 
     /** Waze's map on the panel only while the setting is on and the theme shown has a map window. */
@@ -1650,7 +1729,6 @@ class HudApp {
         clearTimeout(this.mapVariantT); this.mapVariantT = null;
         if (this.waze) this._guard('waze stop', () => this.waze.stop());
         if (this.mapFeed) { clearInterval(this.mapFeed.timer); if (this.hosting) this._guard('unhost', () => this.client.unhost('map')); }
-        this._guard('screen stop', () => this.screen.stop());
         this.clients.forEach((c) => c.close());
         this.atlases.clear();
         this.tfonts.clear();
@@ -1738,8 +1816,8 @@ class HudApp {
     }
 
     /** (0.57.0) The text layer fonts no widget uses any more go (after the layers that drew from them). */
-    _pruneFonts() {
-        const used = {};
+    _pruneFonts(alsoUsed) {
+        const used = Object.assign({}, alsoUsed || {});
         this.widgets.forEach((x) => { if (x.tfont) used[x.ci + ':' + x.w.font] = true; });
         if (this.held) this.held.old.refs.forEach((r) => { if (r.tfont) used[r.tfont] = true; });
         this.tfonts.forEach((f, k) => { if (!used[k]) { this.tfonts.delete(k); this._guard('font drop', () => f.c.drop(f.ref)); } });
@@ -1807,7 +1885,6 @@ class HudApp {
 
     /** The layout name to show now: per drive mode when that's on and known, else the plain setting. */
     _layoutName() {
-        if (this.screen && this.screen.yielded) return 'off';
         if (this.claimBy) return 'off';
         return this._chosenName();
     }
@@ -1875,7 +1952,8 @@ class HudApp {
         const refs = [], seen = {};
         this.widgets.forEach((x) => {
             const key = x.ci + ':' + x.ref;
-            if (!seen[key]) { seen[key] = true; refs.push({ c: x.c, ci: x.ci, ref: x.ref, key }); }
+            // (0.87.2) tfont: the text font it draws from, so a held layer's font is not dropped under it (_pruneFonts)
+            if (!seen[key]) { seen[key] = true; refs.push({ c: x.c, ci: x.ci, ref: x.ref, key, tfont: x.tfont ? x.ci + ':' + x.w.font : null }); }
         });
         return refs;
     }
@@ -1941,7 +2019,6 @@ class HudApp {
             : this.driveMode ? ' (' + MODE_NAME[this.driveMode] + ')' : ' (drive mode not seen yet)') : '';
         const what = this.target === 'panel' ? 'cluster' : 'HUD';
         if (this.activeName === 'off' && this.claimBy) return this.label + ' off: ' + this.claimBy.charAt(0).toUpperCase() + this.claimBy.slice(1) + ' has the HUD; it comes back when that app lets go';
-        if (this.activeName === 'off' && this.screen.yielded) return this.label + ' off: ' + this.screen.otherName + ' has the screen, pick one here to take it back';
         if (this.activeName === 'off') return this.label + ' off' + mode + ": BMW's own " + what + ' shows';
         const name = this._layoutLabel(this.activeName);
         const d = this.car.data();
@@ -2332,59 +2409,88 @@ class HudApp {
         return out;
     }
 
-    /** The cruise control's fields (CRUISE_IFACE) on every instance tried; whatever comes goes to _cruiseIn. */
+    /** The cruise control's sources (CRUISE_SOURCES) on each instance our config lists; whatever comes goes to _cruiseIn. */
     _cruiseWatch() {
-        if (!this.ctx.signals || typeof this.ctx.signals.watch !== 'function') return;
-        CRUISE_INSTANCES.forEach((inst) => {
-            const h = {};
-            CRUISE_FIELDS.forEach((f) => { h[f] = (v) => this._guard('cruise', () => this._cruiseIn(f + '@' + inst, v)); });
-            Promise.resolve(this.ctx.signals.watch(CRUISE_IFACE, inst, h, this.log))
-                .then((res) => this.log.info('cruise: ' + CRUISE_IFACE.split('.').pop() + ' instance ' + inst + ': ' + (res && res.error ? res.error : 'subscribed')))
-                .catch((e) => this.log.info('cruise: instance ' + inst + ': ' + e));
+        const sig = this.ctx.signals;
+        if (!sig || typeof sig.watch !== 'function') return;
+        CRUISE_SOURCES.forEach((s) => {
+            const short = s.iface.split('.').pop(), insts = typeof sig.instances === 'function' ? sig.instances(s.iface) : ['1'];
+            insts.forEach((inst) => {
+                const h = {};
+                s.names.forEach((f) => { h[f] = (v) => this._guard('cruise', () => this._cruiseIn(s.key, v)); });
+                Promise.resolve(sig.watch(s.iface, inst, h, this.log))
+                    .then((res) => this.log.info('cruise: ' + short + ' instance ' + inst + ': ' + (res && res.error ? res.error : 'subscribed')))
+                    .catch((e) => this.log.info('cruise: ' + short + ' instance ' + inst + ': ' + e));
+            });
         });
     }
 
     /**
-     * A cruise field's value: every number in it by its path, and from their names (not known yet for a G20: the first
-     * car test tells) the set speed (a "set / target / desired .. speed" 20-300, the XAD field's first), the distance
-     * (a "dist / gap / level / step" 1-6, the ACC's; none: a plain cruise control) and whether it holds the speed
-     * (an "activ / engag / regul / control" at 1). Every change logged with all the numbers, to learn the names.
+     * (0.88.6) DisplayDataServer's functionalLibraryData (key: dds2 / dds). Only its cruise part is read; the enums may
+     * come as names or numbers. DisplayDataServer2: ldmSetSpeed.ldmSetSpeedColour (1 / ACTIVE_GREEN holding,
+     * 2 / INACTIVE_GREY ready, 0 off) and ldmSetSpeedValue (1-399). DisplayDataServer: ldmSymColor (1 active, 2 overridden
+     * by the throttle, 4 critical: holding; 3 standby, 5 brake only: ready; 0 off), cruiseCtrlSpeedHUD (65535: none),
+     * ldmSym (the symbol: ACC / DCC / ..), activeCruiseControl.symbolACC and .bars (the ACC and its distance).
      */
-    _cruiseIn(src, v) {
-        if (!this.cruiseRaw) this.cruiseRaw = {};
-        this.cruiseRaw[src] = v;
-        this.cruiseAt = Date.now();
-        const flat = {};
-        const walk = (x, k) => {
-            if (x === null || x === undefined) return;
-            if (typeof x === 'number' || typeof x === 'boolean') { flat[k] = +x; return; }
-            if (typeof x === 'object' && !Buffer.isBuffer(x)) Object.keys(x).forEach((kk) => walk(x[kk], k ? k + '.' + kk : kk));
+    _cruiseIn(key, v) {
+        if (!v || typeof v !== 'object') return;
+        const get = (o, name) => {   // a member by name at any depth, case ignored (the struct's nesting is not known)
+            if (!o || typeof o !== 'object' || Buffer.isBuffer(o)) return undefined;
+            const want = name.toLowerCase();
+            for (const k of Object.keys(o)) if (k.toLowerCase() === want) return o[k];
+            for (const k of Object.keys(o)) { const r = get(o[k], name); if (r !== undefined) return r; }
+            return undefined;
         };
-        Object.keys(this.cruiseRaw).sort().forEach((k) => walk(this.cruiseRaw[k], k));
-        const keys = Object.keys(flat), find = (re, ok, pref) => {
-            const ks = keys.filter((k) => re.test(k) && ok(flat[k]));
-            return ks.find((k) => pref && pref.test(k)) || ks[0];
+        const en = (x, names) => {   // an enum: its number, or its name's index in names (by the name's end)
+            if (typeof x === 'number') return x;
+            if (typeof x === 'boolean') return +x;
+            if (typeof x !== 'string') return null;
+            if (/^\d+$/.test(x)) return +x;
+            const u = x.toUpperCase(), i = names.findIndex((n) => n && (u === n || u.endsWith('_' + n) || u.endsWith(n)));
+            return i >= 0 ? i : null;
         };
-        const setK = find(/(set|target|desired|wish|soll).*speed|speed.*(set|target|desired|wish|soll)/i, (n) => n >= 20 && n <= 300)
-            || find(/speed|velocity|geschw/i, (n) => n >= 20 && n <= 300, /XAD/);
-        const distK = find(/dist|gap|interval|level|step|abstand/i, (n) => n >= 1 && n <= 6);
-        const actK = find(/activ|engag|regul|control/i, (n) => n === 1 || n === 0);
-        const c = { set: setK ? Math.round(flat[setK]) : null, dist: distK ? Math.max(1, Math.min(4, Math.round(flat[distK]))) : null,
-            active: actK ? flat[actK] === 1 : null };
-        c.on = isNum(c.set);
-        this.cruise = c;
-        const text = keys.map((k) => k + '=' + flat[k]).join(' ');
-        if (text !== this.cruiseText) {
-            this.cruiseText = text;
-            if ((this.cruiseLogs = (this.cruiseLogs || 0) + 1) <= 400) this.log.info('cruise raw: ' + text.slice(0, 900) + ' -> set ' + c.set + ' (' + setK + '), distance ' + c.dist + ' (' + distK + '), active ' + c.active + ' (' + actK + ')');
+        const num = (x) => (typeof x === 'number' ? x : typeof x === 'string' && /^\d+(\.\d+)?$/.test(x) ? +x : null);
+        let c = null;
+        if (key === 'dds2') {
+            const col = en(get(v, 'ldmSetSpeedColour'), ['OFF', 'ACTIVE_GREEN', 'INACTIVE_GREY']), val = num(get(v, 'ldmSetSpeedValue'));
+            if (col === null && val === null) return;
+            c = { state: col === 1 ? 'on' : col === 2 ? 'rdy' : 'off', set: val !== null && val >= 1 && val <= 399 ? Math.round(val) : null };
+        } else {
+            const col = en(get(v, 'ldmSymColor'), ['LDM_OFF', 'LDM_ACTIVE', 'LDM_UEBERTRETEN', 'LDM_STANDBY', 'LDM_CRITICAL', 'LDM_BRAKE_ONLY']);
+            const val = num(get(v, 'cruiseCtrlSpeedHUD')), sym = get(v, 'ldmSym'), acc = get(v, 'activeCruiseControl');
+            if (col === null && val === null) return;
+            c = { state: col === 1 || col === 2 || col === 4 ? 'on' : col === 3 || col === 5 ? 'rdy' : 'off',
+                set: val !== null && val >= 1 && val < 1000 ? Math.round(val) : null };
+            const sa = acc && get(acc, 'symbolACC'), bars0 = acc && get(acc, 'bars'), bars = bars0 !== undefined && bars0 !== null ? bars0 : get(v, 'accBarsHUD');   // (0.90.6) the car's log names accBarsHUD (no ?? on the car's Node 8)
+            const symAcc = typeof sa === 'string' && !/^\d+$/.test(sa) ? (/OFF$/i.test(sa) ? 0 : 1) : en(sa, ['LDM_CAR_OFF']);
+            const nb = typeof bars === 'string' ? (/(\d)\D*$/.exec(bars) || [])[1] : bars;
+            c.acc = (symAcc !== null && symAcc !== 0) || (typeof sym === 'string' && /ACC|DCC/i.test(sym));
+            if (isNum(+nb) && +nb >= 1 && +nb <= 6) c.dist = Math.min(4, Math.round(+nb));
+            c.sym = sym;
+        }
+        // (0.90.6, car log Dec 16 2026) after the brake the car says standby with cruiseCtrlSpeedHUD 65535: the set speed
+        // is kept (BMW shows it grey); off forgets it
+        if (!this.cruiseSet) this.cruiseSet = {};
+        if (c.state === 'off') this.cruiseSet[key] = null;
+        else if (isNum(c.set)) this.cruiseSet[key] = c.set;
+        else if (c.state === 'rdy' && isNum(this.cruiseSet[key])) c.set = this.cruiseSet[key];
+        if (!this.cruiseSrc) this.cruiseSrc = {};
+        this.cruiseSrc[key] = { c, at: Date.now() };
+        const text = key + ' ' + c.state + ' set ' + c.set + (key === 'dds' ? ' sym ' + c.sym + ' acc ' + c.acc + ' bars ' + c.dist : '');
+        if (text !== (this.cruiseText || {})[key]) {
+            (this.cruiseText = this.cruiseText || {})[key] = text;
+            if ((this.cruiseLogs = (this.cruiseLogs || 0) + 1) <= 400) this.log.info('cruise: ' + text);
         }
     }
 
     /** The cruise control now: { on, active, set, dist (null: no ACC) } or null; ACC on at 130, distance 3 in demo. */
     _cruiseNow() {
-        const c = this.cruise && this.cruiseAt && Date.now() - this.cruiseAt < 10000 ? this.cruise : null;
-        if (c && c.on) return { on: true, active: c.active !== false, set: c.set, dist: c.dist };
-        if (!c && this.car.data().demo) return { on: true, active: true, set: 130, dist: 3 };
+        // DisplayDataServer2 while it answers (10 s), else the older one; on: a set speed and not off
+        const src = this.cruiseSrc || {}, fresh = (k) => src[k] && Date.now() - src[k].at < 10000 ? src[k].c : null;
+        const c = fresh('dds2') || fresh('dds'), old = fresh('dds');
+        if (c && c.state !== 'off' && (isNum(c.set) || c.state === 'rdy'))   // ready: with no set speed known too
+            return { on: true, active: c.state === 'on', set: c.set, acc: !!(old && old.acc), dist: old && isNum(old.dist) ? old.dist : null };
+        if (!c && this.car.data().demo) return { on: true, active: true, set: 130, acc: true, dist: 3 };
         return null;
     }
 
@@ -2404,6 +2510,10 @@ class HudApp {
         // no overtaking (1 while the camera reads the sign, else 0; 1 in demo), the supplementary plate's code (null: none)
         if (name === 'noPassing') return this.noPassing === true || (this.noPassing === undefined && this.car.data().demo) ? 1 : 0;
         if (name === 'signPlate') return isNum(this.signPlate) ? this.signPlate : null;
+        // (0.91) the parking brake (1 while on, else 0; null: the car sends neither field) from the reads the Car test
+        // already makes (statusParkingBrake, statusContactHandBrake), and Auto Hold: null until its field is known
+        if (name === 'parkBrake') { const e = this._cdRead('epb'), h = this._cdRead('hb'); return e.on === true || h.on === true ? 1 : e.on === false || h.on === false ? 0 : null; }
+        if (name === 'autoHold') return null;
         // the next limit (km/h) while it differs from the present one (100 in demo), and 1 while it shows
         if (name === 'nextLimit') {
             const d = this.car.data().demo, now = isNum(this.speedLimit) ? this.speedLimit : d ? 80 : null;
@@ -2425,10 +2535,10 @@ class HudApp {
         // the cruise control (0.50.6): ACC holding / ready (1 + the distance bars lit), a plain cruise control holding /
         // ready (1), ACC's unlit bars (1 while ACC shows)
         if (CRUISE_RAW[name] === true) {
-            const c = this._cruiseNow(), acc = !!(c && isNum(c.dist));
+            const c = this._cruiseNow(), acc = !!(c && (c.acc || isNum(c.dist)));
             if (!c) return 0;
-            if (name === 'accOn') return acc && c.active ? 1 + c.dist : 0;
-            if (name === 'accRdy') return acc && !c.active ? 1 + c.dist : 0;
+            if (name === 'accOn') return acc && c.active ? 1 + (c.dist || 0) : 0;
+            if (name === 'accRdy') return acc && !c.active ? 1 + (c.dist || 0) : 0;
             if (name === 'accBars') return acc ? 1 : 0;
             if (name === 'ccOn') return !acc && c.active ? 1 : 0;
             return !acc && !c.active ? 1 : 0;
@@ -2479,12 +2589,13 @@ class HudApp {
             return this.car && this.car.data().demo ? 7.4 : null;
         }
         if (name === 'avgSpeed') return this._avgSpeed();
-        // (0.83.0, VFD's BC window) the average fuel use, l/100 km: ours from the fuel rate once it has 1 km (or since a
-        // long BC press reset it), else the car's trip computer's
+        // (0.83.0, VFD's BC window) the average fuel use, l/100 km; (0.91.1, the user: as the car shows it) the car's trip
+        // computer's first, ours from the fuel rate (once it has 1 km) only while the car sends none
         if (name === 'consTrip') {
-            if (this.car.data().demo) return 7.4;
-            if (this.fuelKm >= 1) return Math.min(99.9, this.fuelL / this.fuelKm * 100);
-            return this.fuelOwn ? null : this._raw('consAvg');
+            const car = this._raw('consAvg');
+            if (isNum(car)) return car;
+            if (this.fuelKm >= 1) return Math.min(99.9, this.tripFuelL / this.fuelKm * 100);
+            return null;
         }
         // the consumption now: a number, or the first number in the car's message; 0.1 l/100 km (a guess: KombiIF's
         // average's scale); past 99 l/100 km, or none: the average instead
@@ -2586,8 +2697,9 @@ class HudApp {
         if (tok.indexOf('cd:') === 0) return this._cdText(tok.slice(3));
         const us = this.setting('units') === 'us';
         const fix = (v, n) => (isNum(v) ? v.toFixed(n) : '--');
-        // {{is:<token>:<value>}}: the value while the token shows it, else nothing (Vintage 2's P R N D S M, one letter each)
-        if (tok.indexOf('is:') === 0) { const p = tok.split(':'); return p.length === 3 && this._token(p[1]) === p[2] ? p[2] : ''; }
+        // {{is:<token>:<value>[:<shown>]}}: the value (or <shown>) while the token shows it, else nothing (Vintage 2's
+        // P R N D S M, one letter each; 0.91: its drive mode window, {{is:mode:SPORT+:SPORTp}} as a token can't hold '+')
+        if (tok.indexOf('is:') === 0) { const p = tok.split(':'); return (p.length === 3 || p.length === 4) && this._token(p[1]) === p[2] ? (p.length === 4 ? p[3] : p[2]) : ''; }
         // {{isnt:<token>:<value>[:<other>...]}}: the value unless the token shows it or one of the others (Apex's dim
         // selector letters, under the lit one: {{isnt:stage:D:S}} is a dim D, gone in D and in S)
         if (tok.indexOf('isnt:') === 0) { const p = tok.split(':'); if (p.length < 3) return ''; const v = this._token(p[1]); return p.slice(2).indexOf(v) >= 0 ? '' : p[2]; }
@@ -2636,8 +2748,17 @@ class HudApp {
             }
             case 'u:torque': return us ? 'lb-ft' : 'Nm';
             case 'powerHp': { const v = this._raw('powerHp'); return isNum(v) ? String(Math.round(v)) : '--'; }   // (0.73) hp in any units
-            case 'consAvg': { const v = this._raw('consAvg'); return isNum(v) ? v.toFixed(1) : '--'; }   // (0.76) l/100 km, as the car's trip computer
-            case 'consTrip': case 'consNow': { const v = this._raw(tok); return isNum(v) ? v.toFixed(1) : '--'; }   // (0.83.0) l/100 km
+            // (0.76) l/100 km, as the car's trip computer; (0.83.0) ours and now. (0.90.8) mpg (US) in US units, {{u:cons}}
+            // names it; standing still (consNow is l/h then) 0 mpg
+            case 'consAvg': case 'consTrip': case 'consNow': {
+                const v = this._raw(tok);
+                if (!isNum(v)) return '--';
+                if (!us) return v.toFixed(1);
+                const kmh = this._raw('speed');
+                if (tok === 'consNow' && !(isNum(kmh) && kmh >= 5)) return '0.0';
+                return (v > 0.1 ? Math.min(99.9, 235.215 / v) : 99.9).toFixed(1);
+            }
+            case 'u:cons': return us ? 'mpg' : 'l/100';
             case 'power': {          // kW from the crank torque and rpm; hp in US units
                 const d = this.car.data(), rpm = this._raw('rpm');
                 if (!isNum(d.torque) || !isNum(rpm)) return '--';
@@ -2647,6 +2768,13 @@ class HudApp {
             case 'hvSoc': { const v = this._raw('hvSoc'); return isNum(v) ? String(Math.round(v)) : '--'; }
             case 'fuelPct': { const v = this._raw('fuel'); return isNum(v) ? String(Math.round(v * 100)) : '--'; }
             case 'ambientN': { const v = this._raw('ambient'); return isNum(v) ? String(Math.round(us ? v * 9 / 5 + 32 : v)) : '--'; }
+            // (0.90.2) the outside temperature split at ICE_C (3 °C, the car's own ice warning): {{ambientIce}} its value at or
+            // under it, else empty; {{ambientMild}} over it, else empty (Apex: blue with a snowflake when it may freeze)
+            case 'ambientIce': case 'ambientMild': {
+                const v = this._raw('ambient');
+                if (!isNum(v)) return tok === 'ambientMild' ? '--' : '';
+                return (v <= ICE_C) === (tok === 'ambientIce') ? String(Math.round(us ? v * 9 / 5 + 32 : v)) : '';
+            }
             case 'torque': { const v = this._raw('torque'); return fix(isNum(v) ? (us ? v * 0.737562 : v) : v, 0); }
             case 'torquePct': case 'powerPct': { const v = this._raw(tok); return isNum(v) ? String(Math.min(100, Math.round(v))) : '--'; }
             case 'boostHi': return us ? '20' : '1.4';
@@ -2712,8 +2840,12 @@ class HudApp {
             case 'cruiseOn': case 'cruiseRdy': case 'cruiseLabelOn': case 'cruiseLabelRdy': {
                 const c = this._cruiseNow(), on = /On$/.test(tok);
                 if (!c || c.active !== on) return '';
-                if (/^cruiseLabel/.test(tok)) return (isNum(c.dist) ? 'ACC' : 'CRUISE') + (on ? '' : '  READY');
-                return String(c.set);
+                if (/^cruiseLabel/.test(tok)) return (c.acc || isNum(c.dist) ? 'ACC' : 'CRUISE') + (on ? '' : '  READY');
+                if (!isNum(c.set)) return '';
+                // (0.90.8) the set speed in the car's display unit (a guess from its temperature / tyre units, as the
+                // TPMS values): shown in ours
+                const ct = this.carUnits || {}, carMph = ct.temp ? ct.temp === 'F' : !!ct.psiSeen;
+                return String(Math.round(us && !carMph ? c.set * 0.621371 : !us && carMph ? c.set / 0.621371 : c.set));
             }
             case 'mode': case 'modeShort': {
                 // the demo drive sends no drive mode: COMFORT there, so a theme's mode line shows on the bench (Zeiger)
@@ -2758,10 +2890,17 @@ class HudApp {
      * setting wins (minutes from UTC, or a named zone that follows its own daylight saving: shared/tz.js;
      * TZ_AUTO = the unit's own), then config.utcOffsetMinutes.
      */
-    _now() {
+    /** Minutes from UTC of the clock shown (the timeZone setting, else the head unit's), or null: the head unit's own
+     *  local time. (0.90.10) Also the Lab log's times (its lines are written in UTC). */
+    utcOffset() {
         const setting = this.ctx.settings.item('timeZone') ? this.setting('timeZone') : TZ_AUTO;
         const zoned = tz.offset(setting);            // a fixed offset, or a named zone with its daylight saving
         const off = isNum(zoned) ? zoned : this.config.utcOffsetMinutes;
+        return isNum(off) ? off : null;
+    }
+
+    _now() {
+        const off = this.utcOffset();
         if (!isNum(off)) return new Date();
         const d = new Date(Date.now() + off * 60000);
         return { getHours: () => d.getUTCHours(), getMinutes: () => d.getUTCMinutes(), getSeconds: () => d.getUTCSeconds() };
@@ -2855,7 +2994,43 @@ class HudApp {
         return '';
     }
 
-    _resolve(template) { return String(template).replace(/\{\{([a-zA-Z0-9:]+)\}\}/g, (_, t) => this._token(t)); }
+    /**
+     * (0.90.0) The layout with US unit words in its texts: a theme's own words outside {{tokens}} (KM/H, km/h, KM, km,
+     * °C) become MPH, mph, MI, mi, °F; the values already follow the units setting (_token). l/100 km stays (the
+     * consumption is l/100 km in any units). A text whose font lacks a letter keeps its words (logged once per build).
+     */
+    _unitLayout(layout) {
+        const swap = (str) => str
+            .replace(/KM\/H/g, 'MPH').replace(/[Kk]m\/h/g, 'mph').replace(/°C/g, '°F')
+            .replace(/(100 ?)?\b(KM|km|Km)\b/g, (m0, per, u) => (per ? m0 : u === 'KM' ? 'MI' : 'mi'));
+        // a font without the letters: the unit word left out (a temperature keeps its °), never a metric word by a US value
+        const bare = (str) => str
+            .replace(/\s*(KM\/H|[Kk]m\/h)/g, '').replace(/°C/g, '°')
+            .replace(/(100 ?)?\s*\b(KM|km|Km)\b/g, (m0, per) => (per ? m0 : ''));
+        const lit = (t, f) => String(t).split(/(\{\{[^}]*\}\})/).map((part, i) => (i % 2 ? part : f(part))).join('');
+        const fits = (text, glyphs) => !!glyphs && !text.replace(/\{\{[^}]*\}\}/g, '').split('').some((ch) => !glyphs[ch]);
+        const bared = [], kept = [];
+        let n = 0;
+        const widgets = layout.widgets.map((w) => {
+            if ((w.type !== 'text' && w.type !== 'atext') || typeof w.text !== 'string') return w;
+            const text = lit(w.text, swap);
+            if (text === w.text) return w;
+            let font = null;
+            try { font = w.font ? textRaster.loadFont(w.font) : null; } catch (e) { font = null; }
+            const glyphs = font && font.metrics && font.metrics.glyphs;
+            if (fits(text, glyphs)) { n++; return Object.assign({}, w, { text }); }
+            const short = lit(w.text, bare).trim();
+            if (fits(short, glyphs)) { bared.push(w.id || w.text); return Object.assign({}, w, { text: short }); }
+            kept.push(w.id || w.text);
+            return w;
+        });
+        if (n || bared.length || kept.length) {
+            this.log.info('US units: ' + n + ' text(s) changed' + (bared.length ? ', unit left out (font without the letters): ' + bared.join(', ') : '') +
+                (kept.length ? ', kept: ' + kept.join(', ') : ''));
+        }
+        return Object.assign({}, layout, { widgets });
+    }
+    _resolve(template) { return String(template).replace(/\{\{([a-zA-Z0-9: ]+)\}\}/g, (_, t) => this._token(t)); }
 
     /* ---------------- layers ---------------- */
 
@@ -2945,9 +3120,17 @@ class HudApp {
         this._status();
     }
 
-    /** Whether the old theme can stay up while the new one is made (HOLD_* above): pixel memory and layer counts. */
-    _canHold(old, plan, oldPx) {
+    /** Whether the old theme can stay up while the new one is made (HOLD_* above): pixel memory and layer counts.
+     *  (0.90.8) stay (ci:ref -> true): the same theme again, the layers kept are in the plan already, so of the old only
+     *  the going count (Apex Clean -> Sport counted its GPU bars twice and put up the curtain, car test Dec 16 2026). */
+    _canHold(old, plan, oldPx, stay) {
         if (this.noHold || this.target !== 'panel' || !old.refs.length || this.curtain) return false;
+        if (stay) {
+            oldPx = 0;
+            old.sheets.forEach((x) => { if (x.ref && !stay[x.ci + ':' + x.ref]) oldPx += x.w * x.h * 8; });
+            old.own.forEach((o) => { if (!stay[o.ci + ':' + o.ref] && IMAGE_TYPES[o.w.type] && !o.tl) oldPx += this._ownPx(o.w); });
+            old = Object.assign({}, old, { refs: old.refs.filter((r) => !stay[r.key]), assets: (old.assets || []).filter((a) => !a.lk || !stay[a.lk]) });
+        }
         let px = 0;
         plan.forEach((e) => {
             if (e.kind === 'sheet') px += e.w * e.h * 8;
@@ -2974,8 +3157,11 @@ class HudApp {
         return allA <= ASSETS_ALL && Object.keys(as).every((k) => as[k] <= ASSETS_PER_CONN);
     }
 
-    /** The assets an own layer makes: a compressed picture's texture (its first piece only), and a patched one's index and atlas. */
+    /** The assets an own layer makes: a compressed picture's texture (its first piece only), and a patched one's index and
+     *  atlas; (0.87.0) a GPU bar's picture and table (uncounted, a hold from Vintage to Apex ran out of assets: Apex's
+     *  font refused, four of its readouts missing). */
     _ownAssets(w) {
+        if (this._segGpuOk(w)) return 2;
         if (w.type !== 'picture' || this.noEtc) return 0;
         const p = pictures.get(w.picture);
         if (!p || !p.etc || (w.crop && w.crop[0] + w.crop[1] > 0)) return 0;
@@ -3038,7 +3224,38 @@ class HudApp {
     }
 
     /** The curtain (CURTAIN_* above) up, or held up again while one is still there. */
-    _curtainUp() {
+    /**
+     * (0.88.2) The rects of the layers that go in a change of the same theme (old: _rebuildInner's, stay: the keys kept),
+     * merged where they touch: the curtain's area. Null (the whole panel) when they cover most of it or are too many.
+     */
+    _goingArea(old, stay) {
+        const [W, H] = this.size, PAD = 6;
+        let rs = [];
+        old.sheets.forEach((s) => { if (s.ref && !stay[s.ci + ':' + s.ref]) rs.push([s.x, s.y, s.w, s.h]); });
+        old.own.forEach((o) => { if (!stay[o.ci + ':' + o.ref]) rs.push([o.w.x || 0, o.w.y || 0, o.w.w || W, o.w.h || H]); });
+        rs = rs.map(([x, y, w, h]) => [Math.max(0, Math.floor(x - PAD)), Math.max(0, Math.floor(y - PAD)), Math.min(W, Math.ceil(x + w + PAD)), Math.min(H, Math.ceil(y + h + PAD))])
+            .filter((r) => r[2] > r[0] && r[3] > r[1]);
+        if (!rs.length) return null;
+        // merge any two that touch into their box, until none do
+        for (let again = true; again;) {
+            again = false;
+            for (let i = 0; i < rs.length && !again; i++) {
+                for (let j = i + 1; j < rs.length; j++) {
+                    const a = rs[i], b = rs[j];
+                    if (a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]) {
+                        rs[i] = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+                        rs.splice(j, 1); again = true; break;
+                    }
+                }
+            }
+        }
+        const area = rs.reduce((a, r) => a + (r[2] - r[0]) * (r[3] - r[1]), 0);
+        if (rs.length > CURTAIN_PARTS || area > W * H * 0.7) return null;
+        return rs.map((r) => [r[0], r[1], r[2] - r[0], r[3] - r[1]]);
+    }
+
+    /** area: (0.88.2) [[x, y, w, h], ..] to cover only those, else the whole panel */
+    _curtainUp(area) {
         if (this.target !== 'panel') return;
         const c = this._clientAt(CURTAIN_CONN), now = Date.now();
         if (!c.ready) return;
@@ -3051,7 +3268,7 @@ class HudApp {
         }
         const [w, h] = this.size;
         // round BMW's gear letter when it is left open (0.39.0): the pieces of the panel outside it
-        const rects = (this.openWins || []).reduce((rs, g) => [].concat(...rs.map((r) => rectsOutside(r, g))), [[0, 0, w, h]]), refs = [];
+        const rects = (this.openWins || []).reduce((rs, g) => [].concat(...rs.map((r) => rectsOutside(r, g))), area && area.length ? area : [[0, 0, w, h]]), refs = [];
         rects.forEach(([x, y, rw, rh]) => {
             const ref = c.effect({ fs: shaders.curtain, target: this.target, klass: 'content', z: CURTAIN_Z, x, y, w: rw, h: rh });
             if (!ref) return;
@@ -3083,7 +3300,7 @@ class HudApp {
     }
 
     /** Drops the layers of the layout before (old: _rebuildInner's), all but the sheets in keep (a Map, or null). */
-    _dropOld(old, keep) {
+    _dropOld(old, keep, fontsLater) {
         const stay = {};
         if (keep) keep.forEach((s) => { stay[s.ci + ':' + s.ref] = true; });     // sheets and own layers that stay
         old.refs.forEach((r) => { if (!stay[r.key]) r.c.drop(r.ref); });
@@ -3091,7 +3308,17 @@ class HudApp {
         (old.assets || []).forEach((a) => a.c.drop(a.ref));
         old.assets = [];
         this.oldPending = null;
-        this._pruneFonts();
+        // (0.87.2) a rebuild that has yet to make its layers: the fonts of the text layers kept from the layout before
+        // stay (they still draw from them). Before, all went: cluster-render refused the drop ("font in use") while the
+        // app forgot them, so each Apex colour change left four fonts on the cluster until "too many assets" refused the
+        // new speed's, gear's and values' fonts, in other themes too. The others go now, before the new layers' assets.
+        const used = {};
+        if (fontsLater && keep) {
+            const kept = {};
+            keep.forEach((k) => { kept[k.ci + ':' + k.ref] = true; });
+            (old.own || []).forEach((o) => { if (o.tl && kept[o.ci + ':' + o.ref]) used[o.ci + ':' + o.w.font] = true; });
+        }
+        this._pruneFonts(used);
     }
 
     /**
@@ -3149,7 +3376,8 @@ class HudApp {
         old.own.forEach((o) => {
             const k = nth(so, this._ownKey(o.w, o.ci, old.cut, !!o.tl)), g = o.ci + '|' + (o.w.class || 'content') + '|' + (o.w.z || 0);
             if (!k || (was[g] !== 1 && !same[g]) || !wanted[k] || keep.has(k)) return;
-            keep.set(k, { c: o.c, ci: o.ci, ref: o.ref, state: old.states.get(o.ci + ':' + o.ref) || null, pic: o.w.picture || null });
+            if (this._segGpuOk(o.w) && !o.seg) return;      // (0.88.2) a GPU bar that went as pixels after all: not kept
+            keep.set(k, { c: o.c, ci: o.ci, ref: o.ref, state: old.states.get(o.ci + ':' + o.ref) || null, pic: o.w.picture || null, seg: o.seg || null });
         });
         return keep;
     }
@@ -3157,6 +3385,7 @@ class HudApp {
     /** An own image layer's cost in cluster-render's pixel memory: twice its RGBA (a stretched picture's own size), or
      *  a compressed picture's blocks once. */
     _ownPx(w) {
+        if (this._segGpuOk(w)) { const g = pictures.get(w.picture); return g.etc.length + (w.segs.length + w.w) * 4; }      // (its own, as an asset's)
         const p = w.type === 'picture' ? pictures.get(w.picture) : null;
         // counted once, by its first piece; a patched one's index and atlas (RGBA assets) twice, as an image's pixels
         if (p && p.etc && !this.noEtc) return w.crop && w.crop[0] + w.crop[1] > 0 ? 0 : p.etc.length + (p.patch ? 2 * (p.patch.index.length + p.patch.atlas.length) : 0);
@@ -3175,13 +3404,20 @@ class HudApp {
     /** What makes an own layer the same layer: a still picture (its pixels), a fill or a band flash (their uniforms are
      *  all sent again in _create); else null. */
     _ownKey(w, conn, cut, text) {
-        const at = [conn, w.class || 'content', w.z || 0, w.x, w.y, w.w, w.h, w.type, cut ? 1 : 0];
+        // (0.89, the Apex chat) "Leave BMW's bottom strip clear" changes only the layers that reach into the strip (y 662
+        // down, the whole width: STRIP_CUT); the rest are the same layer with it on or off and stay
+        const inStrip = !!cut && w.y + w.h > STRIP_TOP;
+        const at = [conn, w.class || 'content', w.z || 0, w.x, w.y, w.w, w.h, w.type, inStrip ? 1 : 0];
         // (0.75) a text layer by its font, alignment and colour (its string is set again)
-        if (text) return at.concat(['T', w.font, w.align || 'left', w.spacing || 0, rgba(color(this.theme, w.color || 'fg')).join(',')]).join('|');
+        // (0.89, the Apex chat: Sport / Regular loaded Apex again) its colour not in the key: _update sets it on a kept one
+        if (text) return at.concat(['T', w.font, w.align || 'left', w.spacing || 0]).join('|');
         // (0.75, the user: a Customise pick loaded the whole theme again) an effect layer (its uniforms are all sent again
         // in _create) and a needle (its picture the same) stay too
         if (KEEP_EFFECTS[w.type]) return at.join('|');
         // a needle by its place and its picture's size (another picture of that size: its pixels written again)
+        // (0.88.2, the user: a BC press on Apex blacked out the rev band too) a GPU bar by its picture and its table's size:
+        // kept, its layer and both assets stay and only its tables and uniforms are sent again (_create, _segGpuSetup)
+        if (this._segGpuOk(w)) return at.concat(['G', w.picture, w.segs.length]).join('|');
         if (w.type === 'needle' || w.type === 'segments') { const p = pictures.get(w.picture); return at.concat([p ? p.w + 'x' + p.h : w.picture, w.pixelShift || 0]).join('|'); }
         // (0.75) a readout drawn as pixels in a layer of its own (text, icon, badge...): its pixels are painted again
         if (IMAGE_TYPES[w.type] && w.type !== 'picture') return at.concat(['P']).join('|');
@@ -3194,6 +3430,8 @@ class HudApp {
             // layer and only its pixels are written again (shown in place, the old ones until then). A compressed one by its
             // name: cluster-render hides a layer while the asset it samples is not whole, so a new one is a new layer, the
             // old one held over it until it shows (its group's other compressed pictures keep their assets: assetAdopt)
+            // (0.89: writing a compressed one's asset again in place was tried; cluster-render takes an ETC2 asset's blocks
+            // once, "an etc2rgba asset is sent once", and the refusal sent every picture decoded from then on)
             return at.concat([etc ? 'E' + w.picture : 'I' + (p ? p.w + 'x' + p.h : w.picture), w.stretch ? 1 : 0, w.pixelShift || 0, w.crop ? w.crop.join(',') : '']).join('|');
         }
         return at.concat([w.picture || '', w.stretch ? 1 : 0, w.pixelShift || 0, w.crop ? w.crop.join(',') : '']).join('|');
@@ -3269,9 +3507,11 @@ class HudApp {
         const old = { refs: this._layerRefs(), sheets: this.sheets, plan: this.plan || [], states: this.layerStates, own: [], cut: !!this.cut, placed: this.placed || [] };
         old.assets = [];
         this.widgets.forEach((x) => {
-            if (!x.sheet && x.ref && x.c) old.own.push({ w: x.w, c: x.c, ci: x.ci, ref: x.ref, tl: !!x.tl });
-            if (x.asset && x.c) old.assets.push({ c: x.c, ci: x.ci, ref: x.asset, ak: x.ci + ':' + x.w.picture, patch: !!x.patchAssets });
-            if (x.patchAssets && x.c) x.patchAssets.forEach((r) => old.assets.push({ c: x.c, ci: x.ci, ref: r }));
+            if (!x.sheet && x.ref && x.c) old.own.push({ w: x.w, c: x.c, ci: x.ci, ref: x.ref, tl: !!x.tl, tex: x.texRef || 0, seg: x.seg ? { ref: x.seg.ref, tex: x.seg.tex, tab: x.seg.tab } : null });
+            // (0.87.2) seg: a GPU bar's own assets, sampled by its layer only (it goes in _dropOld, never kept: _ownKey)
+            const lk = x.ref ? x.ci + ':' + x.ref : null;   // (0.90.8) the layer it goes with (_canHold's stay)
+            if (x.asset && x.c) old.assets.push({ c: x.c, ci: x.ci, ref: x.asset, ak: x.ci + ':' + x.w.picture, patch: !!x.patchAssets, seg: !!x.seg, lk });
+            if (x.patchAssets && x.c) x.patchAssets.forEach((r) => old.assets.push({ c: x.c, ci: x.ci, ref: r, seg: !!x.seg, lk }));
         });
         this.oldPending = old;
         if (!this.retrying) this.retries = 0;
@@ -3294,6 +3534,7 @@ class HudApp {
         // a change to "off" or to a layout that can't be made: the curtain as before (made or not below)
         if (change && name === 'off') this._guard('curtain', () => this._curtainUp());
         this.activeName = name;
+        this.changedAt = Date.now();     // (0.90.10) a rebuild (another theme or a setting): the drops' log line says how long ago
         this.mapLayout = false;
         this.mapAlways = false;
         this.mapShown = this.setting('mapUp');
@@ -3384,8 +3625,12 @@ class HudApp {
         this.nightKey = typeof layout.nightSetting === 'string' ? layout.nightSetting : null;
         if (this.wx) this.wx.want(layout.wantsWeather === true && this.setting('weather') !== false);
         this.layoutSlots = layout.slots || [];
-        // "themeBy": { "setting", "themes": { value: theme } }: the palette by a setting (Vintage's colour, Zeiger 0.50.4)
-        const tb = layout.themeBy && layout.themeBy.themes ? layout.themeBy.themes[this._look(layout.themeBy.setting)] : null;
+        // "themeBy": { "setting", "themes": { value: theme } }: the palette by a setting (Vintage's colour, Zeiger 0.50.4);
+        // "also" (0.84.0, Apex's colour with its style): a second setting, the theme then "<value>.<also's value>" if the
+        // layout has one, else "<value>"
+        const tby = layout.themeBy && layout.themeBy.themes ? layout.themeBy : null;
+        const tbv = tby ? this._look(tby.setting) : null, tb2 = tby && tby.also ? tby.themes[tbv + '.' + this._look(tby.also)] : null;
+        const tb = tby ? tb2 || tby.themes[tbv] : null;
         // a style by the drive mode: the look it was built with, so a change of mode rebuilds it (the mode handler)
         const mk = layout.themeBy && BY_MODE[layout.themeBy.setting] && this.setting(layout.themeBy.setting) === 'auto' ? layout.themeBy.setting : null;
         this.modeLook = mk ? this._look(mk) : '';
@@ -3398,7 +3643,11 @@ class HudApp {
         // segments bar, they are all made, and a BC press only lights one page and clears the rest (_bcShow): no rebuild
         this.bcLive = !!this.bcCycle && layout.widgets.every((w) => !this._bcClause(w, true) || w.type === 'text' || w.type === 'segments');
         // (0.83.3) a "pages" bar's other pages' pictures stay decoded (the page changes without a rebuild)
-        this.pagePics = [].concat(...layout.widgets.filter((w) => w.type === 'segments' && w.pages).map((w) => Object.keys(w.pages).map((k) => w.pages[k])));
+        // (0.89, the Apex chat) a page given as an object by its picture's name (else keepOnly let it go, decoded again at a BC press)
+        this.pagePics = [].concat(...layout.widgets.filter((w) => w.type === 'segments' && w.pages).map((w) => Object.keys(w.pages).map((k) => {
+            const pg = w.pages[k];
+            return typeof pg === 'string' ? pg : pg && typeof pg === 'object' ? (pg.picture || w.picture) : null;
+        }))).filter(Boolean);
         this.theme = THEMES[this.themeName] || THEMES.classic;
         // "noNightDim": a layout whose face is a picture (picture widgets keep their colours) stays as drawn at
         // night too, so its readouts don't turn darker than the face around them
@@ -3415,6 +3664,8 @@ class HudApp {
         // BMW's gear letter left open (0.39.0): every widget over it cut in pieces round it
         this.openWins = this.target !== 'panel' ? [] : [this.setting('gearLetter') !== false ? GEAR_LETTER : null].filter(Boolean);
         this.openWins.forEach((g) => { layout = this._gearCut(layout, g); });
+        // (0.90.0) US units: the unit words a theme wrote into its texts (KM/H, km, °C) as mph, mi, °F where its font has the letters
+        if (this.setting('units') === 'us') layout = this._unitLayout(layout);
         this.assetFor = new Map();       // a compressed picture's asset, shared by its pieces: connection:picture -> ref
         this.patchFor = new Map();       // ... and its patch assets (0.52.0): connection:picture -> { idx, atl }
         const shown = layout.widgets.filter((w) => !(w.toggle && !this._toggleOn(w.toggle, true)) && !(w.themes && w.themes.indexOf(this.themeName) < 0));
@@ -3438,14 +3689,19 @@ class HudApp {
         // the sheets' boxes the same whatever the Customise picks (0.37.0), so a pick keeps every layer (_steadySheets)
         // (not the other look of a "themeBy" theme: Vintage's other colour, Apex's other style; a change there is rare and
         // may show the curtain, where keeping room for both cost Apex 4 MiB of pixel memory)
-        const tk = layout.themeBy && layout.themeBy.setting;
-        const otherLook = (w) => !!tk && [].concat(w.toggle).some((t) => typeof t === 'string' && t.indexOf(tk + '=') === 0 && !this._toggleOn(t));
+        const tks = layout.themeBy ? [layout.themeBy.setting, layout.themeBy.also].filter((k) => typeof k === 'string') : [];
+        const otherLook = (w) => tks.length > 0 && [].concat(w.toggle).some((t) => typeof t === 'string' && tks.some((k) => t.indexOf(k + '=') === 0) && !this._toggleOn(t));
         this._steadySheets(plan, layout.widgets.filter((w) => w.toggle && !this._toggleOn(w.toggle, true) && !otherLook(w) && !(w.themes && w.themes.indexOf(this.themeName) < 0)));
         // another theme: the old one held until the new one shows, if both fit; else the curtain over the change
         let hold = (change || sunFlip) && this._canHold(old, plan, oldPx);
         if (change && !hold) this._guard('curtain', () => this._curtainUp());
         this.keep = hold ? new Map() : this._keepable(old, plan);
         this.keepOwn = hold ? new Map() : this._keepableOwn(old, plan);
+        // (0.88.2) a kept GPU bar's assets stay with it: not dropped with the old layout's
+        const segKept = {};
+        this.keepOwn.forEach((o) => { if (o.seg) { segKept[o.ci + ':' + o.seg.tex] = true; segKept[o.ci + ':' + o.seg.tab] = true; } });
+        old.assets = (old.assets || []).filter((a) => !segKept[a.ci + ':' + a.ref]);
+
         // the same theme again (a setting): a layer that goes without one in its place would show BMW's own cluster
         // through the gap until the new one comes. Held as another theme would be when both fit (0.45.0: Ember's font
         // moves every readout, and the background's pieces with them), else the curtain covers it
@@ -3461,10 +3717,14 @@ class HudApp {
                     .concat(old.own.filter((o) => !stay[o.ci + ':' + o.ref]).map((o) => o.w.id));
                 // (0.75, the user: a Customise pick loaded everything again) the layers that stay stay; only the ones that
                 // go are held (at their own z: the new ones, made later, go over them) until the new ones show
-                partial = this._canHold(old, plan, oldPx);
+                partial = this._canHold(old, plan, oldPx, stay);
+                // (0.88.2, the user: a change on Apex loaded the whole theme again) when the going can't be held (Apex's
+                // GPU bars twice would take connection 2's 16 assets), the curtain covers only the part that changes:
+                // the layers that stay show through the change
+                const area = partial ? null : this._goingArea(old, stay);
                 this.log.info('same theme again: ' + going + ' of ' + old.refs.length + ' layer(s) go (' + names.slice(0, 8).join(', ') + '), '
-                    + (partial ? 'the rest stay, the going held until the new show' : 'the curtain over the change'));
-                if (!partial) this._guard('curtain', () => this._curtainUp());
+                    + (partial ? 'the rest stay, the going held until the new show' : area ? 'a curtain over the ' + area.length + ' part(s) that change' : 'the curtain over the change'));
+                if (!partial) this._guard('curtain', () => this._curtainUp(area));
             }
         }
         this.zLift = hold ? HOLD_Z : 0;
@@ -3502,8 +3762,18 @@ class HudApp {
             this.oldPending = null;
         } else {
             // (0.75) the old assets after the new layers: a kept layer may still sample one until its new one is bound
-            lateAssets = old.assets || []; old.assets = [];
-            this._dropOld(old, Array.from(this.keep.values()).concat(Array.from(this.keepOwn.values())));
+            // (0.87.2) a GPU bar's go with its layer, before the new layers: else Apex's new bars found their connection's
+            // assets full (the old bars' ten still there) and went as pixels after every other colour change
+            // (0.87.2) and so does any other no kept layer samples: only a kept layer's waits for its new one to be bound
+            // (Vintage -> Apex under the curtain: Vintage's pictures' assets still there filled connection 2, Apex's font refused)
+            const keptRefs = {}, keptTex = {};
+            this.keep.forEach((k) => { keptRefs[k.ci + ':' + k.ref] = true; });
+            this.keepOwn.forEach((k) => { keptRefs[k.ci + ':' + k.ref] = true; });
+            old.own.forEach((o) => { if (o.tex && keptRefs[o.ci + ':' + o.ref]) keptTex[o.ci + ':' + o.tex] = true; });
+            old.assets = old.assets || [];
+            const late = (a) => !a.seg && !!keptTex[a.ci + ':' + a.ref];
+            lateAssets = old.assets.filter(late); old.assets = old.assets.filter((a) => !late(a));
+            this._dropOld(old, Array.from(this.keep.values()).concat(Array.from(this.keepOwn.values())), true);
         }
         this.kept = 0; this.keptBytes = 0;
         let effects = 0, own = 0, sheets = 0, bytes = 0, px = 0, texts = 0;
@@ -3517,8 +3787,9 @@ class HudApp {
         });
         this.keep.forEach((s) => s.c.drop(s.ref));      // one the new layout didn't take after all
         this.keep = null;
-        this.keepOwn.forEach((o) => o.c.drop(o.ref));
+        this.keepOwn.forEach((o) => { o.c.drop(o.ref); if (o.seg) { o.c.drop(o.seg.tex); o.c.drop(o.seg.tab); } });
         this.keepOwn = null;
+        this._guard('font prune', () => this._pruneFonts());      // (0.87.2) after the new layers took the fonts they keep
         if (lateAssets) lateAssets.forEach((a) => this._guard('asset drop', () => a.c.drop(a.ref)));
         // an asset kept for the new layout that no widget took after all (its layer refused): it goes now
         this.assetAdopt.forEach((a, ak) => { this.assetFor.delete(ak); this._guard('asset drop', () => a.c.drop(a.ref)); });
@@ -3677,13 +3948,21 @@ class HudApp {
             if (!over(w) || w.type === 'needle') { widgets.push(w); return; }
             if (w.type === 'fill' || w.type === 'picture' || w.type === 'glowbg') {
                 const p = w.type === 'picture' ? pictures.get(w.picture) : null;
-                const kx = p && w.stretch ? p.w / w.w : 1, ky = p && w.stretch ? p.h / w.h : 1;
+                // (0.89, the Apex chat: a stretched picture with a crop of its own threw "out of range index" in cropRGBA)
+                // a stretched one's scale is its crop's (else its picture's) px per widget px, and a piece stays inside it
+                const sw = w.crop ? w.crop[2] : p ? p.w : w.w, sh = w.crop ? w.crop[3] : p ? p.h : w.h;
+                const kx = p && w.stretch ? sw / w.w : 1, ky = p && w.stretch ? sh / w.h : 1;
                 const c0 = w.crop || [0, 0];
                 rectsOutside([w.x, w.y, w.w, w.h], g).forEach(([x, y, rw, rh], i) => {
                     const q = Object.assign({}, w, { id: w.id + '_g' + i, pieceOf: w.pieceOf || w.id, x, y, w: rw, h: rh });
                     if (w.type === 'picture') {
                         q.crop = [c0[0] + Math.round((x - w.x) * kx), c0[1] + Math.round((y - w.y) * ky), Math.max(1, Math.round(rw * kx)), Math.max(1, Math.round(rh * ky))];
                         if (p && !w.stretch) { q.crop[2] = rw; q.crop[3] = rh; }
+                        if (p) {   // rounding never past the crop's (or the picture's) right and bottom edge
+                            const r = c0[0] + sw, b = c0[1] + sh;
+                            q.crop[0] = Math.min(q.crop[0], r - 1); q.crop[1] = Math.min(q.crop[1], b - 1);
+                            q.crop[2] = Math.max(1, Math.min(q.crop[2], r - q.crop[0])); q.crop[3] = Math.max(1, Math.min(q.crop[3], b - q.crop[1]));
+                        }
                     }
                     widgets.push(q);
                 });
@@ -3798,7 +4077,7 @@ class HudApp {
 
     /** A widget: on its own layer (sheet null: an effect, or an image widget with "own": true), or a member of a sheet. */
     _create(w, sheet, asText) {
-        let swapped = false, ref, c, keptOwn = false, tfont = null, etc = null, assetRef = 0, usedAsset = 0, usedPatch = null, madePatch = null, decoded = false, adopted = false, ak = null;
+        let segGpu = null, swapped = false, ref, c, keptOwn = false, tfont = null, etc = null, assetRef = 0, usedAsset = 0, usedPatch = null, madePatch = null, decoded = false, adopted = false, ak = null;
         if (sheet) { ref = sheet.ref; c = sheet.c; }
         else {
             c = this._clientAt(this._connOf(w));
@@ -3828,6 +4107,8 @@ class HudApp {
                 swapped = !!w.picture && was.pic !== w.picture;
                 // (0.72) a compressed picture's layer kept: its asset (kept too, assetAdopt) stays bound to it
                 if (etc) { usedAsset = shared; if (this.assetAdopt && this.assetAdopt.has(ak)) { adopted = true; this.assetAdopt.delete(ak); } }
+                // (0.88.2) a GPU bar kept: its layer, picture and table assets as they were (its tables set again below)
+                if (was.seg) { segGpu = was.seg; usedAsset = was.seg.tex; adopted = true; }
             } else if (etc) {
                 // the pieces of one picture (round BMW's gear letter) sample one asset, made by the first
                 if (shared) {
@@ -3855,6 +4136,10 @@ class HudApp {
                     etc = null; decoded = true;
                     ref = c.image(Object.assign({ iw: w.w, ih: w.h }, base));
                 }
+            } else if (this._segGpuOk(w) && (segGpu = this._segGpuMake(w, c, base))) {
+                // (0.85.0) a "gpu" segments bar: drawn by the cluster's GPU from its lit picture (ETC2) and two small
+                // tables, each change of the value one uniform instead of the segments' pixels (shaders.js SEGFX)
+                ref = segGpu.ref; assetRef = segGpu.tex; usedAsset = segGpu.tex; etc = pictures.get(w.picture);
             } else if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: sp ? (w.crop ? w.crop[2] : sp.w) : w.w, ih: sp ? (w.crop ? w.crop[3] : sp.h) : w.h },
                 base, w.type === 'needle' ? { sampling: 'bilinear' } : {}));      // a needle turned: filtered, not stair-stepped (0.50.8)
             else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, base));
@@ -3862,11 +4147,14 @@ class HudApp {
             this.placed.push({ c, ref, x: w.x, y: w.y, w: w.w, h: w.h });
         }
         const x = { w, ref, c, ci: sheet ? sheet.ci : this._connOf(w), sheet: sheet || null, last: null, lastPaint: 0, px: null };
+        // (0.89, the Apex chat) a text with "pages" { <page>: { text, color, ... } }: one layer, the page's text in it
+        if (w.type === 'text' && w.pages) { x.baseW = w; x.w = this._pageW(w); }
         if (tfont) { x.tfont = tfont; x.tl = true; }
         this.widgets.set(w.id, x);
         // x.asset: the asset this widget made (dropped with it); a piece using another's has x.texRef only
         if (assetRef) { x.asset = assetRef; c.pixels(assetRef, null, etc.etc); }
         if (madePatch) { x.patchAssets = [madePatch.idx, madePatch.atl]; c.pixels(madePatch.idx, null, etc.patch.index); c.pixels(madePatch.atl, null, etc.patch.atlas); }
+        if (segGpu) { x.seg = segGpu; x.patchAssets = [segGpu.tab]; c.bind(ref, 'u_tab', segGpu.tab); }
         if (adopted) x.asset = usedAsset;
         if (usedAsset) { x.texRef = usedAsset; if (!keptOwn || swapped) c.bind(ref, 'u_tex', usedAsset); }
         if (usedPatch) { x.patch = usedPatch; c.bind(ref, 'u_idx', usedPatch.idx); c.bind(ref, 'u_atl', usedPatch.atl); }
@@ -3887,12 +4175,20 @@ class HudApp {
             }
         } else if (w.type === 'picture' || w.type === 'needle' || w.type === 'segments') {
             // a compressed picture in a sheet, or with compressed pictures refused: its pixels decoded
-            const p = x.texRef ? pictures.get(w.picture) : pictures.rgbaOf(w.type === 'segments' ? this._pagePic(w) : w.picture);
+            let p = x.texRef ? pictures.get(w.picture) : pictures.rgbaOf(w.type === 'segments' ? this._pagePic(w) : w.picture);
             if (!p) { this.log.warn('widget "' + w.id + '": no picture "' + w.picture + '" in hud/pictures'); return; }
+            // (0.85.0) a GPU zone bar drawn as pixels after all (its assets refused): its picture without the ETC2 padding
+            // (rows on top, columns on the right)
+            if (w.gpu && !x.seg && p.rgba && p.w >= w.w && p.h >= w.h && (p.w !== w.w || p.h !== w.h)) {
+                const pad = p.h - w.h, rgba = Buffer.alloc(w.w * w.h * 4);
+                for (let y = 0; y < w.h; y++) p.rgba.copy(rgba, y * w.w * 4, ((y + pad) * p.w) * 4, ((y + pad) * p.w + w.w) * 4);
+                p = { w: w.w, h: w.h, px: p.px, py: p.py, rgba };
+            }
             // a piece of a picture (round BMW's gear letter): crop [x, y, w, h] in the picture's px
             const cw = w.crop ? w.crop[2] : p.w, chh = w.crop ? w.crop[3] : p.h;
-            if (!(w.stretch && w.type === 'picture' && !sheet) && (cw !== w.w || chh !== w.h)) { this.log.warn('widget "' + w.id + '": picture "' + w.picture + '" is ' + cw + 'x' + chh + ', the widget ' + w.w + 'x' + w.h); return; }
-            if (x.texRef) {
+            if (!x.seg && !(w.stretch && w.type === 'picture' && !sheet) && (cw !== w.w || chh !== w.h)) { this.log.warn('widget "' + w.id + '": picture "' + w.picture + '" is ' + cw + 'x' + chh + ', the widget ' + w.w + 'x' + w.h); return; }
+            if (x.seg) this._segGpuSetup(x, p);
+            else if (x.texRef) {
                 const g = this.cut;
                 c.uniform(ref, 'u_size', [w.w, w.h]);
                 c.uniform(ref, 'u_shift', [w.pixelShift || 0]);
@@ -3907,6 +4203,7 @@ class HudApp {
             } else if (w.type === 'segments') {
                 // starts with nothing lit; _update lights what the value says
                 x.pic = p; x.lit = 0; x.value = null; x.t = 0; x.zoneSt = null; x.zoneInfo = null; x.segCache = null; x.plainCache = null;
+                if (w.pages) { x.baseW = w; x.w = this._pageW(w); }      // (0.89) the page's own measure and steps
                 this._blit(x, null, Buffer.alloc(w.w * w.h * 4, 0));
             } else if (!keptOwn || swapped) {
                 const full = w.pixelShift ? shiftPixels(p.rgba, p.w, p.h, w.pixelShift) : p.rgba;
@@ -4232,6 +4529,7 @@ class HudApp {
         this._guard('intro', () => this._introTick(now));
         if (this.curtain) this._guard('curtain', () => this._curtainTick(now));
         if (this.held) this._guard('hold', () => this._holdTick(now));
+        if (this.bcQueued) this._guard('bc queue', () => this._bcQueueTick(now));
         // (no closure or label per widget and tick: Apex's 113 widgets at 20 Hz made thousands a second; a widget whose
         // connection to cluster-render is full waits for the next tick, as the needles do, instead of queueing behind it)
         this.widgets.forEach((x) => {
@@ -4335,7 +4633,7 @@ class HudApp {
         this.tripT = now;
         // (0.83.0) the fuel, standing still too (the idle counts in an average, as BMW's), while the rate is fresh
         if (!d.demo && isNum(this.rateLph) && now - this.rateAt < RATE_STALE_MS) {
-            this.fuelL += this.rateLph * dt / 3600000;
+            this.tripFuelL += this.rateLph * dt / 3600000;
             if (isNum(d.speed) && d.speed >= 2) this.fuelKm += d.speed * dt / 3600000;
         }
         if (d.demo || !isNum(d.speed) || d.speed < 2) return;
@@ -4606,22 +4904,19 @@ class HudApp {
      * picture's pixels, unlit ones cleared.
      */
     _updateSegments(x, now, force) {
+        if (x.seg) { this._updateSegGpu(x, now, force); return; }
         const w = x.w, segs = w.segs, steps = w.steps, p = x.pic;
         if (!p || !Array.isArray(segs) || !Array.isArray(steps)) return;
-        // (0.83.2) a live BC page's picture: all lit on its page, else cleared (not lit by the self-test: the pages overlap)
-        const page = this._bcWidget(x);
+        // (0.83.2) a live BC page's picture: all lit on its page, else cleared (not lit by the self-test: the pages overlap);
+        // (0.89) a page of its own measure lights by its value as any bar
+        const page = this._bcWidget(x) && !this._pageMeasured(x.w);
         if (!page && w.zone && w.one !== true) { this._updateZone(x, now, force); return; }
         if (!page && w.above) { this._updateAbove(x, now, force); return; }
         let v;
         if (page) v = !w.toggle || this._toggleOn(w.toggle) ? Number.MAX_VALUE : null;
         else if (w.measure === 'rpm') v = this.rpmF;
         else {
-            const raw = this._needleValue(w.measure);
-            const dt = x.t ? Math.min(500, now - x.t) : 0;
-            x.t = now;
-            if (!isNum(raw)) x.value = null;
-            else x.value = isNum(x.value) ? x.value + (raw - x.value) * (1 - Math.exp(-dt / 120)) : raw;
-            v = x.value;
+            v = easeBar(x, this._needleValue(w.measure), now, w.measure);
         }
         // the power-on self-test lights every segment (but those the start animation moves itself)
         if (!page && this.testUntil > now && !this._introScripted(w.measure)) v = Number.MAX_VALUE;
@@ -4640,6 +4935,108 @@ class HudApp {
             parts.push(this._segPixels(x, i, one ? i === n - 1 : i < n));
         }
         if (rects.length) this._blit(x, rects, Buffer.concat(parts));
+    }
+
+    /**
+     * (0.85.0) A "gpu" zone bar can be drawn by the GPU: its picture ETC2, its segments upright strips the bar's height
+     * side by side (each column one segment at most), a step for each, at most 1023 (and with the bar's width 2048,
+     * the table's); not a BC page, "one" or "above" bar. (0.87.0) A plain bar (no "zone") too: its segments lit as the
+     * picture has them, unlit clear (the shader with no zones: none of its own, none recoloured, no track).
+     */
+    _segGpuOk(w) {
+        if (!w || w.type !== 'segments' || !w.gpu || this.noEtc || w.one === true || w.above || w.pages || (!w.zone && !w.measure)) return false;
+        const g = pictures.get(w.picture), segs = w.segs, steps = w.steps;
+        if (!g || !g.etc || g.patch || !Array.isArray(segs) || !Array.isArray(steps) || steps.length !== segs.length || !segs.length || segs.length > 1023 || segs.length + w.w > 2048) return false;
+        if (!steps.every((v) => isNum(v) && v >= 0 && v <= 16383)) return false;
+        if (g.w < w.w || g.h < w.h) return false;
+        let end = 0;
+        return segs.every((r) => { const ok = r[1] === 0 && r[3] === w.h && r[0] >= end && r[2] > 0; end = r[0] + r[2]; return ok; }) && end <= w.w;
+    }
+
+    /** The GPU bar's layer and assets (null if any is refused: the bar goes as pixels). */
+    _segGpuMake(w, c, base) {
+        const g = pictures.get(w.picture);
+        // cluster-render takes at most 16 assets a connection (fonts' atlases, compressed pictures, the layout before's
+        // while it is held): two more only with room for two after them
+        let assets = 0;
+        c.layers.forEach((l) => { if (l.kind === 'asset') assets++; });
+        if (assets + 2 > SEG_GPU_ASSETS) { this.log.info('widget "' + w.id + '": ' + assets + ' assets on its connection; drawn as pixels'); return null; }
+        const tex = c.asset({ target: this.target, format: g.format, w: g.tw || g.w, h: g.th || g.h, sampling: 'nearest' });
+        const tab = tex ? c.asset({ target: this.target, format: 'rgba8', w: w.segs.length + w.w, h: 1, sampling: 'nearest' }) : 0;
+        const ref = tab ? c.effect(Object.assign({ fs: shaders.segfx }, base)) : 0;
+        if (ref) return { ref, tex, tab };
+        [tab, tex].forEach((a) => { if (a) c.drop(a); });
+        this.log.warn('widget "' + w.id + '": its GPU assets were refused; drawn as pixels');
+        return null;
+    }
+
+    /**
+     * The GPU bar's table, made once from its picture decoded: one texel a segment (R + 256 (G % 64) its step in rpm,
+     * up to 16383, G / 64 its own zone, B its mean brightness, zoneTrackShade's), then one a column of the bar (R: its
+     * segment + 1 as R + 256 G, 0 none), every texel's A 255; and
+     * its uniforms but the value (_updateSegGpu).
+     */
+    _segGpuSetup(x, g) {
+        const w = x.w, c = x.c, ref = x.ref, segs = w.segs;
+        const full = pictures.decodedOnce(w.picture), pad = g.h - w.h;
+        const rgba = Buffer.alloc(w.w * w.h * 4);
+        for (let y = 0; y < w.h; y++) full.copy(rgba, y * w.w * 4, ((y + pad) * g.w) * 4, ((y + pad) * g.w + w.w) * 4);
+        x.pic = { w: w.w, h: w.h, rgba };
+        const z = w.zone ? this._zoneInfo(x)
+            : { own: segs.map(() => 0), col: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], given: [false, false, false], track: null, dark: 0, dim: 0 };
+        // a plain bar's steps in fixed point: times the largest power of ten keeping them under 16384 (fuel 0-1: 10000)
+        let sc = 1;
+        if (!w.zone) { const top = Math.max(1e-6, ...w.steps); while (top * sc * 10 <= 16383 && sc < 1e6) sc *= 10; }
+        x.seg.sc = sc;
+        const tab = Buffer.alloc((segs.length + w.w) * 4), mo = segs.length * 4;
+        for (let q = 0; q < w.w; q++) tab[mo + q * 4 + 3] = 255;      // every texel opaque (a canvas would lose the rest)
+        segs.forEach(([sx, , sw, sh], i) => {
+            let sum = 0, cnt = 0;
+            for (let r = 0; r < sh; r++) for (let q = 0; q < sw; q++) {
+                const k = (r * w.w + sx + q) * 4;
+                if (rgba[k + 3] < 200) continue;
+                sum += Math.max(rgba[k], rgba[k + 1], rgba[k + 2]); cnt++;
+            }
+            const st = Math.max(0, Math.min(16383, Math.round(w.steps[i] * sc)));
+            tab[i * 4] = st & 255; tab[i * 4 + 1] = (st >> 8) | (z.own[i] << 6); tab[i * 4 + 2] = cnt ? Math.round(sum / cnt) : 0; tab[i * 4 + 3] = 255;
+            for (let q = 0; q < sw; q++) { tab[mo + (sx + q) * 4] = (i + 1) & 255; tab[mo + (sx + q) * 4 + 1] = (i + 1) >> 8; tab[mo + (sx + q) * 4 + 3] = 255; }
+        });
+        x.pic = null;      // the tables hold what the bar needs; the decoded picture goes
+        c.pixels(x.seg.tab, null, tab);
+        const n1 = (v) => v.map((k) => k / 255);
+        c.uniform(ref, 'u_size', [w.w, w.h]);
+        c.uniform(ref, 'u_src', [0, pad, g.tw || g.w, g.th || g.h]);
+        c.uniform(ref, 'u_n', [segs.length]);
+        c.uniform(ref, 'u_c0', n1(z.col[0])); c.uniform(ref, 'u_c1', n1(z.col[1])); c.uniform(ref, 'u_c2', n1(z.col[2]));
+        c.uniform(ref, 'u_given', z.given.map((b) => (b ? 1 : 0)));
+        c.uniform(ref, 'u_track', z.track ? n1(z.track).concat([1]) : [0, 0, 0, 0]);
+        const faint = (k) => (w.zoneFaint === true || (Array.isArray(w.zoneFaint) && w.zoneFaint.indexOf(k) >= 0) ? 1 : 0);
+        c.uniform(ref, 'u_look', [z.dark, z.dim, w.zoneTrackShade ? 1 : 0, faint(1) + 2 * faint(2)]);
+        x.segSig = null; x.lit = 0; x.t = 0;
+    }
+
+    /** The GPU bar's value: u_vz (the rpm, where yellow and red start now, the head's length) sent only when what it
+     *  shows changes (the segments lit, the zones, the head's steps), as _updateZone's pixels would be. */
+    _updateSegGpu(x, now, force) {
+        const w = x.w, steps = w.steps, zn = w.zone ? this._zones() : {};
+        let sv;
+        if (!w.zone) {      // a plain bar: its measure eased as _updateSegments does
+            if (w.measure === 'rpm') sv = this.rpmF;
+            else {
+                sv = easeBar(x, this._needleValue(w.measure), now, w.measure);
+            }
+        } else sv = w.spring ? this._move(x, this._needleValue('rpm'), now) : this.rpmF;
+        const test = this.testUntil > now && (w.zone || !this._introScripted(w.measure)), BIG = 60000;
+        const v = test ? BIG : isNum(sv) ? sv : -1;
+        const hd = w.zone && !test && isNum(w.head) && w.head > 0 && isNum(sv) ? w.head : 0;
+        let n = 0;
+        while (n < steps.length && v >= steps[n]) n++;
+        const zy = isNum(zn.yellow) ? Math.min(BIG, zn.yellow) : BIG, zr = isNum(zn.red) ? Math.min(BIG, zn.red) : BIG;
+        let sig = n + '|' + zy + '|' + zr + '|' + hd;
+        if (hd) for (let i = n - 1; i >= 0 && v - steps[i] < hd; i--) sig += ',' + Math.min(HEAD_STEPS - 1, Math.floor((1 - (v - steps[i]) / hd) * HEAD_STEPS));
+        if (!force && sig === x.segSig) return;
+        x.segSig = sig; x.lit = n;
+        x.c.uniform(x.ref, 'u_vz', [v < 0 || v >= BIG ? v : v * (x.seg.sc || 1), zy, zr, hd]);
     }
 
     /**
@@ -4686,7 +5083,14 @@ class HudApp {
             own.push(k);
             if (!col[k]) col[k] = [Math.round(r), Math.round(g), Math.round(b)];
         });
-        const given = Array.isArray(w.zoneColors) ? w.zoneColors.map((c) => (Array.isArray(c) && c.length >= 3 ? c : null)) : [null, null, null];
+        // (0.90.11, the Apex chat) a colour may name one of the theme's: "rev.to", "bar.low", "fg" (a path in hud_themes.js),
+        // so one grey picture serves every colour of a theme and a colour change keeps the bar (only its uniforms go again)
+        const themed = (c) => {
+            if (typeof c !== 'string') return c;
+            const v = c.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), this.theme);
+            return Array.isArray(v) && v.length >= 3 ? v.slice(0, 3) : null;
+        };
+        const given = Array.isArray(w.zoneColors) ? w.zoneColors.map(themed).map((c) => (Array.isArray(c) && c.length >= 3 ? c : null)) : [null, null, null];
         // a given colour the picture's own differs from: its lit segments recoloured too (Apex's orange as amber)
         const recolor = given.map((g, k) => !!g && (!col[k] || col[k].some((v, j) => Math.abs(v - g[j]) > 12)));
         x.zoneInfo = {
@@ -4712,7 +5116,7 @@ class HudApp {
         const zoneOf = (i) => (i >= steps.length ? z.own[i] : steps[i] >= zn.red ? 2 : steps[i] >= zn.yellow ? 1 : 0);
         // "head": rpm: the lit segments that close behind the front burn brighter, whitest at the front (four steps)
         const hd = !test && isNum(w.head) && w.head > 0 && isNum(v) ? w.head : 0;
-        const headOf = (i) => (hd && i < n && i < steps.length && v - steps[i] < hd ? 1 + Math.min(3, Math.floor((1 - (v - steps[i]) / hd) * 4)) : 0);
+        const headOf = (i) => (hd && i < n && i < steps.length && v - steps[i] < hd ? 1 + Math.min(HEAD_STEPS - 1, Math.floor((1 - (v - steps[i]) / hd) * HEAD_STEPS)) : 0);
         const st = segs.map((s, i) => (i < n ? 1 : 0) + 2 * zoneOf(i) + 8 * headOf(i));
         const old = x.zoneSt || [];
         const rects = [], parts = [];
@@ -4765,7 +5169,7 @@ class HudApp {
             }
             // the head: toward white, by its step (the front 85 %)
             if (lit && hot) {
-                const f = hot * 0.2125;
+                const f = (1 + 3 * (hot - 1) / (HEAD_STEPS - 1)) * 0.2125;
                 for (let d = 0; d < b.length; d += 4) {
                     if (!b[d + 3]) continue;
                     b[d] += Math.round((255 - b[d]) * f); b[d + 1] += Math.round((255 - b[d + 1]) * f); b[d + 2] += Math.round((255 - b[d + 2]) * f);

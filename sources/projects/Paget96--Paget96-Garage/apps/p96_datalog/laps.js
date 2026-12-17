@@ -24,6 +24,7 @@
  * Node 8. No car and no screen in here.
  */
 const fs = require('fs');
+const SV = require('./saver');   // never written while a measurement runs (T700)
 const N = 300;                    // the track and a lap's profile are kept at this many steps
 const STEP_M = 4;                 // a position nearer than this to the last is not a new point of the path
 const GAP_MS = 5000, STAY_M = 40;  // positions missing for longer: the lap does not count, unless the car stayed about where it was
@@ -275,8 +276,8 @@ class Laps {
         if (!this.o.file) return;
         const r = (x, k) => Math.round(x * k) / k, B = this.best;
         try {
-            if (this.state === 'off') { fs.writeFileSync(this.o.file, JSON.stringify({ v: 1, state: 'off' })); return; }
-            fs.writeFileSync(this.o.file, JSON.stringify({ v: 1, state: this.state, origin: this.origin, line: this.line, n: this.n, laps: this.laps,
+            if (this.state === 'off') { SV.saver.write(this.o.file, JSON.stringify({ v: 1, state: 'off' })); return; }
+            SV.saver.write(this.o.file, JSON.stringify({ v: 1, state: this.state, origin: this.origin, line: this.line, n: this.n, laps: this.laps,
                 track: this.track ? { len: this.track.len, pts: this.track.pts.map((p) => [r(p[0], 10), r(p[1], 10)]) } : null,
                 best: B ? { n: B.n, time: B.time, sec: B.sec, t: B.t.map((x) => r(x, 1000)), v: B.v.map((x) => r(x, 10)) } : null }));
         } catch (e) { if (this.o.log) this.o.log.warn('laps: ' + e.message); }

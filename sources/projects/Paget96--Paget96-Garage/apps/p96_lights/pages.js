@@ -9,7 +9,9 @@
  *          note }, presets, preset, beat (the beat the preview shows), flash: { pattern, rate } }
  *     st:  { page: 'main' | 'help' | 'settings', tab, topic, settings, status, statusColor, demo, now }
  *     act: { tab(i), help(), settings(), back(), topic(i), set(k, v), colour(rgb), effect(kind), bright(d), carOwn(),
- *            pick(i), play(), stop(), demoOff() }
+ *            pick(i), play(), stop(), demoOff(), looksOpen(on), looksPick(i), looksSave(), looksRename(), looksKey(k),
+ *            looksNameSave(), looksNameCancel(), looksDelete(), looksDeleteYes(), looksDeleteNo() }
+ *          v.looks: { open, list (looks.js, 8 places), sel, note, name ({ text } while naming), ask (Delete asked), on ([bool x 8]) }
  *
  * Everything that switches a light goes through the gate in main.js: armed in Settings, the car standing still for
  * the sequences and the flashes. Until it is armed the pages show what would happen on the drawing only.
@@ -27,16 +29,24 @@ const CVW = require('./carview');
 const { drawCarView, MAX_PITCH, MAX_ROLL } = require('./carview');
 const LIN = require('./lin');
 const SC = require('./scenes');
+const LK = require('./looks');
 const C = UI.C, T = UI.CONTENT_TOP, L = UI.MARGIN, R = UI.W - UI.MARGIN;
 // the shared control face of the OS X pass (lib/ui.js: buttons, pickers, inset fields)
 const ctlFace = UI.ctlFace;
 const lit = { literal: true };
 const TITLE = 'LIGHTS';
+/** The settings rows on a car that warns of an open door by itself: Open door red greyed to the one choice, the car's own. */
+function nativeRows() {
+    return APP_ROWS.filter((r) => r.key !== 'doorTwo').map((r) => (r.key !== 'doorRed' ? r : Object.assign({}, r, {
+        hint: 'This car shows its own open door warning: Lights leaves the door\'s line to it', options: [['car', 'Car\'s own']] })));
+}
 const TABS = ['Ambient', 'Shows', 'Outside'];
 
 const APP_ROWS = [
-    { key: 'doorRed', label: 'Open door red', hint: 'The line on an open door blinks red, as the car\'s own warning does', type: 'choice', default: 'on',
-        options: [['on', 'On'], ['off', 'Off']] },
+    // Car's own by default (owner 2026-12-15: "Moj sistem ima to vec po defaultu"): many cars blink the open door's line
+    // themselves, and our red over it fought the car's own warning
+    { key: 'doorRed', label: 'Open door red', hint: 'Car\'s own: the open door\'s line goes back to the car, so its own warning shows (cars that have it). Ours: Lights blinks it red', type: 'choice', default: 'car',
+        options: [['car', 'Car\'s own'], ['on', 'Ours'], ['off', 'Off']] },
     { key: 'doorTwo', label: 'Open door red, second strip', hint: 'For a door line in two parts: both blink, about half as fast', type: 'choice', default: 'off',
         options: [['off', 'Off'], ['on', 'On']] },
     // the charge light (charge.js, D43): off by default
@@ -63,27 +73,67 @@ const REGION_NAME = { dash: 'Dash', frontDoors: 'front door line', rearDoors: 'r
 // where each region sits, 0 the dash to 1 the rear doors, for the effects that move through the cabin
 const REGION_Y = { dash: 0.05, console: 0.25, frontDoors: 0.32, handles: 0.38, pockets: 0.42, pillars: 0.5, roof: 0.55, seats: 0.62, rearDoors: 0.78 };
 function regionOf(light) { const n = (light && light.name) || ''; const r = REGIONS.filter((q) => q[2].test(n))[0]; return r ? r[0] : 'other'; }
-/** The regions this car has: [[key, label]], All first. lights: the body controller's list (none yet: All only). */
+/*
+ * Two chips that colour several regions in one tap (I373): Lines, the door lines, the dash and the decor, and Backlight,
+ * the lights behind things (door pockets and handles). Each region can still take its own colour after.
+ */
+const GROUPS = [['lines', 'Lines', ['dash', 'frontDoors', 'rearDoors', 'blades']], ['backlight', 'Backlight', ['pockets', 'handles']]];
+// a light the car lists without a name we know (lin.js calls it Light and its place): a chip of its own, 'loc|<place>'
+const UNNAMED = /^Light [0-9A-F]+$/;
+const locKey = (light) => 'loc|' + light.loc;
+/** The regions a chip colours: a group's that this car has, else the chip's own. lights: as regionsOf. */
+function membersOf(key, lights) {
+    const g = GROUPS.filter((q) => q[0] === key)[0];
+    if (!g) return [key];
+    const have = new Set((lights && lights.length ? lights : LIN.sample()).map(regionOf));
+    return g[2].filter((k) => have.has(k));
+}
+/** Whether a light is in the region (or is the one light) of a key. */
+function inRegion(light, key) {
+    const m = /^loc\|(\d+)$/.exec(key || '');
+    return m ? !!light && light.loc === Number(m[1]) : regionOf(light) === key;
+}
+/** A light's own colour, when it or its region has one (rc: region key -> { rgb, bright }). */
+function ownOf(light, rc) { return (light && light.loc != null && rc[locKey(light)]) || rc[regionOf(light)] || null; }
+/** The regions this car has: [[key, label]], All first, then Lines and Backlight where the car has two or more of their
+ *  regions, the regions, and a chip for each light without a name. lights: the body controller's list (none yet: All only). */
 function regionsOf(lights) {
-    const have = new Set((lights || []).map(regionOf));
-    return [['all', 'All']].concat(REGIONS.filter((r) => have.has(r[0])).map((r) => [r[0], r[1]]));
+    const list = lights || [], have = new Set(list.map(regionOf));
+    const groups = GROUPS.filter((g) => g[2].filter((k) => have.has(k)).length >= 2).map((g) => [g[0], g[1]]);
+    const unnamed = list.filter((l) => l && l.loc != null && UNNAMED.test(l.name || '')).map((l) => [locKey(l), 'Other: light 0x' + ('0' + l.loc.toString(16).toUpperCase()).slice(-2)]);
+    return [['all', 'All']].concat(groups, REGIONS.filter((r) => have.has(r[0])).map((r) => [r[0], r[1]]), unnamed);
+}
+/** The colour a chip shows: its region's own, or for a group the one all its regions share. */
+function chipOwn(key, rc, lights) {
+    const ms = membersOf(key, lights);
+    if (ms.length === 1 && ms[0] === key) return rc[key] || null;
+    const first = rc[ms[0]];
+    return first && ms.every((k) => rc[k] && same(rc[k].rgb, first.rgb)) ? first : null;
 }
 
 const COLOURS = [['Red', [255, 30, 20]], ['Orange', [255, 110, 0]], ['Amber', [255, 170, 30]], ['White', [255, 245, 230]],
     ['Ice', [120, 200, 255]], ['Blue', [30, 80, 255]], ['Purple', [150, 40, 255]], ['Green', [40, 220, 90]]];
-const MODE_COLOURS = { on: false, comfort: COLOURS[5][1], sport: COLOURS[0][1], eco: COLOURS[7][1] }, MODE_ROWS = [['comfort', 'Comfort'], ['sport', 'Sport'], ['eco', 'Eco Pro']];
-const EFFECTS = [['solid', 'Solid'], ['breathing', 'Breathe'], ['rainbow', 'Rainbow'], ['wave', 'Wave']];
+// cross: a change of mode fades into the new colour over 1.5 s (on by default)
+const MODE_COLOURS = { on: false, cross: true, comfort: COLOURS[5][1], sport: COLOURS[0][1], eco: COLOURS[7][1] }, MODE_ROWS = [['comfort', 'Comfort'], ['sport', 'Sport'], ['eco', 'Eco Pro']];
+const EFFECTS = [['solid', 'Solid'], ['breathing', 'Breathe'], ['rainbow', 'Rainbow'], ['wave', 'Wave'], ['fade', 'Fade']];
+const SPEEDS = [[1, 'Slow'], [2, 'Normal'], [3, 'Fast']];
 
 /* ---------- the info popups (the (i) on every card, as in the other apps) ---------- */
 
 const INFO = {
     ambient: { label: 'Ambient light', title: 'Any colour on the ambient light', draw: (cv, x, y, w, h, t) => carLamps(cv, x + w / 2, y + h / 2, Math.min(1, (h - 40) / 320), null, hsv((t * 40) % 360).concat([150])),
-        text: 'The ambient lights hang on two light buses of the body controller. Lights writes a colour to every light of a bus at once, then single lights that differ: about five writes a second.\n\nThe car\'s own colour gives every light back to the car, as do Stop all and leaving the app.',
+        text: 'The ambient lights hang on two light buses of the body controller. Lights writes a colour to every light of a bus at once, then single lights that differ: about five writes a second.\n\n' +
+            'Lines colours the door lines, the dash and the decor in one tap, Backlight the door pockets and handles; each region can still take its own colour after. A light the car lists without a name we know has a chip of its own, Other with its number.\n\n' +
+            'A single strip: tap it on the cabin without turning it. It gets a chip of its own, picked, and takes the next colour alone; a second tap on it gives it back to its region.\n\n' +
+            'Fade goes slowly through 2 to 5 colours of your choice: tap a place under Fade through, then a colour above to fill it; + adds one, a second tap on the place picked takes it out. Slow, Normal or Fast; it is still about five writes a second, so it is soft rather than quick.\n\nThe car\'s own colour gives every light back to the car, as do Stop all and leaving the app.',
         note: 'In the car now: what the car\'s own Ambient light menu is set to, read from the car (the number is the car\'s colour slot).' },
     party: { label: 'Party', title: 'Light sequences over the car\'s own lamps', draw: (cv, x, y, w, h, t) => carLamps(cv, x + w / 2, y + h / 2, Math.min(1, (h - 40) / 320), PR.lit(PR.DEFAULTS[0], Math.floor(t * 4) % PR.BEATS), null),
         text: 'Each beat switches its lamps on for 30 to 150 ms; the body controller switches every one off again by itself. So a lamp is never left on, even if the app stops in the middle.\n\nThe cabin\'s colour row lays a colour over every ambient light on its beats. It goes out beat by beat with the lamps, over the same link to the car, so a show with many lamps or colours runs slower on the car than in the picture. Smooth fades the picture only: the car gets one colour a beat.\n\nA run goes round and stops by itself after 30 s, when the car moves, when you leave the app, or with Stop. After it the lamps rest as long as they ran, at least 10 s.' },
     modes: { label: 'Drive mode', title: 'A colour for each drive mode', draw: null,
-        text: 'On, a change of drive mode puts that mode\'s colour on the whole cabin: the same writes as a colour you tap. Off by default, and nothing is sent once the car is locked and left.\n\nThe own colour of a region goes with the next change of mode, and so does Rainbow. A colour you tap on the Ambient page, or The car\'s own colour, is for now: it stays until the next change of mode and changes nothing here. Stop all turns this off.' },
+        text: 'On, a change of drive mode puts that mode\'s colour on the whole cabin: the same writes as a colour you tap. Off by default, and nothing is sent once the car is locked and left.\n\nThe own colour of a region goes with the next change of mode, and Rainbow and Fade become Solid in the mode\'s colour. A colour you tap on the Ambient page, or The car\'s own colour, is for now: it stays until the next change of mode and changes nothing here. Stop all turns this off.\n\nFade into the new colour (on by default): at a change of mode the cabin goes from the colour it had into the new one over 1.5 s instead of at once.' },
+    looks: { label: 'Saved looks', title: 'The whole cabin, kept for later', draw: null,
+        text: 'A look keeps every region\'s colour, the effect, how bright and the drive mode colours, as the cabin shows them when you save it. Up to 8. A tap puts a look on: the same writes as picking those colours yourself, and nothing once the car is locked and left or while BMW colours only is on.\n\n' +
+            'Save the cabin puts what the cabin shows now into the place picked (Save over it) or into the first empty place. Rename and Delete act on the place picked. Looks are kept on this head unit only.' },
     bmw: { label: 'BMW colours', title: 'Only the car\'s own colours', draw: null,
         text: 'On, Lights gives every light back to the car and writes no colour of its own: no colour, effect, drive mode colour, open door red, charge light or show colour. A number moves the car\'s own Ambient light menu to that colour, as the menu itself does, and the car does the rest: its white entry light, the reading light, going to sleep.\n\nWhich colour a number is depends on the car and its coding. Before the first change Lights keeps the colour the car was on, and Back to puts it on again. Nothing is sent in the demo or while the car is locked and left.' },
     edit: { label: 'Edit a show', title: 'Beat by beat', draw: null,
@@ -137,6 +187,17 @@ function stopAll(cv, v, x, y, act) {
     return w;
 }
 
+/**
+ * A refusal in plain words: the transport's own code (APP_REQUEST_TEMPORARILY_NOT_ACCEPTED) ran past the card into
+ * the next one on the owner's G20 (2026-12-12) and said nothing to a driver.
+ */
+function plainErr(e) {
+    const s = String(e == null ? '' : e);
+    if (/TEMPORARILY_NOT_ACCEPTED|BUSY/i.test(s)) return 'the car\'s link was busy, Lights tries again';
+    if (/CAR_PARKED/.test(s)) return 'the car is parked, Lights tries again when it wakes';
+    return s.replace(/^transport refused: /, 'refused: ').slice(0, 60);
+}
+
 function gateLine(v, what) {
     // no arming (owner 2026-12-02 01:52: the app works at once): a line only when something holds it back (the demo
     // has its DEMO pill, the car moving holds the shows), else nothing
@@ -145,9 +206,14 @@ function gateLine(v, what) {
         const a = v.ambient || {};
         if (a.comfort) return ['The Comfort tool colours the cabin. Turn its ambient light off to use this.', C.red];
         if (a.looking && !a.n) return ['Looking for the car\'s ambient lights...', C.dim];
-        if (a.error) return ['The car did not take the colour: ' + String(a.error).slice(0, 60), C.amber];
+        if (a.error) return ['The car did not take the colour: ' + plainErr(a.error), C.amber];
         if (a.hung && a.state !== 'none') return ['The car did not answer when the colour of its light was read. Look again tries once more.', C.amber];
         if (a.state === 'none') return ['The car\'s ambient lights did not answer. Lights asks again every 2 minutes.', C.amber];
+        // blind (lights.js _tryBlind): the body module took a test write but never said which lights it has, so nothing
+        // proves the colour shows (a 2023 XM on iDrive 8, 2026-12-11: the cabin stayed blue): say so, BMW colours beside
+        // the Comfort tool runs with its own colours off: it may still hold the lights (comfort.js running)
+        if (a.comfortNear && (a.blind || a.error)) return ['The Comfort tool is running. Cabin not changing? Close its ambient light.', C.amber];
+        if (a.blind) return ['Not confirmed by the car. Cabin not changing? Try BMW colours.', C.amber];
     }
     if (what !== 'ambient' && v.moving !== false) return [v.moving ? 'Only while the car stands still.' : 'Waiting for the car\'s speed: stand still with the engine on.', C.amber];
     if (v.lamps && v.lamps.note) return [v.lamps.note, v.lamps.noteType === 'warn' ? C.amber : C.dim];
@@ -169,7 +235,7 @@ function pageAmbient(cv, v, st, t, act) {
     const shown = v.ambient && v.ambient.lights && v.ambient.lights.length ? v.ambient.lights : LIN.sample();
     const rc = v.regionColours || {};
     const colourOf = (light) => {
-        const own = rc[regionOf(light)];
+        const own = ownOf(light, rc);
         if (own) return { rgb: own.rgb, bright: own.bright };
         if (s.own) return null;
         // the effect exactly as the car runs it (scenes.js lightAt, the same code that writes the lights), each region
@@ -192,35 +258,54 @@ function pageAmbient(cv, v, st, t, act) {
         // with the slanted cabin renders: from above at the rear left, turning round and up and down by finger
         // (owner 2026-12-01 23:20); without them the picture from straight above, turned in its plane
         // a little closer than the box (owner 2026-12-02 01:42: "malo zumiras"): the shadow round it fades out anyway
-        if (car3d().hasSet('cab45')) { const b = viewBox(), z = 1.38; car3d().drawCar(cv, { x: b.x - b.w * (z - 1) / 2, y: b.y - b.h * (z - 1) / 2, w: b.w * z, h: b.h * z }, cabinView(v.view), { cabin: true, lit: lit, floor: false, fit: true }); }
-        else car3d().drawCar(cv, viewBox(), { yaw: 0, pitch: 0 }, { cabin: true, lit: lit, floor: false, fit: true, spin: cabinSpin(v.view) });
+        const slant = car3d().hasSet('cab45'), f = cabinFrame(slant, slant ? cabinView(v.view) : null, slant ? null : cabinSpin(v.view));
+        car3d().drawCar(cv, f.box, f.view, Object.assign({ lit: lit }, f.opts));
+        // a single strip with its own colour (T572): the render lights whole groups, so the strip is drawn over it in its colour
+        if (car3d().cabinPoint) stripMarks(cv, f, shown, rc);
     } else {
-        drawCarView(cv, t, viewBox(), shown, colourOf, view);
+        drawCarView(cv, t, viewBox(), shown, colourOf, Object.assign({ rhd: UI.rhd() }, view));
         // why the rendered cabin is missing, on the screen until it is found (owner 2026-12-03 00:12: no 3D model on the car)
         const why = (car3d().packTrouble ? car3d().packTrouble() : 'car3d without packTrouble') || 'pack loaded, no cabin set';
         cv.text('3D car: ' + why, L + 20, T + UI.hh() - 40, 12, C.dim, { literal: true });
     }
     // that it turns by finger (owner, 2026-11-27 00:48), right of the buttons
     const g = gateLine(v, 'ambient');
-    if (g) cv.text(g[0], L + 20, T + UI.hh() - 16, 14, g[1], lit);
+    if (g) UI.fitText(cv, g[0], L + 20, T + UI.hh() - 16, 14, g[1], lit, lw - 40);
     // what the car's own menu says now, and which lights the body controller has (read from the car)
-    const carSet = v.carAmbient != null ? 'In the car now: ' + v.carAmbient : null, found = v.ambient && v.ambient.n ? v.ambient.n + ' lights found' : null;
-    if (carSet || found) cv.text([carSet, found].filter(Boolean).join('   .   '), L + 20, T + 58, 15, C.dim, lit);
+    const carSet = v.carAmbient != null ? 'In the car now: ' + v.carAmbient : null, found = v.ambient && v.ambient.blind ? 'Lights not listed by the car: one colour for the whole cabin' : v.ambient && v.ambient.n ? v.ambient.n + (v.ambient.n === 1 ? ' light found' : ' lights found') : null;
+    if (carSet || found) UI.fitText(cv, [carSet, found].filter(Boolean).join('   .   '), L + 20, T + 58, 15, C.dim, lit, lw - 40);
     const am = v.ambient || {};
-    if (v.armed && (am.state === 'none' || am.hung) && !am.looking && !am.comfort) UI.button(cv, L + 20, T + UI.hh() - 90, 'Look again', act.lookAgain, { key: 'llook' });
-    stopAll(cv, v, L + lw - 20, T + UI.hh() - 74, act);
+    let bx = L + 20;
+    if (v.armed && (am.state === 'none' || am.hung) && !am.looking && !am.comfort) bx += UI.button(cv, bx, T + UI.hh() - 90, 'Look again', act.lookAgain, { key: 'llook' }) + 12;
+    // the colours go blind on this car: BMW colours (the car's own menu, a write the car answers for) one tap away
+    if (v.armed && am.blind && !am.comfort && !(v.bmw && (v.bmw.on || v.bmw.open))) UI.button(cv, bx, T + UI.hh() - 90, 'Try BMW colours', () => act.bmwOpen(true), { key: 'lbmwtry' });
+    // Stop all on the row of Look again and Try BMW colours: under it the line below Open door red ran behind it
+    // (Denis's photos, iDrive 8, 2026-12-12)
+    stopAll(cv, v, L + lw - 20, T + UI.hh() - 90, act);
+    // Open door red on this page too, not only in Settings (owner 2026-12-11: "zasto nemamo ovo u ambijentalnom delu"):
+    // the same setting, the line on an open door blinks red until it shuts
+    // (above Look again or Try BMW colours when one shows: Try BMW colours sat under it, 2026-12-12)
+    const btnRow = (v.armed && (am.state === 'none' || am.hung) && !am.looking && !am.comfort) || (v.armed && am.blind && !am.comfort && !(v.bmw && (v.bmw.on || v.bmw.open)));
+    // (on: ours; off: the car's own warning, the default. Greyed, no switch, on a car seen to warn by itself, 2026-12-15)
+    // (with the buttons: above them with room, the switch touched Try BMW colours)
+    const dOn = ((st && st.settings && st.settings.doorRed) || 'car') === 'on', dy = T + UI.hh() - 46 - (btnRow ? 82 : 0);
+    const dw = Math.ceil(cv.textWidth('Open door red', 16, { font: 'bold' }));
+    cv.text('Open door red', L + 20, dy + 6, 16, v.doorNative ? C.dim : C.text, { font: 'bold', literal: true });
+    if (v.doorNative) cv.text('The car\'s own', L + 20 + dw + 12, dy + 6, 14, C.dim, { literal: true });
+    else UI.toggle(cv, L + 20 + dw + 74, dy, dOn, (on) => act.set('doorRed', on ? 'on' : 'car'), 'ldoorred');
     const x = L + lw + 14, w = R - x;
     if (v.bmw && v.bmw.open) { pageBmw(cv, v, x, w, act); return; }
     if (v.modesOpen) { pageModes(cv, v, x, w, act); return; }
+    if (v.looks && v.looks.open) { pageLooks(cv, v, x, w, act); return; }
     UI.card(cv, x, T, w, UI.hh(), 'Colour', { info: INFO.ambient });
     // the regions, as chips: a colour goes to the one picked, every region on its own (owner, 2026-12-01 18:58);
     // the car's own list once it gave one, until then BMW's set, so the regions are there from the start
     const listed = !!(v.ambient && v.ambient.lights && v.ambient.lights.length), rc2 = v.regionColours || {};
-    const regs = regionsOf(shown), reg = v.region || 'all';
+    const regs = withStrips(regionsOf(shown), v.strips, rc2, shown), reg = v.region || 'all';
     // as many rows as the chips need (a car with every region takes two)
     let cx0 = x + 20, cy0 = T + 46;
     regs.forEach((r) => {
-        const own = rc2[r[0]], ww = Math.ceil(cv.textWidth(r[1], 14, { font: 'bold' })) + 26 + (own ? 16 : 0), on = r[0] === reg;
+        const own = chipOwn(r[0], rc2, shown), ww = Math.ceil(cv.textWidth(r[1], 14, { font: 'bold' })) + 26 + (own ? 16 : 0), on = r[0] === reg;
         if (cx0 + ww > x + w - 20) { cx0 = x + 20; cy0 += 38; }
         ctlFace(cv, cx0, cy0, ww, 30, on ? 'primary' : 'ctl');
         if (own) cv.circle(cx0 + 15, cy0 + 15, 5, own.rgb.concat([255]));
@@ -228,31 +313,145 @@ function pageAmbient(cv, v, st, t, act) {
         if (cv.target) cv.target(cx0, cy0 - 6, ww, 42, () => act.region(r[0]), 'lreg|' + r[0], 15);
         cx0 += ww + 8;
     });
-    const gy = cy0 + 46;
-    if (!listed) cv.text('BMW\'s set of regions until the car lists its own', x + w - 20, gy + 4, 12, C.dim, { align: 'right', literal: true });
+    // (the line about BMW's set its own row: it ran over the colours on iDrive 8, 2026-12-12)
+    const gy = cy0 + 46 + (listed ? 0 : 18);
+    if (!listed) cv.text('BMW\'s set of regions until the car lists its own', x + w - 20, gy - 14, 12, C.dim, { align: 'right', literal: true });
     // the room down to Effect: the colours as round lenses in one row (as the car's own colour choice), or the palette
-    const AH = Math.max(90, T + UI.hh() - 74 - 74 - 34 - gy);
-    const cur = ((rc2[reg] || (reg === 'all' ? up : null)) || {}).rgb;
+    // with Fade on the whole cabin two rows more (its colours and the speed): the colours above get smaller, with no names
+    const fadeCs = s.kind === 'fade' && !s.own && reg === 'all' && Array.isArray(s.colours) && s.colours.length >= 2 ? s.colours : null;
+    // with three rows of chips (Russian, 2026-12-15) the two Fade rows pushed Brightness under the bottom buttons:
+    // then the speed goes on the colours' row, right of them
+    const ROOM = T + UI.hh() - 74 - 74 - 34 - gy, oneRow = !!fadeCs && ROOM - 92 < 52;
+    const EXTRA = fadeCs ? (oneRow ? 46 : 92) : 0;
+    const AH = Math.max(fadeCs ? 52 : 90, ROOM - EXTRA);
+    const fsel = fadeCs ? Math.max(0, Math.min(fadeCs.length - 1, v.fadeSel || 0)) : 0;
+    // what the chip picked shows: its own colour (a group's when its regions share one), All the scene's
+    const regOwn = reg === 'all' ? null : chipOwn(reg, rc2, shown);
+    const cur = fadeCs ? fadeCs[fsel] : ((regOwn || (reg === 'all' ? up : null)) || {}).rgb;
     if (v.customOpen) palette(cv, x + 20, gy, w - 40, AH, cur, act);
     else {
         const tiles = COLOURS.concat([['Custom', v.custom || CUSTOM_START, true]]), n = tiles.length, cw = (w - 40) / n;
-        const r = Math.max(18, Math.min(30, cw / 2 - 10, (AH - 34) / 2)), cy = gy + Math.max(r + 6, (AH - 30) / 2);
+        // (with Fade, under the line about BMW's set of regions while the car has not listed its own: a little lower and smaller)
+        const r = fadeCs ? Math.max(16, Math.min(listed ? 24 : 20, cw / 2 - 10, AH / 2 - 4)) : Math.max(18, Math.min(30, cw / 2 - 10, (AH - 34) / 2));
+        const cy = fadeCs ? gy + AH / 2 + (listed ? 0 : 10) : gy + Math.max(r + 6, (AH - 30) / 2);
         tiles.forEach((c, i) => {
             const cx = x + 20 + cw * (i + 0.5);
             const sel = !s.own && !!cur && (c[2] ? !COLOURS.some((q) => same(q[1], cur)) : same(cur, c[1]));
-            colourBall(cv, cx, cy, r, c[0], c[1], sel, !!c[2]);
-            if (cv.target) cv.target(cx - cw / 2, cy - r - 8, cw, 2 * r + 40, c[2] ? act.customOpen : () => act.colour(c[1]), 'lcol|' + i, 12);
+            colourBall(cv, cx, cy, r, c[0], c[1], sel, !!c[2], !!fadeCs);
+            if (cv.target) cv.target(cx - cw / 2, cy - r - 8, cw, 2 * r + (fadeCs ? 16 : 40), c[2] ? act.customOpen : () => act.colour(c[1]), 'lcol|' + i, 12);
         });
     }
-    const ry = gy + AH + 34;
+    const ry = gy + AH + (fadeCs ? 26 : 34);
     cv.text('Effect', x + 20, ry + 6, 16, C.dim, lit);
     UI.segmented(cv, x + w - 20, ry, EFFECTS, s.kind || 'solid', act.effect, 'leffect');
-    cv.text('Brightness', x + 20, ry + 54, 16, C.dim, lit);
-    UI.stepper(cv, x + w - 20, ry + 48, (rc2[reg] || up).bright, { unit: '%', decimals: 0, key: 'lbright', onMinus: () => act.bright(-10), onPlus: () => act.bright(10) });
-    const ow = UI.button(cv, x + 20, T + UI.hh() - 64, 'The car\'s own colour', act.carOwn, { key: 'lown', filled: !!s.own });
-    const mw = UI.button(cv, x + 20 + ow + 12, T + UI.hh() - 64, 'By drive mode', () => act.modesOpen(true), { key: 'lmodes', filled: !!(v.modes && v.modes.on) });
-    if (act.bmwOpen) UI.button(cv, x + 20 + ow + 12 + mw + 12, T + UI.hh() - 64, 'BMW colours', () => act.bmwOpen(true), { key: 'lbmw' });
-    if (reg !== 'all' && rc2[reg]) UI.button(cv, x + w - 20 - Math.ceil(cv.textWidth('Same as All', 17, { font: 'bold' })) - 44, T + UI.hh() - 64, 'Same as All', () => act.regionReset(reg), { key: 'lregreset' });
+    if (fadeCs) fadeRows(cv, x, w, ry + 46, fadeCs, fsel, s.speed || 2, act, oneRow);
+    cv.text('Brightness', x + 20, ry + EXTRA + 54, 16, C.dim, lit);
+    UI.stepper(cv, x + w - 20, ry + EXTRA + 48, (regOwn || up).bright, { unit: '%', decimals: 0, key: 'lbright', onMinus: () => act.bright(-10), onPlus: () => act.bright(10) });
+    // the bottom row: as many buttons as there are, the gaps narrower when they would pass the card's edge
+    const row = [['The car\'s own colour', act.carOwn, 'lown', !!s.own], ['By drive mode', () => act.modesOpen(true), 'lmodes', !!(v.modes && v.modes.on)]];
+    if (act.bmwOpen) row.push(['BMW colours', () => act.bmwOpen(true), 'lbmw', false]);
+    if (act.looksOpen) row.push(['Saved looks', () => act.looksOpen(true), 'llooks', false]);
+    // the letters a size smaller until the row fits (the Russian labels ran past the card, 2026-12-15)
+    const needAt = (sz) => row.reduce((a, b) => a + Math.ceil(cv.textWidth(b[0], sz, { font: 'label' })) + 48, 0);
+    let bs = 17;
+    while (bs > 13 && needAt(bs) + 12 * row.length > w - 40) bs--;
+    const need = needAt(bs);
+    const gap = Math.max(4, Math.min(12, Math.floor((w - 40 - need) / Math.max(1, row.length - 1))));
+    let rx = x + 20;
+    row.forEach((b) => { rx += UI.button(cv, rx, T + UI.hh() - 64, b[0], b[1], { key: b[2], filled: b[3], size: bs }) + gap; });
+    // a region's own colour back to All's: on the Brightness row, left of its stepper (the bottom row is full)
+    if (reg !== 'all' && membersOf(reg, shown).some((k) => rc2[k])) UI.button(cv, x + w - 20 - 160 - 16 - Math.ceil(cv.textWidth('Same as All', 17, { font: 'label' })) - 48, ry + EXTRA + 48 - 22, 'Same as All', () => act.regionReset(reg), { key: 'lregreset' });
+}
+
+/**
+ * Fade's two rows (y: the first one's centre): its colours, 2 to 5 places, the one picked ringed (a colour above fills
+ * it; a second tap takes it out while more than two are left) and + for one more; then the speed (oneRow: the speed
+ * on the colours' row, right of them, when the card has no room for a second row).
+ */
+function fadeRows(cv, x, w, y, cs, sel, speed, act, oneRow) {
+    cv.text('Fade through', x + 20, y + 6, 16, C.dim, lit);
+    const seg = oneRow ? UI.segmented(cv, x + w - 20, y, SPEEDS, speed, act.speed, 'lspeed') : null;
+    const right = seg ? seg.x - 24 : x + w - 20;
+    // (the places closer together when they would reach the words on the left)
+    const left = x + 20 + Math.ceil(cv.textWidth('Fade through', 16, lit)) + 24;
+    const r = 17, n = Math.min(LK.FADE_MAX, cs.length + 1), step = Math.max(2 * r + 6, Math.min(2 * r + 20, (right - left - 2 * r) / Math.max(1, n - 1))), x0 = right - r - (n - 1) * step;
+    for (let i = 0; i < n; i++) {
+        const cx = x0 + i * step;
+        if (i < cs.length) {
+            cv.circle(cx, y, r, cs[i].concat([255]));
+            if (i === sel) cv.arc(cx, y, r + 3.5, r + 6, 0, 360, UI.withAlpha(C.strong, 0.92));
+        } else {
+            cv.arc(cx, y, r - 1.5, r, 0, 360, C.soft);
+            cv.fillRect(cx - 7, y - 1, 14, 2, C.soft); cv.fillRect(cx - 1, y - 7, 2, 14, C.soft);
+        }
+        if (cv.target) cv.target(cx - step / 2, y - r - 6, step, 2 * r + 12, () => act.fadeSlot(i), 'lfade|' + i, r);
+    }
+    if (oneRow) return;
+    cv.text('Speed', x + 20, y + 52, 16, C.dim, lit);
+    UI.segmented(cv, x + w - 20, y + 46, SPEEDS, speed, act.speed, 'lspeed');
+}
+
+/**
+ * Saved looks (looks.js), in the Colour card's place: eight places, each with its name, the colours it shows and its
+ * effect; a tap puts a look on and picks its place. Save the cabin (over the place picked, else into the first empty
+ * one), Rename and Delete act on the place picked.
+ */
+function pageLooks(cv, v, x, w, act) {
+    const L8 = v.looks || {}, list = L8.list || [], sel = L8.sel, hh = UI.hh(), y0 = T + 46;
+    UI.card(cv, x, T, w, hh, 'Saved looks', { info: INFO.looks });
+    UI.wrap(cv, 'A look is the whole cabin: every region\'s colour, the effect, how bright and the drive mode colours. Tap one to put it on.', 15, w - 40)
+        .slice(0, 2).forEach((ln, i) => cv.text(ln, x + 20, y0 + 12 + i * 20, 15, C.dim, lit));
+    const cols = 4, gw = (w - 40) / cols, gy = y0 + 50, gh = Math.max(70, Math.min(112, (hh - (gy - T) - 64 - 60) / 2 - 8));
+    for (let i = 0; i < 8; i++) {
+        const lk = list[i], cx = x + 20 + gw * (i % cols) + 4, cy = gy + Math.floor(i / cols) * (gh + 12), cw = gw - 8;
+        const on = !!(L8.on && L8.on[i]), picked = sel === i;
+        ctlFace(cv, cx, cy, cw, gh, on ? 'primary' : 'ctl');
+        // the place picked (Save over it, Rename and Delete act on it): a line along its foot
+        if (picked) cv.fillRect(cx + 12, cy + gh - 4, cw - 24, 3, on ? C.onAccent : C.accent);
+        const fg = on ? C.onAccent : C.text;
+        if (!lk) cv.text('Empty', cx + cw / 2, cy + gh / 2 + 7, 18, on ? C.onAccent : C.dim, { align: 'center', literal: true });
+        else {
+            UI.fitText(cv, lk.name, cx + 14, cy + 30, 18, fg, { font: 'bold', literal: true }, cw - 28);
+            LK.colours(lk).forEach((c, k) => cv.circle(cx + 22 + k * 26, cy + gh - 26, 9, c.concat([255])));
+            const eff = lk.scene.own ? 'Car\'s own' : (EFFECTS.filter((e) => e[0] === lk.scene.kind)[0] || [null, lk.scene.kind === 'fade' ? 'Fade' : ''])[1];
+            // beside the colours, or under the name when it would run into them (longer words in Russian, 2026-12-15)
+            const dotsEnd = cx + 22 + Math.max(0, LK.colours(lk).length - 1) * 26 + 9 + 10;
+            const beside = cv.textWidth(eff, 15, { literal: true }) <= cx + cw - 12 - dotsEnd;
+            if (eff && (lk.scene.own || lk.scene.kind !== 'solid')) {
+                if (beside) cv.text(eff, cx + cw - 12, cy + gh - 20, 15, on ? C.onAccent : C.soft, { align: 'right', literal: true });
+                else cv.text(eff, cx + 14, cy + 54, 15, on ? C.onAccent : C.soft, { literal: true });
+            }
+        }
+        if (cv.target) cv.target(cx, cy, cw, gh, () => act.looksPick(i), 'llook|' + i, 12);
+    }
+    const ly = gy + 2 * (gh + 12) + 14, onNow = (L8.on || []).indexOf(true);
+    const line = L8.note ? [L8.note, C.amber] : onNow >= 0 ? ['On now: ' + list[onNow].name + '. Up to 8 looks; pick one to save over it, rename or delete it.', C.green]
+        : ['Up to 8 looks. Save the cabin puts what it shows now into the place picked, else the first empty one.', C.dim];
+    UI.fitText(cv, line[0], x + 20, ly, 15, line[1], lit, w - 40);
+    const by = T + hh - 64, filled = sel != null && !!list[sel];
+    let bx = x + 20;
+    bx += UI.button(cv, bx, by, 'Done', () => act.looksOpen(false), { key: 'llooksdone' }) + 12;
+    bx += UI.button(cv, bx, by, filled ? 'Save over it' : 'Save the cabin', act.looksSave, { key: 'llookssave', filled: true }) + 12;
+    UI.button(cv, bx, by, 'Rename', act.looksRename, { key: 'llooksname', disabled: !filled });
+    const dw = Math.ceil(cv.textWidth('Delete', 17, { font: 'label' })) + 48;
+    UI.button(cv, x + w - 20 - dw, by, 'Delete', act.looksDelete, { key: 'llooksdel', disabled: !filled });
+}
+
+/** The dialog to name a look: the shared keyboard (lib/ui.js keyboard), Cancel and Save. e = { text }. */
+function nameDialog(e, act) {
+    return {
+        label: 'Name of the look', title: '', w: 940, h: 440,
+        body: UI.keyboard({ text: e.text, max: LK.NAME_MAX, hint: 'Night drive, Track, Calm ...', id: 'lkkey', onKey: act.looksKey }),
+        buttons: [{ label: 'Cancel', run: act.looksNameCancel }, { label: 'Save', kind: 'primary', run: act.looksNameSave }],
+    };
+}
+/** The dialogs of Saved looks over the page: the name keyboard, or Delete asked once more. */
+function looksDialog(v, act) {
+    const L8 = v.looks || {}, lk = (L8.list || [])[L8.sel];
+    if (L8.name) return nameDialog(L8.name, act);
+    if (L8.ask && lk) return { label: 'Saved looks', labelColor: 'bad', title: 'Delete ' + lk.name + '?', text: 'The place becomes empty. The cabin keeps the colours it shows now.',
+        w: 640, h: 300, buttons: [{ label: 'Cancel', run: act.looksDeleteNo }, { label: 'Delete', kind: 'bad', run: act.looksDeleteYes }] };
+    return null;
 }
 
 /** A colour for each drive mode, in the Colour card's place: the switch, a row of colours a mode, the mode driven now marked. */
@@ -263,6 +462,13 @@ function pageModes(cv, v, x, w, act) {
     UI.toggle(cv, x + w - 20, y0 + 16, !!m.on, act.modes, 'lmodeson');
     // what the car says, so a car that names its modes otherwise can be told from one that says nothing
     if (!v.mode) cv.text(v.modeRaw == null ? 'The car has not said its drive mode yet' : 'A drive mode Lights does not know: ' + String(v.modeRaw).slice(0, 30), x + 20, y0 + 46, 15, C.amber, lit);
+    else if (v.modeLast) {
+        // what the last change of mode did, and what the lights answered (a write refused says so)
+        const ml = v.modeLast, err = (v.ambient && v.ambient.error) || v.modeLink;
+        const name = (MODE_ROWS.filter((r) => r[0] === ml.m)[0] || [ml.m, ml.m])[1];
+        // (two lines at most, the first a little higher, clear of the Comfort row: one long line ran into it, 2026-12-12)
+        UI.fitText(cv, 'Last change, ' + name + ': ' + ml.what + (err ? '. The lights: ' + plainErr(err) : ''), x + 20, y0 + 46, 15, err ? C.amber : C.dim, Object.assign({ up: 9 }, lit), w - 40);
+    }
     MODE_ROWS.forEach((r, i) => {
         const y = y0 + 60 + i * ph, cw = (w - 40) / COLOURS.length, rr = Math.min(22, ph / 2 - 20, cw / 2 - 6), now = v.mode === r[0];
         cv.text(r[1], x + 20, y + 16, 18, now ? C.accent : C.text, { font: 'bold', literal: true });
@@ -274,7 +480,12 @@ function pageModes(cv, v, x, w, act) {
             if (cv.target) cv.target(cx - cw / 2, cy - rr - 9, cw, 2 * rr + 18, () => act.modeColour(r[0], c[1]), 'lmode|' + r[0] + '|' + j, 12);
         });
     });
-    UI.button(cv, x + 20, T + UI.hh() - 64, 'Done', () => act.modesOpen(false), { key: 'lmodesdone' });
+    const dw = UI.button(cv, x + 20, T + UI.hh() - 64, 'Done', () => act.modesOpen(false), { key: 'lmodesdone' });
+    // the crossing: beside Done, its switch on the right
+    if (act.modesCross) {
+        cv.text('Fade into the new colour (1.5 s)', x + 20 + dw + 40, T + UI.hh() - 32, 18, C.text, lit);
+        UI.toggle(cv, x + w - 20, T + UI.hh() - 38, m.cross !== false, act.modesCross, 'lmodescross');
+    }
 }
 
 /**
@@ -343,13 +554,13 @@ function pageParty(cv, v, st, t, act) {
     } else if (p.kind === 'flow') {
         const w = PF.flowW(v.beatF != null ? v.beatF : v.beat || 0), rgb = (v.ambient && v.ambient.scene && v.ambient.scene.upper && v.ambient.scene.upper.rgb) || [120, 200, 255];
         drawCarView(cv, t, vb, cabinLights, (l) => { const b = Math.round(100 * CVW.flowAt(CVW.lightU(l), w)); return b < 5 ? null : { rgb: rgb, bright: b }; },
-            Object.assign({}, v.view || { pitch: 0, roll: 0 }, { exterior: true, flow: w, lampCol: LAMP_COL }));
-    } else drawCarView(cv, t, vb, cabinLights, () => (amb && ambB >= 5 ? { rgb: amb, bright: ambB } : null), Object.assign({}, v.view || { pitch: 0, roll: 0 }, { exterior: true, lamps: on }));
+            Object.assign({}, v.view || { pitch: 0, roll: 0 }, { rhd: UI.rhd(), exterior: true, flow: w, lampCol: LAMP_COL }));
+    } else drawCarView(cv, t, vb, cabinLights, () => (amb && ambB >= 5 ? { rgb: amb, bright: ambB } : null), Object.assign({}, v.view || { pitch: 0, roll: 0 }, { rhd: UI.rhd(), exterior: true, lamps: on }));
     // the beats under the car: the one playing now lit
     const bw = (lw - 40) / PF.BEATS;
     for (let i = 0; i < PF.BEATS; i++) cv.roundRect(L + 20 + i * bw + 2, T + UI.hh() - 46, bw - 4, 8, 4, i === (v.beat || 0) ? C.accent : p.beats[i].length || PF.ambAt(p, i) ? UI.withAlpha(C.accent, 0.38) : C.row);   // in the page's blues, no grey (owner 2026-12-01 23:38)
     const g = gateLine(v, 'sequence');
-    if (g) cv.text(g[0], L + 20, T + UI.hh() - 16, 14, g[1], lit);
+    if (g) UI.fitText(cv, g[0], L + 20, T + UI.hh() - 16, 14, g[1], lit, lw - 40);
     const sw = stopAll(cv, v, L + lw - 20, T + 52, act);
     // the same Read coding as on Outside (owner 2026-12-04 03:31: both pages need what the car's units say), to the
     // same reading page
@@ -441,6 +652,68 @@ function cabinView(view) {
     }
     return { yaw: CAB3.yaw, elev: CAB3.elev };
 }
+// where the rendered cabin is drawn: the slanted cabin a little closer than the box (owner 2026-12-02 01:42: "malo
+// zumiras", the shadow round it fades out anyway), else from straight above turned in its plane (spin)
+function cabinFrame(slant, view, spin) {
+    const b = viewBox(), z = 1.38;
+    if (slant) return { box: { x: b.x - b.w * (z - 1) / 2, y: b.y - b.h * (z - 1) / 2, w: b.w * z, h: b.h * z }, view: view, opts: { cabin: true, floor: false, fit: true } };
+    return { box: b, view: { yaw: 0, pitch: 0 }, opts: { cabin: true, floor: false, fit: true, spin: spin } };
+}
+/*
+ * A single strip its own colour (I373, T572): a tap that does not move the rendered cabin finds the light group under
+ * the finger (car3d.pickCabin) and the light of that region nearest the point, by its place (lin.js PLACES, x from the
+ * driver's side: mirrored on a right-hand drive car). The cabin as it stands now (cabinView and cabinSpin as last drawn).
+ */
+const GROUP_REGION = { dash: 'dash', frontDoors: 'frontDoors', rearDoors: 'rearDoors', pockets: 'pockets', handles: 'handles', console: 'console', seatBacks: 'seats', bPillars: 'pillars', roof: 'roof' };
+function placeDist(x, y, l) {
+    if (l.x2 == null || l.y2 == null) return Math.hypot(x - l.x, y - l.y);
+    const dx = l.x2 - l.x, dy = l.y2 - l.y, n = dx * dx + dy * dy, k = n ? Math.max(0, Math.min(1, ((x - l.x) * dx + (y - l.y) * dy) / n)) : 0;
+    return Math.hypot(x - (l.x + k * dx), y - (l.y + k * dy));
+}
+function pickStrip(x, y, lights, rhd) {
+    const C3 = car3d();
+    if (!C3.pickCabin || !C3.hasSet || !C3.hasSet('cabin')) return null;
+    const slant = C3.hasSet('cab45'), f = cabinFrame(slant, { yaw: CAB3.yaw, elev: CAB3.elev }, CAB.a);
+    const hit = C3.pickCabin(f.box, f.view, x, y, f.opts), rg = hit && GROUP_REGION[hit.group];
+    if (!rg) return null;
+    const px = rhd ? 1 - hit.u : hit.u, py = hit.v, list = lights && lights.length ? lights : LIN.sample();
+    let best = null, bd = Infinity;
+    list.forEach((l) => {
+        if (!l || l.loc == null || l.x == null || l.y == null || regionOf(l) !== rg) return;
+        const d = placeDist(px, py, l);
+        if (d < bd) { bd = d; best = l; }
+    });
+    return best;
+}
+/** The keys of the single strips: the ones picked (strips) and every one with a colour of its own (rc). */
+function stripKeys(strips, rc) {
+    const out = (strips || []).slice();
+    Object.keys(rc || {}).forEach((k) => { if (/^loc\|\d+$/.test(k) && out.indexOf(k) < 0) out.push(k); });
+    return out;
+}
+/** The chips with a chip for each single strip after them, by the light's name (one the car lists without a name has its chip already). */
+function withStrips(regs, strips, rc, lights) {
+    const have = new Set(regs.map((r) => r[0])), out = regs.slice();
+    stripKeys(strips, rc).forEach((k) => {
+        const l = (lights || []).filter((q) => q && q.loc != null && locKey(q) === k)[0];
+        if (l && !have.has(k)) { out.push([k, l.name || 'Light']); have.add(k); }
+    });
+    return out;
+}
+/** Each single strip with its own colour, drawn over the rendered cabin at its place: a line, or a dot for a light with one point. */
+function stripMarks(cv, f, lights, rc) {
+    const C3 = car3d(), rhd = UI.rhd();
+    stripKeys(null, rc).forEach((k) => {
+        const l = (lights || []).filter((q) => q && q.loc != null && locKey(q) === k)[0], c = rc[k];
+        if (!l || l.x == null || !c || !c.rgb || c.bright < 5) return;
+        const grp = Object.keys(GROUP_REGION).filter((g) => GROUP_REGION[g] === regionOf(l))[0], o = Object.assign({ group: grp }, f.opts);
+        const at = (x, y) => C3.cabinPoint(f.box, f.view, rhd ? 1 - x : x, y, o);
+        const a = at(l.x, l.y), b = l.x2 != null && l.y2 != null ? at(l.x2, l.y2) : null, col = c.rgb.concat([255]);
+        if (!a) return;
+        if (b) cv.line(a.x, a.y, b.x, b.y, 5, col);
+        else cv.circle(a.x, a.y, 6, col);
+    });
+}
 function car3d() { try { return require('./garage_car3d'); } catch (e) { return require('../../lib/car3d'); } }
 /** Where the car turns on the Outside page (main.js takes a finger there). */
 function outBox() { return { x: L, y: T + 40, w: UI.pw(820), h: UI.hh() - 100 }; }
@@ -471,9 +744,13 @@ function pageOutside(cv, v, st, t, act) {
         OUTSIDE.forEach((r, i) => {
             const y = T + 56 + i * rh, cur = o[r.key], mid = y + rh / 2;
             if (i) cv.fillRect(x, Math.round(y), w, 1, C.hair);
-            cv.text(r.label, x + 4, mid - 4, 18, C.text, { font: 'label', literal: true });
-            cv.text(cur == null ? r.hint : 'In the car now: ' + cur, x + 4, mid + 18, 14, C.sub, lit);
-            UI.segmented(cv, x + w, mid, r.options, want[r.key] || null, (val) => act.outside(r.key, val), 'lout|' + r.key);
+            // the words end where the choice starts (in Russian they ran under it, 2026-12-15)
+            const seg = UI.segmented(cv, x + w, mid, r.options, want[r.key] || null, (val) => act.outside(r.key, val), 'lout|' + r.key);
+            const room = (seg && seg.x ? seg.x : x + w) - x - 20;
+            // a hint of two lines lifts the name, so the row keeps to its own height and never runs into the next one
+            const hint = UI.litText(cur == null ? r.hint : 'In the car now: ' + cur), two = UI.wrap(cv, hint, 14, room).length > 1;
+            UI.fitText(cv, r.label, x + 4, mid - (two ? 13 : 4), 18, C.text, { font: 'label', literal: true }, room);
+            UI.fitText(cv, hint, x + 4, mid + (two ? 7 : 18), 14, C.sub, lit, room);
         });
         UI.wrap(cv, 'Kept, not sent yet: writing needs this car\'s coding read first, then each change gets a backup, a read back and an undo.', 14, w)
             .forEach((ln, i) => cv.text(ln, x, T + UI.hh() - 82 + i * 18, 14, C.amber, lit));
@@ -532,22 +809,34 @@ function pageCoding(cv, v, st, t, act) {
         return;
     }
     UI.card(cv, L, T, lw, hh, run && s.full ? 'Full search: everything from the beginning' : 'Read the coding');
-    UI.wrap(cv, 'Reads the coding of the body controller, both headlight units and the engine unit, reads only: nothing in the car changes. Stay parked with the ignition on. What was found once is remembered: the next read skips the search and goes on where it stopped.', 17, lw - 40)
-        .forEach((ln, i) => cv.text(ln, L + 20, T + 70 + i * 24, 17, C.text, lit));
-    UI.wrap(cv, 'Every read is kept in the app as a backup: a change to the coding, when it comes, starts from it and can always go back to it.', 16, lw - 40)
-        .forEach((ln, i) => cv.text(ln, L + 20, T + 166 + i * 22, 16, C.dim, lit));
-    if (run) {
-        const f = s.total ? Math.max(0, Math.min(1, s.done / s.total)) : 0, bw = lw - 40;
-        cv.text((s.unit || '') + ': ' + Math.round(f * 100) + ' %, ' + s.found + ' records found', L + 20, T + 250, 17, C.text, lit);
-        cv.roundRect(L + 20, T + 266, bw, 8, 4, C.track);
-        cv.roundRect(L + 20, T + 266, Math.max(8, bw * f), 8, 4, C.accent);
-    } else if (s && s.dump) {
+    const pr = run ? require('./coding').progress(s) : null;
+    if (pr) {
+        // while it reads (owner 2026-12-11 23:12): what it reads now, each unit's turn, how far, how long is left
+        UI.fitText(cv, 'Reads only, nothing in the car changes. Stay parked with the ignition on.', L + 20, T + 70, 16, C.dim, lit, lw - 40);
+        UI.fitText(cv, pr.now, L + 20, T + 104, 17, C.text, lit, lw - 40);
+        const bw = lw - 40;
+        cv.roundRect(L + 20, T + 118, bw, 8, 4, C.track);
+        cv.roundRect(L + 20, T + 118, Math.max(8, bw * pr.all), 8, 4, C.accent);
+        const lw2 = require('./coding').leftWords(pr.left);
+        UI.fitText(cv, 'All four units: ' + Math.round(pr.all * 100) + ' %, ' + s.found + ' records found, ' + (lw2 ? lw2 + ' left at most' : 'working out how long it takes'), L + 20, T + 150, 16, C.text, lit, bw);
+        pr.units.forEach((u, i) => {
+            const y = T + 180 + i * 24;
+            cv.text(u.name, L + 20, y, 16, u.on ? C.accent : C.dim, u.on ? { font: 'bold', literal: true } : lit);
+            UI.fitText(cv, u.says, L + 20 + Math.min(220, bw * 0.4), y, 16, u.on ? C.text : C.dim, lit, bw - Math.min(220, bw * 0.4));
+        });
+    } else {
+        UI.wrap(cv, 'Reads the coding of the body controller, both headlight units and the engine unit, reads only: nothing in the car changes. Stay parked with the ignition on. What was found once is remembered: the next read skips the search and goes on where it stopped.', 17, lw - 40)
+            .forEach((ln, i) => cv.text(ln, L + 20, T + 70 + i * 24, 17, C.text, lit));
+        UI.wrap(cv, 'Every read is kept in the app as a backup: a change to the coding, when it comes, starts from it and can always go back to it.', 16, lw - 40)
+            .forEach((ln, i) => cv.text(ln, L + 20, T + 166 + i * 22, 16, C.dim, lit));
+    }
+    if (run) { /* drawn above */ } else if (s && s.dump) {
         cv.text((s.dump.complete === false ? 'So far: ' : 'Done: ') + s.found + ' records read' + (c.saved ? ', kept in the app' : ''), L + 20, T + 240, 17, s.found ? C.green : C.amber, lit);
         // how each unit answered, so a read that found little says why
         require('./coding').unitLines(s.dump).slice(0, 4).forEach((ln, i) => UI.fitText(cv, ln, L + 20, T + 266 + i * 20, 15, C.dim, lit, lw - 40));
     }
     const note = c.note || (s && s.note);
-    if (note) UI.fitText(cv, note, L + 20, T + (s && s.dump && !s.running ? 214 : run ? 304 : 260), 16, C.amber, lit, lw - 40);
+    if (note) UI.fitText(cv, note, L + 20, T + (s && s.dump && !s.running ? 214 : run ? 284 : 260), 16, C.amber, lit, lw - 40);
     const by = T + hh - 64;
     if ((s && s.running) || c.waiting) UI.button(cv, L + 20, by, c.waiting ? 'Cancel' : 'Stop', act.codingStop, { key: 'lcstop' });
     else {
@@ -582,7 +871,7 @@ function pageCoding(cv, v, st, t, act) {
 const CUSTOM_START = [255, 70, 160];
 /** The OS X look of a colour (D30, the car's own colour choice): a round lens lit from the top left, its glow, a ring
  * round the one chosen, the name under it; Custom has the colour wheel as its ring. */
-function colourBall(cv, cx, cy, r, name, rgb, sel, custom) {
+function colourBall(cv, cx, cy, r, name, rgb, sel, custom, bare) {
     // OS X's colour discs (the owner's photo 20:45): a flat disc of the colour, lit softly from above (no glossy
     // spot), a faint halo of its own light; the chosen one inside a thin white ring with a gap; Custom a ring of
     // every hue round the colour picked
@@ -592,6 +881,8 @@ function colourBall(cv, cx, cy, r, name, rgb, sel, custom) {
     const lift = (c, f) => c.map((v) => Math.round(v + (255 - v) * f));
     cv.circle(cx, cy, r, mixRgb(rgb, [0, 0, 0], 0.12).concat([255]));
     for (let k = 1; k <= 8; k++) cv.circle(cx, cy - k * r * 0.035, r * (1 - k * 0.07), lift(rgb, k * 0.018).concat([255]));
+    // bare (the rows are tight while Fade shows its own): no name and no glow line under it
+    if (bare) return;
     cv.text(name, cx, cy + r + 24, 14, sel ? C.text : C.dim, { font: sel ? 'bold' : 'label', align: 'center', literal: true });
     if (sel) UI.glowLine(cv, cx, cy + r + 32, Math.min(46, r * 1.6));
 }
@@ -700,6 +991,23 @@ const TOPICS = [
         cv.text('every region in one colour, or each its own', x + w / 2, y + h - 18, 17, C.soft, { font: 'label', align: 'center', literal: true });
     },
         text: 'Ambient: pick a colour, an effect and how bright, for every light at once (All) or one region (Dash, Front doors, ...). It stays on when you leave the app and comes back at the next start. The car\'s own colour gives the lights back to the car.\n\nTurn the cabin with a finger to see each region. The colour goes out over the body controller, about five writes a second, so a moving effect is gentle rather than fast.' },
+    { title: 'Saved looks', draw: (cv, x, y, w, h, t) => {
+        // four looks, each put on in turn: its tile lit, its colours on a strip of cabin light under them
+        const demo = [['Night drive', [[30, 80, 255], [150, 40, 255]]], ['Track', [[255, 30, 20], [255, 110, 0]]], ['Calm', [[120, 200, 255], [255, 245, 230]]], ['Winter', [[120, 200, 255]]]];
+        const n = Math.floor(t / 1.5) % demo.length, tw = Math.min(170, (w - 60) / 4), x0 = x + (w - 4 * tw - 30) / 2, ty = y + h / 2 - 70;
+        demo.forEach((d, i) => {
+            const tx = x0 + i * (tw + 10), on = i === n;
+            ctlFace(cv, tx, ty, tw, 84, on ? 'primary' : 'ctl');
+            let size = 17;
+            while (size > 11 && cv.textWidth(d[0], size, { font: 'bold' }) > tw - 14) size--;
+            cv.text(d[0], tx + tw / 2, ty + 30, size, on ? C.onAccent : C.text, { font: 'bold', align: 'center', literal: true });
+            d[1].forEach((c, k) => cv.circle(tx + 20 + k * 24, ty + 60, 8, c.concat([255])));
+        });
+        const cols = demo[n][1];
+        for (let k = 0; k < 40; k++) cv.roundRect(x0 + k * (4 * tw + 30) / 40, ty + 112, (4 * tw + 30) / 40 - 3, 10, 4, cols[k % cols.length].concat([230]));
+        cv.text('a tap puts the whole cabin on', x + w / 2, y + h - 18, 17, C.soft, { font: 'label', align: 'center', literal: true });
+    },
+        text: 'On the Ambient page, Saved looks keeps up to 8 looks: every region\'s colour, the effect, how bright and the drive mode colours. Set the cabin as you like it, then Save the cabin. A tap on a look puts it all on again.\n\nPick a look to save over it, rename it or delete it. Looks stay on this head unit.' },
     { title: 'Light shows', draw: (cv, x, y, w, h, t) => {
         const C3 = car3d(), p = PF.READY[0], now = PF.at(p, (t * 4) % PF.BEATS, false), on = {};
         Object.keys(now.lamps).forEach((fn) => { on[fn] = (LAMP_COL[fn] || [255, 255, 240]).concat([now.lamps[fn]]); });
@@ -754,17 +1062,19 @@ function draw(cv, v, st, t, act) {
         head(cv, st, act);
         pageCoding(cv, v, st, t, act);
     } else if (st.page === 'settings') {
-        UI.settingsPage(cv, APP_ROWS, st.settings, act.set, { car: true, title: TITLE, appLabel: 'Lights', onBack: act.back, onHelp: act.help,
+        UI.settingsPage(cv, v.doorNative ? nativeRows() : APP_ROWS, st.settings, act.set, { car: true, title: TITLE, appLabel: 'Lights', onBack: act.back, onHelp: act.help,
             onReport: st.report ? () => st.report.open() : null, onLog: st.report ? () => st.report.openLog() : null });
     } else {
         head(cv, st, act);
         PAGES[st.tab || 0](cv, v, st, t, act);
     }
+    // Saved looks' name keyboard or its Delete question over the Ambient page; null once closed, so it fades out
+    UI.dialogHold(cv, 'lklooks', st.page === 'main' && (st.tab || 0) === 0 && v && v.looks && v.looks.open ? looksDialog(v, act) : null, t);
     UI.overlay(cv, t);
 }
 
 const DEFAULTS = {};
 UI.DISPLAY_SETTINGS.concat(APP_ROWS).forEach((r) => { DEFAULTS[r.key] = r.default; });
 
-module.exports = { MODE_COLOURS, cabinAngle: () => CAB.a, cabinNow: () => ({ yaw: CAB3.yaw, elev: CAB3.elev }), cabinSlant: () => !!(car3d().hasSet && car3d().hasSet('cab45')),
+module.exports = { GROUPS, membersOf, inRegion, ownOf, MODE_COLOURS, pickStrip, withStrips, stripKeys, cabinFrame, cabinAngle: () => CAB.a, cabinNow: () => ({ yaw: CAB3.yaw, elev: CAB3.elev }), cabinSlant: () => !!(car3d().hasSet && car3d().hasSet('cab45')),
     cabinRange: () => { const e = [30, 45, 60, 75].filter((x) => car3d().hasSet && car3d().hasSet('cab' + x)); return e.length ? [e[0], e[e.length - 1]] : [45, 45]; }, QR_ROOM, viewBox, outBox, MAX_PITCH, MAX_ROLL, regionOf, regionsOf, REGIONS, draw, TABS, TOPICS, APP_ROWS, PAGES, DEFAULTS, COLOURS, TITLE, carLamps, INFO, OUTSIDE };

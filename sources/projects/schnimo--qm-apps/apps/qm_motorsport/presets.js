@@ -11,6 +11,7 @@
  *              cauliflowermossgrape/idrive7-8-ssh-root, MIT) on the car's sides, front and rear
  */
 const fs = require('fs');
+const QMSave = require('./qm_save');      // files kept whole through a power cut
 
 const BEATS = 16, SLOTS = 6;
 const LIGHTS = [
@@ -74,7 +75,7 @@ function load(file) {
 }
 
 function save(file, list) {
-    try { fs.writeFileSync(file, JSON.stringify(list)); return true; } catch (e) { return false; }
+    try { QMSave.write(file, JSON.stringify(list)); return true; } catch (e) { return false; }
 }
 
 function toggle(p, beat, fn) {

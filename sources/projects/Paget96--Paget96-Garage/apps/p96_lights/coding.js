@@ -26,6 +26,8 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+// a save that survives a power cut (F402): the kit beside the app, or the repo's kit in a test
+const durable = (function () { try { return require('./kit/durable'); } catch (e) { return require('../../kit/runtime/durable'); } })();
 
 // the engine unit too (owner 2026-12-10): start-stop and its memory live in its coding (BimmerCode's two options); its
 // place is found by a read before and after the owner changes it in a coding app (diffDumps), never guessed
@@ -45,6 +47,7 @@ const hexBytes = (a) => Array.prototype.map.call(a, (b) => hex(b)).join('');
 const MAP = 'coding-map.json', MAP_V = 2;
 const MANY = 8;                 // identifiers in one request, where the unit answers with those it has
 const GAP = 2048, EMPTY = 1024; // a search ends this long after the last record, or with nothing at all in the first ones
+const YIELD_MS = 10000;          // an ask waits for the cabin's colour writes at most this long
 const SILENT = 12;              // so many without any answer in a row: is the unit still there?
 
 function loadMap(dir) {
@@ -69,18 +72,18 @@ function loadMap(dir) {
 }
 function saveMap(dir, map) {
     const f = path.join(dir, MAP);
-    try { fs.writeFileSync(f + '.tmp', JSON.stringify(map)); fs.renameSync(f + '.tmp', f); return true; } catch (e) { return false; }
+    try { durable.writeWhole(f, JSON.stringify(map)); return true; } catch (e) { return false; }
 }
 
 /**
  * A reader over diag.physical(). o: { map (loadMap), keep(map) (called as the search goes on), away() (true: the car is locked
- * and left, or the words for another reason; the read stops), full (true: everything from the beginning) }. read.run() goes through every unit; read.stop()
+ * and left, or the words for another reason; the read stops), yieldTo() (true: Lights is writing colours, the next ask waits), full (true: everything from the beginning) }. read.run() goes through every unit; read.stop()
  * ends it at the next request. read.state: { running, unit, done, total, found, errors, note, dump, full }.
  */
 function reader(diag, log, o) {
     o = o || {};
     const SPAN = LAST - FIRST + 1, map = o.map || { v: MAP_V, units: {} }, keep = o.keep || (() => {});
-    const st = { running: false, unit: null, done: 0, total: 1, found: 0, errors: 0, note: null, dump: null, units: [], full: !!o.full };
+    const st = { running: false, unit: null, done: 0, total: 1, found: 0, errors: 0, note: null, dump: null, units: [], full: !!o.full, plan: [], did: null, phase: null, t0: null, d0: 0 };
     let stop = false, why = null;
     // everything from the beginning, to the very end of the range; what is known stays, so stopping it loses nothing
     if (o.full) Object.keys(map.units).forEach((k) => { const m = map.units[k]; m.next = FIRST; m.done = false; m.full = true; if (!m.dids.length) m.session = 'default'; });
@@ -104,6 +107,10 @@ function reader(diag, log, o) {
     }
     /** -> { data } (one asked: its bytes), { some: true } (several asked: the unit has at least one), { nrc }, null or FAILED */
     async function ask1(addr, dids) {
+        // the cabin's colours go first (owner 2026-12-11 23:05: the drive mode colours did not change while a read ran):
+        // both use the one link to the body controller, and a colour waited behind every ask of the read. While Lights
+        // writes, the read waits, at most YIELD_MS an ask, so a show that never stops cannot hold the read for good
+        if (o.yieldTo) for (const end = Date.now() + YIELD_MS; o.yieldTo() && Date.now() < end && !stop;) await new Promise((res) => setTimeout(res, 50));
         st.at = Date.now();
         try {
             const r = await within(diag.physical(addr, 0x22, bytes(dids), 600, echo(dids)), ASK_MS);
@@ -146,6 +153,9 @@ function reader(diag, log, o) {
     };
     async function readUnit(u) {
         const k = hex(u[0]), unit = { name: u[1], svk: null, records: {}, silent: 0, refused: {}, session: 'default' };
+        // what the page shows of this unit (owner 2026-12-11 23:12: what is read now, what is left, how long it takes)
+        const p = st.plan.filter((x) => x.k === k)[0] || { k: k, name: u[1] };
+        p.state = 'asking'; p.base = st.done; p.total = share(k); p.found = 0; st.did = null; st.phase = 'svk';
         let s = await svkOf(u[0]);
         if (!s && !halted()) s = await svkOf(u[0]);   // once more: a unit may wake slowly
         // the body controller, which every car has: the one link may be busy a few seconds, so asked a few more times
@@ -157,14 +167,14 @@ function reader(diag, log, o) {
             if (!halted() && !car) asleep('The car');
             if (stop) { unit.unread = true; unit.why = st.retry ? 'no answer' + (lastErr ? ' (' + lastErr + ')' : '') : 'the car was off'; }
         }
-        if (!s) { unit.missing = true; unit.error = lastErr; st.done += share(k); return unit; }
+        if (!s) { unit.missing = true; unit.error = lastErr; st.done += share(k); p.state = unit.unread ? 'stopped' : 'missing'; return unit; }
         if (s.data) unit.svk = s.data;
         const was = map.units[k], plan = share(k), end = st.done + plan;
         const m = was && was.svk === unit.svk ? was : (map.units[k] = { svk: unit.svk, session: 'default', dids: [], next: FIRST, done: false, full: !!o.full });
-        if (m !== was) st.total += SPAN - plan;
+        if (m !== was) { st.total += SPAN - plan; p.total = SPAN; }
         const note = (a, did) => {
             if (a && a.data) {
-                if (!unit.records[hex(did, 4)]) st.found++;
+                if (!unit.records[hex(did, 4)]) { st.found++; p.found++; }
                 unit.records[hex(did, 4)] = a.data;
                 if (m.dids.indexOf(did) < 0) { m.dids.push(did); m.dids.sort((x, y) => x - y); }
                 return true;
@@ -175,11 +185,13 @@ function reader(diag, log, o) {
         let asked = 0;
         const beat = async () => { if (unit.session === 'extended' && (++asked & 15) === 0) await tester(u[0]); };
         unit.session = m.session;
+        p.state = 'known'; st.phase = 'known';
         if (m.session === 'extended') await extended(u[0]);
         // what is known already, read again: its value may have changed
         let off = 0;
         for (const did of m.dids.slice()) {
             if (halted()) break;
+            st.did = did;
             const a = await ask(u[0], [did]);
             off = a === null ? off + 1 : 0;
             if (off >= 3 && !(await svkOf(u[0]))) { asleep(u[1]); break; }
@@ -187,7 +199,9 @@ function reader(diag, log, o) {
         }
         let many = null, quiet = 0, from = 0, saved = Date.now();
         async function search() {
+            p.state = 'search'; st.phase = 'search';
             while (m.next <= LAST && !halted()) {
+                st.did = m.next;
                 const last = m.dids.length ? m.dids[m.dids.length - 1] : -1;
                 if (!m.full && (last >= 0 ? m.next - last > GAP : m.next - FIRST >= EMPTY)) { unit.endedAt = hex(m.next - 1, 4); break; }
                 const dids = [];
@@ -226,12 +240,13 @@ function reader(diag, log, o) {
             // nothing given in the default session: once more in the extended one (2026-12-04, the owner's G20 read 0)
             if (!stop && !m.dids.length && m.session === 'default' && await extended(u[0])) {
                 m.session = unit.session = 'extended'; m.next = FIRST; m.done = false; unit.refused = {}; unit.silent = 0; unit.endedAt = undefined;
-                many = null; quiet = 0; st.done -= Math.min(st.done, SPAN);
+                many = null; quiet = 0; st.done -= Math.min(st.done, SPAN); p.base = Math.min(p.base, st.done);
                 await search();
             }
         }
         keep(map);
         if (!stop) st.done = m === was ? end : end + SPAN - plan;
+        p.state = stop ? 'stopped' : 'done'; st.did = null;
         return unit;
     }
     /** How many identifiers a unit still has to be asked for. */
@@ -240,6 +255,8 @@ function reader(diag, log, o) {
         if (st.running) return st.dump;
         st.running = true; stop = false; why = null; st.retry = false; st.done = 0; st.found = 0; st.errors = 0; st.note = null; st.units = [];
         st.total = UNITS.reduce((a, u) => a + share(hex(u[0])), 0);
+        st.plan = UNITS.map((u) => ({ k: hex(u[0]), name: u[1], state: 'next', base: 0, total: share(hex(u[0])), found: 0 }));
+        st.t0 = (o.now || Date.now)(); st.d0 = 0; st.did = null; st.phase = null;
         const dump = { kind: 'p96-coding-read', version: 1, at: new Date().toISOString(), units: {} };
         try {
             // one unit after another: three at once filled the car's diagnostics and the app's screen went black during a
@@ -254,7 +271,7 @@ function reader(diag, log, o) {
             st.dump = dump;
             st.note = stop ? why || 'Stopped: Read now goes on from here' : null;
             if (log) log.info('coding read: ' + st.found + ' records' + (stop ? ' (' + st.note + ')' : ''));
-        } finally { st.running = false; st.unit = null; }
+        } finally { st.running = false; st.unit = null; st.did = null; }
         return dump;
     }
     return { state: st, run: run, stop: () => { stop = true; } };
@@ -279,7 +296,7 @@ function saveDump(dir, dump) {
         if (!fs.existsSync(d)) fs.mkdirSync(d);
         let name = dump.at.replace(/[:.]/g, '-') + '.json', n = 1;
         while (fs.existsSync(path.join(d, name))) name = dump.at.replace(/[:.]/g, '-') + '-' + (++n) + '.json';
-        fs.writeFileSync(path.join(d, name), JSON.stringify(dump));
+        durable.writeWhole(path.join(d, name), JSON.stringify(dump));
         return path.join(d, name);
     } catch (e) { return null; }
 }
@@ -364,4 +381,46 @@ function codesOf(dump, room) {
     return out;
 }
 
-module.exports = { loadMap, saveMap, MAP, unitLines, UNITS, FIRST, LAST, SVK, reader, saveDump, listDumps, textOf, codesOf, crc32, diffDumps, changeLine, loadDump };
+/*
+ * What the page says while a read runs (owner 2026-12-11 23:12, 15 min at 12 %: "sta tacno skenira i sta jos ima da
+ * skenira, i koliko traje"). progress(st, now) -> { now, part, all, left, units: [{ name, says, on }] }:
+ *   now    the unit and what it asks ("Body controller: searching at 3A2F, the range 3000 to 3FFF")
+ *   part   how far that unit is, 0 to 1; all: the whole read, 0 to 1
+ *   left   milliseconds left at the pace so far (null until the pace is known: 20 s and 20 asks); an upper bound, as
+ *          a search ends early once nothing more is found (GAP)
+ *   units  one line a unit: Done, 141 found / Searching, 12 % / Next / Not in this car / Stopped
+ */
+const PACE_MS = 20000, PACE_N = 20;
+function progress(st, now) {
+    if (!st) return null;
+    const t = now == null ? Date.now() : now, all = st.total ? Math.max(0, Math.min(1, st.done / st.total)) : 0;
+    const plan = st.plan || [], cur = plan.filter((p) => p.state === 'asking' || p.state === 'known' || p.state === 'search')[0];
+    const partOf = (p) => (p.total ? Math.max(0, Math.min(1, (st.done - p.base) / p.total)) : 0);
+    const did = st.did == null ? null : hex(st.did, 4);
+    let now1 = cur ? cur.name + ': ' : (st.unit ? st.unit + ': ' : '');
+    if (!cur) now1 += 'starting';
+    else if (cur.state === 'asking') now1 += 'asking which software it has';
+    else if (cur.state === 'known') now1 += 'reading again the records found before' + (did ? ', now ' + did : '');
+    else now1 += 'searching' + (did ? ' at ' + did : '') + ', the range ' + hex(FIRST, 4) + ' to ' + hex(LAST, 4);
+    const ran = st.t0 != null ? t - st.t0 : 0, asked = st.done - (st.d0 || 0);
+    const left = ran >= PACE_MS && asked >= PACE_N ? Math.round((st.total - st.done) * ran / asked) : null;
+    const says = (p) => {
+        if (p.state === 'done') return 'Done, ' + p.found + ' found';
+        if (p.state === 'missing') return 'Not in this car';
+        if (p.state === 'stopped') return 'Stopped, goes on next time';
+        if (p.state === 'next') return 'Next';
+        return (p.state === 'search' ? 'Searching, ' : p.state === 'known' ? 'Reading, ' : 'Asking, ') + Math.round(partOf(p) * 100) + ' %, ' + p.found + ' found';
+    };
+    return { now: now1, part: cur ? partOf(cur) : all, all: all, left: left, units: plan.map((p) => ({ name: p.name, says: says(p), on: p === cur })) };
+}
+/** A time left in words: "about 1 h 50 min", "about 12 min", "less than a minute"; null: "working out how long". */
+function leftWords(ms) {
+    if (ms == null) return null;
+    const min = Math.ceil(ms / 60000);
+    if (min <= 1) return 'less than a minute';
+    if (min < 60) return 'about ' + min + ' min';
+    const h = Math.floor(min / 60), r = min - h * 60;
+    return 'about ' + h + ' h' + (r ? ' ' + r + ' min' : '');
+}
+
+module.exports = { progress, leftWords, loadMap, saveMap, MAP, unitLines, UNITS, FIRST, LAST, SVK, reader, saveDump, listDumps, textOf, codesOf, crc32, diffDumps, changeLine, loadDump };

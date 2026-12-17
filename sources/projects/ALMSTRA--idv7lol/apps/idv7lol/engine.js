@@ -34,6 +34,7 @@ const { convert } = require('./units');
 const conditions = require('./conditions');
 const { decodeEtc2Rgba } = require('./etc2');
 const SHADERS = require('./shaders');
+const predict = require('./predict');
 
 const RATE_MS = 1000 / 60;
 const TEXT_DIVIDER = 2; // texts/colours every 2nd tick (30 Hz)
@@ -380,6 +381,7 @@ class ClusterEngine {
       layers: this.pieces.length + this.images.length,
       refused: this.refused,
       connected: !!this.cr.ready,
+      quarantine: this.cr.quarantine || '',
       backend: this.cr.backend || '',
       targets: this.cr.targets || '',
       target: this.targetState || 'unknown',
@@ -1148,13 +1150,13 @@ class ClusterEngine {
       piece.dynamics.forEach((d) => {
         switch (d.kind) {
           case 'norm':
-            if (!sweeping) this._easeTo(st, d.uniform, this._norm(d.binding, now), again, EPS);
+            if (!sweeping) this._easeTo(st, d.uniform, this._predictNorm(st, d, now), again, EPS);
             break;
           case 'angle':
             if (!sweeping) {
               // no value (stale with the "last" fallback): the needle stays where it is. Passed on
               // as from + sweep * undefined it would be NaN, and the needle would never move again.
-              const n = this._norm(d.binding, now);
+              const n = this._predictNorm(st, d, now);
               if (n !== undefined)
                 this._easeTo(st, d.uniform, d.from + d.sweep * n, again, ANGLE_EPS);
             }
@@ -1217,6 +1219,41 @@ class ClusterEngine {
     v = v * (binding.scale === undefined ? 1 : binding.scale) + (binding.offset || 0);
     if (binding.clamp !== false) v = Math.max(binding.rangeMin, Math.min(binding.rangeMax, v));
     return v;
+  }
+
+  /**
+   * _norm with the predictive needle (binding.predict, see predict.js) for a needle or bar
+   * dynamic: between slow samples the value carries on at the last rate, then settles.
+   */
+  _predictNorm(st, d, now) {
+    const binding = d.binding;
+    const n = this._norm(binding, now);
+    const p = binding.predict;
+    if (!p || p.enabled === false) return n;
+    if (!st.predict) st.predict = {};
+    const s = this._sample(binding);
+    if (
+      n === undefined ||
+      !s ||
+      typeof s.value !== 'number' ||
+      this._value(binding, now) === null
+    ) {
+      delete st.predict[d.uniform];
+      return n;
+    }
+    let mem = st.predict[d.uniform];
+    if (!mem) mem = st.predict[d.uniform] = predict.memory();
+    const span = Math.abs(binding.rangeMax - binding.rangeMin);
+    const maxRate = p.maxRate && span ? p.maxRate / span : 0;
+    const v = predict.step(
+      mem,
+      n,
+      s.at,
+      now,
+      p.maxLeadMs === undefined ? 400 : p.maxLeadMs,
+      maxRate,
+    );
+    return Math.max(0, Math.min(1, v));
   }
 
   _norm(binding, now) {

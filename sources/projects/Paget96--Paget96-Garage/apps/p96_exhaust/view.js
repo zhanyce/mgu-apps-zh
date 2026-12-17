@@ -123,6 +123,19 @@ function noExhaust(cv, S, t) {
     cv.text('No exhaust on an electric car', cx, TOP + 300, 30, C.text, { font: 'bold', align: 'center', literal: true });
     cv.text('Exhaust shows the flap, the particulate filter and the sound of a car with an engine. This car has none, so there is nothing to show.', cx, TOP + 340, 17, C.dim, { align: 'center', literal: true });
 }
+/**
+ * The digits of a live readout held between changes (T698, I226), as the kit gauges' g.hold does (dd60a88a): the rpm
+ * comes many times a second, so its number flickered at 60 fps. The number moves at most every ms (200); its chart and
+ * the gas on the exhaust drawing still follow every value; a missing value shows at once. key: one per readout.
+ */
+const DIGIT_HOLD_MS = 200, digitHolds = new Map();
+function heldDigits(key, value, now, ms) {
+    const h = digitHolds.get(key);
+    if (typeof value !== 'number' || !isFinite(value)) { digitHolds.delete(key); return value; }
+    if (h && now - h.t < (ms || DIGIT_HOLD_MS) && now >= h.t) return h.v;
+    digitHolds.set(key, { v: value, t: now });
+    return value;
+}
 function now(cv, S, V, A, t) {
     const v = S.v || {};
     if (S.engine && S.engine.engine === false) return noExhaust(cv, S, t);
@@ -130,31 +143,37 @@ function now(cv, S, V, A, t) {
     UI.card(cv, X0, TOP, X1 - X0, Math.round(UI.hh() * 0.5), two ? 'Exhaust now: engine to the two tail pipes' : 'Exhaust now: engine to tail pipe', { info: info('path') });
     const fs = flapShown(S), ang = UI.glide('ex|flapangle', fs === 'OPEN' ? 0 : fs === 'CLOSED' ? 90 : 45, null, 10);
     const fs2 = flapShown(S, 1), ang2 = UI.glide('ex|flapangle2', fs2 === 'OPEN' ? 0 : fs2 === 'CLOSED' ? 90 : 45, null, 10);
-    ART.exhaustPath(cv, X0 + 50, X1 - 20, TOP + Math.round(UI.hh() * 0.29), { setup: S.setup, engine: S.engine, temps: { cat: has(S, 'egt') ? v.egt : null, opf: has(S, 'pfTemp') ? v.pfTemp : null },
-        flap: has(S, 'flap') ? fs : 'OEM', flapAngle: ang, flap2: has(S, 'flap2') ? fs2 : null, flapAngle2: ang2, t: t, rpm: v.rpm == null ? null : v.rpm, boost: v.boost, key: 'ex|now' });
+    ART.exhaustPath(cv, X0 + 50, X1 - 20, TOP + Math.round(UI.hh() * 0.29), { setup: S.setup, engine: S.engine, temps: { cat: has(S, 'catT1') && v.catT1 != null ? v.catT1 : has(S, 'egt') ? v.egt : null, opf: has(S, 'pfTemp') ? v.pfTemp : null },
+        flap: has(S, 'flap') ? fs : 'OEM', flapAngle: ang, flap2: has(S, 'flap2') ? fs2 : null, flapAngle2: ang2, t: t, rpm: v.rpm == null ? null : v.rpm, boost: M.boostBar(v.boost, v.ambient), key: 'ex|now' });
     const h = S.hist || {}, y = TOP + Math.round(UI.hh() * 0.5) + 14, ch = UI.hh() - Math.round(UI.hh() * 0.5) - 14;
     const cards = [];
-    // the catalysts' own temperatures when the car answers them (OBD 01 3C, 3D: T33), else the engine unit's model
-    const catSub = has(S, 'catT1') && v.catT1 != null ? 'catalyst ' + deg(v.catT1) + (has(S, 'catT2') && v.catT2 != null ? ', bank 2 ' + deg(v.catT2) : '') : 'model from the engine unit';
-    if (has(S, 'egt')) cards.push((x, w) => UI.stat(cv, x, y, w, ch, { label: 'Exhaust after cat', value: U.temp(v.egt), decimals: 0, unit: U.tempU, sub: catSub,
+    // every exhaust temperature the car reports, each named for what it is (owner 2026-12-11: "temperatura cega?"):
+    // the catalyst's own (OBD 01 3C, 3D: T33), the gas after it (the engine unit's model) and the particulate filter
+    if (has(S, 'catT1') && v.catT1 != null) cards.push((x, w) => UI.stat(cv, x, y, w, ch, { label: 'Catalyst', value: U.temp(v.catT1), decimals: 0, unit: U.tempU,
+        sub: has(S, 'catT2') && v.catT2 != null ? 'bank 2 ' + deg(v.catT2) : 'its own temperature', color: 'warm', info: info('catTemp') }));
+    if (has(S, 'egt')) cards.push((x, w) => UI.stat(cv, x, y, w, ch, { label: 'After cat', value: U.temp(v.egt), decimals: 0, unit: U.tempU, sub: 'estimated by the car',
         color: 'warm', history: temps(h.egt), minSpan: U.dtemp(20), seq: h.seq, every: 1000, info: info('egt') }));
+    if (has(S, 'pfTemp')) cards.push((x, w) => UI.stat(cv, x, y, w, ch, { label: fname() + ' temp', value: U.temp(v.pfTemp), decimals: 0, unit: U.tempU,
+        sub: 'at the filter', color: 'warm', info: info('pfTemp') }));
     if (has(S, 'load')) cards.push((x, w) => UI.stat(cv, x, y, w, ch, { label: fname() + ' load', value: v.load, decimals: 0, unit: '%',
         sub: (v.soot != null ? 'soot ' + v.soot.toFixed(1) + ' g' : '') + (has(S, 'ash') && v.ash != null ? ', ash ' + Math.round(v.ash) + ' g' : ''),
         color: v.load != null && v.load >= 80 ? 'warm' : 'ok', history: h.load, minSpan: 4, seq: h.seq, every: 1000, info: info('opfLoad') }));
     else if (has(S, 'soot')) cards.push((x, w) => UI.stat(cv, x, y, w, ch, { label: fname() + ' soot', value: v.soot, decimals: 1, unit: 'g', sub: 'in the particulate filter', color: 'ok', info: info('opfLoad') }));
     // the AdBlue tank in %, with how far it lasts where the car says so; a car that says only that shows the distance
-    const left = has(S, 'adblueKm') ? v.adblueKm : null, low = (v.adblue != null && v.adblue < 15) || (left != null && left < 2000);
+    const left = has(S, 'adblueKm') ? v.adblueKm : null, level = M.adblueLevel(v.adblue, left), low = level !== 'ok';
     if (has(S, 'adblue') || has(S, 'adblueKm')) {
-        const pct = has(S, 'adblue');
-        const sub = v.adblue == null && left == null ? 'reading' : pct && left != null ? 'for about ' + dist(left, 10) + (low ? ', top up soon' : '') : low ? 'low: top up soon' : 'for the SCR catalyst';
+        const pct = has(S, 'adblue'), tell = level === 'now' ? 'top up now' : 'top up soon';
+        // the litres the SCR unit counts (model.js adblueL) go before the line where it says them
+        const litres = v.adblueL != null ? U.vol(v.adblueL).toFixed(1) + ' ' + U.volU + ', ' : '';
+        const sub = v.adblue == null && left == null ? 'reading' : pct && left != null ? litres + 'for about ' + dist(left, 10) + (low ? ', ' + tell : '') : low ? litres + 'low: ' + tell : litres ? litres + 'for the SCR catalyst' : 'for the SCR catalyst';
         cards.push((x, w) => UI.stat(cv, x, y, w, ch, { label: pct ? 'AdBlue tank' : 'AdBlue lasts', value: pct ? v.adblue : left == null ? null : U.dist(left), decimals: 0, unit: pct ? '%' : U.distU,
-            sub: sub, color: low ? 'warm' : 'info', info: info('adblue') }));
+            sub: sub, color: level === 'now' ? 'bad' : low ? 'warm' : 'info', info: info('adblue') }));
     }
     if (has(S, 'noxOut')) cards.push((x, w) => UI.stat(cv, x, y, w, ch, { label: 'NOx after the SCR', value: v.noxOut == null ? null : Math.max(0, v.noxOut), decimals: 0, unit: 'ppm',
-        sub: v.noxOut == null ? 'the sensor is warming up' : (has(S, 'noxIn') && v.noxIn != null ? 'before it ' + Math.round(Math.max(0, v.noxIn)) : '') + (has(S, 'scrClean') && v.scrClean != null ? (has(S, 'noxIn') && v.noxIn != null ? ', ' : '') + 'cleans ' + Math.round(v.scrClean) + ' % on average' : ''),
+        sub: v.noxOut == null ? 'sensor warming up' : (has(S, 'noxIn') && v.noxIn != null ? 'before it ' + Math.round(Math.max(0, v.noxIn)) : '') + (has(S, 'scrClean') && v.scrClean != null ? (has(S, 'noxIn') && v.noxIn != null ? ', ' : '') + 'cleans ' + Math.round(v.scrClean) + ' % on average' : ''),
         color: 'ok', info: info('nox') }));
     // the flap has its own card on Home
-    if (has(S, 'rpm')) cards.push((x, w) => UI.stat(cv, x, y, w, ch, { label: 'Engine', value: v.rpm, decimals: 0, unit: 'rpm', smooth: true,
+    if (has(S, 'rpm')) cards.push((x, w) => UI.stat(cv, x, y, w, ch, { label: 'Engine', value: heldDigits('now|rpm', v.rpm, Date.now()), decimals: 0, unit: 'rpm', smooth: false,
         sub: has(S, 'engLoad') && v.engLoad != null ? 'load ' + Math.round(v.engLoad) + ' %' : (v.gear ? 'gear ' + v.gear : ''), color: '#ecf0f5', history: h.rpm, minSpan: 200, seq: h.seq, every: 1000, info: info('engine') }));
     row(cv, y, cards);
 }
@@ -344,8 +363,9 @@ function home(cv, S, V, A, t) {
         const box = { x: Math.round(mid - bw / 2), y: Math.round(TOP + ch / 2 - bh / 2 - (big ? 88 : 0)), w: Math.round(bw), h: bh };
         // a finger turns the car only right of the choice field and above the values (the picture's box is wider)
         carBox.box = { x: bx, y: TOP, w: X1 - bx, h: Math.max(40, vTop - TOP - 8) };
-        const car = car3d().drawCar(cv, box, (V && V.carView) || { yaw: 5, pitch: 70 },
-            { fit: true, maxFit: 1.45, spread: big ? [1.4, 2] : [1.3, 1.6],
+        // from lower down the car is flatter in its picture: set lower in the box, so its wheels stand where they stood
+        const car = car3d().drawCar(cv, box, (V && V.carView) || { yaw: 2.5, pitch: 70 },
+            { low: true, lift: Math.round(bh * 0.08), fit: true, maxFit: 1.45, spread: big ? [1.4, 2] : [1.3, 1.6],
                 // on the light page a paler pool, so the values' labels in it keep their contrast
                 floor: UI.look.theme === 'light' && UI.floorLight ? UI.floorLight([70, 210, 230]).map((c) => Math.round(c * 0.55 + 255 * 0.2)) : undefined });
         exhaustSmoke(cv, car, fs2, v.rpm, t);
@@ -359,7 +379,7 @@ function home(cv, S, V, A, t) {
     if (has(S, 'egt')) tiles.push({ label: 'Exhaust temperature', icon: 'temp', value: U.temp(v.egt), decimals: 0, unit: U.tempU, sub: v.egt == null ? '' : v.egt > 500 ? 'hot, driving' : v.egt >= 250 ? 'warm' : 'warming up', info: info('egt'), go: () => A.tab(0) });
     if (has(S, 'load')) tiles.push({ label: fname() + ' load', icon: 'filter', value: v.load, decimals: 0, unit: '%', sub: v.load == null ? '' : v.load >= 80 ? 'regeneration soon' : 'no regeneration needed', color: v.load != null && v.load >= 80 ? 'warm' : 'dim', info: info('opfLoad'), go: () => A.tab(3) });
     else if (has(S, 'soot')) tiles.push({ label: fname() + ' soot', icon: 'filter', value: v.soot, decimals: 1, unit: 'g', info: info('opfLoad'), go: () => A.tab(3) });
-    if (has(S, 'rpm')) tiles.push({ label: 'Engine', icon: 'gauge', value: v.rpm, decimals: 0, unit: 'rpm', smooth: true, sub: has(S, 'engLoad') && v.engLoad != null ? 'load ' + Math.round(v.engLoad) + ' %' : '', info: info('engine'), go: () => A.tab(0) });
+    if (has(S, 'rpm')) tiles.push({ label: 'Engine', icon: 'gauge', value: heldDigits('home|rpm', v.rpm, Date.now()), decimals: 0, unit: 'rpm', smooth: false, sub: has(S, 'engLoad') && v.engLoad != null ? 'load ' + Math.round(v.engLoad) + ' %' : '', info: info('engine'), go: () => A.tab(0) });
     // the values, then the rules under them (owner 2026-12-01 22:53: the rules on Home, not a page of the menu)
     const vy = fy + (big ? 56 : 36), hasRules = has(S, 'flap'), vh = hasRules ? Math.min(TOP + H - vy, 118) : TOP + H - vy;
     if (vh > 40) UI.values(cv, X0, vy, X1 - X0, vh, tiles);
@@ -575,11 +595,22 @@ function opf(cv, S, V, A, t) {
     }
     const pairs = [];
     if (rn) {
-        pairs.push(['Running for', rn.mins + ' min'], ['Soot burnt so far', rn.burnt == null ? '--' : rn.burnt.toFixed(1) + ' g'], ['Keep driving', '10 to 15 more minutes, steady, above 2 000 rpm'], ['Do not', 'switch off now if you can avoid it']);
+        // the burn rate from the soot of the last minutes (model.js Regen.now); on a diesel progress and time left too (I131)
+        const rate = rn.calibrating ? ', rate: calibrating' : rn.rate != null ? ', ' + rn.rate.toFixed(2) + ' g a minute' : '';
+        pairs.push(['Running for', rn.mins + ' min'], ['Soot burnt so far', (rn.burnt == null ? '--' : rn.burnt.toFixed(1) + ' g') + rate]);
+        if (rn.target != null) {
+            const left = rn.calibrating ? 'calibrating: a minute of samples first' : rn.minsLeft != null ? 'about ' + Math.max(1, Math.round(rn.minsLeft)) + ' min' + (rn.kmLeft != null ? ', about ' + dist(Math.max(1, rn.kmLeft)) : '') + ' (estimate)' : 'the soot is not falling now';
+            pairs.push(['Left, down to about ' + rn.target + ' g' + (rn.progress != null ? ': ' + Math.round(rn.progress * 100) + ' % done' : ''), left]);
+            pairs.push(['Do not', 'switch off now if you can avoid it: keep driving steadily, above 2 000 rpm']);
+            if (rn.progress != null) UI.bar(cv, bx, TOP + 138, bw, 8, rn.progress, 'warm', 'ex|regenbar');
+        } else pairs.push(['Keep driving', '10 to 15 more minutes, steady, above 2 000 rpm'], ['Do not', 'switch off now if you can avoid it']);
     } else {
         const u = S.until, last = (S.regens || [])[0], gap = M.averageGap(S.regens), byCar = M.untilByAverage(v.sinceKm, v.gapKm);
-        pairs.push(['Until the next one', byCar != null ? (byCar ? 'about ' + dist(byCar) + ', by the car\'s own average' : 'due, by the car\'s own average') : u && u.km != null ? 'about ' + dist(u.km) + ', if you drive like the last weeks' : u ? 'about ' + Math.round(u.left) + ' % more load' : '--']);
-        pairs.push(['Last one', v.sinceKm != null ? dist(v.sinceKm) + ' ago, counted by the car' : last ? regenLine(last, S.at) : 'none seen yet']);
+        // a diesel without the car's average: from its soot since the last one (T400, an estimate)
+        const bySoot = byCar == null ? M.untilBySoot(v.soot, v.sinceKm, v.lastSootTo, v.lastSootFrom) : null;
+        pairs.push(['Until the next one', byCar != null ? (byCar ? 'about ' + dist(byCar) + ', by the car\'s own average' : 'due, by the car\'s own average') : bySoot != null ? (bySoot ? 'about ' + dist(bySoot) + ', from the soot (estimate)' : 'due, by the soot (estimate)') : u && u.km != null ? 'about ' + dist(u.km) + ', if you drive like the last weeks' : u ? 'about ' + Math.round(u.left) + ' % more load' : '--']);
+        const burntByCar = M.lastBurnt(v.lastSootFrom, v.lastSootTo);   // the unit's own 4B52 and 4B53 (diesel)
+        pairs.push(['Last one', v.sinceKm != null ? dist(v.sinceKm) + ' ago, counted by the car' + (burntByCar ? ': ' + burntByCar : '') : last ? regenLine(last, S.at) : 'none seen yet']);
         pairs.push(['Average gap', v.gapKm != null ? 'about ' + dist(v.gapKm, 10) + ', counted by the car' : gap ? 'every ' + Math.round(gap.days) + ' days' + (gap.km != null ? ', about ' + dist(gap.km, 10) : '') : 'after two, here']);
         pairs.push(['Helps it finish', '15 min of steady driving, above 2 000 rpm']);
     }
@@ -596,16 +627,94 @@ function opf(cv, S, V, A, t) {
     ['when', 'load', 'time', 'peak'].forEach((h, i) => cv.text(h, cols[i], TOP + 62, 14, C.dim, { font: 'bold', literal: true }));
     (S.regens || []).slice(0, 5).forEach((r, i) => {
         const yy = TOP + 92 + i * 58;
-        UI.fitText(cv, M.ago(r.start, S.at) + (r.km != null && S.kmNow != null ? ', ' + dist(Math.max(0, S.kmNow - r.km)) + ' ago' : ''), cols[0], yy, 16, C.text, { literal: true }, 196);
+        // when and how far back on one line; the distance left out when both do not fit (Russian, 2026-12-15: two lines
+        // ran into the line under it)
+        const ago = UI.litText(M.ago(r.start, S.at)), far = r.km != null && S.kmNow != null ? UI.litText(M.ago(r.start, S.at) + ', ' + dist(Math.max(0, S.kmNow - r.km)) + ' ago') : null;
+        UI.fitText(cv, far && cv.textWidth(far, 16, { literal: true }) <= 196 ? far : ago, cols[0], yy, 16, C.text, { literal: true }, 196);
         if (!r.unseen) {
             UI.fitText(cv, M.burntText(r).replace(/ (%|g) to /, ' > ') || '--', cols[1], yy, 16, C.text, { literal: true }, 96);
             cv.text(r.mins + ' min', cols[2], yy, 16, C.text, { literal: true });
             cv.text(deg(r.peak), cols[3], yy, 16, C.text, { literal: true });
         }
-        cv.text(r.unseen ? 'complete, with the app closed: noticed by the car\'s counter' : r.cut ? 'cut short: engine switched off, finished later' : 'complete', cols[0], yy + 20, 13, r.cut ? C.amber : C.green, { literal: true });
+        cv.text(r.unseen ? 'complete, with the app closed: noticed by the car\'s counter' : r.cut ? 'cut short: engine switched off, finished later' : r.partial ? 'part of the soot burnt off' : 'complete', cols[0], yy + 20, 13, r.cut ? C.amber : C.green, { literal: true });
         if (i < 4) rule(cv, tx + 20, yy + 32, tw - 40);
     });
     if (!(S.regens || []).length) cv.text('None seen yet: the app keeps every one it sees.', cols[0], TOP + 100, 16, C.dim, { literal: true });
+}
+
+/* ---------- Engine (a diesel's, T103) ---------- */
+/*
+ * The diesel engine page: rail pressure, boost, EGR and air mass with what the engine unit asks for, the injectors'
+ * corrections, the fuel since the last regeneration and the km since it on a bar (T453). Read only; a value the unit
+ * refuses is left off, never shown as 0. Not tried on a diesel of ours yet: every card says so in its (i).
+ */
+const asked = (x, d, u) => (x == null ? '' : 'asked ' + (d ? x.toFixed(d) : R.thousands(Math.round(x))) + (u ? ' ' + u : ''));
+function enginePage(cv, S, V, A, t) {
+    const v = S.v || {}, gap = 14, hh = UI.hh(), h1 = Math.round((hh - gap) * 0.5), y2 = TOP + h1 + gap, h2 = hh - h1 - gap;
+    const top = [];
+    if (has(S, 'rail')) top.push((x, w) => UI.stat(cv, x, TOP, w, h1, { label: 'Rail pressure', value: U.press(v.rail), decimals: 0, unit: U.pressU, sub: asked(U.press(v.railAsk), 0, U.pressU) || 'fuel at the injectors', color: 'info', info: info('rail') }));
+    if (has(S, 'boost')) {
+        const b = M.boostBar(v.boost, v.ambient), ba = M.boostBar(v.boostAsk, v.ambient);
+        top.push((x, w) => UI.stat(cv, x, TOP, w, h1, { label: 'Boost', value: U.press(b), decimals: U.pressD, unit: U.pressU, sub: asked(U.press(ba), U.pressD, U.pressU) || 'over the outside air', color: 'warm', info: info('boost') }));
+    }
+    if (has(S, 'egr')) top.push((x, w) => UI.stat(cv, x, TOP, w, h1, { label: 'EGR', value: v.egr == null ? null : Math.max(0, Math.min(100, v.egr)), decimals: 0, unit: '%',
+        sub: v.egrAsk != null ? asked(Math.max(0, Math.min(100, v.egrAsk)), 0, '%') : 'valve open', color: 'ok', info: info('egr') }));
+    if (has(S, 'airMass')) top.push((x, w) => UI.stat(cv, x, TOP, w, h1, { label: 'Air mass', value: v.airMass, decimals: 0, unit: 'mg', sub: 'a stroke' + (v.airAsk != null ? ', ' + asked(v.airAsk, 0) : ''), color: 'info', info: info('airMass') }));
+    row(cv, TOP, top);
+    const bottom = [];
+    const inj = v.inj || [], cyl = Number((S.engine || {}).cylinders) || null, worst = M.injWorst(inj, cyl);
+    if (worst) {
+        bottom.push((x, w) => {
+            UI.card(cv, x, y2, w, h2, 'Injector corrections', { info: info('injectors') });
+            const big = Math.abs(worst.mg) > 1;
+            cv.text((worst.mg > 0 ? '+' : '') + worst.mg.toFixed(1) + ' mg', x + 20, y2 + 92, 34, big ? C.amber : C.text, { font: 'bold', literal: true });
+            UI.fitText(cv, 'the largest of ' + worst.n + ', cylinder ' + worst.cyl + (big ? ': worth a look at a warm idle' : ''), x + 20, y2 + 120, 15, C.dim, { literal: true }, w - 40);
+            // a bar per injector in firing order, from the middle: up adds fuel, down takes it away; full height is 1 mg
+            const order = M.FIRING[cyl] || null, list = inj.filter((q, i) => !(order && i >= order.length)), n = list.length || 1;
+            const bw = Math.min(46, Math.floor((w - 40) / n) - 10), mid = y2 + Math.round((h2 + 140) / 2), half = Math.max(16, Math.round((h2 - 170) / 2));
+            cv.fillRect(x + 20, mid, w - 40, 1, C.hair);
+            list.forEach((q, i) => {
+                const bx = x + 20 + i * (bw + 10);
+                if (q != null) {
+                    const hgt = Math.round(Math.min(1, Math.abs(q)) * half);
+                    cv.fillRect(bx, q >= 0 ? mid - hgt : mid, bw, Math.max(1, hgt), Math.abs(q) > 1 ? C.amber : C.blue);
+                }
+                cv.text(String(order ? order[i] : i + 1), bx + bw / 2, mid + half + 22, 13, C.dim, { align: 'center', literal: true });
+            });
+        });
+    }
+    if (has(S, 'fuelSince')) bottom.push((x, w) => UI.stat(cv, x, y2, w, h2, { label: 'Fuel since the last one', value: v.fuelSince == null ? null : U.vol(v.fuelSince), decimals: 1, unit: U.volU,
+        sub: 'since the last regeneration', color: 'warm', info: info('fuelSince') }));
+    const sc = M.sinceScale(v.sinceKm, v.gapKm, v.sinceLongest), cut = M.interrupted(S.regens);
+    if (sc) {
+        bottom.push((x, w) => {
+            UI.card(cv, x, y2, w, h2, 'Since the last regeneration', { info: info('sinceBar') });
+            cv.text(dist(sc.km), x + 20, y2 + 92, 34, C.text, { font: 'bold', literal: true });
+            UI.fitText(cv, sc.avg ? 'the car\'s average ' + dist(sc.avg, 10) : 'counted by the car', x + 20, y2 + 120, 15, C.dim, { literal: true }, w - 40);
+            const bx = x + 20, bw = w - 40, by = y2 + 150;
+            UI.bar(cv, bx, by, bw, 10, Math.min(1, sc.km / sc.max), sc.avg && sc.km >= sc.avg ? 'warm' : 'ok', 'ex|sincebar');
+            const mark = (km, c) => { const mx = bx + Math.round(bw * Math.min(1, km / sc.max)); cv.fillRect(mx - 1, by - 6, 3, 22, c); };
+            if (sc.longest) mark(sc.longest, C.text);
+            if (sc.avg) mark(sc.avg, C.orange);
+            cv.text('0', bx, by + 36, 13, C.dim, { literal: true });
+            cv.text(dist(sc.max), bx + bw, by + 36, 13, C.dim, { align: 'right', literal: true });
+            if (cut) UI.fitText(cv, 'cut short: ' + cut.cut + ' of the last ' + cut.of + ' the app saw', bx, by + 66, 15, cut.cut ? C.amber : C.dim, { literal: true }, bw);
+        });
+    }
+    if (bottom.length) row(cv, y2, bottom);
+}
+/* the diesel filter's message (T453): a strip over the bottom of the page for 20 s, tap to put it away */
+function noticeStrip(cv, S, A) {
+    const n = S.notice;
+    if (!n) return;
+    const h = 92, y = TOP + UI.hh() - h, x = X0 + 40, w = X1 - X0 - 80;
+    const c = n.kind === 'started' ? C.orange : C.amber;
+    cv.roundRect(x, y, w, h, 10, C.bar);
+    cv.roundRect(x, y, 8, h, 4, c);
+    cv.text(n.title, x + 28, y + 36, 22, c, { font: 'bold', literal: true });
+    const text = n.kind === 'near' && n.km != null ? 'About ' + dist(Math.max(10, n.km), 10) + ' to the next one. ' + n.text : n.text;
+    UI.fitText(cv, text, x + 28, y + 66, 16, C.text, { literal: true }, w - 56);
+    if (cv.target) cv.target(x, y, w, h, A.noticeOff, 'ex|notice', 10);
 }
 
 /* ---------- Filter care ---------- */
@@ -669,8 +778,11 @@ function ashCard(cv, S, rx, ry, rw, rh) {
     cv.text(af ? Math.round(af.now) + ' g now' : '--', tx, ry + 84, 24, C.text, { font: 'bold', literal: true });
     if (af) UI.bar(cv, tx, ry + 98, tw, 8, Math.min(1, af.now / M.ASH_FULL), af.now >= M.ASH_FULL * 0.75 ? 'warm' : 'ok', 'ex|ashbar');
     if (af && af.per1000 != null) UI.fitText(cv, '+' + (af.per1000 / U.dist(1)).toFixed(1) + ' g per 1 000 ' + U.distU, tx, ry + 128, 14, C.dim, { literal: true }, tw);
-    cv.text('Full of ash in', tx, ry + 154, 14, C.dim, { literal: true });
-    UI.fitText(cv, af && af.kmLeft != null ? 'about ' + dist(af.kmLeft) : 'not known yet', tx, ry + 178, 20, af && af.kmLeft != null ? C.green : C.dim, { font: 'bold', literal: true }, tw);
+    // a diesel's engine unit counts the filter's life left itself (4C78): that wins over the app's own line
+    const byCar = (S.v || {}).filterLeftKm;
+    cv.text(byCar != null ? 'Filter life left, counted by the car' : 'Full of ash in', tx, ry + 154, 14, C.dim, { literal: true });
+    const left = byCar != null ? 'about ' + dist(byCar) : af && af.kmLeft != null ? 'about ' + dist(af.kmLeft) : 'not known yet';
+    UI.fitText(cv, left, tx, ry + 178, 20, byCar != null || (af && af.kmLeft != null) ? C.green : C.dim, { font: 'bold', literal: true }, tw);
 }
 
 /* ---------- Cold start ---------- */
@@ -705,7 +817,7 @@ function soundPage(cv, S, V, A, t) {
     UI.card(cv, X0, TOP, X1 - X0, UI.hh(), 'How the sound is made, and what damps it', { info: info('sound') });
     const fs = flapShown(S), lv = M.sound(S.setup, has(S, 'flap') ? fs : 'OEM', S.v && S.v.load != null && S.v.load < 25, S.engine);
     const parts = ART.exhaustPath(cv, X0 + 50, X1 - 20, TOP + 214, { setup: S.setup, flap: has(S, 'flap') ? fs : 'OEM', t: t, labels: true, numbers: false,
-        temps: { cat: S.v && S.v.egt, opf: S.v && S.v.pfTemp }, rpm: S.v && S.v.rpm != null ? S.v.rpm : null, boost: S.v && S.v.boost, key: 'ex|sound' });
+        temps: { cat: S.v && S.v.egt, opf: S.v && S.v.pfTemp }, rpm: S.v && S.v.rpm != null ? S.v.rpm : null, boost: S.v ? M.boostBar(S.v.boost, S.v.ambient) : null, key: 'ex|sound' });
     parts.forEach((p) => {
         const lvl = M.levelAt(lv, p.key), l = lvl != null ? UI.glide('ex|lvl|' + p.key, lvl, null, 8) : 0;
         ART.wave(cv, p.x, TOP + 104, 100, l, t);
@@ -723,7 +835,8 @@ function better(cv, S, V, A, t) {
     const lw = UI.pw(960);
     UI.card(cv, X0, TOP, lw, UI.hh(), 'Better sound, no changes to the car', { info: info('tips') });
     tp.list.forEach((x, i) => {
-        const yy = TOP + 72 + i * 64, c = x.ok === true ? C.green : x.ok === false ? C.amber : C.dim;
+        // three tips at most: room for a text of two lines under each
+        const yy = TOP + 76 + i * 104, c = x.ok === true ? C.green : x.ok === false ? C.amber : C.dim;
         cv.circle(X0 + 32, yy, 13, c);
         cv.text(x.ok === true ? 'v' : x.ok === false ? '!' : '?', X0 + 32, yy + 6, 15, C.dark, { font: 'bold', align: 'center', literal: true });
         cv.text(x.title, X0 + 60, yy + 7, 21, C.text, { font: 'bold', literal: true });
@@ -810,7 +923,7 @@ function helpTopics() {
 const APP_ROWS = [
     { key: 'hold', group: 'Flap control', label: 'Hold OPEN and CLOSE', hint: 'Sent again every 15 s; off: the car takes it back after 20 s', type: 'bool', default: true },
     // MHD's own flap control (exlink.js REQ.mhd): held while driving on a car with an MHD map; off until turned on (D69)
-    { key: 'mhdFlap', group: 'Flap control', label: 'Through an MHD map', hint: 'With an MHD map the flap stays as set while driving. Without MHD the car\'s own control, as before', type: 'choice', default: 'off',
+    { key: 'mhdFlap', group: 'Flap control', label: 'Through an MHD map', hint: 'With an MHD map the flap stays as set while driving. Without MHD the car\'s own control, as before. The last command hands the flap back to the tune: if your flap no longer opens in Sport, switch this off', type: 'choice', default: 'off',
         options: [['off', 'Off'], ['on', 'On']] },
     { key: 'closeLimit', group: 'Flap control', label: 'Keep CLOSED up to', hint: 'Above this engine speed the car gets the flap back and opens it under load (less back pressure). Never: stays closed', type: 'choice', default: '4000',
         options: [['3000', '3 000'], ['4000', '4 000'], ['5000', '5 000'], ['0', 'Never']] },
@@ -819,14 +932,17 @@ const APP_ROWS = [
         options: [['none', 'Nothing'], ['open', 'Open'], ['toggle', 'Open / auto'], ['close', 'Close']] },
     { key: 'leftIs', group: 'Flap control', label: 'Left flap is', hint: 'Which engine unit drives the left flap (check by ear)', type: 'choice', default: '1', options: [['1', 'Bank 1'], ['2', 'Bank 2']] },
     // the one Units choice of every Garage app (lib/units.js, T52)
+    // a diesel's regeneration: the soot it is taken to end near, for its progress and time left (I131; 6 g from one upstream app)
+    { key: 'regenEnd', group: 'Particulate filter', label: 'Regeneration ends near', hint: 'The soot a diesel\'s regeneration is taken to end at: its progress and time left', type: 'choice', default: '6',
+        options: [['3', '3 g'], ['6', '6 g'], ['9', '9 g'], ['12', '12 g']] },
     UNITS.ROW,
 ];
 function appRowsFor(S) {
-    return (S.demo ? [E.DEMO_ROW] : []).concat(APP_ROWS.filter((r) => (r.key === 'leftIs' ? has(S, 'flap2') : r.key === 'arm' || r.key === 'hold' || r.key === 'mhdFlap' || r.key === 'closeLimit' || r.key === 'openAction' ? has(S, 'flap') : true)));
+    return (S.demo ? [E.DEMO_ROW] : []).concat(APP_ROWS.filter((r) => (r.key === 'regenEnd' ? !!(S.engine && S.engine.filter === 'dpf') : r.key === 'leftIs' ? has(S, 'flap2') : r.key === 'arm' || r.key === 'hold' || r.key === 'mhdFlap' || r.key === 'closeLimit' || r.key === 'openAction' ? has(S, 'flap') : true)));
 }
 
 /* ---------- one frame ---------- */
-const PAGES = [now, flapPage, flapLog, opf, care, cold, soundPage, better, history, setupPage, home];
+const PAGES = [now, flapPage, flapLog, opf, care, cold, soundPage, better, history, setupPage, home, enginePage];
 
 function draw(cv, S, V, A, t) {
     ENG = S.engine || null;
@@ -845,10 +961,11 @@ function draw(cv, S, V, A, t) {
         if (M.pagesFor(S.caps, S.engine).indexOf(V.page) < 0) V.page = M.HOME;
         frame(cv, S, V, A);
         PAGES[V.page == null ? M.HOME : V.page](cv, S, V, A, t);
+        if (!V.dialog) noticeStrip(cv, S, A);
     }
     if (V.dialog) UI.dialog(cv, V.dialog.d, t, { a: V.dialog.a == null ? 1 : V.dialog.a });
     UI.overlay(cv, t);
 }
 
 const carBox = { box: null };
-module.exports = { carBox, draw, APP_ROWS, appRowsFor, ruleDialog, info, helpTopics, PAGES };
+module.exports = { carBox, draw, APP_ROWS, appRowsFor, ruleDialog, info, helpTopics, PAGES, heldDigits, DIGIT_HOLD_MS };

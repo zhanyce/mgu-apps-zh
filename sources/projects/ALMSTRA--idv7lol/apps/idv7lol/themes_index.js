@@ -9,7 +9,8 @@ module.exports = {
       "palettes": [
         "giallo",
         "nero"
-      ]
+      ],
+      "thumb": "thumb_idv7lol_giallo.wad"
     },
     {
       "id": "idv7lol-lily-pad",
@@ -20,7 +21,8 @@ module.exports = {
         "firefly",
         "toxic",
         "lotus"
-      ]
+      ],
+      "thumb": "thumb_idv7lol_lily_pad.wad"
     },
     {
       "id": "idv7lol-map-view",
@@ -30,7 +32,8 @@ module.exports = {
         "night",
         "sport",
         "eco"
-      ]
+      ],
+      "thumb": "thumb_idv7lol_map_view.wad"
     },
     {
       "id": "idv7lol-modern",
@@ -40,7 +43,8 @@ module.exports = {
         "night",
         "sport",
         "eco"
-      ]
+      ],
+      "thumb": "thumb_idv7lol_modern.wad"
     },
     {
       "id": "idv7lol-neon-drive",
@@ -50,7 +54,8 @@ module.exports = {
         "neon",
         "blood",
         "acid"
-      ]
+      ],
+      "thumb": "thumb_idv7lol_neon_drive.wad"
     },
     {
       "id": "idv7lol-night-minimal",
@@ -60,7 +65,8 @@ module.exports = {
         "night",
         "amber",
         "sport"
-      ]
+      ],
+      "thumb": "thumb_idv7lol_night_minimal.wad"
     },
     {
       "id": "idv7lol-supercar-track",
@@ -69,7 +75,8 @@ module.exports = {
       "palettes": [
         "track",
         "corsa"
-      ]
+      ],
+      "thumb": "thumb_idv7lol_supercar_track.wad"
     },
     {
       "id": "vdo-classic-m",
@@ -78,7 +85,8 @@ module.exports = {
       "palettes": [
         "amber",
         "sport"
-      ]
+      ],
+      "thumb": "thumb_vdo_classic_m.wad"
     },
     {
       "id": "analog-sport",
@@ -88,7 +96,8 @@ module.exports = {
         "comfort",
         "sport",
         "efficient"
-      ]
+      ],
+      "thumb": "thumb_analog_sport.wad"
     },
     {
       "id": "classic-m-cluster",
@@ -97,7 +106,8 @@ module.exports = {
       "palettes": [
         "normal",
         "sport"
-      ]
+      ],
+      "thumb": "thumb_classic_m_cluster.wad"
     },
     {
       "id": "ct-aero",
@@ -105,7 +115,8 @@ module.exports = {
       "module": "theme_ct_aero",
       "palettes": [
         "aero"
-      ]
+      ],
+      "thumb": "thumb_ct_aero.wad"
     },
     {
       "id": "ct-apex",
@@ -113,7 +124,8 @@ module.exports = {
       "module": "theme_ct_apex",
       "palettes": [
         "apex"
-      ]
+      ],
+      "thumb": "thumb_ct_apex.wad"
     },
     {
       "id": "digital-dash",
@@ -123,7 +135,8 @@ module.exports = {
         "comfort",
         "sport",
         "efficient"
-      ]
+      ],
+      "thumb": "thumb_digital_dash.wad"
     },
     {
       "id": "gt3",
@@ -133,7 +146,8 @@ module.exports = {
         "comfort",
         "sport",
         "efficient"
-      ]
+      ],
+      "thumb": "thumb_gt3.wad"
     },
     {
       "id": "kb-live",
@@ -141,7 +155,8 @@ module.exports = {
       "module": "theme_kb_live",
       "palettes": [
         "live"
-      ]
+      ],
+      "thumb": "thumb_kb_live.wad"
     },
     {
       "id": "kb-neon",
@@ -149,7 +164,8 @@ module.exports = {
       "module": "theme_kb_neon",
       "palettes": [
         "neon"
-      ]
+      ],
+      "thumb": "thumb_kb_neon.wad"
     }
   ],
   "fonts": [

@@ -19,6 +19,7 @@ const MAX_MESSAGE = 1024;
 const BUTTONS = new Set([].concat(...platforms.map(p => p.buttons)));
 const STALE_MS = 1600;               // phones send their buttons every 400 ms
 const TAKEOVER_MS = 2500;            // a silent slot may be taken by a reconnecting phone
+const SOUND_BACKLOG = 48 * 1024;     // ~0.5 s of 24 kHz stereo queued to a phone: newer blocks are dropped
 
 function bare(ip) { return String(ip || '').replace(/^::ffff:/, ''); }
 function privateAddress(ip) {
@@ -96,6 +97,17 @@ class ControllerServer {
         });
     }
     connected(p) { return !!(p && !p.closed && Date.now() - p.lastSeen < STALE_MS); }
+    /** The phone that plays the game sound: the first connected one that switched its sound on. */
+    soundPhone() { return this.players.find(p => this.connected(p) && p.sound) || null; }
+    soundListening() { return !!this.soundPhone(); }
+    /** One block of 24 kHz stereo S16_LE PCM to that phone (binary frame); false when none listens or it lags. */
+    sendSound(pcm) {
+        const p = this.soundPhone();
+        if (!p || !pcm.length || pcm.length > 65535) return false;
+        const queued = p.socket.writableLength === undefined ? p.socket.bufferSize : p.socket.writableLength;
+        if (queued > SOUND_BACKLOG) return false;
+        try { p.socket.write(frame(pcm, 2)); return true; } catch (_) { return false; }
+    }
     status() { return this.players.map(p => this.connected(p)); }
     pads() { return this.players.map(p => this.connected(p) ? p.keys : {}); }
 
@@ -154,6 +166,12 @@ class ControllerServer {
         if (req.method === 'GET' && q.pathname === '/roms') return json(res, 200, this.catalog());
         if (req.method === 'POST' && q.pathname === '/rom') return this.upload(req, res, q.query);
         if (req.method === 'POST' && q.pathname === '/delete') return this.remove(res, q.query);
+        if (req.method === 'GET' && q.pathname === '/covers' && this.events.covers) {
+            const games = [];
+            Object.keys(EXTENSIONS).forEach(kind => this.library.list(kind).forEach(g => games.push({kind, name: g.name})));
+            return json(res, 200, {missing: this.events.covers.missing(games), total: games.length});
+        }
+        if (req.method === 'POST' && q.pathname === '/cover' && this.events.covers) return this.cover(req, res, q.query);
         reply(res, 404, 'Not found');
     }
     catalog() {
@@ -259,6 +277,27 @@ class ControllerServer {
         });
         req.pipe(stream);
     }
+    /** A box-art PNG for a game on the car (the phone fetched or converted it). */
+    cover(req, res, query) {
+        const kind = query.platform, name = String(query.name || '');
+        if (!EXTENSIONS[kind] || !this.library.list(kind).some(g => g.name === name)) return reply(res, 404, 'Game not found');
+        if (Number(req.headers['content-length'] || 0) > 2 * 1048576) return reply(res, 413, 'Cover too large (max 2 MiB)');
+        const parts = [];
+        let size = 0, failed = false;
+        req.on('data', d => {
+            size += d.length;
+            if (size > 2 * 1048576 && !failed) { failed = true; reply(res, 413, 'Cover too large (max 2 MiB)'); req.destroy(); return; }
+            if (!failed) parts.push(d);
+        });
+        req.on('end', () => {
+            if (failed) return;
+            try {
+                this.events.covers.save(kind, name, Buffer.concat(parts));
+                if (this.events.cover) this.events.cover(kind, name);
+                reply(res, 201, 'Cover saved for ' + name);
+            } catch (e) { reply(res, 400, e.message); }
+        });
+    }
     remove(res, query) {
         const kind = query.platform, name = String(query.name || '');
         if (!EXTENSIONS[kind]) return reply(res, 400, 'Unknown console');
@@ -319,7 +358,14 @@ class ControllerServer {
                 const mayPress = !this.events.acceptsButtons || this.events.acceptsButtons(p.index + 1);
                 if (!Object.keys(next).length) p.waitForRelease = false;
                 else if (!mayPress) p.waitForRelease = true;
+                // A controller's analog stick (N64): kept off the key list so key checks stay as they were.
+                if (!p.waitForRelease && Array.isArray(msg.axes) && msg.axes.length === 2 &&
+                    msg.axes.every(v => typeof v === 'number' && v >= -1 && v <= 1))
+                    Object.defineProperty(next, 'axes', {value: msg.axes.slice(), enumerable: false});
                 p.keys = p.waitForRelease ? {} : next; p.lastSeen = Date.now();
+            } else if (msg.type === 'sound' && typeof msg.on === 'boolean') {
+                p.sound = msg.on; p.lastSeen = Date.now();
+                if (this.events.sound) this.events.sound(p.index + 1, msg.on);
             } else if (msg.type === 'pause' || msg.type === 'resume' || msg.type === 'gameMenu') {
                 p.lastSeen = Date.now();
                 if (this.events.command) this.events.command(p.index + 1, {type: msg.type});

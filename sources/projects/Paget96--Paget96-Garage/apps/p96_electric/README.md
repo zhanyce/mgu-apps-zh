@@ -39,7 +39,15 @@ The pictures show demo data.
 
 Electric only reads, with one exception below. Nothing is asked while the car is locked and left, or parked for 3 minutes with the app unused for 10,
 so the car can sleep; a charge done meanwhile shows at the next start. Other apps (Standby) get the charge, the
-range and charging from Electric through a small file, so they never ask the car for them.
+range and charging from Electric through a small file, so they never ask the car for them. A value the car's unit says
+it does not know is not asked again for 30 minutes, and a value the car sends as its no value code (255, 65535) shows
+empty, never as a number. While Electric is not on the screen the blower is not asked for again; everything a drive
+sums, the range learning, the charge log and the tank use is. A fault in one of Electric's own steps is written to the
+log and the app keeps running.
+
+The battery's unit is asked by one Garage app at a time: a charge or a pack voltage and current another Garage app read
+in the last 3 seconds is taken instead of asking again, Electric asks only while no other Garage app is asking, and what
+it reads is passed on to them. Two apps asking the same unit in turn could leave both without answers.
 
 **The driving mode, switched for you (Settings, plug-in hybrid only).** Both are off until you turn them on, and while they
 are off nothing is ever sent.
@@ -57,7 +65,10 @@ mode. The mode is read back; a request the car did not follow is sent once more,
 driver picks is left alone. Another owner's X5 45e takes this switch; Paget96 Garage has not tried it on a car yet.
 
 Units (Metric, Metric with psi, Mph with °C, Imperial) are one setting shared with the other Garage apps (`lib/units.js`): the
-ranges, distances, speed bands and temperatures follow it. kWh per 100 km, litres and the Range setting stay metric.
+ranges, distances, speed bands and temperatures follow it. The electric use follows it too: kWh per 100 km, or miles per
+kWh with miles. A drive's use comes from the battery's power summed over the drive's distance (a hybrid's over its
+electric km), so it shows even when the car's trip computer gives none. Litres, the cost per 100 km and the Range
+setting stay metric.
 
 The range model and most identifiers come from eDrive in idrive7-apps by cauliflowermossgrape (MIT); see NOTICE.
 
@@ -97,7 +108,7 @@ The same steps and moving pictures are in the app: tap **?** (How to use).
 </tr>
 <tr>
 <td width="400"><img src="../../docs/media/p96_electric/howto/thanks.gif" width="400" alt="Thanks"></td>
-<td><b>8. Thanks</b><br><br>The range model and many of the battery unit's identifiers come from eDrive in idrive7-apps by cauliflowermossgrape (MIT), the electric car identifiers from the OBDb captures (CC BY-SA 4.0).</td>
+<td><b>8. Thanks</b><br><br>The range model and many of the battery unit's identifiers come from eDrive in idrive7-apps by cauliflowermossgrape (MIT), the electric car, drive motor and charger identifiers from the OBDb captures (CC BY-SA 4.0).</td>
 </tr>
 <tr>
 <td width="400"><img src="../../docs/media/howto/demo-data.gif" width="400" alt="Demo data"></td>

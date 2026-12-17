@@ -232,7 +232,8 @@ class Strobe extends EventEmitter {
         // asked last, would win on a car whose headlights do the high beam
         if (this.diag.available === false && typeof this.diag.on === 'function') {
             await new Promise((resolve) => {
-                const done = () => { clearTimeout(tm); this.diag.removeListener('available', onA); resolve(); };
+                // never throws out of the timer or the diag event (T687): the wait ends either way
+                const done = () => { clearTimeout(tm); try { this.diag.removeListener('available', onA); } catch (e) { /* the listener goes with diag */ } resolve(); };
                 const onA = (a) => { if (a) done(); };
                 const tm = setTimeout(done, 20000);
                 this.diag.on('available', onA);

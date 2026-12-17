@@ -2,7 +2,8 @@
   "id": "qm_motorsport",
   "title": "QLD Motorsport",
   "description": "The official Queensland Motorsport app for BMW iDrive 7 and iDrive 8. A full-screen race dash with live boost, lambda and temperatures; exhaust flap and MHD map control; a 20-channel datalogger with USB export; automatic pull grading with a ghost of your best run; a tune analyser; a fault code reader and clearer; a custom cluster widget (on iDrive 7 a whole QM cluster design), F1-style shift lights over the map, a HUD; any-colour cabin lighting by zone, with breathing, rainbow, cycle, flashing and boost-reactive modes; and, for private property, light shows set to music.",
-  "version": "1.0.10",
+  "version": "1.1.4",
+  "requires": { "mgu-inputgate": "1.1.0" },
   "vendor": "Queensland Motorsport",
   "loggingId": "QM01",
   "iconGlyph": "gauge",
@@ -41,7 +42,9 @@
       "_optional": "boost, power and torque from the sport display (boost then comes from the engine unit)",
       "statusSwitchDriveDynamicSport2": "rs",
       "statusVehicleDynamicEngine": "rs",
-      "statusActualValueTorque2": "rs"
+      "statusActualValueTorque2": "rs",
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "fesVehicleDynamicSwitchHMI": "w"
     },
     "de.bmw.infrastructure.analytics.BasicDataSet": {
       "_optional": "gearbox oil temperature; the xDrive split then comes from the transfer case or the drive mode",
@@ -151,7 +154,10 @@
           "faults",
           "Fault codes"
         ]
-      ]
+      ],
+      "aliases": {
+        "engine": "live"
+      }
     },
     {
       "key": "flexBlend",
@@ -1119,7 +1125,7 @@
     },
     {
       "key": "wheelHold",
-      "label": "Hold the cruise Cancel key to switch the exhaust or the MHD map",
+      "label": "Cancel-key shortcut (hold cruise Cancel)",
       "type": "choice",
       "default": "off",
       "options": [
@@ -1140,7 +1146,7 @@
     },
     {
       "key": "wheelAction",
-      "label": "What holding Cancel does",
+      "label": "Holding Cancel does",
       "type": "choice",
       "default": "flap",
       "options": [
@@ -1159,6 +1165,38 @@
         [
           "map",
           "MHD map A / map B"
+        ],
+        [
+          "sport",
+          "Sport mode on / back to the mode before (experimental)"
+        ],
+        [
+          "log",
+          "Datalogger: start / stop recording"
+        ],
+        [
+          "logMark",
+          "Datalogger: mark this moment (starts recording if off)"
+        ],
+        [
+          "cooling",
+          "MHD Max Cooling on / off"
+        ],
+        [
+          "cabin",
+          "Cabin light on / off"
+        ],
+        [
+          "boostLight",
+          "Boost light on / off"
+        ],
+        [
+          "clusterWidget",
+          "Cluster widget on / off"
+        ],
+        [
+          "hud",
+          "Head-up display on / off"
         ]
       ],
       "group": "Steering wheel",
@@ -1400,7 +1438,7 @@
     },
     {
       "key": "portInjection",
-      "label": "Port injection (Live view, Port tab)",
+      "label": "Port injection fitted?",
       "type": "choice",
       "default": "none",
       "options": [

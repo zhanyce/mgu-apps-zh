@@ -7,6 +7,7 @@
  * Built for a given "now", so the dates on every page line up.
  */
 const M = require('./model');
+const ZF = require('./zf8hp');
 function need(local, repo) {
     try { return require(local); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; return require(repo); }
 }
@@ -91,6 +92,14 @@ function state(now, car) {
     if (!car) return s;
     // the demo car of Settings (lib/engine.js): what such a car reports, its own service parts
     s.caps = M.capsForCar(car);
+    // an automatic: the ZF 8HP page with made-up values (T202), one clutch pack learning a little more than the others
+    if (car.engine !== false) {
+        s.caps.zf = true;
+        s.zf = { name: 'ZF 8HP (GSZFBCE)', oil: 84, chip1: 71, chip2: 69, input: 1630, output: 1180, engine: 1650, tcc: 'locked, low', gear: '6', selector: 'D',
+            oilWindow: [30, 50], rpmWindow: [600, 900], hours: 2184.5,
+            fill: { pressure: [12, -8, 30, 4, -16], fast: [2, 0, 6, -1, 3], evals: [412, 388, 455, 401, 397] },
+            bands: [0, 0.4, 3.1, 6.2, 9.8, 7.5, 12.9, 23.4, 14.2, 10.1, 6.8, 3.2, 1.4, 0.6, 0.3, 0.1, 0, 0, 0, 0, 0, 0, 0].map((share, i) => ({ band: ZF.BANDS[i], hours: Math.round(share * 21.8) / 10, share: share })) };
+    }
     if (car.diesel) { s.parts = ['Oil filter', 'Engine oil', 'Glow plugs', 'Front pads']; s.used.plugs = null; }
     if (car.engine === false) {
         s.parts = ['Front pads', 'Cabin filter']; s.partsOff = []; s.used = { air: null, gearbox: null, coolant: 2 };
@@ -119,6 +128,18 @@ function engineValues(now, car) {
     return out;
 }
 
+/** The head unit of the demo: a made-up reading with one of our apps grown past its usual size. */
+function headUnit(now) {
+    const ours = (id, name, mb, cpu, usual, grew) => ({ id: id, name: name, user: null, ours: true, mb: mb, cpu: cpu, usual: usual, grew: grew || 0 });
+    const other = (name, mb, cpu, user) => ({ id: null, name: name, user: user || null, ours: false, mb: mb, cpu: cpu, usual: null, grew: 0 });
+    const apps = [other('Screens', 612, 11, 'hmi'), other('Navigation', 384, 4, 'nav'), ours('p96_datalog', 'Datalog', 142, 5, 58, 34), other('Sound', 118, 6, 'audio'),
+        ours('p96_health', 'Health', 66, 2, 64), other('Phone', 41, 4, 'phone'), ours('p96_lights', 'Lights', 38, 1, 40), ours('p96_hud', 'HUD', 36, 2, 35)];
+    const history = [];
+    for (let i = 17; i >= 0; i--) history.push({ at: now - i * 10000, cpu: Math.round(44 + 9 * Math.sin(i * 0.7) + (i < 4 ? 4 : 0)), free: 1240 + i * 6 });
+    return { at: now, cpu: 47, cores: 4, perCore: [62, 41, 53, 32], load: [2.6, 2.2, 1.9], free: 1240, total: 3780, swap: null, temp: 64, gpuMhz: 400, up: 5.2,
+        history: history, apps: apps, ours: { n: 4, mb: 282 }, all: true };
+}
+
 function base(now) {
     const wob = (i, a, b) => Math.sin(i * a + b);
     return {
@@ -136,6 +157,7 @@ function base(now) {
             socHist: [80, 81, 83, 84, 84, 83, 82, 81, 81, 82, 82, 82],
         },
         charging: charging(now),
+        headunit: headUnit(now),
         cbs: [
             { id: 0x01, way: '4 200 km', date: '09/2027', colour: 3 },
             { id: 0x03, way: '', date: dueIn(now, 8), colour: 3 },
@@ -147,6 +169,7 @@ function base(now) {
         parts: ['Oil filter', 'Engine oil', 'Spark plugs', 'Front pads'],
         partsOff: ['Air filter'],
         pressures: { FL: 2.20, FR: 2.21, RL: 2.10, RR: 2.19 },
+        targets: { FL: 2.2, FR: 2.2, RL: 2.2, RR: 2.2 },
         tyreTemps: { FL: 19, FR: 19, RL: 18, RR: 19 },
         cold: {
             FL: days(now, 28, (i) => 2.20 + 0.005 * wob(i, 2.1, 0)),
@@ -154,7 +177,7 @@ function base(now) {
             RL: days(now, 28, (i, n) => 2.22 - 0.12 * i / (n - 1) + 0.004 * wob(i, 2.3, 2)),
             RR: days(now, 28, (i) => 2.19 + 0.005 * wob(i, 1.9, 3)),
         },
-        fluids: { oilCl: 55, oilTemp: 104, coolantTemp: 92, coolantLow: false, washerLow: true },
+        fluids: { oilCl: 55, oilTemp: 104, coolantTemp: 92, coolantLow: false, washerLow: true, gearboxTemp: 78 },
         warm: (function () {
             const oil = [], cool = [];
             for (let i = 0; i <= 20; i++) {
@@ -182,6 +205,45 @@ function dueIn(now, n) {
     return ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
 }
 
+/**
+ * The engine's event history on demo data (owner 2026-12-11: what happened, one after the other, with the values of that
+ * moment and what led to it): a knock, then misfires on cylinder 3 under full load, a lean moment, misfires after a cold
+ * start. Each has the 20 s before it, a sample every 2 s.
+ */
+function events(now, car) {
+    const p = car || E.demoCar('b48');
+    if (p.engine === false) return [];
+    const at = (days, h, m) => now - days * 86400000 + h * 3600000 + (m || 0) * 60000;
+    const ramp = (a, b, k) => Math.round(a + (b - a) * k);
+    const lead = (from, to, extra) => {
+        const out = [];
+        for (let i = 0; i <= 10; i++) {
+            const k = i / 10, s = { dt: -20 + i * 2, rpm: ramp(from.rpm, to.rpm, k * k), load: ramp(from.load, to.load, Math.min(1, k * 1.6)) };
+            Object.keys(extra || {}).forEach((key) => { s[key] = extra[key](k); });
+            out.push(s);
+        }
+        return out;
+    };
+    const list = [
+        { t: at(1, -2, 0.3), kind: 'misfire', level: 'bad', cyl: 3, n: 2, at: { rpm: 5240, load: 92, gear: 3, speed: 118, coolant: 94, oil: 108, knock: 2.6, lambda: 0.86, rail: 182, boost: 1.1, intake: 38 },
+            before: lead({ rpm: 2800, load: 35 }, { rpm: 5240, load: 92 }, { knock: (k) => Math.round(k * k * 26) / 10 }),
+            words: 'Full throttle in gear 3, from 2 800 to 5 240 rpm, and knock control pulled the timing back 2.6 ° just before. Cylinder 3 again.' },
+        { t: at(1, -2, 0.1), kind: 'knock', level: 'warm', at: { rpm: 4980, load: 88, gear: 3, speed: 112, coolant: 94, oil: 107, knock: 4.1, lambda: 0.88, rail: 178, boost: 1.0, intake: 41 },
+            before: lead({ rpm: 2600, load: 30 }, { rpm: 4980, load: 88 }, { knock: (k) => Math.round(k * k * k * 41) / 10 }),
+            words: 'A hard pull from low revs: knock control took 4.1 ° of timing back for 3 s, then gave it back. Often fuel of a lower octane, or heat.' },
+        { t: at(3, -5, 12), kind: 'lean', level: 'warm', at: { rpm: 3100, load: 64, gear: 4, speed: 96, coolant: 92, oil: 101, knock: 0, lambda: 1.09, rail: 141, boost: 0.6, intake: 33 },
+            before: lead({ rpm: 2400, load: 40 }, { rpm: 3100, load: 64 }, { lambda: (k) => Math.round((1 + 0.09 * k) * 1000) / 1000 }),
+            words: 'Lambda went to 1.09 under load for 4 s while the fuel rail stayed low. Once is nothing; if it repeats, the fuel supply is worth a look.' },
+        { t: at(4, -1, 0), kind: 'misfire', level: 'warm', cyl: 3, n: 3, at: { rpm: 5510, load: 95, gear: 3, speed: 124, coolant: 96, oil: 110, knock: 1.4, lambda: 0.85, rail: 185, boost: 1.1, intake: 36 },
+            before: lead({ rpm: 3200, load: 45 }, { rpm: 5510, load: 95 }, { knock: (k) => Math.round(k * 14) / 10 }),
+            words: 'Full throttle in gear 3, high revs. Cylinder 3.' },
+        { t: at(9, -4, 0), kind: 'misfire', level: 'warm', cyl: 1, n: 1, at: { rpm: 1180, load: 22, gear: 1, speed: 8, coolant: 12, oil: 9, knock: 0, lambda: 0.97, rail: 52, boost: 0, intake: 4 },
+            before: lead({ rpm: 1400, load: 18 }, { rpm: 1180, load: 22 }),
+            words: 'Cold start at 12 °C, driving off a minute after the start. One misfire on a cold engine is normal.' },
+    ];
+    return p.diesel ? list.filter((e) => e.kind !== 'misfire' && e.kind !== 'knock') : list;
+}
+
 /** The misfire log on demo data: cylinder 3 at high revs under load over three weeks, and two after cold starts. */
 function misfires(now, car) {
     const p = car || E.demoCar('b48');
@@ -199,11 +261,12 @@ function misfires(now, car) {
  * earlier drives as Health keeps them. Made once a minute (the page draws every frame).
  */
 let dcCache = null;
-function driveCheck(now, car) {
-    const p = car || E.demoCar('b48'), key = Math.floor((now || 0) / 60000) + '|' + (p.id || '');
+function driveCheck(now, car, units) {
+    // units: lib/units.js of(), the words in the driver's Units (metric when missing)
+    const p = car || E.demoCar('b48'), key = Math.floor((now || 0) / 60000) + '|' + (p.id || '') + '|' + (units ? units.value : '');
     if (dcCache && dcCache.key === key) return dcCache.v;
     const DC = need('./drivecheck', './drivecheck');
-    const n = p.cylinders || 0, dc = new DC.DriveCheck({ cylinders: n }), t0 = (now || 0) - 35 * 60000;
+    const n = p.cylinders || 0, dc = new DC.DriveCheck({ cylinders: n, units: units }), t0 = (now || 0) - 35 * 60000;
     let mis = new Array(n).fill(0);
     if (p.engine !== false) for (let i = 0; i < 700; i++) {
         const w = Math.sin(i / 9), load = 35 + 30 * Math.max(0, Math.sin(i / 23)), hot = load > 50;
@@ -225,4 +288,4 @@ function driveCheck(now, car) {
     return v;
 }
 
-module.exports = { misfires, driveCheck, state, engineValues, units, faultLog, obd, obdAfterClear, SEEN, SNAPSHOT };
+module.exports = { misfires, events, driveCheck, state, engineValues, units, faultLog, obd, obdAfterClear, SEEN, SNAPSHOT };

@@ -18,6 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const url = require('url');
+const QMSave = require('./qm_save');      // files kept whole through a power cut
 
 const STATS_URL = process.env.QM_STATS_URL || '';    // e.g. https://qm-stats.<account>.workers.dev/report (set once deployed)
 const DAY = 24 * 3600 * 1000, RETRY = 3600 * 1000;
@@ -43,7 +44,7 @@ function start(o) {
     const file = path.join(o.dataDir || '.', 'checkin.json');
     let st = {};
     try { st = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (e) { /* first run */ }
-    const save = () => { try { fs.writeFileSync(file, JSON.stringify(st)); } catch (e) { /* read-only: try again next start */ } };
+    const save = () => { try { QMSave.write(file, JSON.stringify(st)); } catch (e) { /* read-only: try again next start */ } };
     let timer = null;
     const tick = () => {
         timer = null;

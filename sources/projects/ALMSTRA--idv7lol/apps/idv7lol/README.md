@@ -6,19 +6,23 @@ repository: `mgu-repo.json` points it at `kit/tools/build.py idv7lol`. **Tested 
 on one car (2021 X4 M Competition): it installs, draws, and hands the cluster back when turned
 off. USB themes, images and animations are not confirmed on a car yet.
 
-| File                                                       | Role                                                                                            |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `app.json`                                                 | manifest for the kit: identity, SOME/IP signals, screen, settings, scaling, `requires`          |
-| `main.js`                                                  | app entry (`kit/mgu.js`): settings, buttons, status/diagnostics pages, wires engine and vehicle |
-| `engine.js`                                                | turns a compiled theme into cluster-render layers; 60 Hz easing, 30 Hz texts/colours, fail-safe |
-| `vehicle.js`                                               | the car's signals as catalog ids (kit `Car` + extra SOME/IP fields)                             |
-| `signals.js`                                               | `SignalStore` and BMW enum decoders (drive mode, gear)                                          |
-| `text.js`                                                  | glyph layout and number/clock formatting for the SDF text layers                                |
-| `conditions.js`, `units.js`                                | condition evaluation and unit conversion (mirror the TypeScript packages)                       |
-| `cluster_render_client.js`                                 | the renderer client, MPL-2.0, copied verbatim from robertnisipeanu/idrive-apps                  |
-| `theme_*.js`, `themes_index.js`, `font_*.wad`, `font_*.js` | **generated** by `tools/build/build-mgu-themes.ts`                                              |
-| `engine.test.ts`                                           | Vitest tests against a fake client (desktop only)                                               |
-| `package.json`                                             | marks the folder CommonJS for local tests; not used on the unit                                 |
+| File                                                                      | Role                                                                                            |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `app.json`                                                                | manifest for the kit: identity, SOME/IP signals, screen, settings, scaling, `requires`          |
+| `main.js`                                                                 | app entry (`kit/mgu.js`): settings, buttons, status/diagnostics pages, wires engine and vehicle |
+| `engine.js`                                                               | turns a compiled theme into cluster-render layers; 60 Hz easing, 30 Hz texts/colours, fail-safe |
+| `vehicle.js`                                                              | the car's signals as catalog ids (kit `Car` + extra SOME/IP fields)                             |
+| `signals.js`                                                              | `SignalStore` and BMW enum decoders (drive mode, gear)                                          |
+| `text.js`                                                                 | glyph layout and number/clock formatting for the SDF text layers                                |
+| `conditions.js`, `units.js`                                               | condition evaluation and unit conversion (mirror the TypeScript packages)                       |
+| `cluster_render_client.js`                                                | the renderer client, MPL-2.0, copied verbatim from robertnisipeanu/idrive-apps                  |
+| `drive_themes.js`                                                         | a theme per drive mode (6 s hold, 20 s between changes) and "Try 10 s" while parked             |
+| `check_control.js`                                                        | the cut-out that keeps BMW's Check Control pop-ups' area free while one shows                   |
+| `drive_recorder.js`                                                       | "Record drives": the signals as a simulator recording, `<data>/recordings/drive-<UTC>.json`     |
+| `thumbs.js`                                                               | the bundled themes' pictures in the Themes tab (`thumb_*.wad`), drawn as boxes of one colour    |
+| `theme_*.js`, `themes_index.js`, `font_*.wad`, `font_*.js`, `thumb_*.wad` | **generated** by `tools/build/build-mgu-themes.ts`                                              |
+| `engine.test.ts`                                                          | Vitest tests against a fake client (desktop only)                                               |
+| `package.json`                                                            | marks the folder CommonJS for local tests; not used on the unit                                 |
 
 Runtime constraints: Node 8 (CommonJS, ES2017 syntax, builtins + `./kit/*` only). ESLint parses
 this folder with `ecmaVersion: 2017`.
@@ -26,7 +30,19 @@ this folder with `ecmaVersion: 2017`.
 Controls on the car: Show (off by default), Theme, Palette, Page and Settings. The page
 (`page.js`) has the tabs Themes, Data, Status, Signals, Renderer and About; the Settings the kit
 builds hold the rest (show, theme, palette, app screen modern or classic, removing a theme that
-came from USB, bottom strip, start-up sweep, time zone, demo data, tank size).
+came from USB, a theme per drive mode, bottom strip, Check Control pop-ups, recording drives,
+start-up sweep, time zone, demo data, tank size).
+
+## Recorded drives
+
+With _Settings › Record drives › On_ the app writes the car's signals, while live car data comes
+in (never demo data), to `<data>/recordings/drive-<UTC start>.json` (`<data>` is the app's data
+folder on the head unit). The file is the simulator's recording (`packages/simulator/src/recorder.ts`,
+`formatVersion` 1): `{ formatVersion, name, createdAt, durationMs, intervalMs, signals: { id:
+[[ms, value]] } }`, sampled every 100 ms, a sample kept only when the value changed, numbers to
+3 decimals. A file ends when the data stops, after 10 minutes or 3 MB, and the newest 6 are kept.
+Every 30 s the finished files are copied to each USB stick that has an `idv7lol` folder, into
+`idv7lol/recordings/`, so the Studio can load them as a scenario.
 
 Safety: the layout exists only while it is enabled and car data is live; it is dropped when data
 goes stale (3 s + 1.5 s grace), when the app stops or when the render service dies. Factory

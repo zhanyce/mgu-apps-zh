@@ -228,7 +228,29 @@ function ready(cv, x, y, w, h, t) {
         x + w / 2, y + h - 22, 14, cleared ? C.amber : drive >= 0.8 ? C.green : K.DIM, { align: 'center', literal: true });
 }
 
-const ART = { ready: ready, rest: rest, start: start, score: score, faults: faults, tyre: tyre, warm: warm, cbs: cbs, qr: qr, oil: oil, cc: cc };
+/** The head unit: a chip whose pins pulse as tasks come, the memory beside it filling and being given back. */
+function headunit(cv, x, y, w, h, t) {
+    const p = loop(t, 8), full = p < 0.7 ? 0.3 + 0.6 * ease(p / 0.7) : 0.9 - 0.6 * ease((p - 0.7) / 0.3);
+    const s = Math.min(150, h * 0.45), cx = x + w * 0.3, cy = y + h * 0.44, a = s / 2, b = s * 0.68;
+    const c = full > 0.82 ? C.red : full > 0.66 ? C.amber : C.green;
+    [-0.6, -0.2, 0.2, 0.6].forEach((q, i) => {
+        const pc = UI.withAlpha(C.blue, 0.25 + 0.75 * Math.max(0, Math.sin(t * 3 + i * 1.7)));
+        UI.curve(cv, [[cx + q * a, cy - a], [cx + q * a, cy - b]], 4, pc); UI.curve(cv, [[cx + q * a, cy + a], [cx + q * a, cy + b]], 4, pc);
+        UI.curve(cv, [[cx - a, cy + q * a], [cx - b, cy + q * a]], 4, pc); UI.curve(cv, [[cx + a, cy + q * a], [cx + b, cy + q * a]], 4, pc);
+    });
+    cv.roundRect(cx - a, cy - a, s, s, 18, C.blue);
+    cv.roundRect(cx - a + 2, cy - a + 2, s - 4, s - 4, 16, UI.tint('#22365a'));
+    UI.drawIcon(cv, 'chip', cx, cy, s * 0.5, C.text, C.orange);
+    const bx = x + w * 0.56, bw = w * 0.36, n = 6, rh = Math.min(26, h * 0.085);
+    for (let i = 0; i < n; i++) {
+        const k = Math.max(0, Math.min(1, full * n - i)), yy = cy + s * 0.6 - (i + 1) * (rh + 7);
+        cv.roundRect(bx, yy, bw, rh, 7, K.GRID);
+        if (k > 0.04) cv.roundRect(bx, yy, Math.max(14, bw * k), rh, 7, c);
+    }
+    cv.text(p < 0.7 ? 'apps open: the memory fills' : 'an app closes: its memory is free again', x + w / 2, y + h - 22, 14, p < 0.7 ? K.DIM : C.green, { align: 'center', literal: true });
+}
+
+const ART = { headunit: headunit, ready: ready, rest: rest, start: start, score: score, faults: faults, tyre: tyre, warm: warm, cbs: cbs, qr: qr, oil: oil, cc: cc };
 /** The art a card's info uses when it names none. */
 /* ---------- the engine, per cylinder ---------- */
 const E = need('./garage_engine', '../../lib/engine');

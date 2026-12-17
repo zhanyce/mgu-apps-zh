@@ -14,7 +14,7 @@
  *   REGIONS                         { left, centre, right }: { x, y, w, h } on the panel
  *   draw(name, cv, f)               one region's picture on a canvas of its size
  *   f = { look: 'theme' | 'tiles', speed, speedUnit, limit, rpm, max, redline, cold: null | { rpm }, oil, coolant,
- *         outside, tempUnit, mode, tiles: [{ label, value, unit, warn, kind: 'arc' | 'bar' | 'num', k }], tyres }
+ *         outside, tempUnit, accent: null | [r, g, b, a] (accentOf), mode, modeClass: 'sport' | 'comfort' | 'eco' | null, attack (attackOf), slam (gearSlam), tiles: [{ label, value, unit, warn, kind: 'arc' | 'bar' | 'num', k }], tyres }
  *         tyres: { p, target, unit, lowBy, temps: null | { FL, FR, RL, RR, unit } (shown in place of the pressures) }
  *   A value of null is not known: its row or tile is not drawn, never a made-up number.
  *
@@ -30,6 +30,8 @@ const REGIONS = {
 const CUTS = [
     { id: 1, x: 1410, y: 262, w: 252, h: 192 },    // BMW's gear
     { id: 2, x: 740, y: 570, w: 580, h: 150 },     // BMW's Check Control messages
+    { id: 3, x: 1380, y: 660, w: 90, h: 60 },      // a G20's gear window low on the panel (viewmask.js, T228): covered, BMW
+                                                   // brings its fallback gear box; ours is black there anyway
 ];
 const MIN_TEXT = 24, MIN_LINE = 3;
 
@@ -54,8 +56,19 @@ function pool(cv, cx, cy, r) {
     cv.d.set(BASES[k]);
 }
 
+/**
+ * The dial colour of our theme (T456, I404): the light of the sweeps, needles and bars. 'mode' follows the drive mode
+ * (Sport red, Comfort silver, Eco Pro teal, else our blue); an unknown name is our blue. Warnings stay amber and red.
+ */
+const COLOURS = { ice: GLAC, amber: [255, 184, 77, 255], green: [92, 224, 140, 255], white: [236, 240, 246, 255] };
+function accentOf(name, cls) {
+    if (name === 'mode') return modeColour(cls);
+    return COLOURS[name] || GLAC;
+}
+
 /* ---------- the speedometer: one sweep of light from 0 to the speed ---------- */
 function left(cv, f) {
+    const GLAC = f.accent || COLOURS.ice;
     const cx = 320, cy = 340, r = 292, a0 = -135, a1 = 135, unitMph = f.speedUnit === 'mph', max = unitMph ? 160 : 260;
     const step = unitMph ? 10 : 20, label = unitMph ? 20 : 40, v = num(f.speed) ? Math.max(0, f.speed) : null;
     const at = (k) => a0 + (a1 - a0) * Math.min(1, k / max);
@@ -83,6 +96,7 @@ function left(cv, f) {
 
 /* ---------- the rev counter round BMW's gear: lamps of light; while the oil is cold its limit glows amber and moves ---------- */
 function right(cv, f) {
+    const GLAC = f.accent || COLOURS.ice;
     const cx = 320, cy = 338, r = 284, a0 = -135, a1 = 135, max = num(f.max) && f.max > 0 ? f.max : 7000, n = 70;
     const red = num(f.redline) ? f.redline : max, cold = f.cold && num(f.cold.rpm) ? f.cold.rpm : null, rpm = num(f.rpm) ? f.rpm : 0;
     const at = (k) => a0 + (a1 - a0) * Math.min(1, k / max);
@@ -105,14 +119,50 @@ function right(cv, f) {
         cv.convex([m0, m1, m2], EMB);
     }
     T(cv, 'x1000 rpm', cx, cy + 126, 24, DIM, { align: 'center' });
+    if (f.slam) cv.arc(cx, cy, r - 18, r + 24, a0, a1, A(ICE, 0.55));     // a gear change between numbered gears
+    // the red line reached (T317, I241): a dim red wash inside the ring and the word SHIFT, on at 98 % and off at 93 %
+    if (f.attack) {
+        cv.circle(cx, cy, r - 60, A(RED, 0.12));
+        T(cv, 'SHIFT', cx, cy + 210, 64, RED, { align: 'center', font: 'bold' });     // under BMW's gear, over the floor
+    }
+}
+
+/**
+ * The red-line attack with hysteresis (T317, I241): on at 98 % of the red line, off again only under 93 %, so it never
+ * flickers on a revs value that wavers at the edge. An unknown rpm or red line ends it.
+ */
+function attackOf(was, rpm, red) {
+    if (!num(rpm) || !num(red) || red <= 0) return false;
+    return was ? rpm >= red * 0.93 : rpm >= red * 0.98;
+}
+
+/**
+ * The gear slam (T317, I241): one 230 ms flash of the rev counter's ring on a change between two numbered gears only.
+ * A letter (P, R, N, or none) between them resets it, so P to 1 or R to 1 never flashes. st = { gear, until }, kept by the caller.
+ */
+const SLAM_MS = 230;
+function gearSlam(st, gear, t) {
+    const g = typeof gear === 'number' && gear > 0 && gear <= 10 ? gear : null;
+    if (g !== null && st.gear !== null && st.gear !== undefined && g !== st.gear) st.until = t + SLAM_MS;
+    st.gear = g;
+    return num(st.until) && t < st.until;
+}
+
+/** The drive mode's colour (T281, I212; T317, I241): sport red, comfort silver, eco and electric teal, else our blue. */
+function modeColour(cls) {
+    if (cls === 'sport') return RED;
+    if (cls === 'comfort') return [200, 206, 214, 255];
+    if (cls === 'eco') return [64, 210, 190, 255];
+    return GLAC;
 }
 
 /* ---------- the centre: our theme's temperatures, or the tile page ---------- */
 function centreTheme(cv, f) {
+    const GLAC = f.accent || COLOURS.ice;
     const x = 38, w = 436, rows = [];
     if (num(f.oil)) rows.push(['Oil', f.oil, f.cold ? 'warming up' : '', f.cold ? EMB : GLAC, Math.max(0.04, Math.min(1, (f.oil - 20) / 110))]);
     if (num(f.coolant)) rows.push(['Coolant', f.coolant, '', GLAC, Math.max(0.04, Math.min(1, (f.coolant - 20) / 100))]);
-    if (f.mode) T(cv, f.mode, 256, 66, 26, GLAC, { align: 'center' });
+    if (f.mode) T(cv, f.mode, 256, 66, 26, modeColour(f.modeClass), { align: 'center' });
     rows.forEach((q, i) => {
         const y = 140 + i * 104, warm = q[3] === EMB;
         T(cv, q[0], x, y, 26, DIM);
@@ -133,7 +183,10 @@ function centreTiles(cv, f) {
         const x = x0 + (i % 3) * (tw + g), y = y0 + Math.floor(i / 3) * (th + g), c = q.warn ? EMB : GLAC;
         cv.roundRect(x, y, tw, th, 16, q.warn ? [38, 26, 14, 255] : CARD);
         cv.strokeRoundRect(x, y, tw, th, 16, MIN_LINE, q.warn ? A(EMB, 0.75) : [26, 36, 50, 255]);
-        T(cv, q.label, x + 16, y + 34, 24, q.warn ? EMB : DIM);
+        { // the label smaller when it would run into the tile's ring (a longer language), never cut
+            const room = tw - 16 - (q.kind === 'arc' ? 62 : 12); let ls = 24;
+            while (ls > 16 && cv.textWidth(String(q.label), ls, { literal: true }) > room) ls -= 1;
+            T(cv, q.label, x + 16, y + 34, ls, q.warn ? EMB : DIM); }
         const s = q.decimals ? q.value.toFixed(q.decimals) : String(Math.round(q.value)), sw = cv.textWidth(s, 44, { literal: true, font: 'num' });
         T(cv, s, x + 16, y + 86, 44, q.warn ? EMB : ICE, { font: 'num' });
         if (q.unit) T(cv, q.unit, x + 22 + sw, y + 86, 24, DIM);
@@ -164,9 +217,14 @@ function centre(cv, f) {
     if (f.look === 'tiles') centreTiles(cv, f); else centreTheme(cv, f);
 }
 
+// F243 (T323): the cluster draws its own boxes and the warning strip low on the panel; nothing of ours, not even the faint
+// glow behind a dial, goes below y 636 (text ends by 650 that way too)
+const FLOOR_Y = 636;
 function draw(name, cv, f) {
     if (name === 'left') left(cv, f); else if (name === 'right') right(cv, f); else centre(cv, f);
+    const r = REGIONS[name] || REGIONS.centre, from = Math.max(0, FLOOR_Y - r.y);
+    if (from < cv.h) cv.fillRect(0, from, cv.w, cv.h - from, BLACK);
     return cv;
 }
 
-module.exports = { draw, REGIONS, CUTS, PANEL, MIN_TEXT, MIN_LINE };
+module.exports = { draw, attackOf, gearSlam, modeColour, accentOf, COLOURS, REGIONS, CUTS, PANEL, MIN_TEXT, MIN_LINE, FLOOR_Y };

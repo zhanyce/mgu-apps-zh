@@ -23,6 +23,47 @@ function parseEthanol(r) {
     return Math.round(r[2] * 1000 / 255) / 10;
 }
 
+/**
+ * The engine unit's knock based fuel quality history (T190, I130): 62 40 35 then at least 21 bytes, three u16 counters
+ * (the order the unit sends them; named low, medium and high by others, not confirmed), then five entries of 3 bytes
+ * each, a u16 mileage in units of 8 km and one quality byte. Which entry is newest and what a quality number means is
+ * not known, so the page shows the raw numbers in the order sent. null for anything else.
+ */
+function parseQualityHistory(r) {
+    if (!r || r[0] !== 0x62 || r[1] !== 0x40 || r[2] !== 0x35 || r.length < 3 + 21) return null;
+    const d = r.slice(3), u16 = (i) => d[i] * 256 + d[i + 1], entries = [];
+    for (let i = 0; i < 5; i++) entries.push({ km: u16(6 + 3 * i) * 8, q: d[8 + 3 * i] });
+    return { counts: [u16(0), u16(2), u16(4)], entries: entries };
+}
+/**
+ * The fuel quality the engine has adapted to (T607, I479): 62 57 76 A, the raw byte A (another app's note: 0 for 98
+ * octane, 1 for 91, not confirmed). null for anything else.
+ */
+function parseAdapted(r) {
+    if (!r || r[0] !== 0x62 || r[1] !== 0x57 || r[2] !== 0x76 || r.length < 4) return null;
+    return r[3];
+}
+
+/**
+ * Is a PID listed in an OBD "supported PIDs" reply (41 base A B C D, base 00, 20, 40 ...)? true, false, or null for a
+ * reply of another shape. PID 5E in the reply to 01 40: bit 5E - 41 = 29 from the top, byte D, mask 0x04.
+ */
+function pidListed(r, base, pid) {
+    if (!r || r[0] !== 0x41 || r[1] !== base || r.length < 6 || pid <= base || pid > base + 32) return null;
+    const i = pid - base - 1;
+    return (r[2 + (i >> 3)] & (0x80 >> (i & 7))) !== 0;
+}
+/** 41 5E A B: the engine's fuel rate (SAE J1979), (256 A + B) / 20 l/h. null for anything else or out of range. */
+function parseFuelRate(r) {
+    if (!r || r[0] !== 0x41 || r[1] !== 0x5E || r.length < 4) return null;
+    const x = (r[2] * 256 + r[3]) / 20;
+    return x >= 0 && x <= 300 ? x : null;
+}
+/** Litres per 100 km from a rate (l/h) and the speed (km/h); none at 5 km/h or less, where it means nothing (T225). */
+function per100(lh, kmh) {
+    return typeof lh === 'number' && typeof kmh === 'number' && isFinite(lh) && kmh > 5 ? lh / kmh * 100 : null;
+}
+
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const r1 = (x) => Math.round(x * 10) / 10;
 /**
@@ -69,4 +110,4 @@ function fuelArt(cv, x, y, w, h, t) {
     cv.text('mix about E' + mix, x + w / 2, y + h - 30, 17, C.text, { align: 'center', font: 'label', literal: true });
 }
 
-module.exports = { blend, ethanolListed, parseEthanol, parseEthanolDid, fuelArt };
+module.exports = { blend, ethanolListed, parseEthanol, parseEthanolDid, parseQualityHistory, parseAdapted, pidListed, parseFuelRate, per100, fuelArt };

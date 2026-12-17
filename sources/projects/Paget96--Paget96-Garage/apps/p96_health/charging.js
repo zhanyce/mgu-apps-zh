@@ -25,6 +25,8 @@ const DIDS = {
     temp: { did: 0x5854, t: 'u8', k: 0.75, off: -48, min: -40, max: 110 },
     alt: { did: 0x4604, t: 's16', k: 0.125, min: -20, max: 400 },
 };
+/** The 12 V battery sensor's values and their names among our apps' shared battery readings (lib/battshare.js, T709). */
+const BATTERY = { current: 'ibsCurrent', temp: 'ibsTemp' };
 
 /** Volts with the engine running. */
 const HIGH = 15.2, CHARGING = 13.6, HOLD = 12.8;
@@ -121,4 +123,4 @@ class Charging {
     }
 }
 
-module.exports = { Charging, DIDS, verdict, HIGH, CHARGING, HOLD, OFF_GOOD, OFF_FAIR, OFF_LOW, MODES };
+module.exports = { Charging, DIDS, BATTERY, verdict, HIGH, CHARGING, HOLD, OFF_GOOD, OFF_FAIR, OFF_LOW, MODES };

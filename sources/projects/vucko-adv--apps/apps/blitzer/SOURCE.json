@@ -1,12 +1,12 @@
 {
   "repo": "vucko-adv/apps",
-  "commit": "fab786494fed38fcd41c28c5dea060c5164a77bc",
-  "files": 739,
-  "size": 38967759,
-  "sha256": "504a763376b42e1eea0b2ee0d9ad150060fe439313f058b8d447140548a31ce6",
+  "commit": "421880a84e8544b2554fef3f5f9b3f02563557bc",
+  "files": 868,
+  "size": 41200963,
+  "sha256": "af8135553f4f9c931a3f4f49fe6eeee760aa1c7c0f636d55cacb9a71d5072939",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/blitzer"
   ],
-  "upstreamVersion": "0.8.1"
+  "upstreamVersion": "0.9.0"
 }

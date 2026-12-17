@@ -13,7 +13,7 @@
  *               every other value as a list (with "show raw replies": every identifier and its reply)
  *   History     regenerations this app has watched, and the intervals from the engine unit's memory
  *
- * Reading and the regeneration logic are those of apps/dpf (read-only, UDS 0x22, app.json config.dpf).
+ * Background polling uses read-only UDS 0x22. Explicit driving requests use driving-request.js.
  */
 const fs = require('fs');
 const path = require('path');
@@ -25,16 +25,18 @@ const { DidReader } = require('./kit/dids');
 const { DemoDpf } = require('./demo');
 const ID7 = require('./id7');
 const { Notifications } = require('./cluster_notifications');
-const { regenerationState } = require('./regeneration-status');
+const { regenerationState, family, observe } = require('./regeneration-status');
+const { drawGlowPlugs } = require('./glow-plugs');
 const { drawDpf } = require('./illustration');
 
 const W = 1600, H = 520;
 const PAGES = ['Overview', 'Live data', 'History'];
 const BUTTONS = ['BTN_OVERVIEW', 'BTN_LIVE', 'BTN_HISTORY'];
-const FAST = ['soot', 'regenReq', 'dp', 'tDpf', 'tOxi'];                 // every round
-const SLOW = ['sootSim', 'ash', 'distSince', 'avgInterval', 'fuelSince', 'interrupted', 'lock', 'flowRes', 'timeSince'];   // every 5th round
+const FAST = ['soot', 'regenReq', 'dp', 'tDpf', 'tOxi', 'lock', 'variant', 'opMode', 'afterTreatment'];                 // every round
+const SLOW = ['sootSim', 'ash', 'distSince', 'avgInterval', 'fuelSince', 'interrupted', 'flowRes', 'timeSince'];   // every 5th round
 const ALL = FAST.concat(SLOW);
 const NAMES = {
+    variant:'DDE variant', opMode:'Operating mode', afterTreatment:'Aftertreatment status',
     soot: 'Soot mass (measured)', sootSim: 'Soot mass (calculated)', ash: 'Oil ash mass', distSince: 'Distance since regeneration',
     avgInterval: 'Average regeneration interval', fuelSince: 'Fuel since regeneration', regenReq: 'Regeneration request',
     interrupted: 'Regeneration interruption status', lock: 'Regeneration lock status', dp: 'Pressure difference',
@@ -81,6 +83,22 @@ mgu.run({
         const link = new ReadOnlyDiag(ctx.signals, log);
         link.init().catch(e => log.warn('diagnostic init: ' + e));                                   // in the background: the screen must not wait for it
         const rd = new DidReader(link, { ecu: cfg.ecu });
+        const flags = {};
+        let override = {}, requesting = false;
+        const egr = require('./egr');
+        let egrOpen = false, egrSample = null, readEgr;
+        let previewEgr = {valve:65, bypass:0, inlet:null}, previewGlow = null;
+        function setEgrOpen(open) {
+            if (open !== egrOpen) egrSample = null;
+            egrOpen = open;
+        }
+        let glowOpen = false, glowSample = null, readGlow = null, glowStart = 0;
+        function setGlowOpen(open) {
+            if (open === glowOpen) return;
+            glowOpen = open;
+            glowStart = mono();
+            glowSample = null;
+        }
         const live = {}, at = {}, fail = {}, tryAt = {}, logged = {};
         let histOdo = [], histAt = 0, lastReal = 0;
 
@@ -94,6 +112,9 @@ mgu.run({
         }
 
         async function readKey(k) {
+            if (k === 'variant' && at.variant && mono() - at.variant < 60000) return;
+            if (k === 'opMode' && !family(live.variant)) return;
+            if (k === 'afterTreatment' && family(live.variant) !== 'd83') return;
             const list = cfg[k] || [];
             if (!list.length || !canRead()) return;
             // a value the engine unit refused three times in a row is only asked again once a minute
@@ -110,7 +131,7 @@ mgu.run({
         async function readHistory() {
             const out = [];
             for (const did of cfg.history || []) {
-                if (!canRead()) break;
+                if (!canRead() || requesting) break;
                 const misses = link.stats.missed;
                 const v = await rd.value('hist' + did, [{ did, bytes: 4, factor: 0.001, min: 1, max: 2000000 }]);
                 if (!enabled()) return;
@@ -129,7 +150,7 @@ mgu.run({
         }
         async function poll() {
             pollTimer = null;
-            if (polling) return;
+            if (polling || requesting) return;
             polling = true;
             try {
                 if (canRead()) {
@@ -145,12 +166,27 @@ mgu.run({
                         const keys = round % 5 === 1 || wantSlow ? ALL : FAST;
                         wantSlow = false;
                         for (const k of keys) {
-                            if (!canRead()) break;
+                            if (!canRead() || requesting) break;
                             await readKey(k);
                             if (link.stats.missed > misses) break;
                         }
-                        if (canRead() && link.stats.missed === misses && (wantHistory || mono() - histAt > 300000)) {
+                        if (!requesting && canRead() && link.stats.missed === misses && (wantHistory || mono() - histAt > 300000)) {
                             wantHistory = false; await readHistory();
+                        }
+                        const egrActive = () => egrOpen && foreground && canRead() && !demoOn() &&
+                            settings.get('showGlowPlugs') && link.stats.missed === misses;
+                        if (egrActive()) {
+                            if (!readEgr) readEgr = egr.monitor(rd, mono);
+                            const sample = await readEgr(egrActive);
+                            egrSample = egrActive() && sample ? {sample,time:mono()} : null;
+                        }
+                        const layout = settings.get('glowCylinders');
+                        const active = () => glowOpen && foreground && canRead() && settings.get('showGlowPlugs') &&
+                            layout === settings.get('glowCylinders') && link.stats.missed === misses;
+                        if (active()) {
+                            if (!readGlow) readGlow = require('./glow-data').monitor(rd, mono, log);
+                            const sample = await readGlow(layout, active);
+                            glowSample = active() ? { sample, time: mono(), layout } : null;
                         }
                     }
                     if (link.stats.missed > misses && link.stats.replies === replies) {
@@ -196,12 +232,20 @@ mgu.run({
             if (demoOn()) {
                 if (!demo) demo = new DemoDpf(threshold());
                 if (!demoVals) demoVals = demo.sample();
-                return Object.assign({ demo: true, stateTemp: demoVals.tDpf }, demoVals);
+                const sim = Object.assign({demo:true}, demoVals, override);
+                sim.stateTemp = sim.tDpf;
+                return sim;
             }
             demo = null; demoVals = null;
             const out = { demo: false, history: histOdo, coolant: mono() - coolantAt < 15000 ? coolant : null };
             const fastMax = Math.max(15000, (settings.get('rate') || 2) * 5000);
             ALL.forEach((k) => { out[k] = at[k] && mono() - at[k] < (FAST.indexOf(k) >= 0 ? fastMax : 120000) ? live[k] : null; });
+            const fresh = Math.min(15000,Math.max(6000,(settings.get('rate')||2)*3000));
+            for (const k of ['lock','regenReq','opMode','afterTreatment','variant']) {
+                if (!link.available || fail[k] || !at[k] || mono()-at[k] >= (k === 'variant' ? 90000 : fresh)) out[k] = null;
+                else out[k] = live[k];
+            }
+            out.active = observe(flags,out);
             out.stateTemp = link.available && !fail.regenReq && !fail.tDpf ? out.tDpf : null;
             return out;
         }
@@ -240,13 +284,13 @@ mgu.run({
             if (!enabled()) { snap = data(); return; }
             if (demo) demoVals = demo.sample();
             const d = snap = data();
-            if (!d.demo && (!link.available || fail.regenReq || !G.isNum(d.regenReq))) {
+            if (!d.demo && (!link.available || (!d.active && (fail.regenReq || !G.isNum(d.regenReq))))) {
                 if (regen && mono() - (at.regenReq || 0) > 60000) regen = null;
                 cluster.update(null, false, stationary());
                 return;
             }
-            const state = regenerationState(d.regenReq, d.stateTemp);
-            const active = state === 'running' && (d.demo || (!fail.regenReq && link.available));
+            const state = regenerationState(d.regenReq, d.stateTemp, d.active);
+            const active = state === 'running' && (d.demo || d.active || (!fail.regenReq && link.available));
             if (regen && regen.demo !== d.demo) regen = null;           // switched between demo and the car
             if (active && !regen) {
                 regen = { t0: mono(), date: Date.now(), sootStart: d.soot, peakT: d.tDpf, demo: d.demo };
@@ -281,15 +325,44 @@ mgu.run({
                 lastDist = d.distSince;
                 if (store.lastDist !== Math.round(d.distSince)) { store.lastDist = Math.round(d.distSince); if (Math.round(d.distSince) % 5 === 0) save(); }
             }
-            const freshCluster = !d.demo && link.ready && link.available && !fail.regenReq && !!at.regenReq && mono()-at.regenReq < Math.min(15000,Math.max(6000,(settings.get('rate')||2)*3000));
-            try { cluster.update(d.regenReq, freshCluster, stationary(), d.stateTemp); } catch(e) { cluster.close(); log.warn('cluster notification: '+e); }
+            const freshCluster = !d.demo && link.ready && link.available && (d.active || G.isNum(d.regenReq));
+            try { cluster.update(d.regenReq, freshCluster, stationary(), d.stateTemp, d.active); } catch(e) { cluster.close(); log.warn('cluster notification: '+e); }
             if (mono() - lastTrace >= TRACE_S * 1000) {
                 lastTrace = mono();
                 trace.push([lastTrace, d.soot, d.tDpf, d.tOxi, d.dp, d.demo]);
                 while (trace.length > TRACE_N) trace.shift();
             }
         }
-        setInterval(tick, 1000);
+        // Only the PC emulator supplies this hook. Never forward demo controls to diagnostics.
+        if (ctx.dpfPreview) ctx.dpfPreview((action, speed, options) => {
+            if (action === 'conditions') {
+                override = {};
+                if (options.enabled) {
+                    if (Number.isFinite(options.coolant)) override.coolant = options.coolant;
+                    if (Number.isFinite(options.exhaust)) override.tDpf = options.exhaust;
+                }
+                if (options.locked) override.lock = 1;
+                tick();
+                return;
+            }
+            if (action === 'glow') {
+                previewGlow = options.power;
+                return;
+            }
+            if (action === 'egr') {
+                previewEgr = options;
+                return;
+            }
+            if (settings.get('demo') !== 'on') return;
+            if (!demo) demo = new DemoDpf(threshold());
+            if (action === 'start') {
+                regen = null;
+                demo.restartCycle();
+            }
+            if ([1, 2, 4, 8, 16].includes(speed)) demo.speed = speed;
+            tick();
+        });
+        setInterval(tick, ctx.dpfPreview ? 100 : 1000);
 
         /* ---------- units and words ---------- */
         const F = () => settings.get('tempUnit') === 'f';
@@ -329,20 +402,21 @@ mgu.run({
 
         /* ---------- pages ---------- */
         function drawOverview(cv, P, d) {
+            const extra = cv.w-W, bars = Math.round(extra*.6), offset = Math.round(extra*.8);
             const thr = threshold(), max = Math.max(10, Math.ceil(thr * 1.25 / 5) * 5);
             // soot load: the item in focus, framed as BMW's first gauge
-            ID7.card(cv, P, 40, 46, 750, 196);
+            ID7.card(cv, P, 40, 46, 750+bars, 196);
             cv.text('Soot load', 64, 84, 24, P.text2);
-            cv.text(G.isNum(d.soot) ? 'Regeneration at approx. ' + G.fmt(thr, 0) + ' g (' + thresholdSource() + ')' : why('soot'), 766, 84, 20, P.dim, { align: 'right' });
+            cv.text(G.isNum(d.soot) ? 'Regeneration at approx. ' + G.fmt(thr, 0) + ' g (' + thresholdSource() + ')' : why('soot'), 766+bars, 84, 20, P.dim, { align: 'right' });
             ID7.value(cv, P, 64, 136, d.soot, 'g', 46, { decimals: 1 });
-            ID7.slantBar(cv, P, 64, 154, 702, 26, { value: d.soot, min: 0, max, mark: thr, zoneFrom: thr });
+            ID7.slantBar(cv, P, 64, 154, 702+bars, 26, { value: d.soot, min: 0, max, mark: thr, zoneFrom: thr });
 
             // exhaust temperature before the filter
             const tMax = F() ? 1500 : 800;
             cv.text('Exhaust temperature before DPF', 64, 290, 24, P.text2);
-            cv.text('Regeneration from approx. ' + Math.round(T(550)) + ' ' + tU(), 766, 290, 20, P.dim, { align: 'right' });
+            cv.text('Regeneration from approx. ' + Math.round(T(550)) + ' ' + tU(), 766+bars, 290, 20, P.dim, { align: 'right' });
             ID7.value(cv, P, 64, 342, T(d.tDpf), tU(), 46);
-            ID7.slantBar(cv, P, 64, 360, 702, 26, { value: T(d.tDpf), min: 0, max: tMax, zoneFrom: T(550), ticks: 4 });
+            ID7.slantBar(cv, P, 64, 360, 702+bars, 26, { value: T(d.tDpf), min: 0, max: tMax, zoneFrom: T(550), ticks: 4 });
 
             // a line under it, like BMW's "Recommended rev limit" (km and fuel since, the usual interval)
             let x = 64;
@@ -352,14 +426,14 @@ mgu.run({
             seg('Average', num(distance(d.avgInterval), 0, distanceUnit()));
 
             // the filter drawing, its status under it
-            drawDpf(cv, P, 830, 40, { soot: d.soot, sootMax: thr, ash: d.ash, tDpf: d.tDpf, dp: d.dp, regen: running(), T, tUnit: tU() });
-            cv.fillRect(830, 404, 730, 1, '#3a3a3a');
+            drawDpf(cv, P, 830+offset, 40, { soot: d.soot, sootMax: thr, ash: d.ash, tDpf: d.tDpf, dp: d.dp, regen: running(), T, tUnit: tU() });
+            cv.fillRect(830+offset, 404, 730, 1, '#3a3a3a');
             let title, sub, dot = null;
             if (running()) {
                 title = 'Regeneration running'; dot = P.heat;
-                sub = 'For ' + dur((mono() - regen.t0) / 1000) + ' min  -  please keep the engine running';
-            } else if (regenerationState(d.regenReq, d.stateTemp) === 'requested') { title = 'Regeneration requested'; dot = P.warn; sub = 'Waiting for regeneration conditions'; }
-            else if (G.isNum(d.regenReq) && !regenerationState(d.regenReq, d.stateTemp)) { title = 'Regeneration status unknown'; sub = 'DID 44BB: ' + d.regenReq; }
+                sub = 'For ' + dur(d.demo ? demo.regen : (mono() - regen.t0) / 1000) + ' min  -  please keep the engine running';
+            } else if (regenerationState(d.regenReq, d.stateTemp, d.active) === 'requested') { title = 'Regeneration requested'; dot = P.warn; sub = 'Waiting for regeneration conditions'; }
+            else if (G.isNum(d.regenReq) && !regenerationState(d.regenReq, d.stateTemp, d.active)) { title = 'Regeneration status unknown'; sub = 'DID 44BB: ' + d.regenReq; }
             else if (!G.isNum(d.soot)) { title = 'No data'; sub = why('soot'); }
             else if (d.soot >= thr * 0.9) { title = 'Regeneration due'; dot = P.warn; sub = 'A longer drive at a steady speed helps the filter to clean itself'; }
             else {
@@ -367,14 +441,15 @@ mgu.run({
                 title = 'Particulate filter OK';
                 sub = left === null ? 'Soot ' + num(d.soot, 1, 'g') + ' of approx. ' + G.fmt(thr, 0) + ' g' : 'Next regeneration in approximately ' + thousands(Math.round(left / 10) * 10) + ' ' + distanceUnit();
             }
-            let tx = 846;
-            if (dot) { cv.circle(856, 440, 8 + (running() ? 2 * Math.sin(Date.now() / 300) : 0), withAlpha(dot, 0.3)); cv.circle(856, 440, 6, dot); tx = 876; }
+            let tx = 846+offset;
+            if (dot) { cv.circle(856+offset, 440, 8 + (running() ? 2 * Math.sin(Date.now() / 300) : 0), withAlpha(dot, 0.3)); cv.circle(856+offset, 440, 6, dot); tx = 876+offset; }
             cv.text(title, tx, 450, 28, running() ? '#FC9D03' : P.text);
-            cv.text(sub, 846, 488, 21, P.dim);
+            cv.text(sub, 846+offset, 488, 21, P.dim);
         }
 
         function drawLive(cv, P, d) {
             if (settings.get('raw')) return drawRaw(cv, P, d);
+            const extra = cv.w-W, pad = Math.round(extra*.65);
             const items = [
                 { label: 'Soot load', value: d.soot, unit: 'g', decimals: 1, history: recent(1), k: 'soot' },
                 { label: 'Pressure difference', value: d.dp, unit: 'mbar', history: recent(4), k: 'dp' },
@@ -382,10 +457,10 @@ mgu.run({
                 { label: 'Before oxidation catalyst', value: T(d.tOxi), unit: tU(), history: recent(3, T), k: 'tOxi' },
             ];
             items.forEach((g, i) => {
-                const x = 40 + (i % 2) * 480, y = 52 + Math.floor(i / 2) * 230;
-                ID7.stat(cv, P, x, y, 420, Object.assign({ caption: 'History  -  last 5 min', sub: G.isNum(g.value) ? null : why(g.k) }, g));
+                const x = 40 + (i % 2) * (480+pad/2), y = 52 + Math.floor(i / 2) * 230;
+                ID7.stat(cv, P, x, y, 420+pad/2, Object.assign({ caption: 'History  -  last 5 min', sub: G.isNum(g.value) ? null : why(g.k) }, g));
             });
-            cv.fillRect(1004, 52, 1, 440, P.line);
+            cv.fillRect(1004+pad, 52, 1, 440, P.line);
             const rows = [
                 ['Oil ash mass', num(d.ash, 1, 'g')],
                 ['Soot mass (calculated)', num(d.sootSim, 1, 'g')],
@@ -394,12 +469,12 @@ mgu.run({
                 ['Engine time since regeneration', G.isNum(d.timeSince) ? (d.timeSince / 3600).toFixed(1) + ' h' : '--'],
                 ['Average interval', num(distance(d.avgInterval), 0, distanceUnit())],
                 ['Flow resistance', num(d.flowRes, 4)],
-                ['Regeneration status', { idle: 'Inactive', requested: 'Requested', running: 'Running' }[regenerationState(d.regenReq, d.stateTemp)]
+                ['Regeneration status', { idle: 'Inactive', requested: 'Requested', running: 'Running' }[regenerationState(d.regenReq, d.stateTemp, d.active)]
                     || (G.isNum(d.regenReq) ? 'Unknown (' + d.regenReq + ')' : '--')],
                 ['Interruption status', num(d.interrupted, 0)],
                 ['Lock status', num(d.lock, 0)],
             ];
-            rows.forEach((r, i) => ID7.row(cv, P, 1030, 46 + i * 46, 530, 46, r[0], r[1], { size: 21, valueSize: 23 }));
+            rows.forEach((r, i) => ID7.row(cv, P, 1030+pad, 46 + i * 46, 530+extra-pad, 46, r[0], r[1], { size: 21, valueSize: 23 }));
         }
 
         /** Live data with "show raw replies": every identifier, its reply bytes and the value. */
@@ -407,22 +482,23 @@ mgu.run({
             cv.text('Engine unit 0x' + Number(cfg.ecu).toString(16).toUpperCase() + '  -  UDS 22', 56, 72, 22, P.dim);
             const s = link.stats;
             cv.text((link.ready ? link.available ? 'Link up' : 'Link down' : link.error || 'Connecting') + '   Requests ' + s.sent + '   Replies ' + s.replies + '   No answer ' + s.missed,
-                1544, 72, 20, P.dim, { align: 'right' });
+                cv.w-56, 72, 20, P.dim, { align: 'right' });
             ALL.forEach((k, i) => {
-                const c = (cfg[k] || [])[rd.pick[k] || 0], r = c && rd.raws[rd.key(c)], y = 84 + i * 30;
+                const c = (cfg[k] || [])[rd.pick[k] || 0], r = c && rd.raws[rd.key(c)], y = 80 + i * 25;
                 const isDistance = UNITS[k] === 'km';
                 const v = isDistance ? distance(d[k]) : d[k];
                 const unit = isDistance ? distanceUnit() : UNITS[k];
-                cv.text(NAMES[k], 56, y + 22, 20, P.text2);
-                cv.text(c ? DidReader.label(c) : '--', 560, y + 22, 20, P.dim);
-                cv.text(d.demo ? 'demo' : r ? (r.bytes ? r.bytes.split(' ').slice(0, 9).join(' ') : r.why) : 'not asked yet', 660, y + 22, 20, P.dim);
-                cv.text(G.isNum(v) ? G.fmt(v, Math.abs(v) < 10 && v % 1 ? 3 : 1) + ' ' + (unit || '') : '--', 1544, y + 22, 21, G.isNum(v) ? P.text : P.dim, { align: 'right' });
-                cv.fillRect(40, y + 29, 1520, 1, P.line);
+                cv.text(NAMES[k], 56, y + 20, 18, P.text2);
+                cv.text(c ? DidReader.label(c) : '--', 560, y + 20, 18, P.dim);
+                cv.text(d.demo ? 'demo' : r ? (r.bytes ? r.bytes.split(' ').slice(0, 9).join(' ') : r.why) : 'not asked yet', 660, y + 20, 18, P.dim);
+                cv.text(G.isNum(v) ? G.fmt(v, Math.abs(v) < 10 && v % 1 ? 3 : 1) + ' ' + (unit || '') : '--', cv.w-56, y + 20, 18, G.isNum(v) ? P.text : P.dim, { align: 'right' });
+                cv.fillRect(40, y + 24, cv.w-80, 1, P.line);
             });
         }
 
         function drawHistory(cv, P, d) {
             // what this app has watched, as a two-line list
+            const pad = (cv.w-W)/2;
             cv.text('Regenerations', 56, 72, 22, P.dim);
             const list = (store.log || []).slice();
             if (regen && !regen.demo) list.unshift({ date: regen.date, sootStart: regen.sootStart, durS: ((regen.endedAt || mono()) - regen.t0) / 1000, peakT: regen.peakT, result: regen.endedAt ? 'checking' : 'running' });
@@ -435,12 +511,12 @@ mgu.run({
             list.slice(0, 6).forEach((e, i) => {
                 const sub = e.result === 'not watched' ? 'Seen afterwards (distance since regeneration went back to 0)'
                     : 'Soot ' + num(e.sootStart, 1, 'g') + '   Duration ' + dur(e.durS) + ' min   Peak ' + (G.isNum(e.peakT) ? Math.round(T(e.peakT)) + ' ' + tU() : '--');
-                ID7.row(cv, P, 40, 84 + i * 70, 880, 70, e.date ? date(e.date) : '--', WORD[e.result] || e.result, { sub, valueColor: COL[e.result] || P.dim, valueSize: 22, focus: i === 0 && e.result === 'running' });
+                ID7.row(cv, P, 40, 84 + i * 70, 880+pad, 70, e.date ? date(e.date) : '--', WORD[e.result] || e.result, { sub, valueColor: COL[e.result] || P.dim, valueSize: 22, focus: i === 0 && e.result === 'running' });
             });
 
             // the engine unit's memory: the last intervals as bars, the current one growing
-            cv.fillRect(950, 52, 1, 440, P.line);
-            cv.text('Engine unit memory', 980, 72, 22, P.dim);
+            cv.fillRect(950+pad, 52, 1, 440, P.line);
+            cv.text('Engine unit memory', 980+pad, 72, 22, P.dim);
             const h = d.history || [];
             const bars = [];
             for (let i = Math.min(h.length - 1, 4) - 1; i >= 0; i--) {
@@ -451,7 +527,7 @@ mgu.run({
             if (G.isNum(d.distSince)) bars.push({ km: d.distSince, now: true });
             const avg = d.avgInterval;
             const top = Math.max(100, ...bars.map((b) => b.km), G.isNum(avg) ? avg : 0) * 1.15;
-            const bx = 990, bw = 560, by = 110, bh = 250, slot = bw / Math.max(1, bars.length), base = by + bh;
+            const bx = 990+pad, bw = 560+pad, by = 110, bh = 250, slot = bw / Math.max(1, bars.length), base = by + bh;
             cv.fillRect(bx, base, bw, 2, P.scale);
             if (!bars.length) cv.text(d.demo ? '' : why('distSince') || 'Reading...', bx, by + 120, 22, P.dim);
             bars.forEach((b, i) => {
@@ -468,40 +544,52 @@ mgu.run({
                 for (let k = bx; k < bx + bw; k += 18) cv.fillRect(k, ay, 10, 2, P.accent);
                 cv.text('Average ' + thousands(distance(avg)) + ' ' + distanceUnit(), bx + bw, ay - 10, 18, P.accent, { align: 'right' });
             }
-            ID7.row(cv, P, 970, 410, 590, 44, 'Distance between regenerations (' + distanceUnit() + ')', null, { size: 18 });
-            ID7.row(cv, P, 970, 454, 590, 44, 'Oil ash in the filter', num(d.ash, 1, 'g'), { size: 21 });
+            ID7.row(cv, P, 970+pad, 410, 590+pad, 44, 'Distance between regenerations (' + distanceUnit() + ')', null, { size: 18 });
+            ID7.row(cv, P, 970+pad, 454, 590+pad, 44, 'Oil ash in the filter', num(d.ash, 1, 'g'), { size: 21 });
         }
 
-        function drawRegeneration(cv, P, d, confirmation, onForce) {
-            cv.text('Current conditions / reference requirements', 40, 65, 25, P.text);
+        function drawRegeneration(cv, P, d, reason, armed, message, onRequest) {
+            const blue = '#03b1fc', white = '#ffffff', red = '#ff384d';
+            const col = (cv.w - 670) / 2, right = 40 + col*2 + 40, width = cv.w - right - 55;
             const temp = v => num(T(v), 0, tU());
             const refTemp = v => 'Reference: > ' + Math.round(T(v)) + ' ' + tU();
+            const colour = (v, min) => G.isNum(v) ? (v > min ? white : blue) : P.dim;
+            const locked = reason === 'REGEN LOCKED';
+            cv.text('Current conditions / reference requirements', 40, 65, 25, P.text);
             const items = [
-                ['Engine coolant', temp(d.coolant), refTemp(75)],
-                ['Exhaust before DPF', temp(d.tDpf), refTemp(240)],
-                ['Distance since last regeneration', num(distance(d.distSince), 1, distanceUnit()), 'Required: not yet verified'],
-                ['Regeneration locked', G.isNum(d.lock) ? (d.lock === 0 ? 'No' : 'Yes') : '--', 'Required: No (verify DID mapping)'],
+                ['Engine coolant', temp(d.coolant), refTemp(75),colour(d.coolant,75)],
+                ['Exhaust before DPF', temp(d.tDpf), refTemp(240),colour(d.tDpf,240)],
+                ['Distance since last regeneration', num(distance(d.distSince), 1, distanceUnit()), ''],
+                ['Regeneration locked', G.isNum(d.lock) ? (d.lock === 0 ? 'No' : 'Yes') : '--', 'DID 44C2', locked ? red : white]
             ];
             items.forEach((a,i) => {
-                const x = 40 + (i % 2)*465, y = 100 + Math.floor(i/2)*175;
-                cv.fillRect(x,y,435,1,P.line);
+                const x = 40 + (i % 2)*col, y = 100 + Math.floor(i/2)*175;
+                cv.fillRect(x,y,col-30,1,P.line);
                 cv.text(a[0],x,y+35,23,P.dim);
-                cv.text(a[1],x,y+95,43,P.text);
+                cv.text(a[1],x,y+95,43,a[3] || white);
                 cv.text(a[2],x,y+135,20,P.dim);
             });
-            cv.text('Reference values only; DDE-specific conditions unverified.',40,485,20,P.dim);
-            cv.fillRect(975,52,1,440,P.line);
-            cv.text('Experimental',1010,85,25,P.warn);
-            cv.text('FORCING REGEN IS NOT RECOMMENDED',1010,190,24,P.text);
-            cv.text('Incorrect use may damage the DPF or engine.',1010,230,22,P.dim);
-            cv.roundRect(1010,330,535,78,8,'#861546');
-            cv.text(confirmation === 'armed' ? 'ARE YOU REALLY SURE?' : 'FORCE REGEN',
-                1277,380,27,'#ffffff',{align:'center'});
-            if (cv.own) cv.target(1010,330,535,78,onForce,'force-regen');
-            cv.text(confirmation === 'unavailable' ? 'DDE command unverified. Nothing sent.' :
-                'Preview only. DDE command unavailable.',1010,450,22,P.dim);
+            cv.text('Reference values only',40,485,20,P.dim);
+            cv.fillRect(40+col,466,19,19,blue);
+            cv.text('Too cold',71+col,484,22,white);
+            cv.fillRect(right-35,52,1,440,P.line);
+            function line(label,y,size,c) {
+                const w = cv.textWidth(label,size);
+                cv.text(label,right,y,w > width ? Math.floor(size*width/w) : size,c);
+            }
+            line('Experimental',84,25,P.warn);
+            line('FORCING REGEN IS NOT RECOMMENDED',139,24,white);
+            line('Incorrect use may damage the DPF or engine.',179,22,P.dim);
+            line('Driving regeneration only.',226,23,white);
+            line('The vehicle must be moving for the cycle to run.',259,21,white);
+            line('The DDE decides when regeneration starts.',291,21,P.dim);
+            const label = locked ? reason : armed ? 'ARE YOU SURE?' : 'REQUEST REGEN';
+            cv.roundRect(right,330,width,78,8,reason ? '#292b30' : '#861546');
+            cv.text(label,right+width/2,380,27,locked ? red : white,{align:'center'});
+            if (!reason && cv.own) cv.target(right,330,width,78,onRequest,'request-regen');
+            line(locked ? 'Regeneration locked' : message || reason || (armed ? 'Writes the DDE fuel counter (QFL) to 200 L.' : 'Press twice to confirm'),450,22,locked ? red : P.text2);
+            if (!d.demo && d.variant) line('DDE ' + d.variant.toString(16).toUpperCase().padStart(6,'0'),487,19,P.dim);
         }
-
         return { attach(view) {
         const ctx = view, ui = view.ui;
         const resources = require('./kit/locale.json').staticText || {};
@@ -518,50 +606,142 @@ mgu.run({
         }
         refreshLanguage();
         settings.onChange(key => { if (key === 'language') refreshLanguage(); });
-        let forceConfirmUntil = 0, forceUnavailable = false;
-        const resetForce = () => { forceConfirmUntil = 0; forceUnavailable = false; };
+        const request = require('./driving-request').createRequest(ctx,rd,mono,store,save);
+        let armed = null, result = '', resultUntil = 0, generation = 0;
+        function resetForce() {
+            armed = null; result = ''; resultUntil = 0; generation++;
+        }
+        const sameSource = (a,b) => a.demo === b.demo && a.variant === b.variant;
+        const eligible = () => currentPage === 'Regeneration' && settings.get('experimentalRegen') && pageVisible();
+        async function onRequest() {
+            if (requesting || !eligible()) return;
+            const d = data();
+            if (request.reason(d)) { armed = null; return render(); }
+            if (!armed || mono() >= armed.until || !sameSource(d,armed)) {
+                armed = {demo:d.demo,variant:d.variant,until:mono()+10000};
+                result = '';
+                return render();
+            }
+            const token = generation, expiry = armed.until;
+            armed = null;
+            requesting = true;
+            const current = () => {
+                if (token !== generation || !eligible() || mono() >= expiry) return false;
+                const latest = data();
+                return sameSource(d,latest) && latest.lock === 0 && latest.regenReq === 0 &&
+                    !latest.active && (d.demo || canRead());
+            };
+            let answer;
+            try {
+                while (polling && current()) await new Promise(resolve => setTimeout(resolve,40));
+                answer = current() ? await request.send(d,current) : 'Request cancelled';
+            } finally {
+                requesting = false;
+                if (!polling) schedule(0);
+            }
+            if (token === generation && eligible()) {
+                result = answer; resultUntil = mono()+15000;
+                log.info('Driving regeneration: '+answer);
+                return render();
+            }
+        }
         const refreshForeground = () => {
             foreground = ['MAIN','SETTINGS'].some(n => ui.isVisible(n) && (!ui.hasFocus || ui.hasFocus(n)));
-            if (!foreground) resetForce();
+            if (!foreground) { resetForce(); setGlowOpen(false); setEgrOpen(false); }
             refreshPolicy();
         };
         ui.onVisible(refreshForeground);
         if (ui.onFocus) ui.onFocus(refreshForeground);
         refreshForeground();
+        const installer = require('./cluster-install').installRow();
+        ctx.settingsRow(installer);
+        settings.onChange((key, on) => { if (key === 'clusterEnabled' && on) installer.refresh(); });
         ctx.settingsRow({label:'Cluster Render status',value:()=>cluster.status()});
-        const pages = () => settings.get('experimentalRegen') ? PAGES.concat('Regeneration') : PAGES;
+        function pages() {
+            const tabs = PAGES.slice();
+            if (settings.get('experimentalRegen')) tabs.push('Regeneration');
+            if (settings.get('showGlowPlugs')) tabs.splice(1, 0, '3D VIEW');
+            return tabs;
+        }
         /* ---------- screen ---------- */
-        let page = 0;
+        let currentPage = 'Overview', model = 'DPF';
+        const display = ctx.display;
+        const pageVisible = () => ctx.manualPreview || (display && display.pageVisible ? display.pageVisible() :
+            ui.isVisible('MAIN') && !ui.isVisible('SETTINGS') && (!ui.hasFocus || ui.hasFocus('MAIN')));
+        function suspendModels() {
+            setEgrOpen(false);
+            setGlowOpen(false);
+            resetForce();
+        }
+        if (display && display.onPageVisibility) display.onPageVisibility(on => {
+            if (!on) suspendModels();
+        });
+        let animatedFlow = false;
         async function render() {
+            if (!pageVisible()) { suspendModels(); return; }
+            animatedFlow = false;
             const P = ID7.palette(settings.get('accent')), d = snap;
-            const cv = ctx.canvas(W, H).clear(P.bg);
-            if (page >= pages().length) page = 0;
-            if (page === 3) {
-                const confirmation = forceConfirmUntil > mono() ? 'armed' : forceUnavailable ? 'unavailable' : '';
-                drawRegeneration(cv, P, d, confirmation, () => {
-                    if (page !== 3 || !settings.get('experimentalRegen')) return;
-                    if (forceConfirmUntil > mono()) {
-                        forceConfirmUntil = 0;
-                        forceUnavailable = true;
-                    } else {
-                        forceUnavailable = false;
-                        forceConfirmUntil = mono() + 10000;
-                    }
-                    return render();
+            const width = display && display.pageWidth ? display.pageWidth() : W;
+            const cv = ctx.canvas(width,H).clear(P.bg);
+            const tabs = pages();
+            if (!tabs.includes(currentPage)) currentPage = 'Overview';
+            const page = tabs.indexOf(currentPage);
+            const threeD = currentPage === '3D VIEW';
+            setEgrOpen(threeD && model === 'EGR');
+            setGlowOpen(threeD && model === 'Glow plugs');
+            if (threeD) {
+                resetForce();
+                ['DPF', 'Glow plugs', 'EGR'].forEach((label,i) => {
+                    const x = 20, y = 24 + i*77, active = model === label;
+                    cv.roundRect(x,y,222,66,6,active ? P.deep : '#191d23');
+                    cv.fillRect(x+4,y+62,214,3,active ? P.accent : '#424952');
+                    cv.text(label,x+111,y+42,26,active ? P.text : P.text2,{align:'center'});
+                    if (cv.own) cv.target(x,y,222,66,() => {
+                        model = label;
+                        return render();
+                    }, 'view-' + i);
                 });
+            }
+            // Centre the detailed artwork in the space to the right of the selector.
+            const shift = (width-W)/2;
+            if (threeD && shift && cv.place) cv.xf(cv.place.scale,cv.place.ox+shift*cv.place.scale,cv.place.oy);
+            if (glowOpen) {
+                resetForce();
+                const layout = settings.get('glowCylinders');
+                const fresh = glowSample && glowSample.layout === layout && link.available &&
+                    mono() - glowSample.time < Math.max(6000, settings.get('rate') * 2000);
+                const sample = d.demo ? require('./glow-data').demoSample(layout, (mono() - glowStart) / 1000, previewGlow)
+                    : fresh ? glowSample.sample : null;
+                drawGlowPlugs(cv, P, sample, T, tU());
+            } else if (egrOpen) {
+                const fresh = egrSample && link.available && mono()-egrSample.time < Math.max(6000,settings.get('rate')*2000);
+                const sample = fresh ? egrSample.sample : {};
+                const values = d.demo ? egr.simulate(d,previewEgr) : {
+                    ...sample, hot:link.available && !fail.tDpf ? d.tDpf : null, coolant:sample.coolant
+                };
+                animatedFlow = values.valve > 0;
+                egr.drawEgr(cv,P,values,T,tU(),mono()/1000);
+            } else if (threeD) {
+                drawDpf(cv, P, 345, 12, { soot:d.soot, sootMax:threshold(), ash:d.ash, tDpf:d.tDpf, dp:d.dp, T, tUnit:tU() }, true);
+            } else if (currentPage === 'Regeneration') {
+                const reason = request.reason(d) || (requesting ? 'Checking DDE...' : null);
+                if (reason === 'REGEN LOCKED') result = '';
+                if (reason || (armed && (mono() >= armed.until || !sameSource(d,armed)))) armed = null;
+                drawRegeneration(cv,P,d,reason,armed,mono() < resultUntil ? result : '',onRequest);
             } else {
                 resetForce();
-                [drawOverview, drawLive, drawHistory][page](cv, P, d);
+                [drawOverview, drawLive, drawHistory][PAGES.indexOf(currentPage)](cv, P, d);
             }
+            if (threeD && shift) cv.xf();
             if (cv.chrome) {
                 // full-screen layout: the kit's header with the pages as tabs
-                G.frame(cv, P, pages(), page, [d.demo && { text: 'DEMO' }, running() && { text: 'REGENERATING', color: P.heat }, regenerationState(d.regenReq, d.stateTemp) === 'requested' && { text: 'REQUESTED', color: P.warn }]);
+                G.frame(cv, P, tabs, page, [d.demo && { text: 'DEMO' }, running() && { text: 'REGENERATING', color: P.heat }, regenerationState(d.regenReq, d.stateTemp, d.active) === 'requested' && { text: 'REQUESTED', color: P.warn }]);
             } else {
                 // iDrive layout: the HMI's title is over the page; the badges go top right of the page
                 // (a running regeneration: Overview says so in its status, the other pages here)
                 let xr = 1560;
                 if (running() && page !== 0) {
-                    const s = 'Regeneration running  ' + dur((mono() - regen.t0) / 1000);
+                    const s = 'Regeneration running  ' + dur(d.demo ? demo.regen : (mono() - regen.t0) / 1000);
                     cv.text(s, xr, 30, 20, '#FC9D03', { align: 'right' });
                     xr -= cv.textWidth(s, 20) + 18;
                     cv.circle(xr, 23, 5, P.heat);
@@ -571,17 +751,38 @@ mgu.run({
             }
             return ui.image('MAIN_GFX', cv);
         }
-        const go = (i) => { if (i >= 0 && i < pages().length) page = i; return render(); };
+        const go = (name) => {
+            if (pages().includes(name)) currentPage = name;
+            return render();
+        };
         BUTTONS.forEach((b, i) => {
-            ui.onClick(b, () => go(i));
+            ui.onClick(b, () => go(PAGES[i]));
             ctx.hideButton(b);
         });
-        ctx.onTab(go);
-        settings.onChange((k) => { if (k === 'sootMax' && demo) demo.thr = threshold(); if (k === 'demo') { regen = null; } if (k === 'experimentalRegen') { if (!settings.get(k) && page === 3) page = 0; } });
-        // every screen refresh (60 fps) with the GPU renderer; 4 fps in software (PNG frames)
-        ctx.loop('MAIN', 4, render);
+        ctx.onTab(i => go(pages()[i]));
+        settings.onChange((k) => {
+            if (k === 'sootMax' && demo) demo.thr = threshold();
+            if (k === 'demo' || k === 'experimentalRegen') resetForce();
+            if (k === 'demo') regen = null;
+            if ((k === 'experimentalRegen' || k === 'showGlowPlugs') && !pages().includes(currentPage)) {
+                resetForce();
+                setGlowOpen(false); setEgrOpen(false);
+                currentPage = 'Overview';
+            }
+            // Keep the header in sync without drawing a hidden model behind Settings.
+            if (display && display.sheet && display.tabInfo && (k === 'experimentalRegen' || k === 'showGlowPlugs')) {
+                display.tabInfo.tabs = pages();
+                display.tabInfo.sel = display.tabInfo.tabs.indexOf(currentPage);
+            }
+        });
+        function frameDelay() {
+            if (animatedFlow) return 33;
+            if (currentPage === 'Overview' && running()) return 50;
+            if (ctx.dpfPreview || (glowOpen && snap.demo)) return 100;
+            return 250;
+        }
         snap = data();
-        render().then(() => log.info('first frame done')).catch((e) => log.warn('first render: ' + e));
+        ctx.loop('MAIN', 4, render, frameDelay);
         } };
     },
     async start(ctx) {

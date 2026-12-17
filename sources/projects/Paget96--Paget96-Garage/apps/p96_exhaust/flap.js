@@ -79,6 +79,9 @@ class FlapControl {
         this.awake = o.awake || (() => true);
         this.settleMs = o.settleMs === undefined ? SETTLE_MS : o.settleMs;
         this.log = o.log || { info() {}, warn() {} };
+        // the app's guard (lib/guard.js, F286): the hold timer's body, its errors logged, never the app's end
+        this.wrap = o.guard && typeof o.guard.wrap === 'function' ? (name, fn) => o.guard.wrap(name, fn)
+            : (name, fn) => () => { try { const r = fn(); if (r && typeof r.then === 'function') r.then(null, (e) => this.log.warn(name + ': ' + e)); } catch (e) { this.log.warn(name + ': ' + e); } };
         this.onChange = o.onChange || (() => {});
         this.holdMs = o.holdMs || HOLD_MS;
         this.setUnits([]);
@@ -166,12 +169,12 @@ class FlapControl {
     _schedule(f) {
         this._stopHold(f);
         f.nextAt = Date.now() + this.holdMs;
-        f.timer = setTimeout(() => {
+        f.timer = setTimeout(this.wrap('flap hold', () => {
             f.timer = null;
             if (f.sent === 'OEM' || f.busy || !this.armed() || !this.hold()) return;
             if (!this.awake()) return this._rest(f);
-            this.set(f.name, f.sent, true);
-        }, this.holdMs);
+            return this.set(f.name, f.sent, true);
+        }), this.holdMs);
     }
     /** Engine and ignition off: no more commands; the engine unit takes the flap back by itself. */
     _rest(f) {

@@ -446,7 +446,7 @@ def build(app_id, language='en'):
     # app code
     adir = os.path.join(APPS, app_id)
     fetch_assets(adir, spec.get('assets', []))
-    # bimmer-lab addition: app.json "shared" names .js files in the repo's shared/ folder (code more
+    # app.json "shared" names .js files in the repo's shared/ folder (code more
     # than one app uses, e.g. the cluster-render drawing engine); they ship next to the app's own .js.
     # An app's own file of the same name wins.
     for f in spec.get('shared', []):

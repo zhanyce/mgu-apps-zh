@@ -2,8 +2,8 @@
   "id": "zeiger",
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
-  "whatsNew": "减少静止页面的后台刷新，降低车机渲染负担。",
-  "version": "0.83.6",
+  "whatsNew": "复古主题调整限速、行车电脑和车速的布局。可在单位与时间中选择欧洲或北美路牌样式。",
+  "version": "0.92.1",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,
@@ -24,7 +24,6 @@
     "waze.js",
     "sensors.js",
     "badges.js",
-    "screen.js",
     "runs.js",
     "tz.js",
     "pictures.js",
@@ -55,6 +54,30 @@
       "_instances": "*",
       "statusForesight": "s",
       "_optional": "the probe's live test of the cruise control and ACC (Lab, Look for cruise control)"
+    },
+    "de.bmw.dass.AssistedDrivingViewFunctionInput": {
+      "_instances": "*",
+      "_broadcasts": [
+        "assistedDrivingViewFunctionInputIbVip"
+      ],
+      "_optional": "the probe's live test of the cruise control (Lab, Look for cruise control)"
+    },
+    "de.bmw.dass.settingsdriverassistancefunctions.SettingsDriverAssistanceFunctions": {
+      "_instances": "*",
+      "displayStatusUrbanCruiseControl": "s",
+      "settingDCC": "s",
+      "settingUrbanCruiseControlMode": "s",
+      "_optional": "the probe's live test of the cruise control (Lab, Look for cruise control)"
+    },
+    "de.bmw.infotainment.displaydata.DisplayDataServer2": {
+      "_instances": "*",
+      "functionalLibraryData": "rs",
+      "_optional": "the cruise control on the themes (0.88.6: its set speed and state, as BMW's HUD shows them)"
+    },
+    "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+      "_instances": "*",
+      "functionalLibraryData": "rs",
+      "_optional": "the cruise control on the themes where the car has no DisplayDataServer2 (0.88.6)"
     },
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineSpeed2": "rs",
@@ -358,6 +381,22 @@
         [
           "metric",
           "km/h, °C, bar"
+        ]
+      ]
+    },
+    {
+      "key": "signs",
+      "label": "Road signs: the speed limit as Europe's red ring, or the white SPEED LIMIT sign of the US and Canada (themes that have it)",
+      "type": "choice",
+      "default": "eu",
+      "options": [
+        [
+          "eu",
+          "Europe"
+        ],
+        [
+          "us",
+          "North America"
         ]
       ]
     },
@@ -706,6 +745,34 @@
       ]
     },
     {
+      "key": "apexColour",
+      "label": "Apex: colour",
+      "type": "choice",
+      "default": "ice",
+      "options": [
+        [
+          "ice",
+          "Ice"
+        ],
+        [
+          "mblue",
+          "M Blue"
+        ],
+        [
+          "java",
+          "Java Green"
+        ],
+        [
+          "twilight",
+          "Twilight Purple"
+        ],
+        [
+          "titan",
+          "Titan Champagne"
+        ]
+      ]
+    },
+    {
       "key": "apexMid",
       "label": "Apex: bottom middle",
       "type": "choice",
@@ -774,6 +841,10 @@
         [
           "tyres",
           "Tyres"
+        ],
+        [
+          "consumption",
+          "Fuel use"
         ],
         [
           "none",
@@ -1035,13 +1106,13 @@
     },
     {
       "key": "bcButton",
-      "label": "BC button on the stalk changes Corsa's right ring and VFD's right window (held: resets its average)",
+      "label": "BC button on the stalk changes Corsa's right ring, VFD's right window, Vintage's BC window and Apex's left block (held: resets the average speed)",
       "type": "bool",
       "default": true
     },
     {
       "key": "vfdBc",
-      "label": "VFD: right window",
+      "label": "BC page (VFD, Vintage)",
       "type": "choice",
       "default": "range",
       "options": [
@@ -1068,6 +1139,10 @@
         [
           "power",
           "Power"
+        ],
+        [
+          "tyres",
+          "Tyre pressure"
         ]
       ]
     },

@@ -30,6 +30,7 @@ and only the service items the car itself can reset get a Reset. The screenshots
 | Faults: details and freeze frame | ![](../../docs/media/p96_health/fault-details.png) |
 | Faults: history (every scan kept) | ![](../../docs/media/p96_health/faults-history.png) |
 | Faults: readiness (engine light and emission monitors) | ![](../../docs/media/p96_health/faults-readiness.png) |
+| Faults: the car, each unit that answered where it sits | ![](../../docs/media/p96_health/faults-car.png) |
 | Clear faults: the confirmation (the engine unit not ticked) | ![](../../docs/media/p96_health/clear.png) |
 | Clear faults: the engine unit ticked, with its warning | ![](../../docs/media/p96_health/clear-engine.png) |
 | Clear faults: what came back | ![](../../docs/media/p96_health/cleared.png) |
@@ -39,11 +40,13 @@ and only the service items the car itself can reset get a Reset. The screenshots
 | Service: add a part | ![](../../docs/media/p96_health/service-add.png) |
 | Service: reset one of the car's items | ![](../../docs/media/p96_health/service-reset.png) |
 | Tyres: pressures and the 4 week trend | ![](../../docs/media/p96_health/tyres.png) |
+| Tyres: your summer, winter and all-season sets, which one is on the car | ![](../../docs/media/p96_health/tyre-sets.png) |
 | Fluids: levels and warm-up | ![](../../docs/media/p96_health/fluids.png) |
-| Engine: a bar per cylinder (misfires, rough running, ignition), knock, camshafts, lambda, rail | ![](../../docs/media/p96_health/engine.png) |
-| Misfires: each one with its cylinder, revs, load and gear, over many drives | ![](../../docs/media/p96_health/misfires.png) |
+| Engine: one value at a time (misfires, rough running, ignition), a bar per cylinder bank by bank, the normal band shaded; knock, camshafts, lambda, rail | ![](../../docs/media/p96_health/engine.png) |
+| Events: what happened to the engine one after the other (misfire, knock, lean or rich, low rail, hot), every value of that moment and the 20 s before it | ![](../../docs/media/p96_health/events.png) |
 | History: score over 12 weeks, what changed | ![](../../docs/media/p96_health/history.png) |
 | Share: the report as a QR code | ![](../../docs/media/p96_health/share.png) |
+| Head unit: how busy its processor is, the free memory, which apps use it (ours in orange) and what that means | ![](../../docs/media/p96_health/head-unit.png) |
 | A reminder when something is due | ![](../../docs/media/p96_health/reminder.png) |
 | Info popup (every card has an (i)) | ![](../../docs/media/p96_health/popup.png) |
 | How to use | ![](../../docs/media/p96_health/help.png) |
@@ -59,7 +62,80 @@ Health's screen is shown: the fault memory and info memory of every unit, the en
 while the Charging page is shown the battery sensor's current (5852) and temperature (5854) and the alternator's current (4604) every 2 s, a fault's freeze frame when you open it, the 12 V voltage (from the engine unit, or the gearbox or high-voltage battery unit on cars that have it only there), and
 from the engine unit the oil level and the km on the
 oil and spark plugs. While the Faults page is shown, the engine unit's OBD readiness (service 01, PID 01 and, when the
-car answers it, PID 41 for this drive): the engine light and each emission monitor the car has, ready or not. Nothing is read in the background over the diagnostic link.
+car answers it, PID 41 for this drive): the engine light and each emission monitor the car has, ready or not. While the
+Service page is shown, the car's odometer once a minute: from the cluster (22 D122, from a public read of a G-series
+cluster, not yet confirmed on one of our cars), else from the engine unit (service 01, PID A6), the one that answered
+asked first next time; after three refusals a source is not asked again until Health starts again. Nothing is read in the background over the diagnostic link.
+While the Head unit page is shown it reads the head unit's own system files every 10 s (processor, memory, the running
+programs); it closes nothing and sends nothing to the car. Below 300 MB of free memory the Overview shows it too.
+On a car with a ZF 8HP automatic whose gearbox unit names a variant Health knows (GSZFBCE, or the 330e's hybrid
+one, asked once per start after the scan), a Gearbox page follows Fluids: the oil temperature on a ring, its two
+electronics temperatures, the gear and the lever, the shaft speeds, the converter clutch, what each clutch pack A to
+E has learned to fill, and the oil's whole life in the unit's 23 temperature bands, every 2 s while shown (the slow
+ones every 30 s). Read only, 22 reads and nothing else; the identifiers are those of the zf8hp page of
+cauliflowermossgrape/idrive7-apps (MIT), not yet checked on one of our cars.
+The This car page lists every unit and identifier it will ask before it asks anything, and reads only after a tap on
+Read: the seat modules' heating level, cushion and backrest temperatures and power (22 D714), the climate unit's seat
+heating and ventilation levels (22 D8DB), the steering wheel heating record shown raw (22 D074; D071 is never read),
+the engine unit's odometer at its last five DPF regenerations (22 44D1 to 44D5, a diesel only), and whether the car
+shows remote start: ADVERTISED, NOT ENABLED, NOT SUPPORTED, NOT CHECKED or COMMUNICATION ERROR, from the climate
+unit's remote start request (22 E410), the engine unit's remote start history (22 4162) and the stored faults that
+bear on it. ADVERTISED is not proof a remote start works. After the first round the heating is read every 5 s while
+the page is shown. Read only, 22 reads and nothing else; layouts from public descriptions of G-series units, not yet
+checked on one of our cars.
+The Rules page holds eight rules that watch the car while Health runs, also with another screen in front: engine oil,
+coolant, gearbox oil, outside, speed, engine speed, 12 V battery voltage, 12 V charge or braking, above or below a
+level, at once or held for 2, 5 or 10 s. A rule fires once, then again only after the value came back and a minute
+passed; apps cannot show a message over another screen, so each firing is kept on the page (the newest 200) with a
+count of the new ones. Only values Health already has from the car's broadcasts; nothing is asked of a unit for them.
+The Diagnose page learns how this car usually behaves in each condition and shows what left its usual line: the
+forward g for the engine torque in each gear, the engine speed for the road speed in each gear, the boost for the
+torque at each 1000 rpm, the engine oil for the coolant temperature, and the sideways g for the steering at each
+speed. It samples 10 times a second while the engine runs, with or without the screen; the first drives only learn.
+A value well off its line for longer than 0.4 s is kept with the 25 s before and the 5 s after it (the newest 20),
+with the first check that went off and what moved before it; the same check in the same condition a third time is
+marked REPEATS. Freeze keeps the last 30 s on a tap, Save as healthy marks a baseline and a check that slowly moves
+away from it is named, and Start test records the boost against the engine speed with the engine oil held within
+5 °C, the last two tests compared. Only the car's broadcasts (engine torque, boost, forward and sideways g, steering
+wheel, speed, engine speed, gear, temperatures); nothing is asked of a unit. An estimate from the car's own signals,
+not a diagnosis, and not yet tried on one of our cars.
+Compare is a developer page, off by default (Settings, Developer page). Signal Hunter listens to the broadcasts Health
+always watches: after Start the first 10 s count as noise, then a tap on Mark lists the fields that changed from 25 s
+before to 15 s after it, the noise left out; nothing is asked for it. While it runs, the body controller's two light
+bus module lists (22 DA5F, 22 E3D1) are read every 4 s and shown raw. Learn asks the body controller and the seat
+modules (0x40, 0x6D to 0x6F) for every identifier in 4000 to 4FFF and D000 to EFFF, eight a request, keeps those that
+answer, and goes on where it stopped (D071 is never asked); two snapshots with a thing ON and two with it OFF list the
+identifiers constant within each group and different between them. Service 22 only.
+The Self check page, last, runs twelve checks when you tap Check, all done within 8 s: the internet uplink, the name
+lookup and a secure connection to our own pages, the clock, the diagnostic link, the control units of the last scan,
+the car's signals, Health's saved data and its folder, the storage wear, the free memory and the screen. Each row says
+OK, CHECK, FAILED or NOT CHECKED with why, to photograph for support instead of logging in over SSH. On screen only;
+the internet checks ask our own pages, the same as Describe faults, and send nothing about the car.
+For people who reach the head unit over SSH, the Share page shows its own IPv4 addresses, the devices it already
+talks to on those networks (the kernel's own neighbour table, read as a file, no request sent, no hardware address
+shown) and the address range and mask a laptop needs; on screen only, never in the report or its QR code.
+When the car sends no tyre pressures for two and a half minutes while Health's screen is shown, Health reads them
+from the brake unit's tyre pressure function instead (a read only, at most every 2 minutes, each wheel's pressure,
+temperature and the pressure the car asks for); the card then says "read from DSC". A car whose unit says it has no
+such values is not asked again. The layout of these values is not yet checked in one of our cars.
+The Tyres page's car from above also carries the engine oil, coolant and gearbox oil temperatures where they are, and
+each tyre's, in their state's colour (blue cold, green normal, amber high, red too hot); one the car never sent is not
+drawn, one gone quiet shows --.
+Your tyre sets (summer, winter, all-season, each with a pressure and a size per axle, and which is on the car) are kept
+by Health on the head unit, from the Tyres page; they are never sent to the car. Your intervals' "Done today" is not
+saved while the engine runs and the car has sent no speed for 90 s, as the km Health counts would be short.
+Modifications, under Parts on the Service page: pick one of a fixed list (intake, exhaust, wheels and so on), then
+Fitted today or Removed today; the date and the km go into a log on the head unit, and what is fitted goes into the
+report you share. The km are the car's odometer when it was read in the last 3 minutes, else the km Health counted,
+and every line says which. The odometer line says where it comes from: the car, or the car's last reading plus the
+km Health counted since; without either it shows --, never a guess.
+A baseline, on the History page: Set a baseline takes a snapshot of the car as it is (the score, every unit's faults,
+which units answer, the resting voltage, the car's service items), kept on the head unit and never sent. After that
+the page counts what differs from it, and a tap lists only those, the worst first: a new fault, one gone (only when its
+unit answered), a unit that no longer answers, the score or the resting voltage moved, a service item now due.
+The Faults page's Car tab draws the car from above with every unit that answered the last scan as a dot where it
+roughly sits (green no faults, amber stored, red active) and the name and count on the units with faults; a tap opens
+that unit's faults. It reads nothing more for the picture.
 After each scan the Faults page says what is new, back, failed again or gone since the previous scan; a unit that
 did not answer both times is left out, so its faults never look gone.
 
@@ -87,6 +163,9 @@ never by themselves:
   needs the internet: the MGU Store's uplink installed and connected, for example to a phone's hotspot (the app asks
   for it with "mguInternet"). Nothing about the car is sent, not even the codes; the words are kept on the head unit
   for when it is offline. Codes not in the list yet are named; they are added as they turn up.
+- **Head unit IP for SSH**: the Share page lists the head unit's own IPv4 addresses with the interface each is on
+  (at most three), as the unit lists them, for people who reach it over SSH. On screen only: the address is never
+  in the report or its QR code. Not shown in the demo.
 - **Reset a service item** (oil, front or rear brakes, brake fluid, vehicle check) in the instrument cluster, the
   workshop's own CBS reset, and only when the cluster itself says the item may be reset now. Afterwards the item is
   read again.
@@ -108,8 +187,14 @@ never by themselves:
   again every few seconds. An engine unit asleep when Health opens never hides the Engine or Drive check page: a
   value counts as missing only when the unit answers without it (`lib/live.js`).
 - Misfires are written down only while Health is open and the engine runs (revs, load, gear and coolant are those of
-  the reading a few seconds later at most). What the engine unit counted while Health was closed is listed by number
-  only, and is a minimum where the unit starts its count again at every engine start. The last 400 are kept.
+  the reading a few seconds later at most). What the engine unit counted while Health was closed is counted by number
+  only, and is a minimum where the unit starts its count again at every engine start. The last 400 are kept, for the
+  90 day pattern under the Events list.
+- Events (`events.js`) are kept from the same Drive check samples, about every 3 s while the car drives and Health is
+  open: a misfire count that grew, knock control 3 ° back or more (bad from 6 °), lambda 0.06 leaner than its target
+  under load on a warm petrol engine, 0.08 richer than its target (only where the car gives the target), the fuel rail
+  under 80 % of its target, the coolant at 115 °C or more. Each keeps every value of that moment and the samples of the
+  20 s before it; the same thing again within 15 s is the same event. The last 200 are kept. All estimates.
 - The Drive check's Found card starts with one plain sentence per unit Health reads from: how fast it answers (late
   above 0.7 s a question on average, over its last 20 questions), how many questions it left unanswered, and values
   that cannot be right at all (a mixture far off lambda 1 on a warm petrol engine under load, boost at idle, oil cold
@@ -140,7 +225,8 @@ second engine unit. An engine unit that refuses BMW's misfire counters is asked 
 pressure. Diesel: rough running and the rail pressure on its own scale (up to about 2 700 bar), glow plugs, fuel
 filter and AdBlue among the service parts, no spark plug interval, the diesel readiness monitors. Plug-in hybrid
 (and start-stop): the Drive check and the warm-up go on through the engine's stops in one drive; a drive ends once
-the engine is off and the car has stood still for three minutes. Electric: no Engine page and no engine items in Service. Settings, Demo car shows each layout.
+the engine is off and the car has stood still for three minutes; the air filter counts only the km driven with the
+engine running (oil and spark plugs come from the engine unit's own counters). Electric: no Engine page and no engine items in Service. Settings, Demo car shows each layout.
 
 | Car | Screenshot |
 |---|---|
@@ -157,6 +243,22 @@ spark plugs, air filter, gearbox oil, coolant), which you can also change by tap
 **Send a report** sits in Settings, About, and How to use explains it: a QR code that your phone opens as
 a filled-in GitHub issue, after a screen that shows every line it carries ([Send a report](../../README.md#send-a-report)).
 
+A unit's file on our pages may also carry that unit's own words for the status bits and the names and scaling of its
+freeze frame fields ([faults/README.md](../../faults/README.md)); a fault's details then show them instead of the usual
+words and the raw bytes. No file carries them yet.
+
+Health's own timers (its reads, its saves, the cluster's message list) go through the shared guard of every Garage app:
+one that fails is written to the log with its place, at most a line a minute with the count, and Health keeps running.
+The timer that clears a reading the car sent no value for, and the download of the fault words (its answer and its
+time limit), catch an error the same way: the download then fails with the reason, Health goes on. The Diagnose page
+takes its numbers from what Health learned at most every 0.9 s, not at every frame.
+
+The battery's values (the 12 V voltage, the battery sensor's current and temperature) are shared with our other Garage
+apps: a value one of them read in the last 3 s is taken as it is, the car is asked only for what is missing and only
+when no other of our apps is asking the battery at that moment, and what Health read is left for them. Two apps asking
+the battery's unit at once left both without an answer. The start dip at engine start still reads the car itself, at
+moments when no other of our apps is asking. Other makers' apps are not part of it.
+
 <!-- howto -->
 ## How to use
 
@@ -168,8 +270,8 @@ The same steps and moving pictures are in the app: tap **?** (How to use).
 <td><b>1. Drive check</b><br><br>While you drive with Health open it compares what must agree: the cylinders with each other, the mixture, camshafts, fuel pressure and boost with their targets, the charging, the cooling, the gearbox and the tyres.<br><br>A finding only after it comes back three times, in plain words, with where and how often.<br><br><b>Reads only. It learns your own car's normal.</b></td>
 </tr>
 <tr>
-<td width="400"><img src="../../docs/media/p96_health/howto/misfires.gif" width="400" alt="Misfires"></td>
-<td><b>2. Misfires</b><br><br>Misfires keeps every misfire Health saw, over many drives: which cylinder, when, and what the engine was doing.<br><br>On the left, the last 90 days per cylinder and what they have in common; on the right, each one.<br><br><b>Shown on engines whose engine unit counts misfires per cylinder.</b></td>
+<td width="400"><img src="../../docs/media/p96_health/howto/events.gif" width="400" alt="Events"></td>
+<td><b>2. Events</b><br><br>Events keeps what happened to the engine while you drove, newest first: misfires, knock, a lean or rich mixture, a low fuel rail, a hot engine.<br><br>Tap one: every value of that moment, what it means, and the 20 s that led to it. Under the list, what the misfires of the last 90 days have in common.<br><br><b>Reads only, while Health is open.</b></td>
 </tr>
 <tr>
 <td width="400"><img src="../../docs/media/p96_health/howto/read-the-score.gif" width="400" alt="Read the score"></td>
@@ -197,7 +299,7 @@ The same steps and moving pictures are in the app: tap **?** (How to use).
 </tr>
 <tr>
 <td width="400"><img src="../../docs/media/p96_health/howto/the-engine-per-cylinder.gif" width="400" alt="The engine, per cylinder"></td>
-<td><b>9. The engine, per cylinder</b><br><br>Engine shows a bar for each of the car's cylinders, as many as its engine unit lists (3, 4, 6 or 8; a V8's two banks side by side): misfires, rough running and, on a petrol, the ignition angle. Beside it the knock control, the camshafts, lambda and the fuel rail.<br><br>A diesel shows rough running and the rail with its own scale; glow plugs, DPF and AdBlue are in Service and in Exhaust. An electric car has no Engine page.<br><br><b>Read only while the Engine page is shown.</b></td>
+<td><b>9. The engine, per cylinder</b><br><br>Engine shows one value at a time, chosen at the top: misfires, rough running and, on a petrol, the ignition angle. A bar for each of the car's cylinders, as many as its engine unit lists (a V8 bank by bank), the normal band shaded; the odd one is amber or red, and the line above names it. Beside it the knock control, the camshafts, lambda and the fuel rail.<br><br>A diesel shows rough running and the rail with its own scale; glow plugs, DPF and AdBlue are in Service and in Exhaust. An electric car has no Engine page.<br><br><b>Read only while the Engine page is shown.</b></td>
 </tr>
 <tr>
 <td width="400"><img src="../../docs/media/p96_health/howto/what-the-car-must-report.gif" width="400" alt="What the car must report"></td>

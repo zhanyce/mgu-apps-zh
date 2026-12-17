@@ -490,9 +490,9 @@ const ART = {
         cv.text('loud at the engine, quiet at the tail pipe', x + w / 2, y + h - 24, 15, K.DIM, { align: 'center', literal: true });
     },
     tips(cv, x, y, w, h, t) {
-        const items = ['Flap open', 'Exhaust warm', 'Filter fresh', 'Revs 3 000 to 5 000', 'Sport mode'], n = Math.floor(loop(t, 6) * 7);
+        const items = ['Flap open', 'Revs 3 000 to 5 000', 'Sport mode'], n = Math.floor(loop(t, 6) * 5);
         items.forEach((s, i) => {
-            const yy = y + 60 + i * 60, on = i < n, ok = i !== 2;
+            const yy = y + 60 + i * 60, on = i < n, ok = i !== 1;
             cv.circle(x + 70, yy, 14, on ? (ok ? C.green : C.amber) : UI.tint('#2a3f63'));
             if (on) cv.text(ok ? 'v' : '!', x + 70, yy + 6, 16, C.dark, { font: 'bold', align: 'center', literal: true });
             cv.text(s, x + 100, yy + 7, 20, on ? C.text : K.DIM, { font: 'bold', literal: true });

@@ -1,7 +1,7 @@
 {
   "id": "fitviewer_dashcam",
-  "version": "0.4.1701",
-  "upstreamVersion": "0.4.17",
+  "version": "0.4.2501",
+  "upstreamVersion": "0.4.25",
   "title": "Fit Viewer 行车录像",
   "description": "浏览支持的行车录像和摄像头画面。",
   "license": "GPL-3.0-or-later",
@@ -108,13 +108,13 @@
     "Local credential removed. Owner must revoke it server-side.": "本地证书已删除。所有者必须取消其服务器侧。",
     "Report preview unavailable. Log identity/storage must be available.": "无法进行报告预览。 日志身份/ 存储必须可用。",
     "View": "视图",
-    "DASHCAM": "Woody 行车录像",
+    "DASHCAM": "行车记录仪",
     "Date / time": "日期/时间",
     "Filename": "文件名",
-    "More settings  >": "更多设置>"
+    "More settings  >": "更多设置>",
+    "The local test requires the MGU Store renderer.": "本地测试需要 MGU Store 渲染器。"
   },
   "kit": "sources/projects/jmwhelan--Fitviewer",
-  "preserveCredits": true,
   "buildScript": "kit/tools/build.py",
   "buildOptions": [
     "--without-sdk"
@@ -126,8 +126,8 @@
     "393e0969f933e874c539",
     "4a1dd6ebbbf7ae3bd3f1",
     "530a0374e311bd77ab65",
+    "572c41f435b97d963c70",
     "5c77a4a520843cbd2f35",
-    "693abfd83560d2764bba",
     "8c9591b84430e6c386dc",
     "94c6fc2c4ce996b17d9a",
     "98152d9bfc21b6d0866c",

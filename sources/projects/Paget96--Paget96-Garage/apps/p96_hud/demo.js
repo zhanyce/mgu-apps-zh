@@ -16,23 +16,7 @@ function frameAt(tMs, rev) {
             { label: 'Water', value: '92', unit: '°C' }, { label: 'Intake', value: '28', unit: '°C' }],
         lap: { name: 'Lap 4', time: '1:' + (40 + (tMs / 1000) % 20).toFixed(1).padStart(4, '0'), delta: Math.round((Math.sin(tMs / 3000) * 0.6) * 100) / 100 },
         turn: { dir: 'RIGHT', dist: String(left - left % 10), unit: 'm', road: 'Kralja Petra I', eta: '17:42' },
-        map: mapAt(tMs),
     };
-}
-/**
- * The demo's map (the Map layout): a made-up town, never a real place: the street driven straight up, cross streets
- * every 90 m sliding past at about 50 km/h, a bend and a parallel street. In metres, heading up, as hudmap.js gives it.
- */
-function mapAt(tMs) {
-    const go = (tMs / 1000 * 14) % 90, roads = [];
-    for (let k = -1; k <= 4; k++) {
-        const y = k * 90 - go;
-        roads.push({ pts: [[-230, y], [-60, y], [0, y], [120, y + 6], [230, y + 10]], w: k % 2 ? 3.5 : 4.5, on: false });
-    }
-    roads.push({ pts: [[-150, -70], [-150, 120], [-120, 200], [-110, 260]], w: 3.5, on: false });
-    roads.push({ pts: [[150, -70], [150, 90], [190, 170], [230, 210]], w: 3.5, on: false });
-    roads.push({ pts: [[0, -70], [0, 260]], w: 5.5, on: true });
-    return { roads: roads };
 }
 /*
  * The demo ends by itself once the car drives (F209, T171): a demo drive on the windscreen while the car moves would put
@@ -53,4 +37,21 @@ function moveWatch() {
         },
     };
 }
-module.exports = { frameAt, mapAt, moveWatch, MOVE_KMH, MOVE_MS };
+/*
+ * The Test pattern ends by itself after TEST_MAX_MS too (T367, T424, I292): a placing picture left on the glass while the
+ * driver forgot it. step(on, now ms) -> true once it has been on that long in one go; off starts it again.
+ */
+const TEST_MAX_MS = 90000;
+function testClock() {
+    let since = 0;
+    return {
+        step(on, t) {
+            if (!on) { since = 0; return false; }
+            if (!since || t < since) since = t;
+            if (t - since < TEST_MAX_MS) return false;
+            since = 0;
+            return true;
+        },
+    };
+}
+module.exports = { frameAt, moveWatch, testClock, MOVE_KMH, MOVE_MS, TEST_MAX_MS };

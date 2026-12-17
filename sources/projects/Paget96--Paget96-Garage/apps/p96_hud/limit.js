@@ -11,10 +11,9 @@
  * The matcher runs at most twice a second, and only while the car moves: parked, nothing is matched.
  *
  *   const s = new Limit({ dirs, log, now });
- *   s.fix(lat, lon, heading)       each position the navigation sends
+ *   s.fix(lat, lon, heading, kmh)  each position the navigation sends; false when it jumped and was left out
  *   s.step(speedKmh)               every 500 ms while the setting is on
  *   s.view(speedKmh, margin)       { limit, inferred, over, variable, attribution } or null
- *   s.mapNow()                     { pack, pos, way } for the Map layout (hudmap.js), or null
  *
  * Node 8: no optional chaining, no object spread.
  */
@@ -26,6 +25,13 @@ const STEP_MS = 500;           // twice a second at most
 const MOVING_KMH = 1;          // under this the car stands: nothing is matched
 const RESCAN_MS = 60000;       // off every pack's area: look again a minute later, not on every position
 const STALE_MS = 15000;        // the hold of a road without a position (the matcher's own, longer in a tunnel)
+// a position further than the car could have gone is left out (I380); after a gap over JUMP_GAP_MS any is taken
+const JUMP_MIN_M = 80, JUMP_PLUS_M = 30, JUMP_KMH = 130, JUMP_GAP_MS = 10000;
+/** Metres between a { lat, lon } and lat, lon (flat, good to a few km). */
+function metres(a, lat, lon) {
+    const k = Math.PI / 180, y = (lat - a.lat) * k, x = (lon - a.lon) * k * Math.cos((lat + a.lat) / 2 * k);
+    return Math.sqrt(x * x + y * y) * 6371000;
+}
 
 /** A pack's header only: { file, meta, box: [minX, minY, maxX, maxY] dm } or null. */
 function header(file) {
@@ -57,6 +63,7 @@ class Limit {
         this.last = 0;            // when the matcher last ran
         this.missT = null;        // when the position was last off every pack's area
         this.shown = null;
+        this.jumps = 0;           // positions left out because they jumped (logged once)
     }
     /** Every pack's header, read once. */
     scan() {
@@ -72,9 +79,24 @@ class Limit {
         return out;
     }
     has() { return this.scan().length > 0; }
-    fix(lat, lon, heading) {
-        if (typeof lat !== 'number' || typeof lon !== 'number' || !isFinite(lat) || !isFinite(lon) || (!lat && !lon)) return;
-        this.pos = { lat: lat, lon: lon, heading: typeof heading === 'number' && isFinite(heading) ? heading : null, t: this.now() };
+    /**
+     * A position, unless it jumps (I380): further from the last one than the car could have gone, max(80 m, speed x
+     * seconds x 2 + 30 m), at 130 km/h when the speed is not known. A gap over 10 s starts again from the new one, so
+     * one bad position is never held for long. true when taken.
+     */
+    fix(lat, lon, heading, speed) {
+        if (typeof lat !== 'number' || typeof lon !== 'number' || !isFinite(lat) || !isFinite(lon) || (!lat && !lon)) return false;
+        if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return false;
+        const t = this.now(), p = this.pos;
+        if (p && t >= p.t && t - p.t <= JUMP_GAP_MS) {
+            const v = typeof speed === 'number' && isFinite(speed) && speed >= 0 ? speed : JUMP_KMH;
+            if (metres(p, lat, lon) > Math.max(JUMP_MIN_M, v / 3.6 * (t - p.t) / 1000 * 2 + JUMP_PLUS_M)) {
+                if (!this.jumps++) this.log.info('speed limit: a position that jumps is left out');
+                return false;
+            }
+        }
+        this.pos = { lat: lat, lon: lon, heading: typeof heading === 'number' && isFinite(heading) ? heading : null, t: t };
+        return true;
     }
     /** The pack for a position, loaded when it is not the one in use. */
     _pack(lat, lon) {
@@ -116,21 +138,12 @@ class Limit {
         return { limit: v.limit, inferred: !!v.inferred, variable: !!v.variable, over: !v.variable && S.over(speed, v.limit, margin),
             attribution: (this.matcher && this.matcher.pack.meta.attribution) || '(c) OpenStreetMap contributors, ODbL' };
     }
-    /**
-     * For the Map layout (hudmap.js): the pack round the last position, loaded even while the car stands, with the
-     * position and the way the matcher holds. { pack, pos, way } or null without a position or a pack there.
-     */
-    mapNow() {
-        const p = this.pos;
-        if (!p || !this._pack(p.lat, p.lon)) return null;
-        return { pack: this.matcher.pack, pos: p, way: this.shown && this.shown.way !== undefined ? this.shown.way : null };
-    }
     /** A new pack arrived: the folders are read again on the next step. */
     rescan() { this.packs = null; this.missT = null; }
     /** The pack in use: { country, region, built, attribution } or null. */
     map() { return this.matcher ? this.matcher.pack.meta : null; }
     /** Off: what was matched is dropped, the loaded map is let go. */
-    reset() { this.matcher = null; this.packFile = null; this.shown = null; this.missT = null; }
+    reset() { this.matcher = null; this.packFile = null; this.shown = null; this.missT = null; this.pos = null; }
 }
 
 module.exports = { Limit, header, STEP_MS };

@@ -1,0 +1,311 @@
+'use strict';
+
+const { Diag } = require('./kit/diag');
+const UI = require('./interface');
+const { T } = UI;
+const sedan = require('./sedan');
+const { createController } = require('./power-controller');
+
+const ITEMS = [
+    ['park', 'Gear', 'In Park', 'Out of Park'],
+    ['brake', 'Parking brake', 'Applied', 'Not applied'],
+    ['engineOff', 'Engine', 'Off', 'Running'],
+    ['stationary', 'Speed', '0 km/h', 'Vehicle moving']
+];
+const PHASE = {
+    checking: ['Checking vehicle', T.text],
+    ready: ['Ready to power down', T.text],
+    blocked: ['Power down unavailable', T.amber],
+    rechecking: ['Checking again', T.text],
+    sending: ['Requesting shutdown', T.text],
+    accepted: ['Request accepted', T.green],
+    rejected: ['Request refused', T.red],
+    uncertain: ['No confirmation', T.amber]
+};
+const MIN_CONFIRM_DELAY_MS = 500;
+
+// Keep the parked car on a studio floor rather than the driving illustration.
+function parkedCar(cv) {
+    UI.studio(cv, 956, 0, 644, 520);
+    // Soft tyre contact and light guides reflected on the studio floor.
+    // Layer low-opacity ramps so the edges feather in the software renderer too.
+    for (let i = 0; i < 8; i++) {
+        const w = 283 - 12 * i, h = 33 - 3 * i;
+        cv.rampRect(1278 - w, 433 - h, 2 * w, 2 * h, h,
+            ['#00010300', '#00010354', '#00010365', '#00010354', '#00010300']);
+        for (const x of [1159, 1397]) {
+            const span = 116 - 10 * i;
+            cv.rampRect(x - span, 455 - h, span * 2, 2 * h, h,
+                ['#ca0a1400', '#e5111114', '#fa101626', '#e5111114', '#ca0a1400']);
+        }
+    }
+    cv.gradientRect(956, 430, 644, 90, [[0,'#0b0d1000'], [0.7,'#0b0d10dc'], [1,T.bg]]);
+    sedan(cv, 1068, 245);
+}
+
+// The landing screen is a choice, not a pre-flight checklist. It makes no
+// reads; only an explicit selection starts monitoring or the parked check.
+function landing(cv, expired, enabled, batteries, check) {
+    parkedCar(cv);
+    cv.text(expired ? 'Check expired' : 'Before shutdown', 1002, 65, 40, expired ? T.amber : T.text);
+    UI.lines(cv, 'Select Park, apply the parking brake and switch off the engine.', 1002, 121, 33, 555, T.text);
+    cv.text('You will be asked to confirm.',1002,211,30,T.dim);
+
+    cv.gradientRect(346,0,609,520,[[0,'#1c1e22'],[0.55,'#1b1e22'],[1,T.bg]]);
+    function choice(y, title, caption, key, run, primary) {
+        UI.keyFace(cv,346,y,609,130,primary && enabled);
+        const ink = enabled ? T.text : T.dim;
+        if (primary) {
+            cv.strokeRoundRect(378,y+50,44,28,4,2.5,ink);
+            cv.fillRect(424,y+57,4,14,ink);
+            for (let i=0;i<3;i++) cv.fillRect(383+12*i,y+55,9,18,ink);
+        } else UI.tabIcon(cv,'power',402,y+65,ink);
+        cv.text(title,458,y+57,39,ink);
+        UI.fit(cv,caption,459,y+99,28,435,primary && enabled ? '#f6d5c6' : T.dim);
+        if (enabled) {
+            UI.arrow(cv,917,y+65,'right',primary ? T.text : T.orange);
+            if (cv.own) cv.target(346,y,609,130,run,key,2);
+        }
+    }
+    choice(0,'Battery monitor','Charge, current and active systems','BATTERIES',batteries,true);
+    choice(130,'Prepare shutdown','Check the parked vehicle','CHECK',check,false);
+    if (!enabled) cv.text('Finishing battery check…',380,331,30,T.dim);
+    UI.divider(cv,955,0,520);
+}
+
+function conditions(cv, s) {
+    const r = s.results || {};
+    ITEMS.forEach(([key, label, yes, no], i) => {
+        const y = 96 + i * 82, value = r[key];
+        if (i) UI.rule(cv, 357, y, 587);
+        cv.text(label, 381, y+52, 35, T.text);
+        if (value === true) {
+            cv.text(yes, 874, y+52, 33, T.text, UI.RIGHT);
+            cv.polyline([[891,y+40],[902,y+50],[922,y+28]], 4, T.orange);
+        } else if (value === false) {
+            cv.text(no, 921, y+52, 33, T.amber, UI.RIGHT);
+        } else {
+            cv.text(s.phase === 'blocked' ? 'Unverified' : '—', 921, y+52, 33, T.dim, UI.RIGHT);
+        }
+    });
+}
+
+// Constructed once, on first visit. The single-send latch survives every page switch.
+function createPowerPage(ctx, visible, redraw) {
+    const { ui, log } = ctx;
+    function createLink() {
+        const link = new Diag(ctx.signals, log);
+        link.quiet = true;
+        return link;
+    }
+    let diag = createLink();
+    let starting = null, session = 0;
+    async function bounded(pending, ms) {
+        let timer;
+        try {
+            return await Promise.race([pending, new Promise((_,reject)=>{
+                timer=setTimeout(()=>reject(Error('Read timed out')),ms);
+            })]);
+        } finally { clearTimeout(timer); }
+    }
+    async function waitForProvider(proxy, ticket) {
+        for (let i=0; i<20; i++) {
+            if (ticket!==session || !showing || !visible()) return false;
+            if (!proxy.isAvailable || proxy.isAvailable()) return true;
+            await new Promise(resolve=>setTimeout(resolve,50));
+        }
+        return false;
+    }
+    const transport = {
+        physical(...args) {
+            // Bind TASU on an explicit check or monitor visit. Subsequent reads and
+            // confirmation go directly to the controller's no-retry transport.
+            if (!starting && diag.p && !diag.error && (!showing || !diag.p.isAvailable || diag.p.isAvailable()))
+                return diag.physical(...args);
+            if (args[1] !== 0x22) throw new Error('Diagnostics unavailable');
+            // init() stores its error on the instance. A new monitor sample
+            // may rebind a failed link; shutdown commands never take this path.
+            if (showing && !starting && diag.error) {
+                const old = diag.p;
+                diag = createLink();
+                if (old && old.shutdown) Promise.resolve().then(()=>old.shutdown()).catch(()=>{});
+            }
+            if (diag.error) throw new Error('Diagnostics unavailable');
+            const ticket = session;
+            if (!starting && !diag.p) starting = diag.init().then(() => { starting = null; });
+            return bounded(starting, 1800).then(async () => {
+                if (showing && (diag.error || !await waitForProvider(diag.p, ticket)))
+                    throw new Error('Diagnostics unavailable');
+                if (diag.error || ticket !== session || !visible()) throw new Error('Check cancelled');
+                return diag.physical(...args);
+            });
+        }
+    };
+    let speedProxy = null;
+    async function readSpeed() {
+        if (!speedProxy) speedProxy = await ctx.signals.proxy('de.bmw.infotainment.vehicle.Vehicle2', '1');
+        const value = await speedProxy.getValue('statusCarSpeed2', 900);
+        return value && typeof value === 'object' ? value.speedVehicleCentreOfGravity : null;
+    }
+
+    // The monitor owns the transport only while this subpage is open. It
+    // cannot run while a shutdown check is armed or a send is in progress.
+    let monitor=null, showing=false;
+    async function readPark() {
+        const ticket = session;
+        try {
+            if (!speedProxy) speedProxy = await bounded(ctx.signals.proxy('de.bmw.infotainment.vehicle.Vehicle2', '1'),1000);
+            if (await waitForProvider(speedProxy,ticket))
+                return await bounded(speedProxy.getValue('statusControlParkConsumer', 700),900);
+        } catch (_) { /* Optional on older head units. */ }
+        return null;
+    }
+    function batteries() {
+        if (!visible()) return;
+        if (showing) return invalidateView();
+        if (!allowed(controller.state()).check) return;
+        if (!monitor) {
+            const cabin=require('./power-cabin').createCabin(ctx.signals);
+            monitor=require('./power-monitor').createMonitor({
+                diag:transport, log, visible:()=>showing && visible(), redraw, readPark,
+                readBatteries:require('./batteries').readBatteries,
+                readAux:require('./power-aux').readAux,
+                readCabin:active=>cabin.read(active)
+            });
+        }
+        log.info('Battery monitor: opened');
+        session++;
+        showing=true;
+        nativeMask='';
+        monitor.reset();
+        redraw();
+    }
+    function tick() {
+        if (showing && visible()) return monitor.poll();
+    }
+
+    let lastSeconds = 0, phase = null, readyAt = null, readyTimer = null, nativeMask = '';
+    const verifier = ctx.spec.config && ctx.spec.config.vehicleVerifier;
+    const controller = createController({ diag: transport, verifier, visible, readSpeed, update });
+
+    function update() {
+        // Rendering runs on the next visible UI tick, after the state change completes.
+        redraw();
+    }
+
+    function syncPhase(next) {
+        if (phase === next) return;
+        phase = next;
+        if (readyTimer !== null) clearTimeout(readyTimer);
+        readyTimer = null;
+        readyAt = next === 'ready' ? Date.now() : null;
+        if (readyAt !== null) readyTimer = setTimeout(() => { readyTimer = null; update(); }, MIN_CONFIRM_DELAY_MS);
+    }
+
+    function allowed(s) {
+        syncPhase(s.phase);
+        if (!visible() || showing || (monitor && monitor.state().busy)) return { check: false, cancel: false, confirm: false };
+        return {
+            check: s.phase === 'idle' || s.phase === 'blocked',
+            cancel: s.phase === 'checking' || s.phase === 'ready' || s.phase === 'rechecking',
+            confirm: s.phase === 'ready' && s.seconds > 0 && readyAt !== null && Date.now() - readyAt >= MIN_CONFIRM_DELAY_MS
+        };
+    }
+
+    function invoke(action) {
+        const enabled = allowed(controller.state());
+        if (!enabled[action]) return;
+        if (action === 'cancel') {
+            invalidateView();
+            return;
+        }
+        const task = action === 'check' ? controller.check() : controller.powerDown();
+        return Promise.resolve(task).catch(() => {
+            log.warn('Power check unavailable');
+            invalidateView();
+        });
+    }
+
+    function invalidateView() {
+        if (showing) log.info('Battery monitor: closed');
+        session++;
+        showing=false;
+        if (monitor) monitor.reset();
+        controller.invalidate();
+        syncPhase(null);
+        nativeMask = '';
+        update();
+    }
+
+    function render(cv) {
+        const s = controller.state();
+        const enabled = allowed(s);
+        const monitorState=showing ? monitor.state() : null;
+        const mask = JSON.stringify([showing,enabled,s.phase]);
+        if (mask !== nativeMask) {
+            nativeMask = mask;
+            ui.enabled('BTN_BATTERIES', showing || enabled.check);
+            ui.text('BTN_BATTERIES', showing ? 'Back to vehicle power' : 'Battery monitor');
+            ui.text('BTN_CHECK', s.phase === 'blocked' ? 'Check again' : 'Prepare shutdown');
+            ui.enabled('BTN_CHECK', enabled.check);
+            ui.enabled('BTN_CANCEL', enabled.cancel);
+            ui.enabled('BTN_POWER_DOWN', enabled.confirm);
+        }
+
+        if (showing) {
+            require('./power-view').render(cv, monitorState, batteries);
+            return;
+        }
+        lastSeconds = s.seconds;
+        if (s.phase === 'idle') {
+            landing(cv, s.message.includes('expired'), enabled.check, batteries, () => invoke('check'));
+            return;
+        }
+        const p = PHASE[s.phase];
+        const ready = s.phase === 'ready';
+        parkedCar(cv);
+        UI.fit(cv, p[0],1001,63,39,554,p[1]);
+        const message = ready ? 'Select Confirm shutdown to switch off. The car will check again first.' : s.message;
+        UI.lines(cv, message, 1002, 118, 32, 554, T.text);
+        if (enabled.check) {
+            UI.keyFace(cv, 990, 432, 576, 79, false);
+            cv.strokeRoundRect(1019, 458, 42, 26, 3, 2, T.orange);
+            cv.fillRect(1062, 464, 4, 14, T.orange);
+            for (let i=0;i<3;i++) cv.fillRect(1025+10*i,464,7,14,T.orange);
+            cv.text('Battery monitor',1092,483,34,T.text);
+            UI.arrow(cv,1529,472,'right');
+            if (cv.own) cv.target(990,432,576,79,batteries,'BATTERIES',2);
+        }
+        UI.panel(cv, 346, 0, 608, 520);
+        conditions(cv, s);
+        // Both Prepare shutdown and Check again stay above Confirm.
+        // Repeating either tap cannot send a shutdown request.
+        const active = enabled.check || enabled.cancel;
+        UI.keyFace(cv, 346, 0, 608, 96, enabled.check);
+        cv.text(enabled.cancel ? 'Cancel' : enabled.check ? 'Check again' : 'Vehicle check', 381, 61, 38, active ? T.text : T.dim);
+        if (active) UI.arrow(cv, 909, 48, enabled.check ? 'right' : 'left');
+        if (cv.own && active) {
+            const action = enabled.check ? 'check' : 'cancel';
+            cv.target(346, 0, 608, 96, () => invoke(action), enabled.check ? 'CHECK' : 'CANCEL', 2);
+        }
+
+        UI.keyFace(cv, 346, 424, 608, 96, enabled.confirm);
+        cv.text(ready ? 'Confirm shutdown' : 'Power down', 381, 485, 38, enabled.confirm ? T.text : '#93989d');
+        if (ready) {
+            cv.text(s.seconds + ' s left', 923, 485, 34, T.text, UI.RIGHT);
+            cv.fillRect(346, 514, 608 * s.seconds / 12, 6, T.orange);
+            if (cv.own && enabled.confirm) cv.target(346, 424, 608, 96, () => invoke('confirm'), 'POWER_DOWN', 2);
+        } else {
+            UI.tabIcon(cv, 'power', 906, 472, '#93989d');
+        }
+        UI.divider(cv, 955, 0, 520);
+    }
+
+    function countdownChanged() {
+        return phase === 'ready' && lastSeconds !== controller.state().seconds;
+    }
+
+    return { render, invoke, invalidate: invalidateView, countdownChanged, batteries, tick, monitoring:()=>showing };
+}
+
+module.exports = { createPowerPage };

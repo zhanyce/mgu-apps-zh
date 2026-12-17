@@ -1,8 +1,9 @@
 {
   "id": "hotspot_studio",
   "title": "Hotspot Studio",
-  "description": "Provides Huawei Internet proxies on BMW's hotspot and opens a timed single-client ENET relay on request",
-  "version": "0.1.5",
+  "description": "Share Huawei LTE over BMW-ENET or pair a laptop for read-only ISTA on the factory hotspot",
+  "version": "0.1.10",
+  "requires": {"hotspot-studio-helper": "0.1.10"},
   "vendor": "alexp50",
   "loggingId": "OAB7",
   "iconGlyph": "NET",
@@ -29,11 +30,11 @@
         ],
         [
           "BTN_ACTION",
-          "Primary action"
+          "Start / stop"
         ],
         [
           "BTN_CLIENT",
-          "Next client"
+          "Next laptop"
         ],
         [
           "BTN_REFRESH",
@@ -43,30 +44,6 @@
     }
   ],
   "settings": [
-    {
-      "key": "codingMinutes",
-      "label": "Coding Gateway timeout",
-      "type": "choice",
-      "default": "20",
-      "options": [
-        [
-          "10",
-          "10 minutes"
-        ],
-        [
-          "20",
-          "20 minutes"
-        ],
-        [
-          "30",
-          "30 minutes"
-        ],
-        [
-          "60",
-          "60 minutes"
-        ]
-      ]
-    },
     {
       "key": "layout",
       "label": "Screen layout",

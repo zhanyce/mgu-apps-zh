@@ -1,6 +1,62 @@
-# MGU GameStation 0.9.1
+# MGU GameStation 0.16.1
 
-GameStation runs retro games offline on BMW iDrive 7 with the MGU Node.js 8 OAP runtime. The BMW screen renders the games. The app-menu icon uses 98 × 81 visible artwork centred in its 140 × 140 transparent canvas. Phones provide controls and ROM management over the car's local Wi-Fi. Bring your own legally obtained ROMs. Pong and the original Mineworks Tycoon mini-game are built in, requiring no ROM upload.
+GameStation runs retro games offline on BMW iDrive 7 with the MGU Node.js 8 OAP runtime. The BMW screen renders the games. The app-menu icon uses 98 × 81 visible artwork centred in its 140 × 140 transparent canvas. Phones provide controls and ROM management over the car's local Wi-Fi. Bring your own legally obtained ROMs.
+
+## Passenger play while moving
+
+Enable **Settings → Passenger play while moving (phone)** to let passengers continue playing on the centre display with a paired phone or a gamepad connected to that phone. The option defaults to off. While moving, the app temporarily switches iDrive gameplay to phone input and restores your controller setup once parked. The centre display and phone show the passenger-play status. Cluster and HUD mirroring, speaker and GPU tests, and manual save-state controls stay parked-only. A missing, invalid or stale speed signal pauses the game in either mode.
+
+## New in 0.16.1: all console pictures
+
+0.15.0 shipped with three photos; 0.16.1 adds the rest: every console now has its picture except CHIP-8 (no hardware) and Atari 7800 (no photo under a public-domain licence), which keep their plain cards.
+
+## New in 0.15.0: console pictures and your own order
+
+- Each card on the **Games** overview now shows the console itself: a cut-out photo on the card's colour, no background. The pictures are bundled (no download), sent to the renderer once like box art, and drawn by the renderer; CHIP-8, which has no hardware, keeps its plain card. Box art of the last games is now drawn small next to the count.
+- **Arrange** (footer of the overview) puts the cards in any order: tap a console, then move it with **Earlier** / **Later** (also with the iDrive knob); the number on each card is its place. **Next** / **Previous** turn the page while arranging, **Reset** goes back to the default order (consoles with games first), **Done** leaves. The order is kept in the app's data folder (`console-order.json`) and survives updates; consoles added later go to the end.
+- In 0.15.0, playing was parked-only.
+- Photos: Evan-Amos, public domain or CC0, via Wikimedia Commons (see `NOTICE` and the credits in `console_art.js`).
+
+## New in 0.14.0: game sound on the car speakers
+
+**Game Audio Output → Auto** now plays the game sound through the car's own speakers, the way Moonride (JustAnotherPU's game streaming app) does for its live PC sound: stock BMW firmware has no `GameStationMedia` source, but it has Baidu CarLife's source **CarLifeMedia** (ID 287), which is unused outside China and normally reported unavailable. While a game plays, GameStation marks it available on AudioManager's routing side (`RoutingControlObserver.hookSourceAvailablityStatusChange`, without which a connect stays `CS_CONNECTING`), connects it to `MediaSink_Front` and plays live 48 kHz stereo into `plug:smartx:CarLifeMedia_CF_48_STEREO`. On pause, focus loss, moving off, game switch or exit it disconnects only its own connection and marks the source unavailable again. A `CarLifeMedia` connection left behind by a crash or power-off is cleared on the next start.
+
+- Like any media source, the game takes the speakers over from radio, USB or CarPlay music while it plays (CarPlay stays connected; navigation prompts, calls and warnings keep their own channels). If the driver switches to another source during a game, GameStation does **not** take the speakers back on its own: pause and resume the game for that.
+- Writing to SmartX needs group `mgu_alsa`, which the app's user does not have. The Store tool **GameStation PCM Output 0.3.0** (`mgu-gamestation-audio`) therefore now runs a small service (user `nobody`, groups `mgu_alsa` and the app group; Unix socket 0660 in `/run/mgu-gamestation-audio/`) that plays the app's PCM with the existing helper. The helper still refuses every other CarLife, CarPlay, phone, navigation or warning endpoint; only `CarLifeMedia_CF_48_STEREO` was added. Install the update from the Store (it comes as a dependency); without the service the app falls back to its own child process.
+- A dedicated `GameStationMedia` source, where an integrator provides one, is still used first.
+- **Paired phone only** keeps the 0.13.0 phone sound (Sound button on the phone page); Auto no longer sends sound to a phone.
+- **Diagnostics → Audio diagnostics** shows the BMW source, its endpoint and whether the audio service runs.
+- Not yet confirmed in a car with GameStation: Moonride measured `CS_CONNECTED` in under a second and real-time reads of the port; GameStation uses the same source, sink and endpoint.
+
+## New in 0.13.0: game sound on the phone, absolute fullscreen
+
+**Game sound through a paired phone.** In the G21 the head unit offers no `GameStationMedia` source (only the integrator could add one), so **Auto** found no BMW route and stayed silent on stock firmware. The phone page now has a **Sound** button in its header: tap it once and the car streams the game sound (24 kHz stereo, about 0.1 s behind) over the controller connection; the phone plays it, and through the car's speakers when the phone is connected by Bluetooth or CarPlay. **Game Audio Output → Auto** uses a phone with Sound on and falls back to the dedicated BMW route otherwise; **Paired phone only** never touches the BMW AudioManager. **Game Volume** applies; the phone's own volume and the car's volume control work as usual. In iDrive mode, scan the P1 code once just for the sound. On an iPhone the ring/silent switch must be on ring. **Controllers** shows a *Game sound* row and **Diagnostics → Audio diagnostics** a *Phone sound* row (frames sent, dropped).
+
+**Absolute fullscreen.** **Settings → Game Display Mode → Absolute** shows the running game alone on the whole 1920 × 720 screen: no app header or tabs, no BMW status corner, no back/home column. Tap anywhere (or press the iDrive knob where the kit holds it) to open the game menu; the header comes back while the menu, a pause or a safety hold is shown, and BMW BACK/MENU keys still work. On a Nintendo DS the picture stays the stylus, so use the phone's **Game Menu** or BMW BACK. Without the native full-screen renderer Absolute behaves like Fullscreen. The kit gained `ctx.bare(on)` for this (`kit/runtime/display.js`).
+
+**Fullscreen button on the Playing page.** After **Exit fullscreen** the Standard view now has a **Fullscreen** button that returns to the configured mode (Fullscreen if Settings say Standard), without going through Settings.
+
+## New in 0.12.0: console overview, emulators only
+
+**Games** now opens on a console overview like a console shelf: on the left the game to go back to (running or paused, or the last one played) with its box art and **Back to game** / **Continue**; on the right a coloured card per console with a short description, the number of games and up to three covers, consoles with games first (ten per page, **Previous** / **Next**). The running console is marked **PLAYING**. A card opens that console's games; **Consoles** (top left) or the **Games** tab return to the overview. The built-in Pong and Mineworks Tycoon are removed: GameStation is emulators only. Old Mineworks progress files stay in the app's data folder but are no longer used.
+
+## New in 0.11.0: Nintendo 64, native SNES / Game Boy / Mega Drive, cluster and HUD
+
+**Nintendo 64** (`.z64`, `.n64`, `.v64`, ParaLLEl N64 df52ac4). The head unit has no GPU the core could use, so it runs the threaded **Angrylion software RDP** with Mupen64Plus's x86-64 dynarec; known Nintendo microcodes go through the high-level RSP, others through the cycle-level one. Upload from the phone like a DS cartridge (streamed to disk, up to 64 MiB, header checked in all three byte orders); the helper maps it read-only. Saves (EEPROM, SRAM, FlashRAM and Controller Paks, 290 KiB) are kept per game like other battery saves. Controls: the D-pad keys or a controller's **left stick (analog)** are the control stick, A/B, Start, L, R, **L2 = Z**, and the **second pad / right stick are the C buttons**. On an Xbox or PlayStation controller: bottom = A, left = B, right/top = C down/C up, LT = Z, LB/RB = L/R. Software N64 is the heaviest core in GameStation: expect full speed in lighter games and less in demanding 3D games; check **Diagnostics → Emulated FPS**.
+
+**Native SNES, Game Boy / Color and Mega Drive.** With Retro Cores 0.5.0 installed these consoles run on native cores with direct video: **Supafaust** (Mednafen snes_faust, threaded PPU, SuperFX/SA-1/Cx4/DSP chips), **Gambatte** (Game Boy and full Game Boy Color) and **BlastEm** (x86-64 JIT, six-button pads). The JavaScript cores stay as the fallback when the tool is missing or a native core does not start. A battery save is only handed to the native core when its size matches.
+
+**Cluster and HUD.** **Settings → Also show game on**: Instrument cluster, Head-up display or both. The running game is mirrored as a cluster-render video layer (cluster 15, HUD 10 pictures a second, aspect ratio kept, at most 640 × 480), only while the game runs parked; pausing, the Game Menu or driving off removes it at once and the stock cluster/HUD come back. It needs the `cluster-render` service (installed with Waze on Cluster, Custom Cluster or Cluster Lyrics). Diagnostics shows the state of each output.
+
+## New in 0.10.0: box art
+
+The library shows games as tiles with their box art (three per row, two rows per page). Covers come from the
+[libretro-thumbnails](https://github.com/libretro-thumbnails) project, which names them after No-Intro / Redump titles:
+
+- **Car online** (Store → Settings → Wi-Fi): the covers of the games on screen download in the background. The exact file name is tried first, then the repository's index (cached for 30 days) is searched for the same title, preferring the same region and skipping betas and demos. A miss is retried after a week; no network pauses downloads for five minutes. **Settings → Box art → Only covers sent from a phone** turns this off.
+- **From the phone** (car offline is fine; the phone uses its own mobile data): Games panel → **Get covers** finds and sends every missing cover, scaled to 512 px. **Cover** on a game sends your own picture from the photo library.
+
+Covers are stored as PNG in `data/covers/<console>/` and deleted with their game. The renderer decodes them itself (X_PNG, mgu-render caps 512), at most 256 px a side, in 40 picture slots reused oldest first, and gets them again after a reconnect. Without that capability the tiles show the console tag as before.
 
 ## New in 0.9.1: Xbox and PlayStation controllers
 
@@ -18,12 +74,6 @@ Pairing a controller with the head unit itself is not supported: the BMW Bluetoo
 
 PC results (x86-64 host, not the MGU): the DS core runs an original test program at 2.3 ms per frame including conversion; GBA direct video passes the retro test. DS speed on the MGU's CPU, 3D games and audio are not yet tested in the car.
 
-## New in 0.8.1: Mineworks Tycoon
-
-GameStation now includes **Mineworks Tycoon**, an independent original offline mining-management mini-game, not a port or redistribution of the commercial iOS application Idle Miner Tycoon. Select **MINES** under Games, then **Mineworks Tycoon**; no ROM is necessary. Start with a copper shaft, earn money automatically, unlock silver/gold/crystal shafts, upgrade the elevator and warehouse, hire managers for a +50% shaft bonus, and activate a temporary 2x boost. The display uses inexpensive vector drawing, including animated miners and lift. Touch the shafts or surface lift/depot to select, then use the on-screen UPGRADE/MANAGER buttons. With iDrive or the phone pad, use UP/DOWN to select, A to upgrade, B to hire and START to boost. Set controller mode to **iDrive singleplayer** if the physical knob should be the player-one controller. GameStation saves Mineworks progress on pause/exit and periodically during active play; returning after time away grants 18% of base earning rate for at most 8 hours. All actions remain subject to the existing parked-only game guard. The game is locally tested but has not yet been validated on a BMW MGU.
-
-Run the targeted test with `node tests/gamestation_mine.test.js`.
-
 ## Compatibility
 
 The PC column records synthetic-program tests with the host build of MGU Store's renderer and Mesa offscreen rendering. BMW installation, gameplay, controls, performance and speaker output are pending for 0.8.0 on every system. PC smoke tests cover engine and picture transport, with controller and storage assertions where noted in the test files. They do not certify an entire commercial ROM library.
@@ -31,14 +81,12 @@ The PC column records synthetic-program tests with the host build of MGU Store's
 | System | Core and formats | Video | Emulator PCM | Controllers | Storage | PC picture test | BMW test |
 |---|---|---|---|---|---|---|---|
 | NES | FCEUmm or nes-js, `.nes` | 256 × 240 | Stereo native / mono JS | 2 | Cartridge battery RAM | RGBA replay | Pending |
-| SNES | jssnes, `.sfc`, `.smc` | 512 × 208 | Stereo, 32 kHz | 2 | Cartridge battery RAM | RGBA replay | Pending |
-| Game Boy / Color | serverboy.js, `.gb`, `.gbc` | 160 × 144 | Stereo, about 44.15 kHz | 1 | Cartridge battery RAM | RGBA replay | Pending |
-| Arcade | Original Pong | Vector graphics | Mono synthesized effects | 2 or CPU opponent | Last played | Vector replay | Pending |
-| Mineworks | Original idle mine-management mini-game | Vector graphics | Mono synthesized effects | 1 (iDrive, phone or touch) | Auto-save and up to 8 hours offline income | Node economy/drawing tests | Pending |
+| SNES | Supafaust (native) or jssnes, `.sfc`, `.smc` | 256 × 224 native / 512 × 208 JS | Stereo, 32 kHz | 2 | Cartridge battery RAM | Original test program / RGBA replay | Pending |
+| Game Boy / Color | Gambatte (native) or serverboy.js, `.gb`, `.gbc` | 160 × 144 | Stereo | 1 | Cartridge battery RAM | Original test program / RGBA replay | Pending |
 | CHIP-8 / Super-CHIP | GameStation interpreter, `.ch8`, `.sc8` | 64 × 32 / 128 × 64 | Mono sound timer, 48 kHz | 1, 16-key phone keypad | 3 full-state slots | RGBA replay | Pending |
 | Master System | jsmoo, `.sms` | 256 × 192 in fixture | PSG mono, 48 kHz | 2, buttons 1/2 and console Pause | — | RGBA replay | Pending |
 | Game Gear | jsmoo, `.gg` | 160 × 144 | PSG stereo, 48 kHz | 1, buttons 1/2 and Start | — | RGBA replay | Pending |
-| Mega Drive / Genesis | mdcore MVP WebAssembly, `.md`, `.gen` | 256 or 320 pixels wide | Stereo, rate from core | 2, three-button pads | Header-declared SRAM | RGBA replay | Pending |
+| Mega Drive / Genesis | BlastEm (native) or mdcore WebAssembly, `.md`, `.gen` | 256 or 320 pixels wide | Stereo, rate from core | 2, three-button pads (A/B/C) | Header-declared SRAM | Original test program / RGBA replay | Pending |
 | Game Boy Advance | gpSP, `.gba` | 240 × 160 | Stereo | 1, L/R | Cartridge save RAM | RGBA replay | Pending |
 | Atari 2600 | Stella 2014, `.a26` | TIA video | Stereo PCM transport | 2 joystick ports | — | RGBA replay | Pending |
 | Atari 7800 | ProSystem, `.a78` with header | MARIA video | Stereo PCM transport | 2 joystick ports | — | RGBA replay | Pending |
@@ -48,13 +96,14 @@ The PC column records synthetic-program tests with the host build of MGU Store's
 | Neo Geo Pocket / Color | Beetle NGP, `.ngp`, `.ngc` | 160 × 152 | Stereo | 1, Option | Flash persistence open | RGBA replay | Pending |
 | PlayStation | PCSX ReARMed, single-disc `.chd` (v5) or `.iso` | Software GPU | Stereo | 2 digital pads | One 128 KiB memory card per image | Original ISO / RGBA replay | Pending |
 | Nintendo DS | melonDS (JIT), `.nds` | Two screens, side by side or stacked | Stereo, 32 kHz | 1, touch on the BMW screen | Core-written `.sav` | Original test program / direct video | Pending |
+| Nintendo 64 | ParaLLEl N64 (Angrylion software RDP), `.z64`, `.n64`, `.v64` | VI output, e.g. 320 × 237 | Stereo | 2, analog stick from a controller or the D-pad, C buttons on the second pad | EEPROM / SRAM / FlashRAM / Controller Pak | Original test program / direct video | Pending |
 
 The Sega 8-bit path uses NTSC, direct cartridge boot and the standard Sega mapper. PAL timing, alternate mappers, FM sound, link cable and Sega 8-bit battery RAM are outside this implementation. Super-CHIP is selected by the `.sc8` suffix. CHIP-8 interpreter quirks vary across ROMs. The tests exercise selected opcodes, graphics and timers. Mega Drive emulation inherits the compatibility limits of mdcore 0.1.0 and exposes three-button controllers. Generic `.bin`, `.smd` and firmware dumps are outside the ROM registry.
 
 ## Installation and controls
 
 1. In MGU Store install or update **Renderer** to **mgu-render 0.6.25** and restart the head unit so the running daemon advertises native `pixmaps`. Then install or update **GameStation Retro Cores 0.4.0**, **GameStation PCM Output 0.2.0** and **MGU GameStation 0.9.0**. The catalog also declares `mgu-inputgate`, **GameStation Phone Port** and **GameStation PCM Output**. If another renderer is present, use Diagnostics to check the selected protocol and capability. A renderer provider accepted by the Store can still lack native pixmaps. [Renderer release](https://github.com/robertnisipeanu/mgu-store/tree/mgu-render%400.6.25/native/mgu-render)
-2. Open the app while parked. **Games** shows console counts, ROMs, refresh, delete and Continue. **Arcade** starts Pong without an upload. **Playing** offers Pause, Resume and Quit. Settings provide fit-to-stage and integer scaling in renderer coordinates.
+2. Open the app while parked. **Games** opens on the console overview; a console card opens its games with refresh, delete and Continue. **Playing** offers Pause, Resume and Quit. Settings provide fit-to-stage and integer scaling in renderer coordinates.
 3. Open **Controllers** and choose iDrive alone, one phone, two phones, or iDrive P1 plus phone P2. One-player systems use P1. Pair each phone using its own QR code over BMW Wi-Fi. The app prefers the IPv4 address of `wlan_bridge` and can discover a unique BMW hotspot address. If no such address is visible to OAP, it reports that in Controllers. The firewall helper keeps the port scoped to its existing BMW interface.
 4. Open **Games** on a paired phone to upload, list, replace or delete games. Uploads run one at a time. Cartridge uploads expire after 60 seconds and are capped at 32 MiB for GBA and 8 MiB for the other cartridge systems. PlayStation disc uploads stream to disk, expire after 15 minutes and are capped at 800 MiB per image. The server checks the file header or size before publishing it.
 5. Open **Diagnostics** for frame time, memory, FPS, connectivity, renderer setting, storage and audio status. Use Older and Newer to browse the bounded log. The newest page follows new events. Copy or download the text from the paired phone's Games panel.
@@ -73,7 +122,7 @@ Deleting a ROM preserves `data/saves/<system>/<file>.sav` and all save states. A
 
 0.7.0 defaulted to audio off. With audio enabled, it still needed `audio-device.txt` and an external route already in place. An absent device file kept the PCM process closed. The cause on any specific head unit requires its runtime diagnostics.
 
-**Game Audio Output → Auto** looks for the dedicated **GameStationMedia** profile described below. **Game Audio Enabled** defaults on for fresh settings. Existing settings, including an explicit mute and Game Volume, are preserved. **Previously configured PCM** reuses an existing dedicated `audio-device.txt` endpoint with operator-supplied routing. **Off** closes the output. Initial game volume is 30%. The vehicle's normal volume control remains available. The speaker test is under **Diagnostics → Audio diagnostics → Test Speaker**, or open Audio Diagnostics from Settings. The test sends a low-level reference tone for up to 0.8 seconds after routing and ALSA negotiation. Setup and test time together are bounded to nine seconds. It can be stopped and does not save a new volume.
+**Game Audio Output → Auto** plays through the car speakers: the dedicated **GameStationMedia** profile described below where it exists, otherwise **CarLifeMedia** as described under 0.14.0. **Paired phone only** sends the sound to a paired phone that has **Sound** on (see 0.13.0). **Game Audio Enabled** defaults on for fresh settings. Existing settings, including an explicit mute and Game Volume, are preserved. **Previously configured PCM** reuses an existing dedicated `audio-device.txt` endpoint with operator-supplied routing. **Off** closes the output. Initial game volume is 30%. The vehicle's normal volume control remains available. The speaker test is under **Diagnostics → Audio diagnostics → Test Speaker**, or open Audio Diagnostics from Settings. The test sends a low-level reference tone for up to 0.8 seconds after routing and ALSA negotiation. Setup and test time together are bounded to nine seconds. It can be stopped and does not save a new volume.
 
 Auto requires all of the following on the head unit:
 
@@ -83,7 +132,7 @@ Auto requires all of the following on the head unit:
 
 The app requests `getListMainSources`, `getListMainSinks`, `getListMainConnections`, `connect` and `disconnect`. An already occupied or ambiguous route stops setup. On pause, focus loss, loss of a current standstill reading, game switch or exit, the PCM helper drops queued audio and the app releases its confirmed connection by matching the connection, source and sink IDs. A connect whose result is unknown blocks further connects until restart. IDs from a previous process do not establish ownership, so startup leaves those routes alone. Audio errors keep the game playable. Transient failures have bounded retries. No RoutingControlObserver writes, OEM source availability changes, shared CarLife/CarPlay/Android Auto paths or BMW MediaPlayer file loop are involved.
 
-Core PCM is converted to 48 kHz stereo S16_LE with gain and clipping protection. Mono is mirrored to both channels. The resampler retains its phase across blocks and discards history when the stream stops or stalls. PCM follows emulated time and the image output limit only affects video. NES, Sega and Game Boy skip output work when muted, and native cores can skip conversion of their PCM replies. The helper negotiates a 64 ms target and drops late blocks, bounds the ALSA queue, and retries the current block once on a recoverable underrun. Pong synthesizes effects for paddle, wall and point events. Audio Diagnostics distinguishes generated samples, ALSA open, AudioManager route status, queued frames and frames accepted by ALSA. Audible output is a manual test.
+Core PCM is converted to 48 kHz stereo S16_LE with gain and clipping protection. Mono is mirrored to both channels. The resampler retains its phase across blocks and discards history when the stream stops or stalls. PCM follows emulated time and the image output limit only affects video. NES, Sega and Game Boy skip output work when muted, and native cores can skip conversion of their PCM replies. The helper negotiates a 64 ms target and drops late blocks, bounds the ALSA queue, and retries the current block once on a recoverable underrun. Audio Diagnostics distinguishes generated samples, ALSA open, AudioManager route status, queued frames and frames accepted by ALSA. Audible output is a manual test.
 
 In the x86-64 Node.js 8.17 smoke test, the ALSA `null` plugin negotiated a 64 ms buffer and a 16 ms period at 48 kHz stereo. It accepted 18,400 PCM frames of the generated test sequence in one run. A host microbenchmark for 32 kHz stereo conversion (12,000 blocks in each of three runs per version) had a median of 0.0153 ms per block in 0.7.0 and 0.0145 ms in 0.8.0. These measurements cover PCM handling and buffer negotiation. Acoustic latency and SmartX buffer behavior on the BMW remain open.
 
@@ -101,7 +150,7 @@ References were reviewed at the linked commits. RideTube, Moonride and BMW AirPl
 
 ## Game display modes
 
-**Standard** keeps the two game panels. **Fullscreen** fills the app's content area, with a small Game Menu target. **Immersive** suppresses app navigation tabs and uses any additional vertical content area offered by native Full layout. BMW's status, back/home controls, Settings access, and the BMW app bar stay available. On a layout without this native capability, Immersive uses the regular full content area. There is no second renderer or additional pixel copy when changing mode.
+**Standard** keeps the two game panels and offers a **Fullscreen** button. **Absolute** puts the running game alone on the whole screen (see 0.13.0). **Fullscreen** fills the app's content area, with a small Game Menu target. **Immersive** suppresses app navigation tabs and uses any additional vertical content area offered by native Full layout. BMW's status, back/home controls, Settings access, and the BMW app bar stay available. On a layout without this native capability, Immersive uses the regular full content area. There is no second renderer or additional pixel copy when changing mode.
 
 **Game Scaling** offers Aspect Ratio, Integer Scaling, Fill / Crop (centred clipping) and Stretch (distorted aspect). Use **Start games in fullscreen** to apply the selected mode on launch. Changing display mode in Settings or leaving fullscreen from Game Menu preserves the current session and saves.
 
@@ -109,7 +158,7 @@ Open the menu by tapping the game area in native Full layout, using its **Game M
 
 ## GPU video and performance
 
-GameStation 0.6.0 selected the native protocol for its UI. Its client skipped pixel upload in that dialect and sent op 18 using the upstream field order. The native renderer therefore had neither a texture nor the right coordinates and ID. Pong uses vector operations which take neither of those paths. In the repair, one app connection owns chrome, input and the game texture. `X_READY` advertises pixmaps, `X_PIXMAP` defines the nearest-filtered texture, `X_PIXELS` uploads complete top-down RGBA updates, and native op 18 references the same ID. Game frames are opaque. The diagnostic pattern exercises premultiplication for transparent pixels. Quitting drops the texture and the app's staged pixels. Reconnection recreates resources when needed.
+GameStation 0.6.0 selected the native protocol for its UI. Its client skipped pixel upload in that dialect and sent op 18 using the upstream field order. The native renderer therefore had neither a texture nor the right coordinates and ID. In the repair, one app connection owns chrome, input and the game texture. `X_READY` advertises pixmaps, `X_PIXMAP` defines the nearest-filtered texture, `X_PIXELS` uploads complete top-down RGBA updates, and native op 18 references the same ID. Game frames are opaque. The diagnostic pattern exercises premultiplication for transparent pixels. Quitting drops the texture and the app's staged pixels. Reconnection recreates resources when needed.
 
 | Transport | Compatibility and trade-offs |
 |---|---|
@@ -134,7 +183,8 @@ A Node 8.17 sampling profile of the JS path attributed approximately 69% to the 
 ## Further platform investigations
 
 - **Mega Drive**. The published mdcore v0.1.0 Wasm runs headlessly under modern Node but fails to decode under Node.js 8.17. The bundled MIT C source is built for the original WebAssembly feature set with Zig 0.14.1. That binary runs in Node 8 with no imports or browser APIs. It uses a 16 MiB linear memory and exports framebuffer, PCM, pad and SRAM functions. A separate x86-64 native probe also ran 600 synthetic frames with scripted input and video/PCM output. No second service is needed for the checked Node 8 path. [mdcore v0.1.0](https://github.com/andrewnakas/mdcore/tree/v0.1.0)
-- **Nintendo 64 and Nintendo DS.** Host probes rendered original demo content using software cores. N64 still needs analog and C-button controls and a larger save buffer. DS needs phone stylus input and persistent saves. Their head-unit timing and memory budget are open.
+- **Nintendo 64 with a GPU renderer.** 0.11.0 runs N64 in software. GLideN64 or paraLLEl-RDP would need an EGL/GLES (or Vulkan) context in the helper; whether the MGU grants one to a Store tool is open.
+- **Nintendo DS.** A phone stylus is still missing; head-unit timing of 3D games is open.
 - **PlayStation 2, PSP, GameCube and Wii.** PCSX2, PPSSPP and Dolphin are separate native emulator projects. Rendering backends, architecture requirements, storage and sustained performance would need testing on the target. Wii also needs controller mapping for pointer or motion input. The GameStation renderer receives software frames from its cores.
 - **Pokémon Mini.** The PokeMini test core booted locally. Its GPL-3.0-or-later license calls for a separate compatibility review before combining it with this GPL-2.0 worker. [PokeMini license](https://github.com/libretro/PokeMini/blob/132111b/LICENSE)
 - **SG-1000 and other cartridge platforms.** Future candidates can use the same native frontend after a compatible core and license review. [EmulatorJS core mapping](https://github.com/EmulatorJS/EmulatorJS/blob/5a65bde/data/src/consts.js)
@@ -158,5 +208,5 @@ The PC suite covers original programs, core adapters, saves, UI targets, fresh-s
 
 1. Install Renderer 0.6.25, restart the head unit, then install PCM Output 0.2.0, Retro Cores 0.3.0 and GameStation 0.8.1. The local Store build still requires the BMW OAP SDK.
 2. Confirm a dedicated GameStationMedia mapping from the unit's integrator or collect the Audio Diagnostics log showing what the current firmware exposes. While parked and with the front media sink free, run **Test Speaker**. Verify actual device and BMW connection IDs, compare queued and ALSA-written frames, and manually confirm audible output and the vehicle volume control.
-3. Play legal test programs for the systems in the compatibility table. Check mono centring, stereo channel placement, pitch and sync at 20, 30 and 60 FPS output, and compare underruns and delay. Play Pong and check all three effects. Exercise rapid pause/resume, firmware media-source changes, focus loss, loss of valid speed, restart, exited app and unavailable device. Confirm only GameStation's own link disappears and concurrent phone, CarPlay/Android Auto, voice guidance and warning sounds remain available.
+3. Play legal test programs for the systems in the compatibility table. Check mono centring, stereo channel placement, pitch and sync at 20, 30 and 60 FPS output, and compare underruns and delay. Exercise rapid pause/resume, firmware media-source changes, focus loss, loss of valid speed, restart, exited app and unavailable device. Confirm only GameStation's own link disappears and concurrent phone, CarPlay/Android Auto, voice guidance and warning sounds remain available.
 4. Compare Standard, Fullscreen and Immersive in both BMW layouts. Test scaling and the menu via touch, the BMW action, iDrive navigation and the paired phone. With the phone disconnected, use BMW Back/Menu and reopen. Verify safety holds, return to Games and unchanged save data. Repeat the Diagnostics GPU-pattern checks and reload Zelda's battery save.

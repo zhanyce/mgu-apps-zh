@@ -21,4 +21,10 @@ function colouring(fs) {
     } catch (e) { return true; }
 }
 
-module.exports = { colouring, SOCKET, DATA };
+/**
+ * running(fs) -> true while that tool runs at all (its socket is there), whatever its settings say. On a 2023 XM on
+ * iDrive 8 (tester, 2026-12-11) the cabin stayed blue with Lights' writes taken while Comfort ran: Lights says so.
+ */
+function running(fs) { try { return fs.existsSync(SOCKET); } catch (e) { return false; } }
+
+module.exports = { colouring, running, SOCKET, DATA };

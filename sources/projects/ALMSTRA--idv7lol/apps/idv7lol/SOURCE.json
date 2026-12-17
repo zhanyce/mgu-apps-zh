@@ -1,0 +1,12 @@
+{
+  "repo": "ALMSTRA/idv7lol",
+  "commit": "1479c8feadf72d731c6b34781174ef741a1628a4",
+  "files": 602,
+  "size": 23903944,
+  "sha256": "7a2a519d061cc08e083adbb21294cc192649d224d3d8b84474be5b2bb09848fd",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/idv7lol"
+  ],
+  "upstreamVersion": "0.2.36"
+}

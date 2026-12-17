@@ -19,30 +19,58 @@
  *   m.lapSpeed(kmh), m.lapPosition(lat, lon)   the car's speed and position for it: the position is kept nowhere else
  *   m.slide()                   the slip angle and the slides shown (slide.js; the demo's in memory only)
  *   m.v.slip, m.v.wheels, m.v.power   degrees sideways (+ nose left), km/h per wheel, kW at the engine (null: unknown)
+ *   m.drives()                  the drives before and after a marked change (beforeafter.js, T546; the demo's in memory only)
  *   m.ui                        page, view ('main' | 'help' | 'settings'), help topic, Log and Compare choices
  */
 const fs = require('fs');
+const SV = require('./saver');   // never written while a measurement runs (T700)
 const path = require('path');
 const M = require('./maths');
 const { RunLog } = require('./runs');
 const { Demo, seedRuns } = require('./demo');
-const { PullLog } = require('./dyno');
+const DY = require('./dyno');
+const { PullLog } = DY;
 const { Bottleneck } = require('./bottleneck');
 const { StartLights } = require('./startlights');
 const { Slide, Quiet } = require('./slide');
 const { Laps } = require('./laps');
 const { LapDemo } = require('./lapdemo');
+const { CoolDown } = require('./cooldown');
+const WR = require('./warnings');
+const { ShiftArrow } = require('./shiftarrow');
+const BR = require('./brakes');
+const RL = require('./rolling');
+const SH = require('./shifts');
+const ST = require('./steering');
+const BA = require('./beforeafter');
 function need(local, repo) {
     try { return require(local); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; return require(repo); }
 }
 const E = need('./garage_engine', '../../lib/engine');
 const U = need('./garage_units', '../../lib/units');
 const W = need('./garage_warmup', '../../lib/warmup');
+const SB = need('./garage_shiftband', '../../lib/shiftband');
 const Clip = need('./garage_clip', '../../lib/clip');
 
 /** The values the pages use. Temperatures °C, pressures bar absolute (kPa for the air), speed km/h, wastegate % open. */
 const FIELDS = ['speed', 'rpm', 'torque', 'gear', 'oil', 'coolant', 'gearbox', 'outside', 'intake', 'charge', 'manifold',
-    'ambient', 'kPa', 'boost', 'boostTarget', 'egt', 'pedal', 'wastegate', 'wgDuty', 'boost2', 'wastegate2', 'knock', 'lambda', 'rail', 'steer', 'gLong', 'gLat', 'yaw', 'ethanol'];
+    'ambient', 'kPa', 'boost', 'boostTarget', 'egt', 'pedal', 'wastegate', 'wgDuty', 'boost2', 'wastegate2', 'knock', 'lambda', 'rail', 'steer', 'gLong', 'gLat', 'yaw', 'ethanol',
+    'coolantTarget', 'thermostat', 'fan', 'fanRpm', 'fuelRate', 'fuelLow', 'timing'];
+/**
+ * A clip's channels (T244, I179): CLIP_ALWAYS in every clip; CLIP_PICK offered in Settings, Clip channels, the six of
+ * CLIP_ON ticked by default (the set every clip had before); at most CLIP_MAX in a clip (60 s at 10 a second: 2.4 kB a
+ * channel in memory, and a column more in the clips file).
+ */
+const CLIP_ALWAYS = ['speed', 'rpm', 'pedal', 'gear'];
+const CLIP_PICK = [['gLong', 'G forward'], ['gLat', 'G sideways'], ['boost', 'Boost'], ['torque', 'Torque'], ['oil', 'Oil temperature'],
+    ['coolant', 'Coolant temperature'], ['boostTarget', 'Boost target'], ['intake', 'Intake air'], ['charge', 'Charge air'], ['egt', 'Exhaust gas'],
+    ['wastegate', 'Wastegate'], ['knock', 'Knock pull back'], ['lambda', 'Lambda'], ['rail', 'Fuel rail pressure'], ['steer', 'Steering angle'],
+    ['yaw', 'Yaw rate'], ['gearbox', 'Gearbox oil'], ['timing', 'Ignition timing']];
+const CLIP_ON = ['gLong', 'gLat', 'boost', 'torque', 'oil', 'coolant'];
+const CLIP_MAX = 16;
+const clipKey = (k) => 'clip_' + k;
+/** A petrol engine's cooling from the engine unit (T102, dme.js COOL). */
+const COOLING = ['coolantTarget', 'thermostat', 'fan', 'fanRpm'];
 const HIST = ['kPa', 'intake', 'outside', 'charge', 'boost', 'manifold', 'ambient', 'oil', 'coolant', 'gearbox', 'speed', 'wastegate', 'boost2', 'wastegate2'];
 /**
  * What a demo car reports (lib/engine.js DEMO_CARS): an electric car no engine values at all (no boost, no engine
@@ -52,8 +80,11 @@ const HIST = ['kPa', 'intake', 'outside', 'charge', 'boost', 'manifold', 'ambien
 function demoHas(p, k) {
     // the demo never shows an ethanol share: it shows the calculator, as a car without the sensor (I49)
     if (k === 'ethanol') return false;
+    // nor a fuel rate (OBD PID 5E, T107): the demo does not make one up
+    if (k === 'fuelRate' || k === 'fuelLow' || k === 'timing') return false;
     if (!p) return true;
     if (p.engine === false) return ['speed', 'gear', 'outside', 'tyres', 'tyreTemp', 'coolant', 'position'].indexOf(k) >= 0;
+    if (COOLING.indexOf(k) >= 0) return !!p.petrol;
     if (k === 'wastegate' || k === 'wgDuty') return p.ewg !== false;
     if (k === 'boost2' || k === 'wastegate2') return p.units === 2 && (k === 'boost2' || p.ewg !== false);
     return true;
@@ -72,17 +103,45 @@ class Model {
         this.v = { tyres: { p: {}, t: {}, target: {} } };
         this.real = new RunLog({
             file: this.o.dataDir ? path.join(this.o.dataDir, 'datalog_runs.json') : null,
-            length: () => this.setting('runLength'), rollout: () => this.setting('rollout') === true, air: () => this.v, log: this.o.log, onLaunch: (t) => (this.isDemo() ? null : this.lights.launch(t)),
+            length: () => this.setting('runLength'), rollout: () => this.setting('rollout') === true, window: () => this.ownWindow(), air: () => this.v, log: this.o.log, onLaunch: (t) => (this.isDemo() ? null : this.lights.launch(t)),
         });
-        this.lights = new StartLights();
+        // the start lights; each start's 40 ms log, the last 20, in a file (T478); the demo's are not kept
+        const startsFile = this.o.dataDir ? path.join(this.o.dataDir, 'datalog_starts.json') : null;
+        let starts = [];
+        try { if (startsFile) starts = JSON.parse(fs.readFileSync(startsFile, 'utf8')).starts || []; } catch (e) { /* first start */ }
+        this.lights = new StartLights({
+            starts: starts,
+            keep: () => !this.isDemo(),
+            save: (list) => {
+                if (!startsFile) return;
+                try { SV.saver.write(startsFile, JSON.stringify({ v: 1, starts: list })); }
+                catch (e) { if (this.o.log) this.o.log.warn('starts: ' + e.message); }
+            },
+        });
         this.realDyno = new PullLog({ file: this.o.dataDir ? path.join(this.o.dataDir, 'datalog_dyno.json') : null, air: () => this.v, log: this.o.log, hybrid: () => !!this.car().hybrid });
         this.demoDyno = null;
+        // brake tests, 100 or 200 to 0 (T116): found in any stop, kept in a file; the demo its own, in memory
+        const miles = () => !!U.of(this.setting('units')).miles;
+        this.realBrakes = new BR.BrakeLog({ file: this.o.dataDir ? path.join(this.o.dataDir, 'datalog_brakes.json') : null, starts: () => BR.starts(miles()), log: this.o.log });
+        this.demoBrakes = null;
+        // rolling times from any pull (T117, rolling.js): 100 to 200 and 200 to 250 km/h
+        this.realRolls = new RL.RollLog({ file: this.o.dataDir ? path.join(this.o.dataDir, 'datalog_rolling.json') : null, windows: () => RL.windows(miles()), log: this.o.log });
+        this.demoRolls = null;
+        // upshift and kickdown times, the pull per gear (T200, shifts.js)
+        this.realShifts = new SH.ShiftLog({ file: this.o.dataDir ? path.join(this.o.dataDir, 'datalog_shifts.json') : null, log: this.o.log });
+        // the drives before and after a marked change (T546, I454): kept in a file; the demo its own, in memory
+        this.realDrives = new BA.DriveLog({ file: this.o.dataDir ? path.join(this.o.dataDir, 'datalog_drives.json') : null, log: this.o.log });
+        this.demoDrives = null;
         // the last minute (T58, I48): nothing is kept while Clip recording is Off (the default)
         const clipOn = (demo) => () => this.setting('clipRec') === 'on' && this.isDemo() === demo;
         this.clipStore = new Clip.Store({ file: this.o.dataDir ? path.join(this.o.dataDir, 'datalog_clips.json') : null, log: this.o.log });
-        this._clipRec = () => new Clip.Recorder({ store: this.clipStore, on: clipOn(false) });
+        // its channels (T244, I179): the four always kept and the ones ticked in Settings, Clip channels, at most CLIP_MAX
+        this._clipRec = () => new Clip.Recorder({ store: this.clipStore, on: clipOn(false), channels: this.clipChannels() });
         this.clipRec = this._clipRec();
-        this.demoClipRec = new Clip.Recorder({ store: new Clip.Store({}), on: clipOn(true) });
+        this.demoClipStore = new Clip.Store({});
+        this._demoClipRec = () => new Clip.Recorder({ store: this.demoClipStore, on: clipOn(true), channels: this.clipChannels() });
+        this.demoClipRec = this._demoClipRec();
+        this.clipSetAt = 0;
         this.demoLog = null;
         this.demoLimits = null;
         // the hard stretches the Bottleneck page judges, kept over drives (T36)
@@ -96,7 +155,7 @@ class Model {
         this.h1 = {}; this.h10 = {}; this.seq1 = 0; this.seq10 = 0; this.t1 = 0; this.t10 = 0;
         HIST.forEach((k) => { this.h1[k] = []; this.h10[k] = []; });
         this.cold = null;            // tyre pressures when this session started
-        this.warmTrack = W.tracker(); this.tW = 0;   // how fast oil, coolant and gearbox warm (the Warm-up page's minutes)
+        this.warmTrack = W.tracker(); this.warmCool = W.cooldown(); this.tW = 0;  // how fast oil, coolant and gearbox warm (the Warm-up page's minutes)
         // what this car reports (owner rule, 2026-11-26 18:21: show only what the car supports), remembered in the data folder
         this.carFile = this.o.dataDir ? path.join(this.o.dataDir, 'datalog_car.json') : null;
         this.seen = {};
@@ -127,6 +186,9 @@ class Model {
         this.lapMap = new LM.LapMap({ log: this.o.log, dirs: [path.join(__dirname, 'maps'), dd ? path.join(dd, 'maps') : null,
             path.join(__dirname, '..', 'p96_hud', 'maps'), path.join(__dirname, '..', 'p96_hud', 'data', 'maps')].filter(Boolean) });
         this.gTrail = [];
+        this.gPeak = { long: null, lat: null, total: null };
+        // the car's own shift recommendation (T398): main.js puts what the car sends
+        this.shiftArrow = new ShiftArrow();
         this.ui = { page: 'Now', view: 'main', topic: 0, logSession: 0, logOff: 0, logRun: null, cmpA: null, cmpB: null };
     }
 
@@ -161,7 +223,7 @@ class Model {
         if (!this.carFile) return;
         const r = this.peak.real;
         this.peakSaved = { target: r.target, boost: r.boost };
-        try { fs.writeFileSync(this.carFile, JSON.stringify({ v: 1, seen: Object.keys(this.seen), scales: { boostTarget: r.target, boost: r.boost }, slide: this.realSlide ? this.realSlide.learned() : undefined })); } catch (e) { if (this.o.log) this.o.log.warn('car: ' + e.message); }
+        try { SV.saver.write(this.carFile, JSON.stringify({ v: 1, seen: Object.keys(this.seen), scales: { boostTarget: r.target, boost: r.boost }, slide: this.realSlide ? this.realSlide.learned() : undefined }), { learned: true }); } catch (e) { if (this.o.log) this.o.log.warn('car: ' + e.message); }
     }
     /** The highest boost target and boost so far: the car's (kept in datalog_car.json) or the demo's. */
     _peak() {
@@ -177,6 +239,8 @@ class Model {
         const v = this.settings && this.settings.get(k);
         return v === undefined || v === null ? DEFAULTS[k] : v;
     }
+    /** The driver's own speed window [from, to] km/h from Settings (I101), or null while it is Off. */
+    ownWindow() { return M.ownWindow(this.setting('winFrom'), this.setting('winTo')); }
     /**
      * The boost target the pages mark (F65): the setting when it is set (above 0), else the highest target the car's
      * engine unit asked for so far (DID 4AB0, kept between drives), else the engine's own figure (a demo car's, 1.45 bar for a B48).
@@ -205,6 +269,26 @@ class Model {
     /** The car answers (or the demo runs): LIVE in the header, else WAIT. */
     isLive() { return this.isDemo() || !!(this.o.live && this.o.live()); }
     log() { return this.isDemo() && this.demoLog ? this.demoLog : this.real; }
+    /**
+     * The channels a clip keeps (T244, I179): speed, revs, pedal and gear always (the clip page and its peaks need
+     * them), then the ones ticked in Settings, Clip channels, in that list's order, at most CLIP_MAX in all.
+     */
+    clipChannels() {
+        const out = CLIP_ALWAYS.slice();
+        CLIP_PICK.forEach((c) => { if (out.length < CLIP_MAX && this.setting(clipKey(c[0])) !== false) out.push(c[0]); });
+        return out;
+    }
+    /**
+     * A changed set of clip channels (checked once a second): a recorder that is not saving a clip starts again with the
+     * new set; one still recording the seconds after an event keeps its columns until that clip is saved.
+     */
+    _clipSet(t) {
+        if (t - this.clipSetAt < 1000 && t >= this.clipSetAt) return;
+        this.clipSetAt = t;
+        const want = this.clipChannels().join(',');
+        if (this.clipRec.ring.names.join(',') !== want && !this.clipRec.pending) this.clipRec = this._clipRec();
+        if (this.demoClipRec.ring.names.join(',') !== want && !this.demoClipRec.pending) this.demoClipRec = this._demoClipRec();
+    }
     /** The clip recorder shown: the demo's (in memory only) or the car's. */
     clipRecorder() { return this.isDemo() ? this.demoClipRec : this.clipRec; }
     clips() { return this.clipRecorder().store.clips; }
@@ -214,10 +298,20 @@ class Model {
         if (this.demo && this.demo.car !== car) { this.demo = null; this.peak.demo = { target: 0, boost: 0 }; HIST.forEach((k) => { this.h1[k].length = 0; this.h10[k].length = 0; }); }
         if (!this.demo) {
             this.demo = new Demo(7, t, null, car);
-            this.demoLog = new RunLog({ file: null, length: () => this.setting('runLength'), rollout: () => this.setting('rollout') === true, air: () => this.v, onLaunch: (x) => this.lights.launch(x) });
+            this.demoLog = new RunLog({ file: null, length: () => this.setting('runLength'), rollout: () => this.setting('rollout') === true, window: () => this.ownWindow(), air: () => this.v, onLaunch: (x) => this.lights.launch(x) });
             this.demoSlide = new Slide({ saved: { yaw: 1, lat: 1, wheel: 0.0625 } });
             this.demoDyno = new PullLog({ file: null, air: () => this.v });
+            // two made up stops, so the Brakes page shows what it does (the demo is marked DEMO)
+            const st = BR.starts(!!U.of(this.setting('units')).miles);
+            this.demoBrakes = new BR.BrakeLog({ starts: () => BR.starts(!!U.of(this.setting('units')).miles) });
+            // two made up rolling times, so the Rolling view shows what it does
+            const ws = RL.windows(!!U.of(this.setting('units')).miles);
+            this.demoRolls = new RL.RollLog({ windows: () => RL.windows(!!U.of(this.setting('units')).miles) });
+            this.demoRolls.times = [{ at: t - 540000, from: ws[0][0], to: ws[0][1], time: 9.42, pedal: true, grade: 0.004, flatTime: 9.3 }, { at: t - 300000, from: ws[1][0], to: ws[1][1], time: 8.87, pedal: true, grade: null, flatTime: null }];
+            this.demoBrakes.stops = [{ at: t - 600000, from: st[1], time: 5.84, dist: 141.2, peakG: 1.16 }, { at: t - 240000, from: st[0], time: 2.91, dist: 34.6, peakG: 1.12 }];
             this.demoLimits = new Bottleneck({ petrol: !car.diesel });
+            this.demoDrives = new BA.DriveLog({});
+            BA.seedDemo(this.demoDrives, t, car);
             seedRuns(this.demoLog, this.setting('runLength'), t, this.demoDyno, car, this.demoLimits);
             this.demo.last = null;
             this.demo.skids = true;          // the Drift page's demo story, not in the seeded runs
@@ -248,7 +342,7 @@ class Model {
         bn.feed(Object.assign({ t: t }, this.v));
         if (bn === this.realLimits && bn.pulls.length !== this.limitsN) {
             this.limitsN = bn.pulls.length;
-            if (this.limitsFile) { try { fs.writeFileSync(this.limitsFile, JSON.stringify({ v: 1, pulls: bn.saved() })); } catch (e) { if (this.o.log) this.o.log.warn('limits: ' + e.message); } }
+            if (this.limitsFile) { try { SV.saver.write(this.limitsFile, JSON.stringify({ v: 1, pulls: bn.saved() })); } catch (e) { if (this.o.log) this.o.log.warn('limits: ' + e.message); } }
         }
     }
     /**
@@ -262,12 +356,30 @@ class Model {
         return best || this.dyno().last;
     }
 
+    /**
+     * True while a measurement runs or may begin (T700, I364): a run timed or waiting at a standstill, a dyno pull, a
+     * lap, a braking or a rolling pull going on, or the pedal at 60 % or more. Datalog's files wait for it (saver.js).
+     */
+    busy() {
+        if (this.isDemo()) return false;
+        const st = this.real.state, n = (o) => !!o && Object.keys(o).length > 0;
+        return st === 'ready' || st === 'run' || !!this.realDyno.cur || !!this.realLaps.cur ||
+            n(this.realBrakes.tries) || n(this.realRolls.tries) || (typeof this.pedalNow === 'number' && this.pedalNow >= 60);
+    }
+
     /** A speed / rpm sample from the car: times the run and the dyno pulls (ignored while the demo runs). */
     carSample(t, d) {
         if (this.isDemo()) return;
         this._clock();
         this.real.sample(t, d);
         this.realDyno.feed(t, d);
+        this.realBrakes.sample(t, d.speed, d.gLong);
+        // the pedal: the engine unit's while it is read, else the car's own on the bus (d.pedalBus)
+        const pedal = typeof d.pedal === 'number' ? d.pedal : d.pedalBus;
+        this.pedalNow = typeof pedal === 'number' && isFinite(pedal) ? pedal : null;
+        this.realRolls.sample(t, d.speed, pedal, d.gLong);
+        // only a gear the car names: one guessed from revs and speed would time a drop in revs as a shift (I323)
+        this.realShifts.feed(t, { rpm: d.rpm, speed: d.speed, gear: d.gearGuessed ? null : d.gear, torque: d.torque, pedal: pedal, gLong: d.gLong, gearbox: d.gearbox, oil: d.oil, mode: d.mode });
     }
 
     /** The head unit's clock was set (o.clockSet): what was being timed is thrown away, the histories go on from now. */
@@ -278,7 +390,7 @@ class Model {
         this.realSlide.cut();
         this.lights.cancel();
         this.clipRec = this._clipRec();
-        this.warmTrack.reset();
+        this.warmTrack.reset(); this.warmCool.reset();
         this.t1 = this.t10 = this.tW = 0;
     }
 
@@ -290,7 +402,7 @@ class Model {
         if (demo !== this.wasDemo) {
             this.wasDemo = demo; this.cold = null;
             HIST.forEach((k) => { this.h1[k].length = 0; this.h10[k].length = 0; });
-            this.warmTrack.reset();
+            this.warmTrack.reset(); this.warmCool.reset(); this.gPeakReset();
         }
         if (demo) {
             this._demoOn(t);
@@ -300,12 +412,19 @@ class Model {
             this._derive(t);
             this.demoLog.sample(t, this.v);
             this.demoLog.idle(t);
+            this.demoBrakes.sample(t, this.v.speed, this.v.gLong);
             this.demoDyno.feed(t, this.v);
+            this._clipSet(t);
             this.demoClipRec.feed(t, this.v);
+            this.demoDrives.feed(t, this.v);
         } else {
             const L = this.live, v = { demo: false, tyres: L.tyres };
             FIELDS.forEach((k) => { v[k] = L[k]; });
             v.gearGuessed = !!L.gearGuessed;
+            // the selector, 'P' | 'R' | 'N' | 'D' or undefined (kit/runtime/car.js stage): the start lights need D (T478)
+            v.stage = typeof L.stage === 'string' ? L.stage : undefined;
+            // the fuel quality the engine adapted to, as last read (T190, T607, dme.js QUALITY)
+            v.fuelQ = L.fuelQ || null; v.fuelAdapt = typeof L.fuelAdapt === 'number' ? L.fuelAdapt : null;
             if (v.manifold != null && v.ambient != null) v.boost = M.boost(v.manifold, v.ambient);
             // the car's own boost on the bus (FES displayBoostPressure, as upstream Redline reads it) when the engine
             // unit's reads have none: pushed by the car, no read needed (F109)
@@ -318,19 +437,46 @@ class Model {
                 if (q.gone(now)) v[k] = undefined;
             });
             v.wheelsRaw = Date.now() - (L.wheelsT || 0) < 1500 ? L.wheelsRaw : null;
+            // the car's own torque split to the rear in % (xdview.js rearShare), stale after 10 s
+            v.rearShare = typeof L.rearShare === 'number' && Date.now() - (L.rearShareT || 0) < 10000 ? L.rearShare : null;
+            // xDrive's mode as the car sends it (xdview.js mSystem, T121), while fresh
+            v.awd = L.awd && Date.now() - (L.awdT || 0) < 15000 ? L.awd : null;
             this.v = v;
             this._derive(t);
             this._see(v);
             this.real.idle(t);
+            this._clipSet(t);
             this.clipRec.feed(t, v);
+            this.realDrives.feed(t, v);
         }
-        this.lights.tick(t, this.log().state === 'ready', this.v.pedal);
+        // a creep before the green is too early only from one foot or 5 km/h (T478): the run's distance and the speed
+        const lv = this.log().live();
+        this.lights.tick(t, this.log().state === 'ready', this.v.pedal, { dist: lv.dist, speed: this.v.speed });
+        // a word for each upshift (T282): the shift point and the limit of the moment, the same as the rev bar's
+        const ug = demo ? 'upDemo' : 'upReal';
+        if (!this[ug]) this[ug] = new M.UpshiftGrade();
+        this[ug].feed(t, num(this.v.gear), num(this.v.rpm), () => { const st = this.warmup(); return { at: st.shift, limit: st.cold ? st.rpm : st.redline }; });
         this._limitsFeed(t);
+        // the turbo cool-down count after hard driving (T92): the demo and the car each their own
+        const cd = demo ? 'coolDemo' : 'coolReal';
+        if (!this[cd]) this[cd] = new CoolDown();
+        this[cd].feed(t, this.v);
+        // the driver's own warnings (T590, warnings.js): never on a value the car stopped sending
+        const wk = demo ? 'warnDemo' : 'warnReal';
+        if (!this[wk]) this[wk] = new WR.Warnings();
+        const tp = (this.v.tyres && this.v.tyres.p) || {}, tl = M.WHEELS.map((w) => tp[w]).filter((x) => num(x) !== null);
+        const lim = {};
+        WR.ROWS.forEach((r) => { lim[r.key] = Number(this.setting(r.key)) || 0; });
+        this[wk].feed(t, Object.assign({}, this.v, { tyreLow: tl.length ? Math.min.apply(null, tl) : null }), lim, demo ? {} : (this.oldKeys || {}));
         // tyre pressures when the session started: the first full set
         const p = this.v.tyres && this.v.tyres.p;
         if (!this.cold && p && M.WHEELS.every((k) => typeof p[k] === 'number')) this.cold = Object.assign({}, p);
         // the warm-up pace: once a second
-        if (t - this.tW >= 1000) { this.tW = t; this.warmTrack.feed(t, this.v); }
+        if (t - this.tW >= 1000) {
+            this.tW = t; this.warmTrack.feed(t, this.v);
+            // the cool-down advice of the one warm-up model (lib/warmup.js cooldown, T620): rpm, kW and boost each second
+            this.warmCool.feed(t, { rpm: num(this.v.rpm), kw: num(this.v.power), boost: num(this.v.boost) });
+        }
         // history: one a second for 60 s, one every 5 s for 10 min
         if (t - this.t1 >= 1000) {
             this.t1 = t; this.seq1++;
@@ -340,6 +486,24 @@ class Model {
             this.t10 = t; this.seq10++;
             HIST.forEach((k) => { const a = this.h10[k]; a.push(num(this.v[k])); if (a.length > N10) a.shift(); });
         }
+    }
+
+    /**
+     * The g the car reads while it stands (F126, T83): after 5 s standing, one log line with the side and forward g, again
+     * only when one moved by 0.05 g, so a car that reads 0.6 g at rest shows in its log. Only the drift's side g is zeroed
+     * (slide.js, from 0.15 g, as less is the road's slope); the readouts show the car's own value.
+     */
+    _gAtRest(t, v) {
+        const speed = num(v.speed);
+        if (speed === null || speed >= 0.5) { this.restAt = 0; return; }
+        if (!this.restAt) { this.restAt = t; return; }
+        const lat = num(v.gLat), lon = num(v.gLong);
+        if (t - this.restAt < 5000 || (lat === null && lon === null) || !this.o.log) return;
+        const was = this.restG, off = (a, b) => (a === null) !== (b === null) || (a !== null && Math.abs(a - b) >= 0.05);
+        if (was && !off(was.lat, lat) && !off(was.lon, lon)) return;
+        this.restG = { lat: lat, lon: lon };
+        const f = (x) => (x === null ? 'none' : x.toFixed(2) + ' g');
+        this.o.log.info('g while standing: side ' + f(lat) + ', forward ' + f(lon));
     }
 
     /** What is worked out from the values now: power, the slip angle with its slides, the wheels, the g dot's trail. */
@@ -354,18 +518,36 @@ class Model {
         s.feed(t, { speed: v.speed, yaw: v.yaw, gLat: v.gLat, steer: v.steer, wheels: v.wheelsRaw, yawAt: yawAt });
         v.slip = s.now ? s.now.angle : null;
         v.wheels = s.wheels(v.wheelsRaw);
+        // the Steering page (T278): its numbers from the same values, and the peaks of this start (the demo's apart)
+        const sk = this.isDemo() ? 'steerDemo' : 'steerReal';
+        if (!this[sk]) this[sk] = new ST.Steering();
+        this.steerNow = ST.steerView(v, s);
+        this[sk].feed(this.steerNow);
+        this.steerPeak = this[sk].peak;
         if (num(v.gLong) !== null || num(v.gLat) !== null) this.gTrail.push([num(v.gLat) || 0, num(v.gLong) || 0]);
         while (this.gTrail.length > 30) this.gTrail.shift();
+        // the G meter's peak hold (T356): the most forward or braking, sideways and total g since the last reset (a tap)
+        const pk = this.gPeak, gl = num(v.gLong), gt = num(v.gLat);
+        if (gl !== null) pk.long = Math.max(pk.long || 0, Math.abs(gl));
+        if (gt !== null) pk.lat = Math.max(pk.lat || 0, Math.abs(gt));
+        if (gl !== null && gt !== null) pk.total = Math.max(pk.total || 0, Math.hypot(gl, gt));
         if (s !== this.realSlide) return;
+        this._gAtRest(t, v);
         const last = s.list[s.list.length - 1], now = JSON.stringify(s.learned());
-        if (last !== this.slideLast) {
-            this.slideLast = last;
-            if (this.slidesFile) { try { fs.writeFileSync(this.slidesFile, JSON.stringify({ v: 1, slides: s.list })); } catch (e) { if (this.o.log) this.o.log.warn('slides: ' + e.message); } }
-            if (this.tapesFile) { try { fs.writeFileSync(this.tapesFile, JSON.stringify({ v: 1, tapes: s.tapes })); } catch (e) { if (this.o.log) this.o.log.warn('slide tapes: ' + e.message); } }
+        if (last !== this.slideLast) { this.slideLast = last; this.slideDue = this.slideDue || t; }
+        // the files are written once the car is calm (no slide, little side g or standing) for 2 s, so a write never
+        // falls into the start of the next drift (F303); a minute without calm writes them between two slides
+        const calm = !s.live && (num(v.speed) === null || v.speed < 5 || (Math.abs(num(v.gLat) || 0) < 0.3 && Math.abs(num(v.slip) || 0) < 2));
+        this.slideCalm = calm ? (this.slideCalm || t) : 0;
+        if (this.slideDue && !s.live && ((this.slideCalm && t - this.slideCalm >= 2000) || t - this.slideDue >= 60000)) {
+            this.slideDue = 0;
+            if (this.slidesFile) { try { SV.saver.write(this.slidesFile, JSON.stringify({ v: 1, slides: s.list })); } catch (e) { if (this.o.log) this.o.log.warn('slides: ' + e.message); } }
+            if (this.tapesFile) { try { SV.saver.write(this.tapesFile, JSON.stringify({ v: 1, tapes: s.tapes })); } catch (e) { if (this.o.log) this.o.log.warn('slide tapes: ' + e.message); } }
         }
-        // the directions settle once; the wheels' scale is written again only when it moved by 1 % or more
+        // the directions settle once; the wheels' scale and the steering ratio are written again only when one moved by 1 % or more
         const was = JSON.parse(this.slideKept), is = s.learned();
-        if (now !== this.slideKept && (was.yaw !== is.yaw || was.lat !== is.lat || was.form !== is.form || !was.wheel || Math.abs(is.wheel / was.wheel - 1) > 0.01)) { this.slideKept = now; this._saveCar(); }
+        const moved = (a, b) => !a !== !b || (!!a && Math.abs(b / a - 1) > 0.01);
+        if (now !== this.slideKept && (was.yaw !== is.yaw || was.lat !== is.lat || was.form !== is.form || moved(was.wheel, is.wheel) || moved(was.ratio, is.ratio))) { this.slideKept = now; this._saveCar(); }
     }
 
     /**
@@ -375,8 +557,12 @@ class Model {
      */
     warmup() {
         const p = this.car() || {}, v = this.v || {}, rs = E.revScale(p);
-        const st = W.state({ oil: v.oil, coolant: v.coolant, gearbox: v.gearbox, redline: rs.redline, fuel: p.diesel ? 'diesel' : 'petrol' });
+        // settled: the coolant and the gearbox oil that stopped rising within 15 °C of their mark count as warm (T620)
+        const st = W.state({ oil: v.oil, coolant: v.coolant, gearbox: v.gearbox, redline: rs.redline, fuel: p.diesel ? 'diesel' : 'petrol',
+            settled: this.warmTrack.settled() });
         st.max = rs.max;
+        // seconds of gentle running advised before switching off after hard use (lib/warmup.js cooldown); 0 none, engines only
+        st.cool = p.engine === false ? 0 : this.warmCool.left();
         // the shift point now and why, in a word: the same rule the HUD's shift cue uses (lib/warmup.js shift, I54)
         st.shift = W.shift(rs, st);
         // the pace is fed once a second: a part read cold now is never called warm from the last reading
@@ -385,6 +571,59 @@ class Model {
         st.eta = eta;
         return st;
     }
+
+    /** The G meter's peak hold back to nothing (T356): a tap on the G tile, and the demo going on or off. */
+    gPeakReset() { this.gPeak = { long: null, lat: null, total: null }; }
+
+    /** The newest graded upshift of the last 3 s (T282): { word, rpm, gear } or null. */
+    upshift() { const g = this[this.isDemo() ? 'upDemo' : 'upReal']; return g ? g.shown(this.lastT || Date.now(), 3000) : null; }
+
+    /** The turbo cool-down prompt now (T92, cooldown.js): null, or { left: s, done, peak: bar }. Engines only. */
+    coolDown() {
+        const c = this[this.isDemo() ? 'coolDemo' : 'coolReal'];
+        return c && (this.has('boost') || this.has('rpm')) && this.car().engine !== false ? c.state(this.lastT || Date.now()) : null;
+    }
+
+    /** The drives before and after a marked change of the car or the demo (T546, beforeafter.js). */
+    drives() { return this.isDemo() && this.demoDrives ? this.demoDrives : this.realDrives; }
+
+    /** The brake tests of the car or the demo (T116, brakes.js). */
+    brakes() { return this.isDemo() && this.demoBrakes ? this.demoBrakes : this.realBrakes; }
+    /** The rolling times (T117, rolling.js): the demo's while it runs. */
+    rolls() { return this.isDemo() && this.demoRolls ? this.demoRolls : this.realRolls; }
+    /** What the Shifts page shows (T200, shifts.js): made up numbers while the demo runs. */
+    shifts() { return this.isDemo() ? SH.demoView() : this.realShifts.view(this.v ? this.v.gearbox : null); }
+
+    /** The car's own shift arrow now (T398): 'up', 'down' or null; never with the demo. */
+    shift() { return this.isDemo() ? null : this.shiftArrow.state(Date.now(), num(this.v.gear)); }
+
+    /** The driver's own warnings on now (T590): [{ key, label, v, limit, below, muted, temp, press }]. */
+    warnings() { const w = this[this.isDemo() ? 'warnDemo' : 'warnReal']; return w ? w.active() : []; }
+    muteWarning(key) { const w = this[this.isDemo() ? 'warnDemo' : 'warnReal']; if (w) w.mute(key); }
+
+    /**
+     * The Dyno curve from the car's motion for a pull (T125, T548, dyno.js motion): worked out once per pull and
+     * settings. null without a pull; { why } when it cannot be made (no weight set, no speed, grade unknown, too short).
+     * The demo uses 1 650 kg while no weight is set, so it shows what the page does.
+     */
+    motionSheet(pull) {
+        if (!pull) return null;
+        const mass = num(this.setting('carMass')) || (this.isDemo() ? 1650 : 0);
+        const car = { mass: mass, cda: DY.BODY[this.setting('carBody')] || DY.BODY.saloon, loss: (num(this.setting('driveLoss')) || 15) / 100 };
+        const key = [pull.at, pull.rpm.length, car.mass, car.cda, car.loss].join('|');
+        // the shown pull and the pinned baseline each keep theirs (T125)
+        const c = this._mot || (this._mot = {});
+        if (key in c) return c[key];
+        const v = DY.motion(pull, car);
+        if (Object.keys(c).length >= 4) this._mot = {};
+        this._mot[key] = v;
+        return v;
+    }
+
+    /** The pinned baseline pull of the Dyno page (T125, I111), or null. */
+    dynoBase() { return this.dyno().base || null; }
+    /** Pins the pull as the baseline, or unpins it when it is the baseline already. */
+    togglePin(pull) { const d = this.dyno(); d.pin(d.base && pull && d.base.at === pull.at ? null : pull); }
 
     /** The runs of the session going on now (less than 2 h since the last run), newest last. */
     sessionRuns() {
@@ -412,28 +651,57 @@ const num = (x) => (typeof x === 'number' && isFinite(x) ? x : null);
 /** Boost target steps: Auto (0), then 0.30 to 3.00 bar by 0.05. */
 const TARGET_STEPS = [0];
 for (let i = 6; i <= 60; i++) TARGET_STEPS.push(i / 20);
+/** The own speed window's steps, km/h: from 0 to 390, to Off (0) or 10 to 400, by 10. */
+const WIN_FROM = [], WIN_TO = [];
+for (let i = 0; i <= 40; i++) { if (i < 40) WIN_FROM.push(i * 10); WIN_TO.push(i * 10); }
+/** The car's weight steps for the Dyno curve from the motion (T125): Off, then 1 100 to 2 800 kg by 50, with pounds. */
+const MASS_OPTIONS = [[0, 'Off']];
+for (let kg = 1100; kg <= 2800; kg += 50) MASS_OPTIONS.push([kg, String(kg).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' kg (' + String(Math.round(kg * 2.20462 / 10) * 10).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' lb)']);
 /** The app's own settings (after the Display block), in the shape of app.json "settings". */
 const APP_ROWS = [
-    { key: 'runLength', label: 'Run length', hint: 'The distance a run is timed over', type: 'choice', default: 402, options: [[201, '201 m'], [402, '402 m'], [804, '1/2 mile']] },
+    { key: 'runLength', label: 'Run length', hint: 'The distance a run is timed over', type: 'choice', default: 402, options: [[201, '201 m'], [402, '402 m'], [804, '1/2 mile'], [1000, '1000 m']] },
+    // the driver's own speed window (I101), timed in every run beside 0 - 100 and 60 - 100; To Off: none
+    { key: 'winFrom', label: 'Own window from', hint: 'Your own speed window in every run starts here', type: 'number', default: 80, steps: WIN_FROM, decimals: 0, unit: 'km/h' },
+    { key: 'winTo', label: 'Own window to', hint: 'Off: no own window. Above From: timed in every run', type: 'number', default: 0, steps: WIN_TO, decimals: 0, unit: 'km/h', zero: 'Off' },
     { key: 'slopeLimit', label: 'Downhill runs', hint: 'On a road that falls more than this, a run is not a best time', type: 'choice', default: 2, options: [[0, 'Count all'], [1, 'Over 1 %'], [2, 'Over 2 %']] },
     { key: 'rollout', label: 'Rollout', hint: 'The time starts after the first 30 cm, as on a US drag strip', type: 'bool', default: false },
+    // the Dyno curve from the car's motion (T125, T548, dyno.js motion): Off until the car's weight is set
+    { key: 'carMass', group: 'Dyno', label: 'Car weight with driver', type: 'choice', default: 0, options: MASS_OPTIONS,
+        hint: 'For the Dyno curve from how the car moves. Off: only the engine unit\'s curve' },
+    { key: 'carBody', group: 'Dyno', label: 'Body', type: 'choice', default: 'saloon', options: [['saloon', 'Saloon or coupe'], ['touring', 'Touring'], ['suv', 'SUV']],
+        hint: 'The air drag of the curve from the car\'s motion' },
+    { key: 'driveLoss', group: 'Dyno', label: 'Drivetrain loss', type: 'choice', default: 15, options: [[10, '10 %'], [12, '12 %'], [15, '15 %'], [18, '18 %'], [20, '20 %']],
+        hint: 'Power lost between the engine and the wheels; the engine figure from the motion adds it back' },
     E.LIMIT_ROWS.boostMax,
-    // Auto (0): the car's own target, read from the engine unit (F65); a number set here wins
-    { key: 'boostTarget', label: 'Boost target', hint: 'The mark on the boost ring; Auto: the car\'s own target', type: 'number', default: 0, steps: TARGET_STEPS, decimals: 2, unit: 'bar', zero: 'Auto' },
-    { key: 'tyreTarget', label: 'Tyre target (hot)', hint: 'The Tyres page compares with it', type: 'number', default: 2.4, min: 1.5, max: 3.5, step: 0.05, decimals: 2, unit: 'bar' },
-    // the Fuel mix page's E85 blend calculator fills up to it (I49), litres
-    { key: 'tankSize', label: 'Fuel tank', hint: 'The Fuel mix calculator fills up to it', type: 'number', default: 60, min: 30, max: 120, step: 1, decimals: 0, unit: 'l' },
+    // Auto (0): the car's own target, read from the engine unit (F65); a number set here wins. measure: stored in bar,
+    // shown and stepped in psi for the driver's Units (lib/units.js rowIn, T574)
+    { key: 'boostTarget', label: 'Boost target', hint: 'The mark on the boost ring; Auto: the car\'s own target', type: 'number', default: 0, steps: TARGET_STEPS, decimals: 2, unit: 'bar', zero: 'Auto',
+        measure: 'press', shown: { decimals: 1 } },
+    { key: 'tyreTarget', label: 'Tyre target (hot)', hint: 'The Tyres page compares with it', type: 'number', default: 2.4, min: 1.5, max: 3.5, step: 0.05, decimals: 2, unit: 'bar', measure: 'press' },
+    // the Fuel mix page's E85 blend calculator fills up to it (I49), stored in litres, shown in gallons for Imperial (T574)
+    { key: 'tankSize', label: 'Fuel tank', hint: 'The Fuel mix calculator fills up to it', type: 'number', default: 60, min: 30, max: 120, step: 1, decimals: 0, unit: 'l',
+        measure: 'vol', shown: { step: 1, decimals: 0 } },
     // the ethanol share from an MHD map (T326, mhd.js): Off by default; Off sends nothing. On: a temporary identifier in the
-    // engine unit's RAM, defined while Datalog is shown and cleared when it is hidden
+    // engine unit's RAM, defined while Datalog is shown, forgotten by the unit at ignition off (F305: no clear)
     { key: 'mhdEthanol', group: 'Fuel mix', label: 'Ethanol from an MHD map', type: 'bool', default: false,
-        hint: 'Off: nothing is sent. On: a temporary read block in the engine unit, cleared when you leave' },
+        hint: 'Off: nothing is sent. On: a temporary read block in the engine unit, gone at ignition off' },
     // the last minute saved on a hard brake or a large g (T58, I48): Off by default, nothing kept while Off
     // the warning chime (lib/sound.js, I98): off until the driver turns it on (D69)
     { key: 'warmChime', label: 'Chime over the safe revs', hint: 'While the oils warm, a chime from the speakers once the revs pass the safe limit. The volume knob sets it while it plays', type: 'choice', default: 'off', options: [['off', 'Off'], ['on', 'On']] },
     { key: 'lapMap', label: 'Map under the track', hint: 'The roads round a learned track, from the OpenStreetMap pack the HUD keeps for its speed limit', type: 'choice', default: 'off', options: [['off', 'Off'], ['on', 'On']] },
     // the Cockpit's G tile: speeding up on top (the car's own way) or braking on top, where the weight goes (T554, I462)
     { key: 'gTop', label: 'G meter', hint: 'Which way the dot moves up on the Cockpit\'s G tile', type: 'choice', default: 'accel', options: [['accel', 'Speeding up on top'], ['brake', 'Braking on top']] },
+    // the Runs page's start lights (T478, startlights.js): five reds with a hold nobody knows, or a drag strip's tree
+    { key: 'lightsKind', label: 'Start lights', hint: 'Five reds, or a drag strip tree: Sportsman 0.5 s between the ambers, Pro all three and green 0.4 s later', type: 'choice', default: 'reds',
+        options: [['reds', 'Five reds'], ['sport', 'Sportsman tree'], ['pro', 'Pro tree']] },
+    // the yellow band of the Cockpit's rev bar (T543, I451): the shared row of lib/shiftband.js, as the HUD has it
+    SB.ROW,
+    // the driver's own warnings (T590, warnings.js): Off until a limit is set
+    ...WR.settingRows(),
     { key: 'clipRec', label: 'Clip recording', hint: 'The last minute, saved on a hard brake or a large g', type: 'choice', default: 'off', options: [['off', 'Off'], ['on', 'On']] },
+    // what a clip keeps (T244, I179): speed, revs, pedal and gear always; a change starts with the next clip
+    ...CLIP_PICK.map((c) => ({ key: clipKey(c[0]), group: 'Clip channels', label: c[1], type: 'bool', default: CLIP_ON.indexOf(c[0]) >= 0,
+        hint: 'Speed, revs, pedal and gear are always kept; at most ' + CLIP_MAX + ' in a clip, the first ticked in this list. A clip being saved keeps its set' })),
     // the one Units choice of every Garage app (lib/units.js, T52)
     U.ROW,
     // DSC on, DTC and DSC off as buttons on the Drift page (T138, stability.js): Off by default, turning it on asks first
@@ -448,4 +716,4 @@ const DEFAULTS = {};
 APP_ROWS.forEach((r) => { DEFAULTS[r.key] = r.default; });
 Object.assign(DEFAULTS, { renderer: 'auto', fps: 60, layout: 'full', followAmbient: true, demo: 'off', demoCar: 'b48' });
 
-module.exports = { Model, APP_ROWS, DEFAULTS, FIELDS, HIST, demoHas };
+module.exports = { Model, APP_ROWS, DEFAULTS, FIELDS, HIST, demoHas, CLIP_ALWAYS, CLIP_PICK, CLIP_MAX };

@@ -2,7 +2,7 @@
   "id": "p96_lights",
   "title": "车机灯光面板（简中）",
   "description": "The car's lights: any colour on the ambient light, light sequences and high beam flashes while parked",
-  "version": "0.6.125",
+  "version": "0.6.187",
   "vendor": "custom",
   "loggingId": "PGL1",
   "iconGlyph": "lights",
@@ -12,7 +12,7 @@
     "ID8"
   ],
   "requires": {
-    "p96-renderd": "0.3.7",
+    "p96-renderd": "0.3.9",
     "idrive7-renderd": "2.1.18",
     "mgu-inputgate": "1.1.0"
   },
@@ -159,15 +159,35 @@
       "key": "doorRed",
       "label": "Open door red",
       "type": "choice",
-      "default": "on",
+      "default": "car",
       "options": [
         [
+          "car",
+          "Car's own"
+        ],
+        [
           "on",
-          "On"
+          "Ours"
         ],
         [
           "off",
           "Off"
+        ]
+      ]
+    },
+    {
+      "key": "doorTwo",
+      "label": "Open door red, second strip",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On"
         ]
       ]
     },

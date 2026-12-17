@@ -22,7 +22,7 @@
  * What app.json needs (exactly as Redline's):
  *   "de.bmw.infotainment.navigation.guiding.Guidance": { "_optional": "directions on the HUD (route state, BMW navigation's turns, lanes, the arrival time)", "_instances": "Main_Instance", "guidanceState": "rs", "guidingProvider": "rs", "conclusiveDart": "rs", "currentLaneGuiding": "rs", "nextIntersection": "rs", "finalDestinationInfo": "rs" },
  *   "de.bmw.infotainment.navigation.guiding.GuidanceEventList": { "_optional": "directions on the HUD: the phone's turns (CarPlay, Android Auto)", "_instances": "Main_Instance", "_methods": ["queryContent"] },
- *   "de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding": { "_optional": "directions on the HUD: the phone's lanes", "_instances": "Main_Instance", "currentLaneGuiding": "rs" },
+ *   "de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding": { "_optional": "directions on the HUD: the phone's lanes, and the distance left when it sends no turns", "_instances": "Main_Instance", "currentLaneGuiding": "rs", "waypoints": "rs" },
  *   "de.bmw.infotainment.a4a.carplay.CarPlayManager": { "_optional": "directions on the HUD: whether CarPlay is guiding", "_instances": "CarPlayManagerInst1", "projectedGuidanceActive": "rs", "projectedGuidanceMetadataAvailable": "rs" },
  *   "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": { "_optional": "directions on the HUD: whether Android Auto is guiding", "_instances": "AndroidAutoProjectedManagerInst1", "projectedGuidanceActive": "rs", "projectedGuidanceMetadataAvailable": "rs" }
  *
@@ -91,6 +91,43 @@ function roadOf(b) {
     return els.map((x) => (x && typeof x.text === 'string' ? x.text : '')).filter((s) => s).join(' ').trim();
 }
 
+/*
+ * Road numbers as plates (T438, I383): numbers at the start of the road text (A4, A10 / E19, s111), at most three, become
+ * plates and the rest stays the name. E-roads are their own kind (green plates). A number the phone sends only as an
+ * icon is not read: its form is not known from a car yet.
+ */
+const PLATE = /^([A-Za-z]{1,2}\d{1,4}[a-z]?)(?=$|[\s/,])/;
+function platesOf(road) {
+    let s = String(road || '').trim();
+    const plates = [];
+    for (let i = 0; i < 3; i++) {
+        const m = PLATE.exec(s);
+        if (!m) break;
+        plates.push({ num: m[1], kind: /^E\d/.test(m[1]) ? 'europe' : 'road' });
+        s = s.slice(m[1].length).replace(/^\s*[/,]?\s*/, '');
+    }
+    return { plates: plates, name: s };
+}
+
+/*
+ * The plate's colour as the country's own road number signs have it (T438), the country from the speed limit map
+ * pack the car is in (maps/regions.json: ISO codes, a state as US-CA). Only the well known conventions are listed;
+ * a prefix not listed, or no map pack, keeps the plain white plate. E-roads stay green everywhere.
+ */
+const PLATE_COLOURS = {
+    DE: { A: 'blue', B: 'yellow' }, FR: { A: 'red', N: 'red', D: 'yellow' }, NL: { A: 'red', N: 'yellow' },
+    CH: { A: 'red' }, IT: { A: 'green' }, ES: { A: 'blue', AP: 'blue', N: 'red' }, PT: { A: 'blue' },
+    GB: { M: 'blue', A: 'green' }, PL: { A: 'red', S: 'red' }, CZ: { D: 'red' }, SK: { D: 'red' },
+};
+function platesIn(plates, country) {
+    const table = PLATE_COLOURS[String(country || '').toUpperCase().split('-')[0]] || null;
+    return (plates || []).map((p) => {
+        if (p.kind === 'europe' || !table) return p;
+        const c = table[(/^[A-Za-z]+/.exec(p.num) || [''])[0].toUpperCase()];
+        return c ? Object.assign({}, p, { color: c }) : p;
+    });
+}
+
 /** Text safe for one log line or the HUD's fonts: no control characters, any space as a plain one. */
 function safeLog(t) { return String(t).replace(/[\u0000-\u001f\u007f]/g, '').replace(/[\s\u00a0\u2000-\u200b\u202f\u205f\u3000]+/g, ' ').trim(); }
 const FRACTIONS = { '\u00bd': '.5', '\u00bc': '.25', '\u00be': '.75' };
@@ -109,6 +146,20 @@ function distOf(b) {
     }
     if (!d || !u || !/\d/.test(d)) return { dist: null, unit: null, uk: false };
     return { dist: d, unit: u, uk: unitName === 'MILE_UK' || unitName === 'YARD' };
+}
+
+/*
+ * The distance left when the phone guides but sends no turns (T439, I384): ProjectedModeGuiding.waypoints, the entry
+ * with isCheckeredFlag, else the last; its formattedDistance, the car's own text and unit. Only while a phone guides,
+ * gone with the route. The phone's arrival time in it is not used: it can be in another zone (see arrivalOf).
+ */
+function decodeWaypoints(v) {
+    const list = Array.isArray(v) ? v : isObj(v) && Array.isArray(v.waypoints) ? v.waypoints : null;
+    if (!list || !list.length) return null;
+    const w = list.filter((x) => isObj(x) && x.isCheckeredFlag === true)[0] || list[list.length - 1];
+    if (!isObj(w)) return null;
+    const d = distOf(w);
+    return d.dist ? d : null;
 }
 
 /** About how far, in metres, from the car's own text ('0,5' km = 500 m); null if it can't be read. */
@@ -444,7 +495,9 @@ function Tracker() {
     const routing = () => (route.sureSeen ? routeSure(route) : routingOf(route));
     // the arrival time to show (arrivalOf), worked out when finalDestinationInfo came; goes with the route
     let eta = null;
-    const reset = (now) => { turn = null; dart = null; lanes = null; laneSrc = null; turnKey = ''; eta = null; route.resetAt = now; };
+    // the distance left from the phone's waypoints (T439), for a route whose turns the phone does not hand over
+    let dest = null;
+    const reset = (now) => { turn = null; dart = null; lanes = null; laneSrc = null; turnKey = ''; eta = null; dest = null; route.resetAt = now; };
     const self = {
         /** A field of one of the sources (navlog.js's names): guidance / phone / carplay / androidauto; 'available'. */
         field(src, name, v, now) {
@@ -461,6 +514,7 @@ function Tracker() {
             else if (name === 'projectedGuidanceActive') route[src === 'carplay' ? 'carplay' : 'aa'] = v === true;
             else if (name === 'projectedGuidanceMetadataAvailable') meta[src === 'carplay' ? 'carplay' : 'androidauto'] = v === true ? true : v === false ? false : null;
             else if (name === 'conclusiveDart') { dart = decodeDart(v); dartAt = now; seen(dart, now); }
+            else if (src === 'phone' && name === 'waypoints') dest = decodeWaypoints(v);
             else if (name === 'currentLaneGuiding') {
                 const row = decodeLanes(v);
                 if (row ? src === 'guidance' || laneSrc !== 'guidance' : laneSrc === null || laneSrc === src) {
@@ -516,9 +570,21 @@ function Tracker() {
         },
         /** The arrival time for the turn card ('17:42'), or null; only while a route runs and its turns are read. */
         eta: () => (routing() && !noTurns() ? eta : null),
+        /** The distance left to the phone's destination ({ dist, unit }), or null: only while a phone guides. */
+        left: () => { const g = guide(); return routing() && (g === 'CAR_PLAY' || g === 'ANDROID_AUTO') ? dest : null; },
+        /**
+         * The arrival time beside the distance left (T439), or null: finalDestinationInfo's, with arrivalOf's zone check,
+         * only while the phone sends no turns. One read while it sent turns never shows here: the turns flag changing
+         * resets the route (eta with it).
+         */
+        leftEta: () => (routing() && noTurns() ? eta : null),
         /** The query failed (timeout, refused): the old turn just goes stale. */
         failed(err) { lastErr = String(err); },
         routing: routing,
+        /** The route signals as last sent, for the log (F408): provider, each phone's guiding and turns flags. */
+        signals() {
+            return { provider: route.provider, carplay: route.carplay, aa: route.aa, carplayTurns: meta.carplay, aaTurns: meta.androidauto, sure: routeSure(route) };
+        },
         /** The next turn, with its lanes, or null. Phone turns first, then BMW's own. */
         current(now) {
             // BMW's own turn is only sent when it changes (standing at the lights it doesn't): fresh while its
@@ -582,7 +648,7 @@ const SOURCES = [
         fields: ['guidanceState', 'guidingProvider', 'conclusiveDart', 'currentLaneGuiding', 'nextIntersection', 'finalDestinationInfo'] },
     // where CarPlay / Android Auto hand BMW their lanes (read only; the car's catalog has a getter and a notifier)
     { name: 'phone', iface: 'de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding', inst: 'Main_Instance',
-        fields: ['currentLaneGuiding'] },
+        fields: ['currentLaneGuiding', 'waypoints'] },
     { name: 'carplay', iface: 'de.bmw.infotainment.a4a.carplay.CarPlayManager', inst: 'CarPlayManagerInst1',
         fields: ['projectedGuidanceActive', 'projectedGuidanceMetadataAvailable'] },
     { name: 'androidauto', iface: 'de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager', inst: 'AndroidAutoProjectedManagerInst1',
@@ -617,6 +683,11 @@ function probe(ctx, log, tap, opts) {
     const routingNow = opts && typeof opts.routing === 'function' ? opts.routing : () => false;
     const subs = [];
     const tapped = (src, field, v, askedAt) => { try { tap(src, field, v, askedAt); } catch (e) { if (log) log.warn('nav: ' + e); } };
+    // a timer that throws is logged once per message and keeps running: uncaught, the kit ends the app (F229)
+    const warned = {};
+    const safe = (name, fn) => () => {
+        try { fn(); } catch (e) { const m = 'nav: ' + name + ': ' + (e && e.message ? e.message : e); if (warned[name] !== m) { warned[name] = m; if (log) log.warn(m); } }
+    };
     if (!ctx.signals || !ctx.signals.watch) return { stop() {} };
     SOURCES.forEach((S) => {
         const handlers = {};
@@ -627,7 +698,7 @@ function probe(ctx, log, tap, opts) {
             // availability changes handed on (a source gone takes its route flags with it)
             let was = res.available;
             if (!was) tapped(S.name, 'available', false);
-            const t = setInterval(() => { if (res.available !== was) { was = res.available; tapped(S.name, 'available', was); } }, 2000);
+            const t = setInterval(safe(S.name, () => { if (res.available !== was) { was = res.available; tapped(S.name, 'available', was); } }), 2000);
             if (t.unref) t.unref();
             res.timer = t;
         }).catch((e) => { if (log) log.warn('nav: ' + S.name + ': ' + e); });
@@ -659,7 +730,7 @@ function probe(ctx, log, tap, opts) {
             tapped('events', 'error', m);
         }).then(() => { asking = false; });
     };
-    const elTimer = setInterval(ask, QUERY_MS);
+    const elTimer = setInterval(safe('events', ask), QUERY_MS);
     if (elTimer.unref) elTimer.unref();
     return { stop() { clearInterval(elTimer); subs.forEach((s) => { try { if (s.timer) clearInterval(s.timer); s.shutdown(); } catch (e) { /* gone */ } }); } };
 }
@@ -685,6 +756,14 @@ function arrowOf(m) {
     return 'STRAIGHT_ON';
 }
 
+/** One log line for the route signals (Tracker.signals()): no place, no time, only the flags. */
+function routeSaid(r) {
+    const flag = (x) => (x === true ? 'yes' : x === false ? 'no' : '?');
+    return 'provider ' + (r.provider === null || r.provider === undefined ? '?' : safeLog(r.provider)) +
+        ', CarPlay guiding ' + flag(r.carplay) + ' turns ' + flag(r.carplayTurns) +
+        ', Android Auto guiding ' + flag(r.aa) + ' turns ' + flag(r.aaTurns) + ', sure ' + (r.sure ? 'yes' : 'no');
+}
+
 /** Redline's tracker and probe for the HUD app. */
 class Nav {
     constructor(ctx, log, opts) {
@@ -695,7 +774,7 @@ class Nav {
     start() {
         if (this.p) return;
         const T = this.T, laneSaid = {}, clock = typeof this.opts.clock === 'function' ? this.opts.clock : () => null;
-        let etaSaid = null;
+        let etaSaid = null, signalsSaid = null;
         const tap = (src, name, v, askedAt) => {
             const now = mono();
             if (src === 'events') { if (name === 'reply') T.events(v, now, askedAt); else if (name === 'error') T.failed(v); return; }
@@ -714,6 +793,13 @@ class Nav {
                 if (laneSaid[src] !== said) { laneSaid[src] = said; this.log.info('nav: lanes from ' + src + ': ' + said); }
             }
             T.field(src, name, v, now);
+            // the route signals in the log, once per change (F408): the provider BMW names and each phone's own
+            // "guiding" and "sends turns" flags, so a drive shows whether Google Maps over Android Auto ever says
+            // it guides, or only the provider does
+            if (name === 'guidingProvider' || name === 'projectedGuidanceActive' || name === 'projectedGuidanceMetadataAvailable' || name === 'available') {
+                const r = T.signals(), said = routeSaid(r);
+                if (said !== signalsSaid) { signalsSaid = said; this.log.info('nav: route signals ' + said); }
+            }
         };
         this.p = probe(this.ctx, this.log, tap, { wanted: this.opts.wanted, routing: () => T.routing() });
     }
@@ -724,12 +810,18 @@ class Nav {
     mute() { try { return this.T.mute(mono()); } catch (e) { return false; } }
     /** What the turn card shows, or null. */
     view() {
-        const m = this._view().show;
-        if (!m) return null;
-        return { kind: m.kind, dir: arrowOf(m), dist: m.dist, unit: m.unit, road: m.road ? safeLog(m.road) : null, eta: this.T.eta(),
+        const v = this._view(), m = v.show;
+        // no turn from the phone (Waze): the distance left to its destination with the flag, where the phone sends it
+        if (!m) {
+            const left = v.giveWay ? null : this.T.left();
+            return left ? { kind: 'destination', dir: 'DESTINATION', dist: left.dist, unit: left.unit, road: null, plates: null, name: null, eta: this.T.leftEta(),
+                exit: null, lanes: null, then: null, left: true } : null;
+        }
+        const road = m.road ? safeLog(m.road) : null, pl = platesOf(road);
+        return { kind: m.kind, dir: arrowOf(m), dist: m.dist, unit: m.unit, road: road, plates: pl.plates.length ? pl.plates : null, name: pl.name || null, eta: this.T.eta(),
             exit: m.exit, lanes: m.lanes || null, then: m.then ? { dir: arrowOf(m.then), gap: m.then.gap } : null };
     }
 }
 
-module.exports = { Nav, Tracker, probe, arrowOf, mono, decodeEvent, decodeEvents, decodeLanes, decodeDart, decodeArrival, arrivalOf, metres, describe, routingOf, thenOf, staleThen, straightOn, leadOf,
+module.exports = { Nav, Tracker, probe, routeSaid, arrowOf, mono, platesOf, platesIn, decodeWaypoints, decodeEvent, decodeEvents, decodeLanes, decodeDart, decodeArrival, arrivalOf, metres, describe, routingOf, thenOf, staleThen, straightOn, leadOf,
     SKIP, MUTE_MS, STALE_MS, GIVE_WAY_MS, BACK_MS, THEN_M, eventQuery };

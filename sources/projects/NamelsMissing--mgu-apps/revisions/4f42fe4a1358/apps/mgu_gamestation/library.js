@@ -8,10 +8,11 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const {consoles: CONSOLES, extensions: EXTENSIONS, MAX_ROM, maxRom, byId, validRom, validNdsHeader} = require('./core_registry');
+const {consoles: CONSOLES, extensions: EXTENSIONS, MAX_ROM, maxRom, byId, validRom, validNdsHeader, validN64Header} =
+    require('./core_registry');
 
 const MAX_STATE = 24 * 1024;
-const MAX_SAVE = 256 * 1024;
+const MAX_SAVE = 512 * 1024;
 
 function mkdir(p) { try { fs.mkdirSync(p); } catch (e) { if (e.code !== 'EEXIST') throw e; } }
 /** A file name that is safe on the head unit's file system (no folders, no hidden files). */
@@ -24,8 +25,7 @@ function plain(name) {
     return !!name && name.length <= 120 && !/[\/\\\0]/.test(name) && name[0] !== '.';
 }
 function allowed(kind, name) {
-    return kind === 'mine' ? name === 'mineworks' :
-        !!EXTENSIONS[kind] && EXTENSIONS[kind].some(ext => String(name).toLowerCase().endsWith(ext));
+    return !!EXTENSIONS[kind] && EXTENSIONS[kind].some(ext => String(name).toLowerCase().endsWith(ext));
 }
 /** Title shown for a ROM file: no extension, underscores as spaces. */
 function title(name) {
@@ -46,6 +46,13 @@ function checkDisc(file, name, kind) {
     const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
     try {
         const stat = fs.fstatSync(fd);
+        if (kind === 'n64') {
+            const header = Buffer.alloc(0x40);
+            if (stat.isFile() && fs.readSync(fd, header, 0, 0x40, 0) === 0x40 && validN64Header(header, stat.size)) return;
+            const error = new Error('Use a Nintendo 64 cartridge image (.z64, .n64 or .v64).');
+            error.code = 'INVALID_DISC';
+            throw error;
+        }
         if (kind === 'nds') {
             const header = Buffer.alloc(0x200);
             if (stat.isFile() && stat.size <= maxRom('nds') && fs.readSync(fd, header, 0, 0x200, 0) === 0x200 &&
@@ -226,8 +233,6 @@ class Library {
     last() {
         const l = this.state.last;
         if (!l) return null;
-        if (l.kind === 'arcade') return {kind: 'arcade', name: 'pong', title: 'Pong'};
-        if (l.kind === 'mine' && l.name === 'mineworks') return {kind: 'mine', name: l.name, title: 'Mineworks Tycoon'};
         return this.has(l.kind, l.name) ? {kind: l.kind, name: l.name, title: title(l.name)} : null;
     }
 }

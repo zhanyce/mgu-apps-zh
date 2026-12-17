@@ -13,6 +13,8 @@
 const fs = require('fs');
 const PR = require('./presets');
 const CV = require('./carview');
+// a save that survives a power cut (F402): the kit beside the app, or the repo's kit in a test
+const durable = (function () { try { return require('./kit/durable'); } catch (e) { return require('../../kit/runtime/durable'); } })();
 
 const BEATS = PR.BEATS, MINE = 8;
 const MIN_MS = 150, MAX_MS = 1000, STEP_MS = 50;          // the body controller holds a flash at most 150 ms
@@ -76,7 +78,7 @@ function load(file) {
     if (s && s.speed && typeof s.speed === 'object') Object.keys(s.speed).forEach((k) => { const v = +s.speed[k]; if (v >= MIN_MS && v <= MAX_MS) speed[k] = v; });
     return { mine: (s && Array.isArray(s.mine) ? s.mine : []).slice(0, MINE).map(clean), speed: speed, smooth: smooth };
 }
-function save(file, store) { try { fs.writeFileSync(file, JSON.stringify({ mine: store.mine, speed: store.speed || {}, smooth: store.smooth || {} })); return true; } catch (e) { return false; } }
+function save(file, store) { try { durable.writeWhole(file, JSON.stringify({ mine: store.mine, speed: store.speed || {}, smooth: store.smooth || {} })); return true; } catch (e) { return false; } }
 /** A ready made show's beat as the user set it (kept apart, so the show itself never changes), else its own. */
 /** Whether a show fades from beat to beat (owner, 2026-11-27 01:23) rather than flashing: yours in itself, a ready
  *  made one in store.smooth beside it, the Flow always. */

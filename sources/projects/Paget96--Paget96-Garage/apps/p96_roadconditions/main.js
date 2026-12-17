@@ -23,6 +23,7 @@ const Bus = require('./garage_bus');
 const Report = require('./garage_report');
 const M = require('./model');
 const P = require('./pages');
+let G; try { G = require('./garage_guard'); } catch (e) { G = require('../../lib/guard'); }   // built app, repo
 
 const SAMPLE_MS = 1000;
 const SPEED_OLD = 5000;        // a speed not sent again for this long is not known, unless the car stood
@@ -30,6 +31,10 @@ const SPEED_OLD = 5000;        // a speed not sent again for this long is not kn
 mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
+        // a timer or callback of our own that throws or rejects is logged (lib/guard.js, F229, F286) and keeps running:
+        // uncaught, the kit ends the app, and on the head unit a crash can wipe its data folder
+        const guard = new G.Guard(log, { tag: 'roadconditions' });
+        const safe = (name, fn) => guard.wrap(name, fn);
         UI.attach(ctx);
         const val = (k) => {
             const v = settings.get(k);
@@ -42,18 +47,16 @@ mgu.run({
         const live = { outside: null, speed: null, speedAt: 0, night: null };
         let heard = false;
         const bus = Bus.start(ctx, log, ['steer', 'gLat']);
-        bus.onChange(() => { heard = true; });
+        bus.onChange(safe('bus', () => { heard = true; }));   // guarded and logged (T693)
         const speed = (t) => (live.speed !== null && (live.speed < 1 || t - live.speedAt <= SPEED_OLD) ? live.speed : null);
 
         const watches = [
             ['de.bmw.infrastructure.EnvironmentalInformation', { ExteriorTemperature: (v) => {
-                const r = v && v.temperatureExterior;
-                live.outside = typeof r === 'number' && r >= 0 && r < 255 ? r * 0.5 - 40 : null;
+                live.outside = M.outsideOf(v);       // 255: no value (model.js, F230)
                 if (live.outside !== null) heard = true;
             } }],
             ['de.bmw.infotainment.vehicle.Vehicle2', { statusCarSpeed2: (v) => {
-                const k = v && v.speedVehicleCentreOfGravity;
-                live.speed = typeof k !== 'number' || k * 0.015625 > 400 ? null : k * 0.015625;
+                live.speed = M.speedOf(v);           // 65535 or over 400 km/h: no value
                 live.speedAt = now();
                 if (live.speed !== null) heard = true;
             } }],
@@ -62,17 +65,18 @@ mgu.run({
         ];
         watches.forEach((w) => {
             const short = w[0].split('.').pop();
-            ctx.signals.watch(w[0], '1', w[1], log, short === 'KombiIF' ? { pollMs: 15000 } : undefined)
+            // the cluster's clock is only drawn: not re-read while the app is hidden, read once when shown (T707)
+            ctx.signals.watch(w[0], '1', w[1], log, short === 'KombiIF' ? { pollMs: 15000, hiddenPoll: false } : undefined)
                 .then((s) => log.info('signal ' + short + (s.error ? ' error: ' + s.error : ' subscribed')))
                 .catch((e) => log.warn('signal ' + short + ': ' + (e && e.message || e)));
         });
 
         /* ---------- the last 30 minutes, in memory, also while the app is not shown ---------- */
         const tracker = new M.Tracker();
-        setInterval(() => {
+        setInterval(safe('sample', () => {
             const t = now();
             tracker.sample(t, { outside: live.outside, speed: speed(t), steer: bus.get('steer'), lat: bus.get('gLat') });
-        }, SAMPLE_MS);
+        }), SAMPLE_MS);
 
         // Demo data is On or Off, Off by default; it never turns on by itself (D26)
         const usingDemo = () => UI.demoOn(val('demo'));

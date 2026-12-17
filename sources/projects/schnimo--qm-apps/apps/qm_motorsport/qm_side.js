@@ -44,11 +44,11 @@ function pen(cx, cy, k) {
  * The badge as a layer of filled runs (one row of same-colour pixels each, pre-mixed over the rail's colour): the
  * kit's renderer (mgu-render/1) takes no pixel images, so the picture is drawn as rectangles once, into a layer.
  */
-let runs = null;
+let runs = null, runsEm = null;
 function badgeRuns(em, bgc) {
-    if (runs && !bgc) return runs;
+    if (runs && !bgc && runsEm === em) return runs;
     const out = [];
-    if (!bgc) runs = out;
+    if (!bgc) { runs = out; runsEm = em; }
     const bg = bgc || [8, 9, 11], Q = 12;
     const col = (i) => { const a = em.d[i + 3] / 255; return [0, 1, 2].map((k) => Math.min(255, Math.round((em.d[i + k] * a + bg[k] * (1 - a)) / Q) * Q)); };
     for (let y = 0; y < em.h; y++) {
@@ -71,15 +71,16 @@ const bigCache = {};
 function bigBadge(G, bg) {
     const em = require('./qm_art').get('badge160');
     if (!em) return null;
-    const key = 'qm.badge160.' + bg.join('_');
+    const key = 'qm.badge160.' + bg.join('_') + (em.d.length && require('./qm_mstyle').on() ? '.w' : '');
     if (!bigCache[key]) { const R = badgeRuns(em, bg); bigCache[key] = R; }
     const R = bigCache[key];
     return { L: G.layer(key, em.w, em.h, (c) => R.forEach((r) => c.fillRect(r[0], r[1], r[2], 1, r[3]))), w: em.w, h: em.h };
 }
 /** Each row's opaque part of the badge [left, right] (null: none), for the sweep to stay on the shield. */
-let rows = null;
+let rows = null, rowsEm = null;
 function badgeRows(em) {
-    if (rows) return rows;
+    if (rows && rowsEm === em) return rows;
+    rowsEm = em;
     rows = [];
     for (let y = 0; y < em.h; y++) {
         let l = -1, r = -1;
@@ -123,7 +124,7 @@ function badge(cv, G, x, y, glow) {
         const R = badgeRows(em), x0 = x - em.w / 2;
         const halo = (c, ox, oy, gg) => {
             for (let i = 3; i >= 1; i--) {
-                const grow = i * 3, col = [245, 184, 20, Math.round((8 + 22 * gg) / i)];
+                const grow = i * 3, col = [245, 184, 20, Math.round((8 + 22 * gg) / i)];     // (M Sport: the style turns it M blue)
                 for (let yy = -grow; yy < em.h + grow; yy++) {
                     const row = R[Math.max(0, Math.min(em.h - 1, yy))];
                     if (row) c.fillRect(ox + row[0] - grow, oy + yy, row[1] - row[0] + 2 * grow, 1, col);
@@ -139,6 +140,8 @@ function badge(cv, G, x, y, glow) {
     return em.h;
 }
 
+const Motion = require('./qm_motion');
+let selFrom = -1, selTo = -1, selAt = 0, selNow = 0;
 function drawSide(cv, G, o) {
     const w = o.w, top = o.top, bot = o.bottom, cx = w / 2, n = o.items.length;
     cv.fillRect(0, top, w, bot - top, BG);
@@ -152,11 +155,23 @@ function drawSide(cv, G, o) {
     const y0 = top + 10 + bh + 14, ih = Math.min(70, (bot - 6 - chip - y0) / n), ts = Math.min(60, ih - 4);
     // a status chip at the rail's foot (OBD SHARED: another tool on the OBD port, qm_share.js)
     if (o.chip) { cv.roundRect(8, bot - 32, w - 16, 26, 6, [255, 122, 26, 46]); cv.text(o.chip, cx, bot - 14, 12, '#ff9a4a', { align: 'center', font: 'bold', spacing: 0.15 }); }
+    // the open page's mark (the bar at the edge and the soft tile) glides to a newly picked page (qm_motion.js)
+    if (o.sel !== selTo) { selFrom = selTo < 0 ? o.sel : selNow; selTo = o.sel; selAt = Date.now(); }
+    const sk = Motion.ease(Motion.since(selAt) / 260);
+    selNow = selFrom + (selTo - selFrom) * sk;
+    if (selTo >= 0 && selTo < n) {
+        const sy = y0 + selNow * ih + ih / 2;
+        cv.fillRect(0, sy - ts / 2, 4, ts, GOLD);
+        cv.roundRect(cx - ts / 2, sy - ts / 2, ts, ts, 10, [245, 184, 20, 30]);
+    }
     o.items.forEach((it, i) => {
         const y = y0 + i * ih, on = i === o.sel, c = on ? GOLD : '#8a8e95', iy = y + ih / 2;
-        if (on) {
-            cv.fillRect(0, iy - ts / 2, 4, ts, GOLD);
-            cv.roundRect(cx - ts / 2, iy - ts / 2, ts, ts, 10, [245, 184, 20, 30]);
+        // a press: a ring spreading from the icon's tile and fading
+        const pk = Motion.pulseK('rail.' + i);
+        if (pk >= 0) {
+            const e = Motion.ease(pk), g = 2 + 9 * e, a = Math.round(200 * (1 - e));
+            cv.strokeRoundRect(cx - ts / 2 - g, iy - ts / 2 - g, ts + 2 * g, ts + 2 * g, 10 + g, 2.5, [245, 184, 20, a]);
+            cv.roundRect(cx - ts / 2, iy - ts / 2, ts, ts, 10, [245, 184, 20, Math.round(70 * (1 - e))]);
         }
         const foc = i === o.focus, k = Math.min(2.05, ts / 26) * (foc ? 1.14 : 1), draw = ICONS[it.icon];
         if (draw && foc) {
@@ -168,7 +183,7 @@ function drawSide(cv, G, o) {
             draw(cv, P, on ? '#fff3cf' : '#ffffff');
         } else if (draw) draw(cv, pen(cx, iy, k), c);
         // the touch target (the controller's mark is drawn round it): a tile round the icon
-        if (o.pick && typeof cv.target === 'function') cv.target(cx - ts / 2 + (o.offX || 0), iy - ts / 2, ts, ts, () => o.pick(i), 'side.' + i, ts / 2, 0, 'self');
+        if (o.pick && typeof cv.target === 'function') cv.target(cx - ts / 2 + (o.offX || 0), iy - ts / 2, ts, ts, () => o.pick(i), 'side.' + i, ts / 2, 0, 'self', on);
     });
 }
 

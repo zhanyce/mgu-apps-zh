@@ -230,6 +230,7 @@ class Lights {
 let OFFX = 0;
 function panel(cv, x, y, w, h) {
     const k = 22;
+    if (require('./qm_mglass').glass(cv, x, y, w, h, k)) return;     // M Sport: deep-blue glass
     cv.fill([[x, y], [x + w - k, y], [x + w, y + k], [x + w, y + h], [x + k, y + h], [x, y + h - k]], '#15171b');
     cv.fillRect(x, y, 96, 3, GOLD);
 }
@@ -248,8 +249,7 @@ function drawLights(cv, t, G, L, lay) {
     panel(cv, lx, top, lw, bot - top);
     cv.text('LIGHT SHOW', lx + 26, top + 44, 28, CREAM, { font: 'bold', spacing: 0.1 });
     cv.text('PRIVATE PROPERTY ONLY', lx + 26, top + 76, 16, ORANGE, { font: 'bold', spacing: 0.3 });
-    const lines = ['Flashing lights on a public road is illegal.', 'Parked only, someone in the car, at most', '30 s a press with a rest after.',
-        'Every flash is the car\'s own light, switched', 'off by the car itself: nothing stays on.'];
+    const lines = ['Illegal on public roads.', 'Parked only, someone in the car.', '30 s max a press, then a rest.', 'The car switches each light off itself:', 'nothing stays on.'];
     lines.forEach((l, i) => cv.text(l, lx + 26, top + 116 + i * 24, 17, '#cfcbc2'));
     const why = L.gate(), run = L.running, rest = L.resting(), testNow = L.testingNow(), probe = L.probingNow();
     let state, sc;

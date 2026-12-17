@@ -38,6 +38,17 @@ const CLOCK_FLOOR = (function () {
     return t;
 })();
 const AGAIN_MS = 10 * 60 * 1000;     // after a failure, the next try
+/*
+ * The maps folder's room (T462, F322), from the unpacked sizes of the release packs (2026-12-16: the largest gr 52.2 MB,
+ * at 36.3 MB, ro 43.7 MB; all 13 together 265 MB): at most KEPT regions, so a driver who crosses a border every day keeps
+ * both, and at most MAPS_MAX bytes, which holds the largest and every two regions that share a border. Before a new region
+ * is fetched the ones used least lately are deleted (a map's file time is its last use, used()), the other one too when
+ * the new one, at UNPACKS times its download, would not fit beside it; the new one may unpack only into the room left. The
+ * app's maxDiskUsage (app.json) holds this room, the app and its logs, and keeps all Garage apps together inside the
+ * 256 MiB of tests/disk_budget.test.js: the head unit takes every app's limit from one budget (F379).
+ */
+const KEPT = 2, MAPS_MAX = 78 * 1048576;
+const UNPACKS = 1.75;                // the release packs unpack to 1.6 to 1.73 times their download
 
 /** The uplink's lease: { dns: [ip] } while online, else null. */
 function lease(dataDir) {
@@ -85,7 +96,7 @@ function get(url, dnsServers, onData, max, hops) {
         const lookup = lookupVia(dnsServers);
         let done = false, t = null;
         const end = (e, v) => { if (done) return; done = true; clearTimeout(t); if (e) reject(e); else resolve(v); };
-        const idle = () => { clearTimeout(t); t = setTimeout(() => { req.abort(); end(new Error('no answer in time')); }, WAIT_MS); };
+        const idle = () => { clearTimeout(t); t = setTimeout(() => { try { req.abort(); } catch (e) { /* gone already */ } end(new Error('no answer in time')); }, WAIT_MS); };
         const req = https.get({ host: u.hostname, path: u.pathname + u.search, lookup: lookup, servername: u.hostname, rejectUnauthorized: false,
             headers: { 'User-Agent': 'Paget96-Garage-HUD' } }, (res) => {
             const s = res.socket, c = s && s.getPeerCertificate && s.getPeerCertificate();
@@ -173,21 +184,56 @@ class MapGet {
             return null;
         } finally { this.busy = false; }
     }
+    /** The downloaded maps, the one used last first: [{ file, id, bytes, t }]. */
+    maps() {
+        let names = [];
+        try { names = fs.readdirSync(this.dir); } catch (e) { return []; }
+        const out = [];
+        names.forEach((n) => {
+            if (!/\.p96l$/.test(n)) return;
+            try { const s = fs.statSync(path.join(this.dir, n)); if (s.isFile()) out.push({ file: path.join(this.dir, n), id: n.slice(0, -5), bytes: s.size, t: s.mtime.getTime() }); } catch (e) { /* gone */ }
+        });
+        return out.sort((a, b) => b.t - a.t);
+    }
+    /** The map in file is in use now: its file time says so, so it is the last one deleted. Only maps in our folder. */
+    used(file) {
+        if (!file || path.dirname(path.resolve(file)) !== path.resolve(this.dir)) return false;
+        try { const t = new Date(this.now()); fs.utimesSync(file, t, t); return true; } catch (e) { return false; }
+    }
+    /**
+     * Room for the region id: a half download left behind is deleted, then the maps used least lately until KEPT - 1
+     * others are left, and that one too when need (the bytes the new one is expected to take) does not fit beside it.
+     * Returns the bytes the new one may unpack to.
+     */
+    room(id, need) {
+        let names = [];
+        try { names = fs.readdirSync(this.dir); } catch (e) { names = []; }
+        names.forEach((n) => { if (/\.part$/.test(n)) { try { fs.unlinkSync(path.join(this.dir, n)); } catch (e) { /* gone */ } } });
+        const others = this.maps().filter((m) => m.id !== id);
+        let kept = 0;
+        others.forEach((m, i) => {
+            if (i < KEPT - 1 && kept + m.bytes + (need || 0) < MAPS_MAX) { kept += m.bytes; return; }
+            try { fs.unlinkSync(m.file); this.log.info('speed limit map: ' + m.id + ' deleted, used least lately (room for ' + id + ')'); } catch (e) { /* gone */ }
+        });
+        return Math.max(0, MAPS_MAX - kept);
+    }
     async _fetch(p, l) {
         try { fs.mkdirSync(this.dir); } catch (e) { /* there */ }
         const part = path.join(this.dir, p.id + '.part'), final = path.join(this.dir, p.id + '.p96l');
         const mb = (p.gzBytes / 1048576).toFixed(1);
+        const free = this.room(p.id, Math.ceil(p.gzBytes * UNPACKS));
         this._set('download', 'Fetching the map of ' + p.name + ' (' + mb + ' MB)', 0);
         const hash = crypto.createHash('sha256'), gz = zlib.createGunzip(), out = fs.createWriteStream(part);
         let got = 0, opened = 0, tooLarge = null, stop = null;
-        const most = Math.min(UNPACK_MAX, p.gzBytes * UNPACK_RATIO);
+        const most = Math.min(UNPACK_MAX, p.gzBytes * UNPACK_RATIO, free);
         const unpacked = new Promise((res, rej) => { stop = rej; out.on('finish', res); out.on('error', rej); gz.on('error', rej); });
         unpacked.catch(() => { /* awaited below, or the download failed first */ });
         gz.on('data', (b) => {
             opened += b.length;
             if (opened > most && !tooLarge) {
                 tooLarge = new Error('the map unpacks larger than it may (over ' + Math.round(most / 1048576) + ' MB)');
-                gz.unpipe(out); out.end(); stop(tooLarge);
+                try { gz.unpipe(out); out.end(); } catch (e) { /* the download stops on tooLarge either way */ }
+                stop(tooLarge);
             }
         });
         gz.pipe(out);
@@ -213,4 +259,4 @@ class MapGet {
     }
 }
 
-module.exports = { MapGet, packsOf, packsAt, lease, get, lookupVia, failWords, datesOnly, LIST, HOSTS, UNPACK_RATIO, UNPACK_MAX, CLOCK_FLOOR };
+module.exports = { MapGet, packsOf, packsAt, lease, get, lookupVia, failWords, datesOnly, LIST, HOSTS, UNPACK_RATIO, UNPACK_MAX, CLOCK_FLOOR, KEPT, MAPS_MAX, UNPACKS };

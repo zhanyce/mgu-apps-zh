@@ -213,6 +213,42 @@ function clampKw(kw, limits) {
     const down = isNum(limits.chargeKw) && limits.chargeKw > 0 ? -limits.chargeKw * 1.1 : -Infinity;
     return kw > up ? up : kw < down ? down : kw;
 }
+/**
+ * The power's sign learned from the charge level (F427): a car may count the pack's current the other way round from
+ * app.json's powerSign, and then regen showed as drive power and a charge's power as negative. The pack's energy
+ * (V x A, unsigned) is added up between charge readings; each time the charge moved a whole point with at least
+ * SIGN_MIN_KWH of it, the sign that makes the battery give power while the charge falls (and take it while it rises)
+ * gets a vote. SIGN_VOTES votes more for one side than the other settle it; until then app.json's sign holds.
+ * st (saved): { n: votes, + for 1, - for -1, sign: the settled one }. power(t, rawKw) at every power reading (V x A
+ * / 1000, never signed), soc(soc) at every charge reading -> true when st changed. A gap in the power readings over
+ * SIGN_GAP_MS starts the count again: its energy is unknown.
+ */
+const SIGN_MIN_KWH = 0.05, SIGN_VOTES = 3, SIGN_CAP = 6, SIGN_GAP_MS = 60000;
+class PowerSign {
+    constructor(st, start) { this.st = st || {}; this.start = start === 1 ? 1 : -1; this.run = null; }
+    get sign() { return this.st.sign === 1 || this.st.sign === -1 ? this.st.sign : this.start; }
+    power(t, rawKw) {
+        const r = this.run;
+        if (!r || !isNum(rawKw) || !isNum(t)) return;
+        if (r.t && (t < r.t || t - r.t > SIGN_GAP_MS)) { this.run = null; return; }
+        if (r.t) r.kwh += rawKw * (t - r.t) / 3600000;
+        r.t = t;
+    }
+    soc(soc) {
+        if (!isNum(soc)) return false;
+        const r = this.run;
+        if (!r) { this.run = { soc: soc, kwh: 0, t: 0 }; return false; }
+        const d = soc - r.soc;
+        if (Math.abs(d) < 1) return false;
+        this.run = { soc: soc, kwh: 0, t: r.t };
+        if (Math.abs(r.kwh) < SIGN_MIN_KWH) return false;
+        const vote = (r.kwh > 0) === (d < 0) ? 1 : -1;
+        const st = this.st;
+        st.n = clamp((isNum(st.n) ? st.n : 0) + vote, -SIGN_CAP, SIGN_CAP);
+        if (st.n >= SIGN_VOTES) st.sign = 1; else if (st.n <= -SIGN_VOTES) st.sign = -1;
+        return true;
+    }
+}
 /** What the battery does at kW: 'drive' | 'regen' | 'charge' (standing) | 'idle'. */
 const IDLE_KW = 0.3;
 function flowOf(kw, moving) {
@@ -384,10 +420,20 @@ function readsAllowed(o) {
     return moved < PARK_MOVE_MS || used < PARK_USER_MS;
 }
 /** A value that failed 3 times in a row is asked again only every 5 minutes (a missing unit would hold the link). */
+// a unit that says it does not know the request (NRC 11, 12, 31) is not asked it again for 30 min (F277)
+const NOT_SUPPORTED = { 0x11: true, 0x12: true, 0x31: true };
+const notSupported = (reply) => !!(reply && reply[0] === 0x7F && NOT_SUPPORTED[reply[2]]);
 class Backoff {
     constructor() { this.f = {}; }
-    due(k, now) { const x = this.f[k]; return !x || x.n < 3 || (isNum(now) ? now : Date.now()) - x.t > 300000; }
-    note(k, ok, now) { if (ok) delete this.f[k]; else this.f[k] = { n: (this.f[k] ? this.f[k].n : 0) + 1, t: isNum(now) ? now : Date.now() }; }
+    due(k, now) {
+        const x = this.f[k], t = isNum(now) ? now : Date.now();
+        return !x || (x.pause ? t - x.t > x.pause : x.n < 3 || t - x.t > 300000);
+    }
+    /** ok: it answered with a value; refused: the reply, a not supported one pauses at once for 30 min. */
+    note(k, ok, now, reply) {
+        if (ok) { delete this.f[k]; return; }
+        this.f[k] = { n: (this.f[k] ? this.f[k].n : 0) + 1, t: isNum(now) ? now : Date.now(), pause: notSupported(reply) ? 1800000 : 0 };
+    }
 }
 
 /* ---------- decoding a reply ---------- */
@@ -418,8 +464,9 @@ function decodeFields(reply, c) {
     let any = false;
     Object.keys(c.fields || {}).forEach((k) => {
         const f = c.fields[k], at = f.long && data.length >= f.long.from ? f.long.at : f.at || 0;
-        const raw = rawAt(data, at, f.bytes || 1, f.signed);
-        const v = raw === null ? null : raw * (f.factor == null ? 1 : f.factor) + (f.offset || 0);
+        const n = f.bytes || 1, raw = rawAt(data, at, n, f.signed);
+        // an unsigned FF, FFFF or FFFFFFFF is the unit's no value code, never a number (F280)
+        const v = raw === null || (!f.signed && raw === Math.pow(2, 8 * n) - 1) ? null : raw * (f.factor == null ? 1 : f.factor) + (f.offset || 0);
         out[k] = v === null || (f.min != null && v < f.min) || (f.max != null && v > f.max) ? null : v;
         if (out[k] !== null) any = true;
     });
@@ -441,6 +488,22 @@ function decodeArray(reply, c) {
 }
 /** Outcome of a reply for Detect: 'value' | 'refused' | 'none'. */
 function outcomeOf(reply) { return !reply ? 'none' : reply[0] === 0x7F ? 'refused' : 'value'; }
+
+/* ---------- the car's signal fields: each mapped here and tested against a known value (F230) ---------- */
+
+const num = (x) => typeof x === 'number' && isFinite(x);
+const Car = {
+    /** A raw value with app.json's scaling { factor, offset, invalid }: null for a text, a missing value or the no value code. */
+    scaled: (c, raw) => (!c || !num(raw) || raw === c.invalid ? null : raw * c.factor + (c.offset || 0)),
+    /** Vehicle2.speedVehicleCentreOfGravity in 1/64 km/h; FFFF (1024 km/h) and anything over 400 is no value. */
+    speedKmh: (raw) => (!num(raw) || raw * 0.015625 > 400 ? null : raw * 0.015625),
+    /** Climate2 blower step; 255 is no value. */
+    blower: (raw) => (num(raw) && raw >= 0 && raw < 255 ? raw : null),
+    /** Climate seat heater level 0 to 3 (higher steps shown as 3); 15 and up is no value. */
+    seat: (raw) => (num(raw) && raw >= 0 && raw < 15 ? Math.min(3, raw) : null),
+    /** KombiIF.fluidLevelFuelTank in litres; 0 and 255 are no value. */
+    fuelL: (raw) => (num(raw) && raw > 0 && raw < 255 ? raw : null),
+};
 
 /* ---------- the 48 V side ---------- */
 
@@ -719,11 +782,49 @@ const Demo = {
     },
 };
 
+/*
+ * The high voltage battery's readings shared among our apps (lib/battshare.js, T711, I217). Each group carries the time
+ * it was read, so a charge read 2.9 s ago is never passed on as fresh beside a power read now:
+ *   soc:   hvSoc (%), hvSocT (ms)
+ *   power: hvV (the pack's volts), hvA (its current as the battery's unit gives it, before Electric's sign), hvPowT (ms)
+ */
+const HV_GROUPS = { soc: { keys: ['hvSoc'], t: 'hvSocT' }, power: { keys: ['hvV', 'hvA'], t: 'hvPowT' } };
+const HV_FRESH_MS = 3000, HV_SKEW_MS = 2000;
+/** The newest group (the HV_GROUPS name) another of our apps read in the last HV_FRESH_MS: { app, t, values }, or null. */
+function hvShared(list, group, now, self) {
+    const g = HV_GROUPS[group];
+    if (!g || !Array.isArray(list)) return null;
+    let best = null;
+    list.forEach((j) => {
+        const r = j && j.readings;
+        if (!r || typeof r !== 'object' || j.app === self) return;
+        const t = r[g.t];
+        if (!isNum(t) || now - t > HV_FRESH_MS || t - now > HV_SKEW_MS || !g.keys.every((k) => isNum(r[k]))) return;
+        if (best && best.t >= t) return;
+        const values = {};
+        g.keys.forEach((k) => { values[k] = r[k]; });
+        best = { app: j.app, t: t, values: values };
+    });
+    return best;
+}
+/** What this app puts for the others: every group of `mine` still fresh, with its time. */
+function hvReadings(mine, now) {
+    const out = {};
+    Object.keys(HV_GROUPS).forEach((n) => {
+        const g = HV_GROUPS[n], t = mine && mine[g.t];
+        if (!isNum(t) || now - t > HV_FRESH_MS || t > now + HV_SKEW_MS || !g.keys.every((k) => isNum(mine[k]))) return;
+        g.keys.forEach((k) => { out[k] = mine[k]; });
+        out[g.t] = t;
+    });
+    return out;
+}
+
 module.exports = { clampKw,
     isNum, clamp, KINDS, kindOf, hasHv, Detect, BEV_MIN_KWH, RESERVE, HOLD_TOP, reserveOf, engineStart, RANGE_CURVE, BEV_USE, curveRange, estimate,
-    SEAT_KW, WHEEL_KW, comfortKw, sohOf, kwhPerPct, holdsKwh, storedKwh, powerKw, IDLE_KW, flowOf,
+    SEAT_KW, WHEEL_KW, comfortKw, sohOf, kwhPerPct, holdsKwh, storedKwh, powerKw, PowerSign, SIGN_VOTES, IDLE_KW, flowOf,
     CHARGE_MIN, ASLEEP_MS, Charges, chargeCost, LOSS, logTotals, DriveEnergy, NEW_DRIVE_MS, cellsOf, spreadLevel,
-    readsAllowed, Backoff, rawAt, dataOf, decodeFields, decodeArray, outcomeOf, DC_MODES, dcMode, Demo,
+    readsAllowed, Backoff, notSupported, Car, rawAt, dataOf, decodeFields, decodeArray, outcomeOf, DC_MODES, dcMode, Demo,
     driveModeOf, Drives, fuelOf, efficiency, effDays, Tank, FUEL_OLD_DAYS, COLD_C, shareOf, driveCost, chargeEta, regenKm, sohMonth,
+    HV_GROUPS, HV_FRESH_MS, hvShared, hvReadings,
     RangeModel: R.RangeModel, SPEED_BANDS: R.SPEED_BANDS, speedBandOf: R.speedBandOf,
 };

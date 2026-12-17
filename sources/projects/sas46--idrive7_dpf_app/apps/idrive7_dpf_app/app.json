@@ -1,12 +1,13 @@
 {
   "id": "idrive7_dpf_app",
   "title": "DPF Monitor",
-  "version": "0.1.19",
+  "version": "0.2.0",
   "screens": [
     {
       "name": "MAIN",
       "kind": "canvas",
       "title": "Particulate filter",
+      "showHeaderTitle": false,
       "buttons": [
         [
           "BTN_OVERVIEW",
@@ -24,7 +25,8 @@
           "BTN_SETTINGS",
           "Settings"
         ]
-      ]
+      ],
+      "wide": true
     }
   ],
   "settings": [
@@ -41,11 +43,23 @@
       ]
     },
     {
+      "key": "showGlowPlugs",
+      "label": "Show 3D VIEW",
+      "type": "bool",
+      "default": true,
+      "reset": 1
+    },
+    {
       "key": "backgroundMonitor",
       "label": "Monitor DPF in background",
       "type": "bool",
       "default": true,
-      "group": "Background monitoring"
+      "group": "Background monitoring",
+      "groupHelp": [
+        "Keep this on to track regenerations while using other apps.",
+        "If you turn it off, monitoring and KOMBI alerts pause when you leave DPF Monitor.",
+        "Regeneration history may be incomplete."
+      ]
     },
     {
       "key": "sootMax",
@@ -95,8 +109,14 @@
       "type": "choice",
       "default": "km",
       "options": [
-        ["km", "Kilometres (km)"],
-        ["mi", "Miles (mi)"]
+        [
+          "km",
+          "Kilometres (km)"
+        ],
+        [
+          "mi",
+          "Miles (mi)"
+        ]
       ]
     },
     {
@@ -193,6 +213,31 @@
       "group": "Experimental",
       "type": "bool",
       "default": false
+    },
+    {
+      "key": "glowCylinders",
+      "label": "Glow plug layout",
+      "group": "Experimental",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "3",
+          "B37 (3)"
+        ],
+        [
+          "4",
+          "B47 (4)"
+        ],
+        [
+          "6",
+          "B57 (6)"
+        ]
+      ]
     },
     {
       "key": "clusterEnabled",
@@ -405,6 +450,26 @@
         "44D3",
         "44D4",
         "44D5"
+      ],
+      "variant": [
+        {
+          "did": "F150",
+          "bytes": 3
+        }
+      ],
+      "opMode": [
+        {
+          "did": "467E",
+          "bytes": 4,
+          "max": 4294967294
+        }
+      ],
+      "afterTreatment": [
+        {
+          "did": "5372",
+          "bytes": 1,
+          "max": 254
+        }
       ]
     }
   },
@@ -413,7 +478,7 @@
     "MAIN": 1,
     "SETTINGS": 11
   },
-  "description": "Read-only diesel particulate filter monitor for BMW iDrive 7",
+  "description": "DPF soot, ash, pressure, temperatures, live data, history, background tracking, KOMBI alerts, 3D DPF, glow plugs and EGR, demo and experimental driving regeneration request. ID8 untested.",
   "vendor": "sas46",
   "loggingId": "DPF1",
   "iconGlyph": "DPF",
@@ -434,5 +499,25 @@
       "statusCarSpeed2": "rs"
     }
   },
-  "autostart": true
+  "autostart": true,
+  "mguHmi": [
+    "ID7",
+    "ID8"
+  ],
+  "needs": [
+    "renderer"
+  ],
+  "requires": {
+    "mgu-render": "0.3.1"
+  },
+  "texts": {
+    "it": {
+      "title": "DPF Monitor",
+      "description": "Fuliggine, ceneri, pressione e temperature DPF, dati live, cronologia, monitoraggio in background, avvisi KOMBI, viste 3D di DPF, candelette ed EGR, demo e richiesta sperimentale di rigenerazione in marcia. ID8 non testato."
+    },
+    "zh-CN": {
+      "title": "DPF Monitor",
+      "description": "DPF 烟炱、灰分、压力及温度，实时数据、历史记录、后台监测、KOMBI 通知、DPF、预热塞和 EGR 三维视图、演示和实验性行驶再生请求。ID8 尚未测试。"
+    }
+  }
 }

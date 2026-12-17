@@ -20,6 +20,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const QMSave = require('./qm_save');      // files kept whole through a power cut
 
 const PULL_RPM = 2200, END_THR = 75, START_THR = 90, MIN_SECS = 1.2, MIN_SPAN = 1200, BIN = 100, KEEP = 20;
 const isNum = (x) => typeof x === 'number' && isFinite(x);
@@ -49,7 +50,7 @@ class PullCoach {
         this.data = { best: {}, reports: [] };
         try { const d = JSON.parse(fs.readFileSync(this.file, 'utf8')); if (d && d.best) this.data = d; } catch (e) { /* none yet */ }
     }
-    _save() { try { fs.writeFileSync(this.file, JSON.stringify(this.data)); } catch (e) { this.log.warn('pull: ' + e.message); } }
+    _save() { try { QMSave.write(this.file, JSON.stringify(this.data)); } catch (e) { this.log.warn('pull: ' + e.message); } }
     reset() { this.data = { best: {}, reports: [] }; this.last = null; this._save(); }
     active() { return !!this.cur; }
 

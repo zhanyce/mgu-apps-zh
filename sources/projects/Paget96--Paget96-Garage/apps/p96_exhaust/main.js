@@ -11,11 +11,13 @@
  * Where the values come from:
  *   broadcast (always, nothing is sent to the car): CDS statusEngineSpeed2, statusEngineTemperature (coolant);
  *     Vehicle2 statusCarSpeed2 (the km Exhaust counts itself, also read every second); VehicleInformation statusGearboxDrive / DataPowerTrain2
- *     (gear); FES statusFESVehicleDynamicSwitchHMI and, on M cars, MDrive controlDisplayMSystems (drive mode,
+ *     (gear; a manual's from Powertrain dataDisplayGearboxSecure, a manual G8x's from DisplayDataServer
+ *     functionalLibraryData, kit/cluster-gear.js); FES statusFESVehicleDynamicSwitchHMI and, on M cars, MDrive controlDisplayMSystems (drive mode,
  *     lib/drivemode.js); EnvironmentalInformation ExteriorTemperature
  *   the engine unit, 22 <DID> (several in one request, lib/reads.js) through the kit's read-only link, while the screen is shown (exlink.js):
  *     soot, ash, filter load and temperature, exhaust after the catalyst, exhaust camshaft, load (model.js CATALOG);
- *     with the screen closed only load and exhaust temperature, once a second, while a rule on them can decide a flap
+ *     with the screen closed and the engine running: the filter (soot, load, temperature) every 5 s, so a regeneration
+ *     on the road is seen; and load and exhaust temperature once a second, while a rule on them can decide a flap
  *
  * The one write (D21): the exhaust flap, 2F 60 FD on the engine unit (exlink.js check() lets nothing else through),
  * only when the flap control is armed in Settings (Simulated by default), on a button press, a change of what the
@@ -37,10 +39,11 @@ const ClusterGear = (function () { try { return require('./kit/cluster-gear'); }
 const Sleep = (function () { try { return require('./kit/sleep'); } catch (e) { return require('../../kit/runtime/sleep'); } })();
 const Reads = (function () { try { return require('./garage_reads'); } catch (e) { return require('../../lib/reads'); } })();   // several values in one request (F110)
 const { DriveMode } = (function () { try { return require('./garage_drivemode'); } catch (e) { return require('../../lib/drivemode'); } })();
+const G = (function () { try { return require('./garage_guard'); } catch (e) { return require('../../lib/guard'); } })();   // own timers guarded (F286)
 
 const CDS = 'de.bmw.infotainment.vehicle.CDS', VEH = 'de.bmw.infotainment.vehicle.Vehicle2', VI = 'de.bmw.infrastructure.VehicleInformation';
 const FES = 'de.bmw.infotainment.drivingexcitement.FES', ENV = 'de.bmw.infrastructure.EnvironmentalInformation';
-const PT = 'de.bmw.powertrain.Powertrain', MDRIVE = 'de.bmw.infotainment.misc.MDrive';
+const PT = 'de.bmw.powertrain.Powertrain', MDRIVE = 'de.bmw.infotainment.misc.MDrive', DDS = ClusterGear.DISPLAY_IFACE;
 const HOUR = 3600000, MIN = M.MIN, STALE = 5000;
 const ENGINE_STOPPED_RPM = 400;     // a hybrid's stopped engine leaves its run-down value (kit/car.js)
 // the gear: names or wire numbers (G1 = 3 .. G10 = 12, R = 1, N_OR_P = 2), and DataPowerTrain2's selection (_1 = 5 ..)
@@ -52,19 +55,21 @@ const ORD = ['', '1st', '2nd', '3rd'];
 mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
-        // a timer that throws is logged, once per message, and keeps running: uncaught, the kit ends the app (F229)
+        // Exhaust's own timers and callbacks (F229, F286): one that throws or rejects is logged with its place, at most a
+        // line a minute per name with the count, and never ends the app: uncaught, the kit ends it, and on the head unit
+        // a crash wipes its data folder (lib/guard.js)
         const warned = {};
-        const safe = (name, fn) => () => {
-            const bad = (e) => { const t = name + ': ' + (e && e.message ? e.message : e); if (warned[name] !== t) { warned[name] = t; log.warn(t); } };
-            try { const r = fn(); if (r && typeof r.catch === 'function') r.catch(bad); } catch (e) { bad(e); }
-        };
+        const appGuard = new G.Guard(log, { tag: 'exhaust' });
+        const safe = (name, fn) => appGuard.wrap(name, fn);
         UI.attach(ctx);         // the layout setting, and touch in the Standard layout
         const t0 = Date.now();
         // the car on Home turns with a finger, sideways only, 35 degrees either way (owner 2026-12-01 22:35, 23:13: 70 in all)
         const C3 = (() => { try { return require('./garage_car3d'); } catch (e) { try { return require('../../lib/car3d'); } catch (e2) { return null; } } })();
-        const TURN = !C3 ? { view: () => ({ yaw: 5, pitch: 70 }), down() {}, move() {}, up() {} } : C3.Turner({ yaw: 5, pitch: 70 }, { minPitch: 70, maxPitch: 70, yawSpan: 35, rest: 6000 });
+        // a finger turns it from about 18 degrees one way to 23 the other (owner 2026-12-11, his screenshots: "to da bude maksimum")
+        const TURN = !C3 ? { view: () => ({ yaw: 2.5, pitch: 70 }), down() {}, move() {}, up() {} } : C3.Turner({ yaw: 2.5, pitch: 70 }, { minPitch: 70, maxPitch: 70, yawSpan: 21, rest: 6000 });
         let carDrag = false;
-        if (ctx.onTouch) ctx.onTouch((phase, x, y) => {
+        // every handler the kit calls is guarded too (T690, F205): a throw in one is logged, never the app's end
+        if (ctx.onTouch) ctx.onTouch(safe('touch', (phase, x, y) => {
             const t = Date.now(), b = VIEW.carBox.box;
             if (phase === 1) {
                 if (!b || V.page !== M.HOME || V.mode !== 'main' || V.dialog || x < b.x || x >= b.x + b.w || y < b.y || y >= b.y + b.h) return false;
@@ -72,7 +77,7 @@ mgu.run({
             }
             if (carDrag) { if (phase === 2) TURN.move(x, y, t); else { TURN.up(t); carDrag = false; } changed(); return true; }
             return false;
-        });
+        }));
 
         /* ---------- what Exhaust keeps (data/exhaust.json) ---------- */
         const FILE = path.join(ctx.dataDir, 'exhaust.json');
@@ -85,10 +90,10 @@ mgu.run({
         let saveTimer = null;
         const save = () => {
             if (saveTimer) return;
-            saveTimer = setTimeout(() => {
+            saveTimer = setTimeout(safe('save', () => {
                 saveTimer = null;
                 try { fs.writeFileSync(FILE + '.tmp', JSON.stringify(P)); fs.renameSync(FILE + '.tmp', FILE); } catch (e) { log.warn('save: ' + e); }
-            }, 2000);
+            }), 2000);
         };
         let version = 0, loop = null;
         const changed = () => { version++; if (loop && loop.kick) loop.kick(); };
@@ -114,6 +119,7 @@ mgu.run({
         const v = {}, at = {};
         const seenModes = new Set(), driveMode = new DriveMode();
         let ownGear = false;          // the gearbox itself sends the engaged gear
+        let clusterShows = false, displayShows = false;   // a gear in Powertrain's cluster value, in the cluster's display data
         const put = (k, x) => { if (x === null || x === undefined || (typeof x === 'number' && !isFinite(x))) return; v[k] = x; at[k] = Date.now(); };
         const fresh = (k, ms) => (at[k] && Date.now() - at[k] < (ms || STALE) ? v[k] : null);
 
@@ -158,13 +164,14 @@ mgu.run({
                 if (M.keepDrive(P, drive)) save();
             }
             warmRec = null;
+            if (P.traces) save();
         }
         const bg = [
             [CDS, {
                 statusEngineSpeed2: (x) => {
-                    const r = x && x.actualValueRPMEngineCrankshaft;
-                    if (typeof r !== 'number' || r === 65535) return;
-                    const rpm = r * 0.25 < ENGINE_STOPPED_RPM ? 0 : r * 0.25, was = v.rpm;
+                    const r = M.CAR.rpm(x);
+                    if (r === null) return;
+                    const rpm = r < ENGINE_STOPPED_RPM ? 0 : r, was = v.rpm;
                     put('rpm', rpm); carSeen = true;
                     if (!caps().rpm) found('rpm', true);
                     if (rpm > 0 && !(was > 0)) engineStarted();
@@ -178,9 +185,8 @@ mgu.run({
             }],
             [VEH, {
                 statusCarSpeed2: (x) => {
-                    const s = x && x.speedVehicleCentreOfGravity;
-                    if (typeof s !== 'number' || s === 65535) return;
-                    const kmh = s * 0.015625, now = Date.now();
+                    const kmh = M.CAR.speed(x), now = Date.now();
+                    if (kmh === null) return;
                     if (lastSpeedT && now - lastSpeedT < 5000 && kmh > 0.5) P.km += kmh * (now - lastSpeedT) / HOUR;
                     lastSpeedT = now; put('speed', kmh); join.speed(now, kmh);
                     if (!caps().speed) found('speed', true);
@@ -195,6 +201,16 @@ mgu.run({
                 dataDisplayGearboxSecure: (x) => {
                     const g = ClusterGear.read(x);
                     if (ownGear) return;
+                    clusterShows = !!g;
+                    if (g) { put('gear', g.gear); if (!caps().gear) found('gear', true); } else if (!displayShows) at.gear = 0;
+                },
+            }],
+            // a manual G8x sends neither: its gear is in the cluster's display data, used only when the two above show none
+            [DDS, {
+                functionalLibraryData: (x) => {
+                    const g = ClusterGear.readDisplay(x);
+                    displayShows = !!g;
+                    if (ownGear || clusterShows) return;
                     if (g) { put('gear', g.gear); if (!caps().gear) found('gear', true); } else at.gear = 0;
                 },
             }],
@@ -224,9 +240,9 @@ mgu.run({
             }],
             [ENV, {
                 ExteriorTemperature: (x) => {
-                    const r = x && x.temperatureExterior;
-                    if (typeof r !== 'number' || r === 255) return;
-                    put('outside', r * 0.5 - 40);
+                    const c = M.CAR.outside(x);
+                    if (c === null) return;
+                    put('outside', c);
                     if (!caps().outside) found('outside', true);
                 },
             }],
@@ -236,7 +252,7 @@ mgu.run({
             .then((all) => log.info('signals: ' + all.map((s) => s.iface.split('.').pop() + (s.error ? ' (' + s.error + ')' : '')).join(', ')))
             .catch((e) => log.warn('signals: ' + e));
 
-        /* ---------- the engine unit's values while the screen is shown (the rules' few in the background: bgTick) ---------- */
+        /* ---------- the engine unit's values while the screen is shown (the filter and the rules' few in the background: bgTick) ---------- */
         let shown = false, reading = false;
         const pick = {};                 // value -> the catalog entry that answered
         let catNow = null;
@@ -245,9 +261,9 @@ mgu.run({
          * were asked (or in an older version were always asked) by the petrol list: what that found is forgotten once.
          */
         const catalog = () => {
-            const cat = M.catalogFor(engineFacts().fuel);
+            const cat = M.catalogFor(engineFacts().fuel, engineFacts().index);
             if (cat !== catNow) { if (catNow) Object.keys(pick).forEach((k) => { delete pick[k]; }); catNow = cat; }
-            if (cat === M.CATALOG_DIESEL && caps().list !== 'diesel') {
+            if (M.isDieselCatalog(cat) && caps().list !== 'diesel') {
                 const c = caps();
                 Object.keys(M.CATALOG).concat(Object.keys(cat)).forEach((k) => { delete c[k]; delete v[k]; delete at[k]; });
                 c.list = 'diesel';
@@ -264,10 +280,14 @@ mgu.run({
             const cat = catalog(), c = caps(), out = {};
             let todo = keys.filter((k) => cat[k] && !(c[k] === false && !pick[k])).map((k) => ({ k: k, tries: pick[k] ? [pick[k]] : cat[k], i: 0, refused: 0 }));
             while (todo.length) {
-                const got = await reader.read(0x12, todo.map((q) => q.tries[q.i].did));
+                // each entry goes to its own unit (the engine unit 0x12 unless it names another, the AdBlue tank's 0x0B)
+                const got = {};
+                for (const u of Array.from(new Set(todo.map((q) => q.tries[q.i].unit || 0x12)))) {
+                    got[u] = await reader.read(u, todo.filter((q) => (q.tries[q.i].unit || 0x12) === u).map((q) => q.tries[q.i].did));
+                }
                 const next = [];
                 todo.forEach((q) => {
-                    const e = q.tries[q.i], r = got[e.did];
+                    const e = q.tries[q.i], r = (got[e.unit || 0x12] || {})[e.did];
                     out[q.k] = null;
                     if (!r) return;                                          // no answer (ignition off) or the screen left
                     const x = M.decode(e, r);
@@ -280,27 +300,40 @@ mgu.run({
             }
             return out;
         }
-        const FAST = ['egt', 'pfTemp', 'soot', 'load', 'engLoad', 'regenState', 'noxIn', 'noxOut'], SLOW = ['ash', 'exVanos', 'catO2', 'sinceKm', 'gapKm', 'adblueKm', 'scrClean'];
+        const FAST = ['egt', 'pfTemp', 'soot', 'load', 'engLoad', 'regenState', 'noxIn', 'noxOut'], SLOW = ['ash', 'exVanos', 'catO2', 'sinceKm', 'gapKm', 'adblueKm', 'scrClean', 'dpDde', 'lastSootFrom', 'lastSootTo', 'filterLeftKm', 'adblueL'];
+        // a diesel's engine page (T103): asked with the slow values, so the page can appear, and every round while it shows;
+        // the injectors only as many as the engine has cylinders. A petrol's list has none of these: nothing more is asked
+        const ENGINE_FAST = ['rail', 'railAsk', 'boost', 'boostAsk', 'egr', 'egrAsk', 'airMass', 'airAsk'];
+        const engineSlow = () => ['ambient', 'fuelSince'].concat(M.INJ.slice(0, Math.min(6, Number(engineFacts().cylinders) || 6)));
+        const enginePage = () => { try { return V.page === M.ENGINE && V.mode === 'main'; } catch (e) { return false; } };
         let slowAt = 0;
-        let engineNow = null;            // the engine of the last frame: the regeneration's temperatures follow its filter
-        const regen = new M.Regen(P.regens, () => E.filterFigures(engineNow), P.sinceKm);
+        // the regeneration's temperatures follow the car's own filter, with the screen never opened too
+        const realFigures = () => M.regenFigures(M.engineFor(engineFacts(), caps(), P.setup));
+        const regen = new M.Regen(P.regens, realFigures, P.sinceKm);
         async function readLoop() {
             if (reading) return;
             reading = true;
-            await getLink();
             try {
+                await getLink();
                 while (shown) {
-                    if (useDemo() || !link.available) { await sleep(1000); continue; }
-                    const keys = FAST.concat(Date.now() - slowAt > 30000 ? SLOW : []);
-                    if (keys.length > FAST.length) slowAt = Date.now();
-                    if (keys.length > FAST.length) await readEngine();      // first: the fuel says which list to ask
-                    const got = await readValues(keys);
-                    Object.keys(got).forEach((k) => { if (shown && got[k] !== null) put(k, got[k]); });
-                    afterRead();
-                    await sleep(700);
+                    // one round that throws does not end the reads while the page shows: the next one goes out (F249)
+                    try {
+                        if (useDemo() || !link.available) { await sleep(1000); continue; }
+                        const slow = Date.now() - slowAt > 30000;
+                        const keys = FAST.concat(slow || enginePage() ? ENGINE_FAST : [], slow ? SLOW.concat(engineSlow()) : []);
+                        if (slow) slowAt = Date.now();
+                        if (slow) await readEngine();      // first: the fuel says which list to ask
+                        const got = await readValues(keys);
+                        Object.keys(got).forEach((k) => { if (shown && got[k] !== null) put(k, got[k]); });
+                        afterRead();
+                        await sleep(700);
+                    } catch (e) {
+                        const t = 'engine values: ' + (e && e.message ? e.message : e);
+                        if (warned.readLoop !== t) { warned.readLoop = t; log.warn(t); }
+                        await sleep(2000);
+                    }
                 }
-            } catch (e) { log.warn('engine values: ' + e); }
-            reading = false;
+            } finally { reading = false; }
         }
         const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         /** The engine's facts once a start, and on a diesel the AdBlue tank (OBD 01 85), every 30 s with the slow values. */
@@ -327,14 +360,27 @@ mgu.run({
                 await obd('catT1', 0x3C, E.parseCatTemp); await obd('catT2', 0x3D, E.parseCatTemp);
             }
         }
+        /** The regenerations kept once one ended. */
+        function keepRegens() {
+            if (!regen.changed) return;
+            regen.changed = false; P.regens = regen.history; save(); changed();
+            const r = P.regens[0];
+            if (r && !r.unseen) log.info('regeneration over: ' + r.mins + ' min, soot ' + r.sootBefore + ' to ' + r.sootAfter + ' g, highest ' + r.peak + ' °C' + (r.cut ? ', cut short' : ''));
+        }
         let lastSootAt = 0, lastLoadAt = 0, lastLoadKm = -1e9, lastAshKm = -1e9;
         function afterRead() {
-            const now = Date.now();
-            regen.feed(now, { pfTemp: fresh('pfTemp'), soot: fresh('soot'), load: fresh('load'), km: Math.round(P.km),
+            const now = Date.now(), was = regen.cur, hidden = !shown;
+            // a car that refuses the filter's temperature: the exhaust's after the catalyst, which is what enters the filter
+            const pf = fresh('pfTemp') != null ? fresh('pfTemp') : caps().pfTemp === false ? fresh('egt') : null;
+            if (drive) P.traces = M.filterTrace(P.traces, drive.start, { pfTemp: pf, soot: fresh('soot') }, hidden, realFigures().hot);
+            regen.feed(now, { pfTemp: pf, soot: fresh('soot'), load: fresh('load'), km: Math.round(P.km), odo: P.km,
                 state: fresh('regenState'), sinceKm: fresh('sinceKm', 5000) });
-            if (regen.changed) { regen.changed = false; P.regens = regen.history; save(); }
+            if (regen.cur && !was) log.info('regeneration started: soot ' + regen.cur.sootBefore + ' g, filter ' + Math.round(regen.cur.peak) + ' °C' + (hidden ? ', screen closed' : ''));
+            keepRegens();
             // the counter is kept, so one that finished with the app closed is noticed at the next start
             if (regen.since != null && (P.sinceKm == null || Math.abs(P.sinceKm - regen.since) >= 1)) { P.sinceKm = regen.since; save(); }
+            // the longest stretch between two the app saw, for the bar on the engine page (T453)
+            if (regen.since != null && regen.since > (P.sinceLongest || 0) + 1) { P.sinceLongest = Math.round(regen.since); save(); }
             const soot = fresh('soot');
             if (soot != null && now - lastSootAt > 10 * MIN) { lastSootAt = now; P.soots = (P.soots || []).concat([[now, Math.round(soot * 10) / 10]]).filter((p) => now - p[0] < 57 * M.DAY).slice(-1400); save(); }
             const load = fresh('load');
@@ -349,11 +395,11 @@ mgu.run({
             const cat = fresh('catO2', 60000);
             if (cat != null || fresh('egt') != null) P.setupFound = Object.assign(P.setupFound || {}, { cat: true });
             if (fresh('soot') != null) P.setupFound = Object.assign(P.setupFound || {}, { opf: true });
-            // the cold start's warm-up curve, every 5 s for 5 minutes (needs the screen: the exhaust is read only then)
+            // the cold start's warm-up curve, every 5 s for 5 minutes, with the screen closed too
             if (warmRec) {
                 const s = Math.round((now - warmRec.start) / 1000), egt = fresh('egt'), cl = fresh('coolant', 60000);
                 const lastS = warmRec.curve.length ? warmRec.curve[warmRec.curve.length - 1][0] : -5;
-                if (egt != null && s - lastS >= 5) warmRec.curve.push([s, Math.round(egt), cl == null ? null : Math.round(cl)]);
+                if (egt != null && s - lastS >= 4) warmRec.curve.push([s, Math.round(egt), cl == null ? null : Math.round(cl)]);
                 if (s > 300) {
                     if (warmRec.curve.length > 10) {
                         P.warm = warmRec.curve; P.warmWhen = 'Last cold start, ' + M.clock(warmRec.start); P.warmOutside = warmRec.outside;
@@ -373,8 +419,8 @@ mgu.run({
         const carState = Sleep.of(ctx.signals, log);
         const awake = () => fresh('rpm') > 0 || (carState.ignition() === null ? !at.rpm : carState.ignition());
         const control = new F.FlapControl({ link: link, armed: armed, awake: awake, hold: () => settings.get('hold') !== false && settings.get('hold') !== 'off',
-            mhd: () => settings.get('mhdFlap') === 'on', log: log, onChange: changed });
-        const demoControl = new F.FlapControl({ link: null, armed: () => false, log: { info() {}, warn() {} }, onChange: changed });
+            mhd: () => settings.get('mhdFlap') === 'on', log: log, onChange: changed, guard: appGuard });
+        const demoControl = new F.FlapControl({ link: null, armed: () => false, log: { info() {}, warn() {} }, onChange: changed, guard: appGuard });
         let demoFlaps = 1;
         demoControl.setUnits([{ addr: 0x12, el: true }]);
         /** The demo car of Settings (lib/engine.js DEMO_CARS): its flaps on the demo flap control. */
@@ -399,13 +445,15 @@ mgu.run({
         /** The engine unit was asleep at the probe: again every 10 s, only with the screen shown or the engine running. */
         const probeLater = () => {
             if (probeTimer) return;
-            probeTimer = setTimeout(() => {
+            probeTimer = setTimeout(safe('probe again', () => {
                 probeTimer = null;
                 if (probed) return;
                 if (link.available && (shown || fresh('rpm') > 0)) { link.wake(0x12); probe(); } else probeLater();
-            }, 10000);
+            }), 10000);
         };
-        async function probe() {
+        // called from timers, the link, settings and the screen without waiting: a rejection is the guard's, not the app's end
+        const probe = safe('flap probe', () => probeOnce());
+        async function probeOnce() {
             if (probed) return;
             await getLink();
             if (!link.available) return;
@@ -422,7 +470,7 @@ mgu.run({
                 save(); changed();
             } catch (e) { probed = false; probeLater(); log.warn('flap probe: ' + e); }
         }
-        link.onAvailable((on) => { if (on) { control.linkUp(); if (armed() || shown) probe(); } changed(); });
+        link.onAvailable(safe('link', (on) => { if (on) { control.linkUp(); if (armed() || shown) probe(); } changed(); }));
         const guard = {}, decided = {};
         const modeOf = (side) => P.modes[side] || P.modes.both || 'OEM';
         /** The rule values now: stale ones are none (an rpm older than 5 s holds no rule). */
@@ -473,20 +521,29 @@ mgu.run({
          * With the screen closed, AUTO keeps working (D25): the values a switched-on rule needs from the engine unit (load,
          * exhaust temperature; F34) are read about once a second, only while a real flap is in AUTO and the engine runs
          * (the rpm broadcast): a parked car is never asked, so it can sleep (F82).
+         *
+         * The filter is read too, every 5 s while the engine runs: a regeneration comes on the road, with the map or
+         * another app on the display, and before that none of those was seen (owner 2026-12-16).
          */
-        let bgBusy = false;
+        let bgBusy = false, watchAt = 0;
         async function bgTick() {
+            // the engine off for 2 minutes during one: kept now, the head unit may be off before the next drive
+            if (regen.idle(Date.now())) keepRegens();
             if (shown || reading || bgBusy) return;
             const auto = !useDemo() && caps().flap && fresh('rpm') > 0 && control.sides().some((s) => modeOf(s) === 'AUTO');
-            const keys = auto ? rules.diagKeys() : [];
-            link.setBackground(keys.length > 0);
+            const watch = useDemo() ? [] : M.watchKeys({ caps: caps(), fuel: engineFacts().fuel, running: fresh('rpm') > 0 });
+            const due = watch.length > 0 && Math.abs(Date.now() - watchAt) >= M.WATCH_MS - 500;      // (the tick is a second)
+            const keys = Array.from(new Set((auto ? rules.diagKeys() : []).concat(due ? watch : [])));
+            link.setBackground(keys.length > 0 || watch.length > 0);
             if (!keys.length) return;
+            if (due) watchAt = Date.now();
             bgBusy = true;
             try {
                 await getLink();
                 if (link.available && !shown) {
                     const got = await readValues(keys);
                     Object.keys(got).forEach((k) => { if (got[k] !== null) put(k, got[k]); });
+                    if (due && !shown) afterRead();
                 }
             } catch (e) { log.warn('background values: ' + e); }
             bgBusy = false;
@@ -502,7 +559,7 @@ mgu.run({
         }), 1000);
         const values = () => {
             const o = {};
-            VIEW.APP_ROWS.concat(UI.DISPLAY_SETTINGS, [E.DEMO_ROW]).forEach((r) => { const x = settings.get(r.key); if (x !== undefined) o[r.key] = r.key === 'closeLimit' || r.key === 'leftIs' ? String(x) : x; });
+            VIEW.APP_ROWS.concat(UI.DISPLAY_SETTINGS, [E.DEMO_ROW]).forEach((r) => { const x = settings.get(r.key); if (x !== undefined) o[r.key] = r.key === 'closeLimit' || r.key === 'leftIs' || r.key === 'regenEnd' ? String(x) : x; });
             return o;
         };
         let demoS = null, demoAt = 0, demoSetup = null;
@@ -518,18 +575,23 @@ mgu.run({
                 const car = demoCar();
                 S = Object.assign({}, demoS, { v: DEMO.values(now, car), setup: demoSetup || DEMO.setupFor(car), caps: M.capsForCar(car), engine: car });
             } else {
-                S = { demo: false, at: now, live: carSeen || link.available, caps: caps(), v: {
+                // a diesel's own pressure across the filter (44ED) where the standard OBD 01 7A gives none (model.js CATALOG_DIESEL)
+                const c = caps(), dpObd = fresh('dp1', 120000), dpDde = fresh('dpDde', 120000), dpOwn = dpObd == null && c.dp1 !== true && c.dpDde === true;
+                S = { demo: false, at: now, live: carSeen || link.available, caps: dpOwn ? Object.assign({}, c, { dp1: true }) : c, v: {
                     rpm: fresh('rpm'), speed: fresh('speed'), gear: fresh('gear', 10000), mode: fresh('mode', 3600000), coolant: fresh('coolant', 60000),
                     outside: fresh('outside', 600000), soot: fresh('soot', 10000), ash: fresh('ash', 120000), load: fresh('load', 10000), pfTemp: fresh('pfTemp', 10000),
-                    egt: fresh('egt', 10000), exVanos: fresh('exVanos', 120000), engLoad: fresh('engLoad', 10000), adblue: fresh('adblue', 120000), dp1: fresh('dp1', 120000), dp2: fresh('dp2', 120000), catT1: fresh('catT1', 120000), catT2: fresh('catT2', 120000),
+                    egt: fresh('egt', 10000), exVanos: fresh('exVanos', 120000), engLoad: fresh('engLoad', 10000), adblue: fresh('adblue', 120000), dp1: dpOwn ? dpDde : dpObd, dp2: fresh('dp2', 120000), catT1: fresh('catT1', 120000), catT2: fresh('catT2', 120000),
                     regenState: fresh('regenState', 10000), sinceKm: fresh('sinceKm', 120000), gapKm: fresh('gapKm', 120000),
-                    adblueKm: fresh('adblueKm', 120000), noxIn: fresh('noxIn', 10000), noxOut: fresh('noxOut', 10000), scrClean: fresh('scrClean', 120000) },
-                    hist: hist, regens: P.regens, regen: regen.now(now), loads: P.loads, soots: P.soots || [], loadsKm: P.loadsKm, drives: P.drives, ash: P.ash, kmNow: Math.round(P.km),
+                    lastSootFrom: fresh('lastSootFrom', 120000), lastSootTo: fresh('lastSootTo', 120000), filterLeftKm: fresh('filterLeftKm', 120000), adblueL: fresh('adblueL', 120000),
+                    adblueKm: fresh('adblueKm', 120000), noxIn: fresh('noxIn', 10000), noxOut: fresh('noxOut', 10000), scrClean: fresh('scrClean', 120000),
+                    rail: fresh('rail', 10000), railAsk: fresh('railAsk', 10000), boost: fresh('boost', 10000), boostAsk: fresh('boostAsk', 10000), ambient: fresh('ambient', 120000),
+                    egr: fresh('egr', 10000), egrAsk: fresh('egrAsk', 10000), airMass: fresh('airMass', 10000), airAsk: fresh('airAsk', 10000), fuelSince: fresh('fuelSince', 120000),
+                    inj: M.INJ.map((k) => fresh(k, 120000)), sinceLongest: P.sinceLongest || null },
+                    hist: hist, regens: P.regens, loads: P.loads, soots: P.soots || [], loadsKm: P.loadsKm, drives: P.drives, ash: P.ash, kmNow: Math.round(P.km),
                     warm: P.warm, warmWhen: P.warmWhen, warmOutside: P.warmOutside, lightOffs: P.lightOffs, starts: P.starts,
                     flapLog: P.flapLog, flapWeekLog: P.flapLog, setup: P.setup, setupFound: P.setupFound || {} };
             }
             if (!S.engine) S.engine = M.engineFor(engineFacts(), S.caps, S.setup);
-            engineNow = S.engine;
             S.fig = E.filterFigures(S.engine);
             S.until = M.untilNext(S.v.load, S.loadsKm, S.fig.mark);
             S.mark = S.fig.mark;
@@ -540,13 +602,26 @@ mgu.run({
             const sideMode = {};
             ctl.sides().forEach((s) => { sideMode[s] = d ? (demoModes[s] || demoModes.both || 'AUTO') : modeOf(s); });
             S.flap = { sides: ctl.sides(), views: views, decided: Object.assign({}, decided), mode: sideMode[ctl.sides()[0]], sideMode: sideMode, armed: !d && armed() };
-            if (d && V.regenDemo) S.regen = DEMO.regenNow();
+            // a diesel's regeneration: progress and time left down to the soot it ends near (Settings, I131)
+            const regenEnd = S.engine && S.engine.filter === 'dpf' ? Number(settings.get('regenEnd') || M.REGEN_TARGET) || M.REGEN_TARGET : null;
+            if (!d) S.regen = regen.now(now, regenEnd);
+            else if (V.regenDemo) S.regen = DEMO.regenNow(regenEnd);
+            // the diesel filter's messages (T453): once a drive, once a regeneration, for 20 s (model.js dieselNotice)
+            if (!d) {
+                const sv = S.v, byCar = M.untilByAverage(sv.sinceKm, sv.gapKm);
+                P.notes = P.notes || {};
+                S.notice = M.dieselNotice({ dpf: !!(S.engine && S.engine.filter === 'dpf'), driveId: drive && fresh('rpm') > 0 ? drive.start : null,
+                    regenStart: S.regen ? S.regen.start : null, untilKm: byCar != null ? byCar : M.untilBySoot(sv.soot, sv.sinceKm, sv.lastSootTo, sv.lastSootFrom),
+                    typicalMins: M.typicalRegenMins(P.regens) }, P.notes, now);
+                if (P.notes.changed) { delete P.notes.changed; save(); }
+            }
             return S;
         }
 
         /* ---------- where the user is, and what the taps do ---------- */
         const V = { page: M.HOME, mode: 'main', side: 'both', ruleFirst: 0, dialog: null, helpSel: 0, edit: null, editPart: 'when', values: {} };
-        V.report = Report.forApp(ctx);   // Settings, Send a report (lib/report.js)
+        // Settings, Send a report (lib/report.js), with what the filter did on the last drives
+        V.report = Report.forApp(ctx, { details: () => M.traceLines(P.traces, P.regens, Date.now()) });
         let S = null;
         const openDialog = (d) => { V.dialog = { d: d, open: true }; changed(); };
         const closeDialog = () => { if (V.dialog) V.dialog.open = false; V.edit = null; changed(); };
@@ -558,6 +633,8 @@ mgu.run({
 
         const A = {
             tab: (i) => { V.page = i; changed(); },
+            // a filter message put away before its 20 s (T453)
+            noticeOff: () => { if (S && S.notice && P.notes) { P.notes[S.notice.key + 'At'] = 0; save(); } changed(); },
             help: () => { V.mode = V.mode === 'help' ? 'main' : 'help'; changed(); },
             settings: () => { V.mode = V.mode === 'settings' ? 'main' : 'settings'; changed(); },
             back: () => { V.mode = 'main'; changed(); },
@@ -673,15 +750,15 @@ mgu.run({
         }
         const pagesNow = () => M.pagesFor(S ? S.caps : caps(), S ? S.engine : null);
         const step = (dir) => { const p = pagesNow(), i = p.indexOf(V.page); V.page = p[UI.nextTab(Math.max(0, i), p.length, dir)]; V.mode = 'main'; changed(); };
-        if (ctx.onTab) ctx.onTab((i) => {
+        if (ctx.onTab) ctx.onTab(safe('tab', (i) => {
             const pick = UI.menuPick(null, i);     // the group's page, or help, settings
             if (pick === 'more') changed();
             else if (pick === 'help' || pick === 'settings') { V.mode = pick; changed(); }
             else if (typeof pick === 'number' && pick >= 0) { V.mode = 'main'; A.tab(pick); }
-        });
-        ui.onClick('BTN_PAGE', () => step(1));
-        ui.onClick('BTN_PREV', () => step(-1));
-        ui.onClick('BTN_SETTINGS', () => A.settings());
+        }));
+        ui.onClick('BTN_PAGE', safe('next page', () => step(1)));
+        ui.onClick('BTN_PREV', safe('previous page', () => step(-1)));
+        ui.onClick('BTN_SETTINGS', safe('settings button', () => A.settings()));
         if (ctx.hideButton) { ctx.hideButton('BTN_PAGE'); ctx.hideButton('BTN_PREV'); }
         loop = ctx.loop('MAIN', 60, render);   // the most; render() paces itself (UI.frameFps)
 
@@ -691,7 +768,7 @@ mgu.run({
             shown = on;
             link.setShown(on);
             if (on) {
-                readLoop(); probe();
+                safe('engine values', readLoop)(); probe();
                 // back after a minute or more: Home, the flap's buttons in reach (owner 2026-11-27 22:20, proposed (claude))
                 if (hiddenAt && Date.now() - hiddenAt > 60000 && V.mode === 'main' && !V.dialog) V.page = M.HOME;
                 openAction();
@@ -708,9 +785,9 @@ mgu.run({
             log.info('opened: the flap set to ' + m + ' (' + act + ')');
             A.flapMode(m);
         }
-        ui.onVisible((name, on) => { if (name === 'MAIN') setShown(on); });
+        ui.onVisible(safe('shown', (name, on) => { if (name === 'MAIN') setShown(on); }));
         if (ui.isVisible && ui.isVisible('MAIN')) setShown(true);
-        settings.onChange((k) => { if (k === 'arm' || k === 'hold') control.settingsChanged(); if (k === 'arm' && armed()) probe(); changed(); });
+        settings.onChange(safe('setting', (k) => { if (k === 'arm' || k === 'hold') control.settingsChanged(); if (k === 'arm' && armed()) probe(); changed(); }));
         if (armed()) probe();
         log.info('Exhaust started' + (armed() ? ', flap control armed' : ', flap control simulated'));
     },

@@ -37,11 +37,30 @@ const SWATCH = ['#ff8a1e', '#ffd21e', '#8ee03c', '#28d7a0', '#2ec9ff', '#2f6bff'
  * each group that has some hidden says how many and flips it). Each setting keeps its app.json group (oldGroupOf):
  * the special cards (colour swatches, the cabin light's zones, the logger's channels, status lines) still go by that.
  */
-const SHOWN = ['Quick settings', 'Screen & units', 'Gauges', 'Engine page tiles', 'Exhaust & tune', 'Cluster', 'HUD', 'Boost light', 'Cabin light', 'Light show', 'Recording', 'Fuel mix', 'Car & safety', 'System'];
+const SHOWN = ['Quick settings', 'Screen & units', 'Exhaust & tune', 'Steering wheel', 'Live view', 'Gauges', 'Page tiles', 'Cluster', 'HUD', 'Boost light', 'Cabin light', 'Light show', 'Recording', 'Fuel mix', 'Car & safety', 'System'];
+/** one line under each group's title: what is in it, in plain words */
+const DESC = {
+    'Quick settings': 'Everyday switches in one place',
+    'Screen & units': 'Look, start page, units, screen',
+    'Exhaust & tune': 'Exhaust flap, MHD maps, Max Cooling',
+    'Steering wheel': 'Hold cruise Cancel for a shortcut',
+    'Live view': 'Your car\'s turbo and port set-up',
+    'Gauges': 'Redline, scales, power, torque, peaks',
+    'Page tiles': 'Tiles on Thermals and Fuel & ignition',
+    'Cluster': 'Widget, design, warnings',
+    'HUD': 'Head-up display (experimental)',
+    'Boost light': 'Ambient light follows boost and revs',
+    'Cabin light': 'Ambient colour, zones, modes',
+    'Light show': 'Light shows · private property only',
+    'Recording': 'Logger, auto-record, Pull Report',
+    'Fuel mix': 'E85 blend calculator',
+    'Car & safety': 'Stop all, OBD sharing, running apps',
+    'System': 'Demo, renderer, kit settings',
+};
 const NEW_OF = {
     'Display': 'Screen & units', 'Screen': 'Screen & units', 'Units': 'Screen & units',
-    'Engine & gauges': 'Gauges', 'Tiles': 'Engine page tiles',
-    'Exhaust & Tune': 'Exhaust & tune', 'Steering wheel': 'Exhaust & tune',
+    'Engine & gauges': 'Gauges', 'Tiles': 'Page tiles', 'Live view': 'Live view',
+    'Exhaust & Tune': 'Exhaust & tune', 'Steering wheel': 'Steering wheel',
     'Datalogger': 'Recording', 'Pull Report': 'Recording',
     'Ambient light': 'Boost light', 'Cabin light': 'Cabin light', 'Fuel mix': 'Fuel mix',
     'Running on the car': 'Car & safety', 'System': 'System',
@@ -52,10 +71,10 @@ const NEW_OF_KEY = {
     lightsEnable: 'Light show', lightsRest: 'Light show', lightsBudget: 'Light show',
 };
 /** the everyday switches, in this order */
-const QUICK = ['clusterWidget', 'hud', 'arm', 'tuner', 'wheelHold', 'ambientBoost', 'cabinMode', 'logAuto', 'pullCoach', 'theme', 'speedUnit', 'demo'];
+const QUICK = ['clusterWidget', 'hud', 'arm', 'tuner', 'wheelHold', 'wheelAction', 'portInjection', 'ambientBoost', 'cabinMode', 'logAuto', 'pullCoach', 'speedUnit', 'demo'];
 /** shown only with "Show all settings" on */
 const EXPERT = ['renderer', 'speedRate', 'layout', 'logoSweep', 'programSteady', 'flipLong', 'peakHold', 'boostSource', 'powerSource', 'maxTorqueKgm', 'rpmScale',
-    'platform', 'closeLimit', 'flapHandback', 'lightsRest', 'lightsBudget', 'wheelHoldMs', 'clusterMode', 'clusterLayout', 'clusterBg', 'hudGrow', 'cabinOrder', 'cabinSpeed',
+    'platform', 'closeLimit', 'flapHandback', 'lightsRest', 'lightsBudget', 'clusterMode', 'clusterLayout', 'clusterBg', 'hudGrow', 'cabinOrder', 'cabinSpeed',
     'logAutoRpm', 'obdStopOthers', 'ambientFrom'];
 
 let OFFX = 0;
@@ -68,9 +87,10 @@ function fit(cv, s, size, w, opt) {
     while (s.length > 3 && cv.textWidth(s + '...', size, opt) > w) s = s.slice(0, -1);
     return s + '...';
 }
-function target(cv, x, y, w, h, run, key, r, sl, mark) { if (typeof cv.target === 'function') cv.target(x + OFFX, y, w, h, run, key, r == null ? 6 : r, sl, mark); }
+function target(cv, x, y, w, h, run, key, r, sl, mark, sel) { if (typeof cv.target === 'function') cv.target(x + OFFX, y, w, h, run, key, r == null ? 6 : r, sl, mark, sel); }
 function panel(cv, x, y, w, h) {
     const k = 22;
+    if (require('./qm_mglass').glass(cv, x, y, w, h, k)) return;     // M Sport: deep-blue glass
     cv.fill([[x, y], [x + w - k, y], [x + w, y + k], [x + w, y + h], [x + k, y + h], [x, y + h - k]], '#15171b');
     cv.fillRect(x, y, 96, 3, GOLD);
 }
@@ -79,6 +99,11 @@ function arrowBtn(cv, x, y, s, dir, on, run, key) {
     const cx = x + s / 2 + 4, cy = y + s / 2, c = on ? CREAM : '#4a4e55';
     cv.polyline(dir < 0 ? [[cx + 5, cy - 9], [cx - 5, cy], [cx + 5, cy + 9]] : [[cx - 5, cy - 9], [cx + 5, cy], [cx - 5, cy + 9]], 3, c);
     if (on) target(cv, x, y, s + 8, s, run, key, 6, 8);
+}
+/** what a locked card waits on, e.g. "Needs Cluster widget: On" */
+function needText(c) {
+    const want = [].concat(c.s.when[c.pre.key])[0], o = (c.pre.options || []).find((q) => q[0] === want);
+    return 'Needs ' + c.pre.label + ': ' + (o ? o[1] : want === true ? 'On' : String(want));
 }
 /** previous value of a choice / number setting (the kit only has next: cycle) */
 function prev(settings, s) {
@@ -97,7 +122,15 @@ function cards(ui, groupShown) {
     schema.forEach((s) => {
         if (s.hidden || (!quick && groupOf(s) !== groupShown)) return;
         if (s.key === 'statsShare' && !STATS_ON) return;        // (no counter set up yet: the switch would do nothing)
-        if (typeof st.shown === 'function' && !st.shown(s)) return;
+        // a setting that waits on another (app.json "when"): shown locked, saying which one to set first, so every
+        // function can be found; a tap opens that one
+        if (typeof st.shown === 'function' && !st.shown(s)) {
+            if (!s.when) return;
+            const k = Object.keys(s.when)[0], pre = (st.schema || []).find((x) => x.key === k);
+            if (pre && !expertHidden(ui, s)) out.push({ kind: 'locked', s, pre });
+            else if (pre) hidden++;
+            return;
+        }
         if (!quick && expertHidden(ui, s)) { hidden++; return; }
         const group = quick ? '' : oldGroupOf(s);
         if (/Colour$/.test(s.key) && group === 'Ambient light') out.push({ kind: 'colour', s });
@@ -116,7 +149,7 @@ function cards(ui, groupShown) {
     if (group === 'Cabin light' && ui.cabin) out.unshift({ kind: 'cabin' });
     if ((group === 'Cluster' || group === 'HUD') && ui.cluster) out.unshift({ kind: 'cluster' });
     // the steering-wheel shortcut's line just before its settings, once it is on
-    if (group === 'Exhaust & tune' && ui.wheel && ui.settings.get('wheelHold') && ui.settings.get('wheelHold') !== 'off') {
+    if (group === 'Steering wheel' && ui.wheel && ui.settings.get('wheelHold') && ui.settings.get('wheelHold') !== 'off') {
         const i = out.findIndex((c) => c.s && c.s.key === 'wheelHold');
         out.splice(i < 0 ? out.length : i + 1, 0, { kind: 'wheel' });
     }
@@ -150,21 +183,22 @@ function drawSettings(cv, t, G, ui, lay) {
     const groups = SHOWN.filter((g) => cards(ui, g).length > 0);
 
     /* ---- groups ---- */
-    const gx = 24, gw = 250, gh = Math.min(50, (bot - top - 16) / groups.length);
+    const gx = 24, gw = 250, gh = Math.min(50, (bot - top - 30) / groups.length);
     panel(cv, gx, top, gw, bot - top);
     groups.forEach((g, i) => {
-        const y = top + 6 + i * gh, on = g === S.group;
-        if (on) { cv.fillRect(gx, y + 6, 4, gh - 12, GOLD); cv.fillRect(gx + 4, y + 6, gw - 20, gh - 12, '#2a230b'); }
-        cv.text(g.toUpperCase(), gx + 24, y + gh / 2 + 6, 16, on ? GOLD : '#cfcbc2', { font: 'bold', spacing: 0.2 });
-        target(cv, gx + 4, y + 4, gw - 16, gh - 8, () => { S.group = g; S.page = 0; S.pick = null; }, 'set.g.' + i, 6);
+        const y = top + 15 + i * gh, on = g === S.group;
+        if (on) { cv.fillRect(gx, y + 4, 4, gh - 8, '#2f74ff'); cv.fillRect(gx + 4, y + 4, gw - 22, gh - 8, [47, 116, 255, 46]); }
+        cv.text(g.toUpperCase(), gx + 24, y + gh / 2 + 6, 16, on ? '#ffffff' : '#9fb0cc', { font: 'bold', spacing: 0.2 });
+        target(cv, gx + 4, y + 4, gw - 16, gh - 8, () => { S.group = g; S.page = 0; S.pick = null; }, 'set.g.' + i, 6, 0, null, on);
     });
 
     /* ---- the group's cards ---- */
     const rx = gx + gw + 24, rw = W - 24 - rx;
     panel(cv, rx, top, rw, bot - top);
     cv.text(S.group.toUpperCase(), rx + 26, top + 42, 28, CREAM, { font: 'bold', spacing: 0.1 });
+    if (DESC[S.group]) cv.text(fit(cv, DESC[S.group], 15, rw - 260, {}), rx + 26, top + 66, 15, DIM);
     const list = cards(ui, S.group);
-    const cx0 = rx + 24, cy0 = top + 66, cw = (rw - 48 - 14) / 2, ch = 62, gap = 10;
+    const cx0 = rx + 24, cy0 = top + 80, cw = (rw - 48 - 14) / 2, ch = 62, gap = 10;
     const rowsFit = Math.max(1, Math.floor((bot - 14 - cy0 + gap) / (ch + gap)));
     // lay the cards out in pages: a colour card takes a whole row and two rows' height
     const pages = [[]];
@@ -242,6 +276,17 @@ function drawSettings(cv, t, G, ui, lay) {
             cv.text(fit(cv, hs.text || '', 16, w - 36, {}), x + 18, y + 47, 16, hs.warn ? '#ffb27a' : CREAM);
             return;
         }
+        if (c.kind === 'locked') {      // waits on another setting: dim, with which one to set first
+            const s3 = c.s, pre = c.pre;
+            cv.text(fit(cv, s3.label, 15, w - 60, { font: 'bold' }), x + 18, y + 24, 15, '#6b6f76', { font: 'bold' });
+            cv.text(fit(cv, needText(c), 14, w - 60, {}), x + 18, y + 48, 14, '#8a7a4a');
+            // a padlock
+            const lx = x + w - 34, ly = y + h / 2 - 2;
+            cv.arc(lx, ly - 4, 5, 7.5, 270, 450, '#6b6f76');
+            cv.roundRect(lx - 9, ly - 3, 18, 14, 3, '#6b6f76');
+            if (pre.type === 'choice' || pre.type === 'number') target(cv, x, y, w, h, () => { S.pick = pre.key; S.pickPage = 0; }, 'set.lock.' + s3.key);
+            return;
+        }
         if (c.kind === 'more') {        // the rarely touched settings of this group: shown or not
             const on = st.get('advanced') === true;
             cv.fillRect(x, y, 3, h, '#4a4e55');
@@ -281,7 +326,7 @@ function drawSettings(cv, t, G, ui, lay) {
                     const sx = x0 + k * (sw + sg), sel = !hm && v === k + 1;
                     if (sel) cv.roundRect(sx - 3, sy - 3, sw + 6, sh + 6, 9, '#ffffff');
                     cv.roundRect(sx, sy, sw, sh, 6, P[k]);
-                    target(cv, sx - 3, sy - 3, sw + 6, sh + 6, () => { st.set(s.key, String(k + 1), 'user'); }, 'set.col.' + s.key + '.' + k, 8);
+                    target(cv, sx - 3, sy - 3, sw + 6, sh + 6, () => { st.set(s.key, String(k + 1), 'user'); }, 'set.col.' + s.key + '.' + k, 8, 0, null, sel);
                 }
                 // the hue slider, bottom row: 36 steps of 10 degrees round the colour wheel, a tap picks one
                 const by = sy + sh + 14, bw = n * (sw + sg) - sg, N = 36, segw = bw / N, bh = sh;
@@ -295,14 +340,14 @@ function drawSettings(cv, t, G, ui, lay) {
                 return;
             }
             cv.text(fit(cv, s.label.replace(/ \(number in the car's ambient menu\)/, ''), 17, w - 300, { font: 'bold' }), x + 18, y + 28, 17, CREAM, { font: 'bold' });
-            cv.text(amb && amb.preview ? 'Showing colour ' + amb.preview + ' in the cabin...' : 'Tap a colour to pick it and see it in the cabin', x + w - 18, y + 28, 14, amb && amb.preview ? GOLD : DIM, { align: 'right' });
+            cv.text(amb && amb.preview ? 'Showing colour ' + amb.preview + ' in the cabin...' : 'Tap a colour to see it in the cabin', x + w - 18, y + 28, 14, amb && amb.preview ? GOLD : DIM, { align: 'right' });
             const n = SWATCH.length, sg = 10, sw = Math.min(90, (w - 36 - sg * (n - 1)) / n), sy = y + 46, sh = h - 60;
             for (let k = 0; k < n; k++) {
                 const sx = x + 18 + k * (sw + sg), sel = v === k + 1;
                 if (sel) cv.roundRect(sx - 4, sy - 4, sw + 8, sh + 8, 10, '#ffffff');
                 cv.roundRect(sx, sy, sw, sh, 7, SWATCH[k]);
-                cv.text(String(k + 1), sx + sw / 2, sy + sh / 2 + 7, 18, k === 11 || k === 1 ? '#111111' : '#ffffff', { align: 'center', font: 'bold' });
-                target(cv, sx - 4, sy - 4, sw + 8, sh + 8, () => { st.set(s.key, String(k + 1), 'user'); if (ui.ambient && ui.ambient.preview) ui.ambient.preview(k + 1); }, 'set.col.' + s.key + '.' + k, 8);
+                cv.text(String(k + 1), sx + sw / 2, sy + sh / 2 + 7, 18, k === 11 || k === 1 ? '#101010' : '#ffffff', { align: 'center', font: 'bold' });
+                target(cv, sx - 4, sy - 4, sw + 8, sh + 8, () => { st.set(s.key, String(k + 1), 'user'); if (ui.ambient && ui.ambient.preview) ui.ambient.preview(k + 1); }, 'set.col.' + s.key + '.' + k, 8, 0, null, sel);
             }
             return;
         }
@@ -345,8 +390,10 @@ function drawPicker(cv, ui, rx, top, rw, bot) {
     if (!s) { S.pick = null; return; }
     // cover the cards (their targets were added under it: the picker's come last and the page is redrawn each frame,
     // so the picker is all that shows; taps on the cards below are kept off by drawing nothing else after)
-    cv.fill([[rx, top], [rx + rw - 22, top], [rx + rw, top + 22], [rx + rw, bot], [rx + 22, bot], [rx, bot - 22]], '#15171b');
-    cv.fillRect(rx, top, 96, 3, GOLD);
+    if (!require('./qm_mglass').glass(cv, rx, top, rw, bot - top, 22)) {
+        cv.fill([[rx, top], [rx + rw - 22, top], [rx + rw, top + 22], [rx + rw, bot], [rx + 22, bot], [rx, bot - 22]], '#15171b');
+        cv.fillRect(rx, top, 96, 3, GOLD);
+    }
     cv.text(fit(cv, s.label.toUpperCase(), 22, rw - 220, { font: 'bold', spacing: 0.1 }), rx + 26, top + 40, 22, CREAM, { font: 'bold', spacing: 0.1 });
     // BACK
     const bx = rx + rw - 150, by = top + 16;
@@ -363,7 +410,7 @@ function drawPicker(cv, ui, rx, top, rw, bot) {
         cv.fillRect(x, y, 4, bh, on ? GOLD : '#30343b');
         cv.text(fit(cv, String(v[1]), 18, bw - 60, { font: 'bold' }), x + 20, y + bh / 2 + 7, 18, on ? GOLD : CREAM, { font: 'bold' });
         if (on) cv.polyline([[x + bw - 34, y + bh / 2], [x + bw - 26, y + bh / 2 + 8], [x + bw - 14, y + bh / 2 - 8]], 3, GOLD);
-        target(cv, x, y, bw, bh, () => { st.set(s.key, v[0], 'user'); S.pick = null; }, 'set.v.' + i);
+        target(cv, x, y, bw, bh, () => { st.set(s.key, v[0], 'user'); S.pick = null; }, 'set.v.' + i, null, 0, null, on);
     });
     if (pages > 1) {
         cv.text((S.pickPage + 1) + ' / ' + pages, bx - 120, top + 40, 16, DIM, { align: 'right', font: 'bold' });

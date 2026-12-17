@@ -7,9 +7,10 @@
  *
  *   draw(cv, v, st, t, act)
  *     v:   the values (main.js live(), or the demo): outside, outsideHist, volts, voltsHist, charge, range, fuelL,
- *          doors, windows, locked, seats, wheel, climate, ac, blower, drives, has(key)
- *     st:  { page: 'main' | 'help' | 'settings', tab, topic, settings, status, statusColor, demo, now, menuA, nightP, report (lib/report.js Flow) }
- *     act: { tab(i), help(), settings(), back(), topic(i), set(key, v), wake() }
+ *          doors, windows, locked, seats, wheel, climate, ac, blower, drives, parked ({ at, km, text } or null), has(key)
+ *     st:  { page: 'main' | 'help' | 'settings', tab, topic, settings, status, statusColor, demo, now, menuA, nightP, report (lib/report.js Flow),
+ *            noteEdit ({ text } while the parking note's keyboard is open) }
+ *     act: { tab(i), help(), settings(), back(), topic(i), set(key, v), wake(), noteOpen(), noteKey(k), noteSave(), noteCancel(), noteRemove() }
  *     t:   seconds, for the illustrations
  *
  * Only what the car reports is drawn: a card, a row or a small value appears once the car has sent it
@@ -28,6 +29,9 @@ const G = kit('gauges');
 const A = require('./art');
 const M = require('./model');
 const TP = require('./tripspage');
+const PK = require('./parked');
+const VL = require('./valet');
+const NP = require('./nowplaying');
 const E = (function () { try { return require('./garage_engine'); } catch (e) { return require('../../lib/engine'); } })();
 const UNITS = (function () { try { return require('./garage_units'); } catch (e) { return require('../../lib/units'); } })();
 // the shared Units choice (lib/units.js, T52), set each frame by draw(): values stay metric, only the screen converts
@@ -36,7 +40,10 @@ const C = UI.C, T = UI.CONTENT_TOP, L = UI.MARGIN, R = UI.W - UI.MARGIN, CW = R 
 const isNum = M.isNum;
 const lit = { literal: true };
 const TITLE = 'STANDBY';
-const TABS = ['Clock', 'Glance', 'Last drive', 'Trips'];
+// Now playing (T442): lib/ui.js ICON_OF draws two notes for it (T635)
+const PLAYING_TAB = 'Now playing';
+const TABS = ['Clock', 'Glance', 'Last drive', 'Trips', 'Valet', PLAYING_TAB];
+const distWord = (m) => (m >= 1000 ? m / 1000 + ' km' : m + ' m');
 
 const APP_ROWS = [
     { key: 'clock', label: 'Clock', hint: '24 hours, or 12 with AM and PM', type: 'choice', default: '24',
@@ -54,10 +61,18 @@ const APP_ROWS = [
     { key: 'menuDelay', label: 'Hide the menu after', hint: 'On the Clock page; a tap brings it back', type: 'choice', default: 10,
         options: [[5, '5 s'], [10, '10 s'], [30, '30 s'], [0, 'Never']] },
     { key: 'trips', label: 'Trip book', hint: 'Every drive, kept on this head unit only', type: 'bool', default: true },
+    { key: 'parkNote', label: 'Parking note', hint: 'A Parked here card on Glance after each drive', type: 'bool', default: true },
     // steering wheel heating from a favourite button (T329, wheelheat.js): shown only on a car that reports the heating;
     // Off: nothing is sent
     { key: 'openWheel', label: 'When Standby opens', hint: 'Put Standby on a favourite button: one press switches the wheel heating', type: 'choice', default: 'none',
         options: [['none', 'Nothing'], ['toggle', 'Wheel heating on / off'], ['on', 'Wheel heating on']], wheel: true },
+    // the valet log's limits (T188, valet.js): taken when it goes on, so a change meanwhile does not touch a running log
+    { key: 'valetSpeed', label: 'Valet log: speed', hint: 'Taken when the valet log goes on', type: 'choice', default: VL.LIMITS.speed.def,
+        options: VL.LIMITS.speed.options.map((n) => [n, n + ' km/h']) },
+    { key: 'valetRpm', label: 'Valet log: engine speed', hint: 'Taken when the valet log goes on', type: 'choice', default: VL.LIMITS.rpm.def,
+        options: VL.LIMITS.rpm.options.map((n) => [n, n + ' rpm']) },
+    { key: 'valetDist', label: 'Valet log: distance', hint: 'Driven since it went on', type: 'choice', default: VL.LIMITS.dist.def,
+        options: VL.LIMITS.dist.options.map((n) => [n, distWord(n)]) },
     // the one Units choice of every Garage app (lib/units.js, T52)
     UNITS.ROW,
 ];
@@ -76,16 +91,20 @@ const INFO = {
         text: 'The voltage of the 12 V battery, from the engine unit\'s battery sensor, read only while this page is shown. Standing with the engine off, 12.4 V and more is healthy; under 12.2 V it needs a charge or a drive. While the engine runs the alternator charges it to about 14 V.\n\n' +
             'The charge in % is the car\'s own figure, when it sends one.' },
     range: { label: 'Range', title: 'How far the tank takes you', draw: A.rangeArt,
-        text: 'The range the car computes from the fuel in the tank and your recent consumption, the same as on the dash. The fuel in litres is the tank sender\'s reading.' },
+        text: 'The range the car computes from the fuel in the tank and your recent consumption, the same as on the dash. The fuel in litres is the tank sender\'s reading, averaged over 10 seconds so it does not jump while the fuel sloshes.\n\n' +
+            'With a tank the litres turn yellow under 70 km of range and red under 50.' },
     doors: { label: 'Doors and windows', title: 'Is everything closed?', draw: A.doorsArt,
         text: 'Each door\'s switch as the car reports it, the windows, the sunroof and the central locking when the car sends them. If a door is open, it is named here.' },
     heat: { label: 'Seats and wheel', title: 'Seat and steering wheel heating', draw: A.heatArt,
         text: 'The seat heating level of each front seat (1 to 3), and the steering wheel: a small wheel, orange while its heating is on, grey when off (with its level when the car gives one). As the climate control reports them; a car without wheel heating shows no wheel. Standby only shows them; it never switches anything.' },
     climate: { label: 'Climate', title: 'The climate control', draw: A.climateArt,
         text: 'Whether the climate control is on, the A/C compressor, and the blower level, as the car reports them.' },
+    cabin: { label: 'Cabin', title: 'How warm it is inside', draw: A.climateArt,
+        text: 'The temperature inside the car, as the climate control measures it. Its colour is what the climate does: blue while it cools the cabin to the set temperature, orange while it heats it, grey with only the fan or the climate off.\n\n' +
+            'Standby judges that from the cabin and the set temperature and the A/C, as the car reports them; a car that sends no set temperature shows blue only while the A/C is on. Standby only reads; it never sets the climate.' },
     drive: { label: 'This drive', title: 'The drive in numbers', draw: A.driveArt,
         text: 'A drive starts when the car moves and ends when it has stood for 3 minutes. The distance comes from the car\'s speed, added up many times a second. The average is the distance over the time from start to the last moment the car moved.\n\n' +
-            'Fuel is the car\'s own trip computer average (trip 1), when the car sends it.' },
+            'Fuel is the car\'s own trip computer average (trip 1), when the car sends it: blue up to 9.9 l/100 km, white to 12.9, yellow to 15.9 and red from 16.' },
     electric: { label: 'Battery', title: 'The high-voltage battery', draw: A.batteryArt,
         text: 'A plug-in hybrid\'s or an electric car\'s battery: its charge, the electric range and, while it charges, the power going in and the time to the charge target. These come from the Paget96 Garage app Electric, when it is installed; Standby asks the car nothing for them.' },
     today: { label: 'Today', title: 'Every drive of the day', draw: A.dayArt,
@@ -94,6 +113,17 @@ const INFO = {
         text: 'A trip starts when the car moves and ends when it has stood for 3 minutes. The distance is the car\'s speed added up; from 50 km on it is the odometer\'s, when the two agree.\n\nThe litres are what the tank went down by. The car gives whole litres and the level moves on every slope, so they are only about right and shown from 2 litres on. The newest 400 trips are kept, on this head unit only. Settings, Trip book turns it off.' },
     months: { label: 'By month', title: 'How much you drive', draw: TP.art,
         text: 'The distance of each of the last six months, the number of drives and the time at the wheel this month. The consumption comes from the tank, once at least 5 litres were used: with less, a litre up or down would make any figure.' },
+    parked: { label: 'Parked here', title: 'Where did I leave the car?', draw: A.doorsArt,
+        text: 'After a drive, write where you parked: the level, the spot, the street. Up to 100 characters, typed on the screen. The note is kept with the time and the distance of the drive before it, on this head unit only, and nothing is sent.\n\n' +
+            'The card comes once the car has really driven and then stands with the ignition off, or has stood for 3 minutes; never while it is only parked with the climate on. The next drive ends the note.' },
+    valet: { label: 'Valet log', title: 'What happened while you were away', draw: A.driveArt,
+        text: 'Before you hand the car to a valet or a garage, tap Valet on and choose a 4 digit PIN. While it is on, Standby notes the top speed, the top engine speed, the distance driven, and every time a limit was passed: with its peak and how long it lasted.\n\n' +
+            'Back at the car, tap Valet off and type the PIN: the log shows and the valet log is off. Five wrong PINs, then a minute\'s wait. The limits are in Settings and are taken when it goes on.',
+        note: 'The PIN is kept only as a salted hash. The log stays on this head unit and nothing is sent; no position is read, the distance is the one driven.' },
+    playing: { label: 'Now playing', title: 'What the car plays', draw: A.slotsArt,
+        text: 'The song the car\'s media player plays now: from a phone over Bluetooth, CarPlay, Android Auto or a USB stick. The album cover, the title, the artist, the album and how far into the song, with a soft light in the cover\'s colours.\n\n' +
+            'Standby only shows it; play, pause and the next song stay on the car\'s own buttons. The source is the one that played last.',
+        note: 'The cover shows when the player hands one over as a plain JPEG of up to 2 MB; otherwise a sleeve in the album\'s own colours takes its place.' },
     refuel: { label: 'Since refuelling', title: 'What this tank gives', draw: A.rangeArt,
         text: 'A refuelling is the tank rising by 5 litres or more and staying there for two minutes, so a car parked on a slope does not count as one. From then on: the distance, the litres used and, from 5 litres on, the consumption.' },
 };
@@ -111,6 +141,8 @@ const deg = (c, d) => f(U.temp(c), d) + ' ' + U.tempU;
 const dist = (km, d) => f(U.dist(km), d) + ' ' + U.distU;
 /** The ice warning's words: the rule is 3 °C, said in the chosen units. */
 function iceText(r) { return r && r.level === 'possible' ? 'ice possible from ' + deg(M.ICE_AT) + ' down' : r ? r.text : ''; }
+/** The Cabin card's colour by what the climate does (model.js cabinMode). */
+const CABIN_COLOUR = { cool: 'info', heat: 'accent', fan: 'dim', off: 'dim' };
 function iceColour(t) { const r = M.iceRisk(t); return !r ? 'dim' : r.level === 'none' ? 'ok' : 'info'; }
 /** The 12 V battery's colour by lib/engine.js batteryLevel, the same levels as Health (F69). */
 function voltColour(v) { return E.batteryLevel(v) || 'dim'; }
@@ -230,14 +262,45 @@ function pageClock(cv, v, st) {
         cv.text(it[0], xs + i * gap, 486 + clockDy, 24, it[2], { font: 'bold', align: 'center', literal: true });
         cv.text(it[1], xs + i * gap, 510 + clockDy, 15, small, { align: 'center', literal: true });
     });
+    // the parking note above the time, while the car stands where it was left
+    if (v.parked && v.parked.text) {
+        // the whole note, never cut: a long one gets a little smaller (100 characters fit at 15)
+        const txt = v.parked.text, room = UI.W - 2 * L - 80;
+        let size = 20;
+        while (size > 15 && cv.textWidth(txt, size, { font: 'bold' }) > room) size--;
+        const tw = Math.ceil(cv.textWidth(txt, size, { font: 'bold' })), x0 = Math.round(cxs - (tw + 40) / 2);
+        cv.roundRect(x0, 150 + clockDy, 26, 26, 5, tone(PARK_BLUE, nightSmall));
+        cv.text('P', x0 + 13, 170 + clockDy, 18, tone('#ffffff', nightBig), { font: 'bold', align: 'center', literal: true });
+        cv.text(txt, x0 + 40, 170 + clockDy, size, small, { font: 'bold', literal: true });
+    }
+}
+const PARK_BLUE = '#1f5fbf';     // the blue of a parking sign
+
+/* ---------- the parking note's dialog ---------- */
+
+/**
+ * The dialog to write the note in: the shared keyboard (lib/ui.js keyboard: the field with its count, the keys) and
+ * Remove the note, Cancel and Save. Every key is a touch target and a controller stop, in reading order.
+ * e = { text } (st.noteEdit), act: noteKey(key), noteSave(), noteCancel(), noteRemove().
+ */
+function noteDialog(e, act) {
+    return {
+        label: 'Parked here', title: '', w: 940, h: 440,
+        body: UI.keyboard({ text: e.text, max: PK.MAX, hint: 'The level, the spot, the street', id: 'sbkey', onKey: act.noteKey }),
+        buttons: [{ label: 'Remove the note', kind: 'bad', run: act.noteRemove }, { label: 'Cancel', run: act.noteCancel }, { label: 'Save', kind: 'primary', run: act.noteSave }],
+    };
 }
 
 /* ---------- Glance ---------- */
 
 /** A card that says a word or two instead of a number: big bold text, a coloured line under it. */
-function wordCard(cv, x, y, w, h, label, big, sub, color, info, extra) {
+function wordCard(cv, x, y, w, h, label, big, sub, color, info, extra, room) {
     UI.card(cv, x, y, w, h, label, { info: info });
-    cv.text(big, x + 20, y + 88, 44, C.text, { font: 'bold', literal: true });
+    // the big word smaller when it does not fit beside the card's picture (a longer language), never cut
+    const word = UI.litText(big), max = room ? room(w, h) : w - 40;
+    let bs = 44;
+    while (bs > 24 && cv.textWidth(word, bs, { font: 'bold' }) > max) bs -= 2;
+    cv.text(word, x + 20, y + 88 - Math.round((44 - bs) / 3), bs, C.text, { font: 'bold', literal: true });
     if (extra) extra(cv, x, y, w, h);
     if (sub) cv.text(sub, x + 20, y + h - 13, 15, UI.STATUS[color] || color || C.dim, lit);
 }
@@ -263,8 +326,32 @@ function wheelGlyph(cv, cx, cy, on, lvl) {
     cv.text(word, cx, cy + 37, 14, on ? C.orange : C.dim, { align: 'center', literal: true });
 }
 
-/** The cards this car can fill, in a fixed order. */
-function glanceCards(v) {
+/** text on lines no wider than w: at word breaks, and a word longer than a line broken where it must. */
+function noteLines(cv, text, size, w) {
+    const o = { font: 'bold' }, lines = [];
+    let cur = '';
+    String(text).split(' ').forEach((wd) => {
+        const next = cur ? cur + ' ' + wd : wd;
+        if (cv.textWidth(next, size, o) <= w) { cur = next; return; }
+        if (cur) lines.push(cur);
+        cur = '';
+        for (let i = 0; i < wd.length; i++) {
+            if (cur && cv.textWidth(cur + wd[i], size, o) > w) { lines.push(cur); cur = ''; }
+            cur += wd[i];
+        }
+    });
+    if (cur) lines.push(cur);
+    return lines;
+}
+/** The size that shows the whole note in w by h: 22 down to 13, so even 100 characters on the narrowest card. */
+function noteFit(cv, text, w, h) {
+    let size = 22, lines = noteLines(cv, text, size, w);
+    while (size > 13 && lines.length * Math.round(size * 1.25) > h) { size--; lines = noteLines(cv, text, size, w); }
+    return { size: size, lh: Math.round(size * 1.25), lines: lines };
+}
+
+/** The cards this car can fill, in a fixed order. act: the Parked here card's Write button; clock: '24' or '12'. */
+function glanceCards(v, act, clock) {
     const out = [];
     if (v.has('outside')) {
         const r = M.iceRisk(v.outside);
@@ -281,7 +368,10 @@ function glanceCards(v) {
     }
     // a range warning per drive type (F69): under 60 km with a tank, under 50 km on an electric car (lib/engine.js)
     const el = v.has('electric') && v.electric && isNum(v.electric.soc) ? v.electric : null, warnKm = E.rangeWarnKm(el ? el.kind : null);
-    if (v.has('range')) out.push({ kind: 'stat', g: { label: 'Range', value: U.dist(v.range), unit: U.distU, sub: v.has('fuelL') ? 'fuel ' + f(v.fuelL) + ' l' : 'the car\'s own estimate', color: v.range < warnKm ? 'warm' : 'ok', info: INFO.range } });
+    // with a tank the litres say it in colour too (T224): yellow under 70 km of range, red under 50
+    const tank = v.has('fuelL') && !el;
+    if (v.has('range')) out.push({ kind: 'stat', g: { label: 'Range', value: U.dist(v.range), unit: U.distU, sub: v.has('fuelL') ? 'fuel ' + f(v.fuelL) + ' l' : 'the car\'s own estimate',
+        color: tank ? M.tankRangeColour(v.range) : v.range < warnKm ? 'warm' : 'ok', info: INFO.range } });
     // the high-voltage battery (from the Electric app): charge, electric range, charging
     if (el) {
         const sub = el.charging ? 'charging' + (isNum(el.kw) ? ' ' + f(Math.abs(el.kw), 1) + ' kW' : '') + (isNum(el.eta) ? ', ' + hm(el.eta) + ' to ' + (el.target || 80) + ' %' : '')
@@ -298,6 +388,7 @@ function glanceCards(v) {
         const sub = open.length > 1 ? open.join(', ') : v.locked === true ? 'locked' : v.locked === false ? 'unlocked' : '';
         out.push({ kind: 'word', label: v.windows ? 'Doors and windows' : 'Doors', big: big, sub: sub, color: open.length ? 'warm' : v.locked === false ? 'warm' : 'ok', info: INFO.doors,
             // the car from above, as in the help: open doors, bonnet and boot swung out in amber (owner, 2026-11-27 00:00)
+            room: (w, h) => w - 76 - 128 * Math.min(0.62, ((h || 180) - 64) / 310),
             extra: (cv, x, y, w, h) => { const hh = (h || 180) - 64, k = Math.min(0.62, hh / 310); A.carState(cv, x + w - 40 - 64 * k, y + 54 + hh / 2, k,
                 { doors: v.doors || [], hood: v.has('hood') ? v.hood : null, trunk: v.has('trunk') ? v.trunk : null }); } });
     }
@@ -316,12 +407,39 @@ function glanceCards(v) {
                 // beside the big word where the card is wide, else on a row under it
                 const under = w - 40 - need < 190, gy = under ? y + 112 : y + 64;
                 let bx = under ? x + 22 : x + w - 36 - need;
-                if (isNum(s.DR)) { seatBars(cv, bx, gy, s.DR, 'driver'); bx += 118; }
-                if (isNum(s.PS)) { seatBars(cv, bx, gy, s.PS, 'passenger'); bx += 118; }
+                // as they sit in the car: the driver's first with the wheel on the left, last with it on the right
+                const sit = [['DR', 'driver'], ['PS', 'passenger']];
+                (UI.rhd() ? sit.reverse() : sit).forEach((q) => { if (isNum(s[q[0]])) { seatBars(cv, bx, gy, s[q[0]], q[1]); bx += 118; } });
                 if (wheel) wheelGlyph(cv, bx + (seats ? 2 : 0) + 20, gy + 5, !!v.wheel || !!wl, wl);
             } });
     }
-    if (v.has('climate')) {
+    if (v.parked) {
+        const pk = v.parked, empty = !pk.text, label = empty ? 'Write' : 'Edit';
+        out.push({ kind: 'word', label: 'Parked here', big: '', sub: M.shortTime(pk.at, clock || '24') + ', after ' + dist(pk.km, 1), color: 'dim', info: INFO.parked,
+            extra: (cv, x, y, w, h) => {
+                h = h || 180;
+                // the blue P sign, then the whole note (smaller when long, never cut) or the question; Write or Edit under it
+                cv.roundRect(x + 20, y + 54, 40, 40, 8, PARK_BLUE);
+                cv.text('P', x + 40, y + 85, 28, '#ffffff', { font: 'bold', align: 'center', literal: true });
+                const tw = w - 96, room = h - 54 - 68, fit = noteFit(cv, empty ? UI.litText('Where did you park?') : pk.text, tw, room);
+                fit.lines.forEach((ln, i) => cv.text(ln, x + 76, y + 54 + fit.size + i * fit.lh, fit.size, empty ? C.dim : C.text, { font: 'bold', literal: true }));
+                const bw = Math.ceil(cv.textWidth(label, 17, { font: 'label' })) + 48;
+                UI.button(cv, x + w - 20 - bw, y + h - 62, label, act && act.noteOpen ? act.noteOpen : null, { key: 'sbpark' });
+            } });
+    }
+    if (v.has('cabin')) {
+        // the cabin temperature takes the Climate card's place (one card, so the page keeps two rows): its colour is what
+        // the climate does, blue cooling, orange heating, grey fan only or off (T248)
+        const clim = v.has('climate') ? v.climate : null, ac = v.ac === true || v.ac === false ? v.ac : null;
+        const set = isNum(v.cabinSet) ? v.cabinSet : null, mode = M.cabinMode(v.cabin, set, clim, ac);
+        const words = { cool: set !== null ? 'cooling to ' + deg(set) : 'A/C on', heat: 'heating to ' + deg(set),
+            fan: set !== null && clim !== false ? 'set to ' + deg(set) : 'fan only', off: 'climate off' };
+        const parts = [];
+        if (mode) parts.push(words[mode]);
+        if (clim !== false && isNum(v.blower)) parts.push('fan ' + v.blower);
+        out.push({ kind: 'stat', g: { label: 'Cabin', value: U.temp(v.cabin), decimals: 1, unit: U.tempU, sub: parts.join(', '),
+            color: CABIN_COLOUR[mode] || 'dim', info: INFO.cabin } });
+    } else if (v.has('climate')) {
         const parts = [];
         if (v.ac === true || v.ac === false) parts.push('A/C ' + (v.ac ? 'on' : 'off'));
         if (isNum(v.blower)) parts.push('fan ' + v.blower);
@@ -330,8 +448,8 @@ function glanceCards(v) {
     return out;
 }
 
-function pageGlance(cv, v) {
-    const cards = glanceCards(v);
+function pageGlance(cv, v, st, act) {
+    const cards = glanceCards(v, act, st && st.settings ? st.settings.clock : '24');
     if (!cards.length) {
         UI.card(cv, L, T, CW, UI.hh());
         cv.text('Waiting for the car', UI.W / 2, T + 190, 30, C.dim, { font: 'bold', align: 'center', literal: true });
@@ -344,7 +462,7 @@ function pageGlance(cv, v) {
     cards.forEach((c, i) => {
         const x = L + (i % cols) * (cw + gap), y = T + Math.floor(i / cols) * (ch + gap);
         if (c.kind === 'stat') UI.stat(cv, x, y, cw, ch, c.g);
-        else wordCard(cv, x, y, cw, ch, c.label, c.big, c.sub, c.color, c.info, c.extra);
+        else wordCard(cv, x, y, cw, ch, c.label, c.big, c.sub, c.color, c.info, c.extra, c.room);
     });
 }
 
@@ -360,13 +478,14 @@ function pageDrive(cv, v, st) {
     } else {
         const rows = [['Distance', dist(s.km, 1)], ['Time', hm(s.min)]];
         if (isNum(s.avg)) rows.push(['Average', f(U.speed(s.avg), 0) + ' ' + U.speedU]);
-        if (isNum(s.fuel)) rows.push(['Fuel (trip computer)', f(s.fuel, 1) + ' l/100 km']);
+        // the average in its colour band (T224): blue to 9.9, white to 12.9, yellow to 15.9, red from 16 l/100 km
+        if (isNum(s.fuel)) { const b = M.fuelBand(s.fuel); rows.push(['Fuel (trip computer)', f(s.fuel, 1) + ' l/100 km', b && b !== 'text' ? UI.STATUS[b] : C.text]); }
         if (isNum(s.lo)) { const lo = U.temp(s.lo), hi = U.temp(s.hi); rows.push(['Outside', Math.round(lo) === Math.round(hi) ? deg(s.lo) : f(lo) + ' to ' + deg(s.hi)]); }
         rows.push(['Started', M.shortTime(s.start, st.settings.clock) + (s.live ? ', still going' : '')]);
         rows.forEach((r, i) => {
             const y = T + 76 + i * 52;
             cv.text(r[0], L + 20, y, 18, C.dim, lit);
-            cv.text(r[1], L + lw - 20, y, 22, C.text, { font: 'bold', align: 'right', literal: true });
+            cv.text(r[1], L + lw - 20, y, 22, r[2] || C.text, { font: 'bold', align: 'right', literal: true });
             if (i < rows.length - 1) cv.fillRect(L + 20, y + 22, lw - 40, 1, C.hair);
         });
     }
@@ -402,6 +521,178 @@ function pageTrips(cv, v, st) {
         info: { list: INFO.trips, month: INFO.months, fuel: INFO.refuel } });
 }
 
+/* ---------- Valet (T188) ---------- */
+
+/** A button with its right edge at right; returns its width. */
+function btnAt(cv, right, y, label, fn, key, opts) {
+    const bw = Math.ceil(cv.textWidth(label, 17, { font: 'label' })) + 48;
+    UI.button(cv, right - bw, y, label, fn || null, Object.assign({ key: key }, opts || {}));
+    return bw;
+}
+function msWord(ms) {
+    const s = Math.max(1, Math.round(ms / 1000));
+    return s < 60 ? s + ' s' : s < 3600 ? Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) + ' s' : '') : hm(s / 60);
+}
+/** One excess in words: what, when, how long, its peak. */
+function valetEvent(e, lim, time) {
+    if (e.kind === 'speed') return [time(e.at) + '  speed over ' + f(U.speed(lim.speed)) + ' ' + U.speedU, 'for ' + msWord(e.ms) + ', peak ' + f(U.speed(e.peak)) + ' ' + U.speedU];
+    if (e.kind === 'rpm') return [time(e.at) + '  engine over ' + lim.rpm + ' rpm', 'for ' + msWord(e.ms) + ', peak ' + f(e.peak) + ' rpm'];
+    return [time(e.at) + '  more than ' + distWord(lim.dist) + ' driven', 'in all ' + dist(e.peak / 1000, 1)];
+}
+const limitsWord = (l) => f(U.speed(l.speed)) + ' ' + U.speedU + ', ' + l.rpm + ' rpm, ' + distWord(l.dist) + ' driven';
+
+function pageValet(cv, v, st, act) {
+    const r = v.valet, time = (ms) => M.shortTime(ms, st.settings.clock), H = UI.hh();
+    if (!r) return;
+    if (r.on || !isNum(r.since)) {
+        UI.card(cv, L, T, CW, H, 'Valet log', { info: INFO.valet });
+        const cx = L + 40;
+        cv.text(r.on ? 'On since ' + time(r.since) : 'Off', cx, T + 104, 40, r.on ? C.orange : C.text, { font: 'bold', literal: true });
+        const lim = r.on ? r.limits : { speed: st.settings.valetSpeed, rpm: st.settings.valetRpm, dist: st.settings.valetDist };
+        cv.text('Limits: ' + limitsWord(lim), cx, T + 150, 20, C.text, lit);
+        cv.text(r.on ? 'The log shows when your PIN is typed again; that also switches it off.'
+            : 'Before you hand the car over, switch it on with a 4 digit PIN of your choice.', cx, T + 186, 18, C.dim, lit);
+        cv.text(r.on ? 'Top speed, engine speed, the distance driven and every limit passed are noted.' : 'The limits are in Settings. Nothing leaves this head unit.', cx, T + 214, 18, C.dim, lit);
+        btnAt(cv, R - 24, T + H - 72, r.on ? 'Valet off' : 'Valet on', r.on ? act.valetOff : act.valetOn, 'sbvalet', { filled: true });
+        return;
+    }
+    // the log, after the PIN: what happened, then each limit passed
+    const lw = UI.pw(560), lim = r.limits;
+    UI.card(cv, L, T, lw, H, 'While you were away', { info: INFO.valet });
+    const rows = [['Time', time(r.since) + ' to ' + time(r.until)],
+        ['Top speed', r.top.speed === null ? '--' : f(U.speed(r.top.speed)) + ' ' + U.speedU, r.top.speed > lim.speed],
+        ['Top engine speed', r.top.rpm === null ? '--' : f(r.top.rpm) + ' rpm', r.top.rpm > lim.rpm],
+        ['Driven', dist(r.km, 1), r.km * 1000 > lim.dist]];
+    rows.forEach((q, i) => {
+        const y = T + 76 + i * 52;
+        cv.text(q[0], L + 20, y, 18, C.dim, lit);
+        cv.text(q[1], L + lw - 20, y, 22, q[2] ? C.red : C.text, { font: 'bold', align: 'right', literal: true });
+        if (i < rows.length - 1) cv.fillRect(L + 20, y + 22, lw - 40, 1, C.hair);
+    });
+    const bw = btnAt(cv, L + lw - 20, T + H - 66, 'Valet on', act.valetOn, 'sbvalet');
+    btnAt(cv, L + lw - 32 - bw, T + H - 66, 'Clear the log', act.valetClear, 'sbvalclr');
+    const rx = L + lw + 14, rw = R - rx;
+    UI.card(cv, rx, T, rw, H, 'Limits passed');
+    if (!r.events.length) {
+        cv.text('No limit passed', rx + rw / 2, T + H / 2, 28, C.green, { font: 'bold', align: 'center', literal: true });
+        cv.text('Limits: ' + limitsWord(lim), rx + rw / 2, T + H / 2 + 34, 16, C.dim, { align: 'center', literal: true });
+        return;
+    }
+    // the newest first, as many as fit, and how many more
+    const per = 62, fit = Math.max(1, Math.floor((H - 70) / per)), list = r.events.slice().reverse();
+    const shown = list.length > fit ? list.slice(0, fit - 1) : list;
+    shown.forEach((e, i) => {
+        const w = valetEvent(e, lim, time), y = T + 74 + i * per;
+        cv.fillRect(rx + 20, y - 18, 4, 44, C.red);
+        cv.text(w[0], rx + 36, y, 19, C.text, { font: 'bold', literal: true });
+        cv.text(w[1], rx + 36, y + 24, 16, C.dim, lit);
+    });
+    if (shown.length < list.length) cv.text('and ' + (list.length - shown.length) + ' more', rx + 36, T + 74 + shown.length * per, 17, C.dim, lit);
+}
+
+/* ---------- Now playing (T442) ---------- */
+
+/** One soft light: discs from wide and faint to small, in colour c, at alpha a (0..1). */
+function softLight(cv, x, y, r, c, a) {
+    for (let k = 10; k >= 1; k--) cv.circle(x, y, r * k / 10, UI.withAlpha(c, a * 0.035 * (11 - k) / 10 * 2));
+}
+/**
+ * The album cover (nowplaying.js Cover): handed to the screen once per picture (kit record setImage), drawn upright and
+ * whole in the square, centred; the software canvas of the PC pictures draws the pixels themselves.
+ */
+const REC = (function () { try { return require('./kit/record'); } catch (e) { return require('../../kit/runtime/record'); } })();
+const COVER_ID = 0x5b0d0442;
+let coverSent = null;
+function coverArt(cv, x, y, w, img) {
+    const k = Math.min(w / img.w, w / img.h), dw = img.w * k, dh = img.h * k, dx = x + (w - dw) / 2, dy = y + (w - dh) / 2;
+    cv.roundRect(x, y, w, w, 18, [0, 0, 0, 140]);
+    if (cv.image) {
+        if (coverSent !== img) { REC.setImage(COVER_ID, img.w, img.h, img.data); coverSent = img; }
+        cv.image(COVER_ID, dx, dy, dw, dh);
+    }
+    else if (cv.drawImage) cv.drawImage(img.data, img.w, img.h, dx, dy, dw, dh);
+}
+/** The cover's place while there is no picture: the album's two colours as a record sleeve with its disc. */
+function sleeve(cv, x, y, w, cols) {
+    cv.roundRect(x, y, w, w, 18, cols[1]);
+    cv.gradientRect(x + 18, y, w - 36, w, [[0, cols[0]], [1, cols[1]]]);
+    cv.roundRect(x, y, 18, w, 0, cols[0]);
+    const cx = x + w / 2, cy = y + w / 2;
+    cv.circle(cx, cy, w * 0.36, UI.withAlpha('#000000', 0.55));
+    [0.3, 0.24, 0.18].forEach((q) => cv.circle(cx, cy, w * q, UI.withAlpha('#000000', 0.25)));
+    cv.circle(cx, cy, w * 0.1, cols[0]);
+    cv.circle(cx, cy, w * 0.02, '#000000');
+}
+function pagePlaying(cv, v, st) {
+    const p = v.playing, H = UI.hh(), now = st.now || 0;
+    if (!p) {
+        UI.card(cv, L, T, CW, H, 'Now playing', { info: INFO.playing });
+        cv.text('Nothing playing', UI.W / 2, T + H / 2 - 6, 30, C.dim, { font: 'bold', align: 'center', literal: true });
+        cv.text('A song from a phone, CarPlay, Android Auto or USB shows here.', UI.W / 2, T + H / 2 + 30, 16, C.dim, { align: 'center', literal: true });
+        return;
+    }
+    // the light: two soft colours that drift slowly while the song plays (two steps a second), still when paused
+    // (inside the card: the discs stay within its edges)
+    // with a cover the light takes the cover's own colours
+    const ph = p.playing ? Math.floor(now / 500) / 2 : 0, a = p.playing ? 1 : 0.5;
+    const hasCover = !!(p.coverImg && p.coverImg.w > 0 && p.coverImg.h > 0);
+    const cols = hasCover && p.coverImg.colours ? p.coverImg.colours : p.colours;
+    UI.card(cv, L, T, CW, H, 'Now playing', { info: INFO.playing });
+    softLight(cv, L + CW * (0.3 + 0.06 * Math.sin(ph / 7)), T + H * (0.5 + 0.04 * Math.cos(ph / 9)), H * 0.44, cols[0], a);
+    softLight(cv, L + CW * (0.7 + 0.06 * Math.cos(ph / 11)), T + H * (0.5 + 0.04 * Math.sin(ph / 8)), H * 0.42, cols[1], a);
+    const cw = Math.min(H - 96, 300), cx = L + 32, cy = T + 64;
+    if (hasCover) coverArt(cv, cx, cy, cw, p.coverImg);
+    else sleeve(cv, cx, cy, cw, p.colours);
+    const tx = cx + cw + 36, tw = R - 32 - tx;
+    let y = T + 92;
+    cv.text(p.source + (p.playing ? '' : p.state === 'pause' ? ', paused' : p.state === 'stop' ? ', stopped' : ''), tx, y, 16, p.playing ? C.dim : C.amber, { font: 'label', literal: true });
+    y += 48;
+    y += (UI.fitText(cv, p.title || p.album, tx, y, 36, C.text, { font: 'bold', literal: true }, tw) - 1) * 40 + 40;
+    if (p.artist) y += (UI.fitText(cv, p.artist, tx, y, 24, C.text, { literal: true }, tw) - 1) * 28 + 32;
+    if (p.album && p.title) UI.fitText(cv, p.album, tx, y, 19, C.dim, { literal: true }, tw);
+    // how far into the song: a bar with the time gone and the length; a stream with no length only the time
+    const by = cy + cw - 24;
+    if (isNum(p.elapsed)) {
+        if (isNum(p.total)) {
+            const k = Math.max(0, Math.min(1, p.elapsed / p.total));
+            cv.roundRect(tx, by, tw, 6, 3, C.hair);
+            if (k > 0) cv.roundRect(tx, by, Math.max(6, tw * k), 6, 3, cols[0]);
+            cv.text(NP.clock(p.total), tx + tw, by + 34, 16, C.dim, { align: 'right', literal: true });
+        }
+        cv.text(NP.clock(p.elapsed), tx, by + 34, 16, C.dim, lit);
+    }
+}
+
+/**
+ * The PIN pad: four places, the digits 1 to 9, 0 and delete; every key a touch target and a controller stop.
+ * p = st.pin { mode: 'new' | 'again' | 'stop', text, msg, wait }, act: pinKey(k), pinOk(), pinCancel().
+ */
+const PIN_TITLE = { new: 'Choose a 4 digit PIN', again: 'Type the same PIN again', stop: 'Type your PIN' };
+function pinDialog(p, act) {
+    const body = (c, x, y, w) => {
+        const fy = y - 30, bw = 52;
+        for (let i = 0; i < 4; i++) {
+            const bx = x + i * (bw + 12);
+            c.roundRect(bx, fy, bw, 52, 10, C.glassFill);
+            if (i < p.text.length) c.circle(bx + bw / 2, fy + 26, 9, C.text);
+        }
+        const msg = p.wait ? 'Wait ' + p.wait + ' s' : p.msg || '';
+        if (msg) c.text(msg, x + w, fy + 34, 17, C.amber, { align: 'right', literal: true });
+        const keys = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['delete', '0', '']], kw = Math.floor((w - 2 * 10) / 3), kh = 46;
+        keys.forEach((row, ri) => row.forEach((k, ci) => {
+            if (!k) return;
+            const kx = x + ci * (kw + 10), ky = fy + 66 + ri * (kh + 8);
+            c.roundRect(kx, ky, kw, kh, 10, C.glassFill);
+            c.text(k, kx + kw / 2, ky + kh / 2 + (k === 'delete' ? 6 : 8), k === 'delete' ? 18 : 22, k === 'delete' ? C.dim : C.text, { font: 'label', align: 'center', literal: true });
+            if (c.target && act.pinKey) c.target(kx, ky, kw, kh, () => act.pinKey(k), 'sbpin|' + k, 8);
+        }));
+    };
+    return {
+        label: 'Valet log', title: PIN_TITLE[p.mode] || '', w: 560, h: 470, body: body,
+        buttons: [{ label: 'Cancel', run: act.pinCancel }, { label: p.mode === 'stop' ? 'Show the log' : 'OK', kind: 'primary', run: act.pinOk }],
+    };
+}
+
 /* ---------- How to use ---------- */
 
 const TOPICS = [
@@ -417,23 +708,30 @@ const TOPICS = [
     { title: 'Seconds', draw: A.colonArt,
         text: 'Small seconds beside the time, a colon that blinks, or neither. With the colon only its colour changes; the hours and the minutes keep their places.' },
     { title: 'Glance', draw: A.iceArt,
-        text: 'The car at a glance: outside with the ice warning (from 3 °C down), the 12 V battery, range, doors and windows, seat and wheel heating, and the climate. A card shows only when your car reports its value.' },
+        text: 'The car at a glance: outside with the ice warning (from 3 °C down), the 12 V battery, range, doors and windows, seat and wheel heating, and the climate, or the cabin temperature in the colour of what the climate does where your car sends it. A card shows only when your car reports its value.' },
     { title: 'Last drive', draw: A.dayArt,
         text: 'This drive (or the last one): distance, time, average, fuel and the outside temperature on the way. Today: every drive of the day on one line, kept across restarts.' },
     { title: 'Trips', draw: TP.art,
         text: 'A trip book that writes itself: every drive with its distance, time and fuel, the last six months, and what you drove since you last refuelled. It is kept on this head unit only and can be turned off in Settings.' },
+    { title: 'Where I parked', draw: A.doorsArt,
+        text: 'After a drive, Glance shows a Parked here card. Tap Write and type the level or the spot on the screen\'s keyboard. Back at the car, the Clock shows the note above the time until you drive off.\n\n' +
+            'Kept on this head unit only, nothing is sent. Settings, Parking note turns the card off.' },
     { title: 'Wheel heating button', draw: A.heatArt,
         text: 'On a car that has steering wheel heating, Settings, When Standby opens can switch it: put Standby on one of the car\'s favourite buttons, and one press opens Standby and switches the heating on and off (or only on). Made for a heated wheel without its own switch.\n\n' +
             'It sends one request through the head unit\'s own climate service, else the wheel\'s own, and shows for a few seconds what the car says. Nothing is sent while the setting is Nothing, the default.' },
+    { title: 'Now playing', draw: A.slotsArt,
+        text: 'The Now playing page shows the song the car plays now: from a phone over Bluetooth, CarPlay, Android Auto or USB. The album cover, title, artist, album and how far into the song, over a soft light in the cover\'s colours.\n\n' +
+            'It only shows; play, pause and skip stay on the car\'s buttons. Without a cover a sleeve in the album\'s own colours takes its place.' },
     { title: 'Read only', draw: A.doorsArt,
-        text: 'Standby only reads, except the wheel heating button above, which is off until you set it. The 12 V voltage is read from the engine unit\'s battery sensor only while the Clock or Glance page is on the screen; everything else is what the car already broadcasts.' },
+        text: 'Standby only reads, except the wheel heating button above, which is off until you set it. The 12 V voltage is read from the engine unit\'s battery sensor only while the Clock or Glance page is on the screen; everything else is what the car already broadcasts.\n\n' +
+            'The Valet tab notes the speed, the engine speed and the distance while the car is with a valet, behind a PIN of yours, on this head unit only.' },
     UI.DEMO_TOPIC,
 ];
 
 // How to use: Standby's topics, then Send a report (the same in every app)
 const HELP_TOPICS = TOPICS.concat([UI.REPORT_TOPIC, UI.DATA_TOPIC]);
 
-const PAGES = [pageClock, pageGlance, pageDrive, pageTrips];
+const PAGES = [pageClock, pageGlance, pageDrive, pageTrips, pageValet, pagePlaying];
 
 function draw(cv, v, st, t, act) {
     U = UNITS.of((st.settings || {}).units);
@@ -448,6 +746,10 @@ function draw(cv, v, st, t, act) {
         head(cv, st, act);
         PAGES[st.tab || 0](cv, v, st, act);
     }
+    // the parking note's keyboard over the page; null once closed, so it fades out
+    UI.dialogHold(cv, 'sbnote', st.page === 'main' && st.noteEdit ? noteDialog(st.noteEdit, act) : null, t);
+    // the valet log's PIN pad over the page
+    UI.dialogHold(cv, 'sbpin', st.page === 'main' && st.pin ? pinDialog(st.pin, act) : null, t);
     UI.overlay(cv, t);
 }
 
@@ -466,4 +768,4 @@ function wheelNote(cv, msg, a) {
 const DEFAULTS = {};
 UI.DISPLAY_SETTINGS.concat(APP_ROWS, [E.DEMO_ROW]).forEach((r) => { DEFAULTS[r.key] = r.default; });
 
-module.exports = { draw, wheelNote, TABS, TOPICS, APP_ROWS, INFO, PAGES, DEFAULTS, glanceCards, TITLE };
+module.exports = { draw, wheelNote, TABS, PLAYING_TAB, TOPICS, APP_ROWS, INFO, PAGES, DEFAULTS, glanceCards, TITLE, pinDialog };

@@ -18,6 +18,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const QMSave = require('./qm_save');      // files kept whole through a power cut
 const { Diag, parseDtcReply, statusInfo, hex, NRC } = require('./kit/diag');
 const { ECU } = require('./kit/ecus');
 const QMGuard = require('./qm_guard');
@@ -122,7 +123,7 @@ class FaultScanner {
             } catch (e) { this.log.warn('faults: OBD 03: ' + e); }
             ecus.sort((a, b) => b.dtcs.length - a.dtcs.length || a.addr - b.addr);
             this.scan_ = { at: Date.now(), ecus, pcodes };
-            try { fs.writeFileSync(this.file, JSON.stringify(this.scan_)); } catch (e) { this.log.warn('faults: save: ' + e); }
+            try { QMSave.write(this.file, JSON.stringify(this.scan_)); } catch (e) { this.log.warn('faults: save: ' + e); }
             const n = this.count();
             this.log.info('faults: ' + ecus.length + ' units answered, ' + n + ' faults' + (pcodes.length ? ' (' + pcodes.join(' ') + ')' : ''));
             this.msg = !ecus.length ? 'No control unit answered: ignition on?' : n ? '' : 'No faults stored';
@@ -197,6 +198,7 @@ function infoTiles(cv, x, y, w, h, title, items, foot, footColor) {
 }
 function panel(cv, x, y, w, h) {
     const k = 22;
+    if (require('./qm_mglass').glass(cv, x, y, w, h, k)) return;     // M Sport: deep-blue glass
     cv.fill([[x, y], [x + w - k, y], [x + w, y + k], [x + w, y + h], [x + k, y + h], [x, y + h - k]], '#15171b');
     cv.fillRect(x, y, 96, 3, GOLD);
 }
@@ -257,7 +259,7 @@ function drawFaults(cv, t, G, F, lay, state) {
         words.forEach((w) => { const tt = cur ? cur + ' ' + w : w; if (cv.textWidth(tt, 15) > lw - 52 && cur) { lines.push(cur); cur = w; } else cur = tt; });
         if (cur) lines.push(cur);
         lines.slice(0, 3).forEach((l, i) => cv.text(l, lx + 26, top + (F.busy ? 250 : 248) + i * 20, 15, /Not|failed|No control/.test(F.msg) ? ORANGE : /All clear|No faults/.test(F.msg) ? GREEN : '#cfcbc2'));
-    } else cv.text('Clear with the engine off, ignition on', lx + 26, top + 248, 15, DIM);
+    } else cv.text('Clear: engine off, ignition on', lx + 26, top + 248, 15, DIM);
 
     /* ---- right: the faults, per control unit ---- */
     const rx = lx + lw + 24, rw = W - 24 - rx;
@@ -279,12 +281,12 @@ function drawFaults(cv, t, G, F, lay, state) {
             cv.text(S.ecus.length + ' control units checked · ' + ago(S.at), cx, cy + 122, 16, DIM, { align: 'center' });
             return;
         }
-        infoTiles(cv, rx, top, rw, bot - top, 'A SCAN READS EVERY CONTROL UNIT THAT ANSWERS', [
-            ['ENGINE + GEARBOX', 'Engine unit, OBD codes, the gearbox', RED], ['BRAKES + STABILITY', 'ABS / DSC, the parking brake', ORANGE],
-            ['AIRBAGS', 'Crash and restraint systems', ORANGE], ['BODY + LIGHTS', 'The body unit, lamps, doors, windows', GOLD],
+        infoTiles(cv, rx, top, rw, bot - top, 'EVERY CONTROL UNIT', [
+            ['ENGINE + GEARBOX', 'Engine, OBD codes, gearbox', RED], ['BRAKES + STABILITY', 'ABS / DSC, parking brake', ORANGE],
+            ['AIRBAGS', 'Crash and restraint', ORANGE], ['BODY + LIGHTS', 'Lamps, doors, windows', GOLD],
             ['STEERING + CHASSIS', 'Power steering, xDrive, suspension', GOLD], ['CLIMATE', 'Heating, air conditioning', '#5aa9ff'],
             ['CLUSTER + iDRIVE', 'Instruments, head unit, cameras', '#5aa9ff'], ['DRIVER ASSIST', 'Radar, park assist, lane keeping', '#5aa9ff']],
-            'TAP SCAN  ·  READ ONLY  ·  ABOUT 10 S');
+            'READ ONLY  ·  ABOUT 10 S');
         return;
     }
     const rh = 58, y0 = top + 64, per = Math.max(1, Math.floor((bot - 14 - y0) / (rh + 6))), pages = Math.ceil(rows.length / per);

@@ -37,6 +37,15 @@ const KM = (v) => (isNum(v) ? Math.round(U.dist(v)) + ' ' + U.distU : '--');
 const dist = (km, d) => f(U.dist(km), d) + ' ' + U.distU;
 const deg = (c) => f(U.temp(c)) + ' ' + U.tempU;
 const kmh = (k) => (isNum(k) ? String(Math.round(U.speed(k))) : '');
+/**
+ * Electric use in the Units choice (T711): kWh per 100 km, or miles per kWh where Units shows miles (more is better
+ * there). From kWh per 100 km; mi/kWh only for a use above 0.5 kWh/100 km (a drive downhill on regen has none).
+ */
+const use = (per100) => (!isNum(per100) ? null : !U.miles ? per100 : per100 > 0.5 ? 100 / (per100 * 1.609344) : null);
+const useU = () => (U.miles ? 'mi/kWh' : 'kWh/100 km');
+/** A drive's use from the energy its power read summed up over its distance, in the Units choice; null under 1 km. */
+const useOf = (kwh, km) => (isNum(kwh) && isNum(km) && km >= 1 ? use(Math.max(0, kwh) / km * 100) : null);
+const useText = (v) => f(v, 1) + ' ' + useU();
 function hm(min) {
     if (!isNum(min)) return '--';
     const m = Math.max(0, Math.round(min));
@@ -90,7 +99,8 @@ const APP_ROWS = [
     { key: 'target', label: 'Charge target', hint: 'Time to this charge while charging', type: 'choice', default: '80',
         options: [['80', '80 %'], ['90', '90 %'], ['100', '100 %']] },
     { key: 'price', label: 'Electricity price', hint: 'Per kWh, for the cost of charges and drives', type: 'number', default: 0.25, steps: PRICE_STEPS, decimals: 2, unit: '/kWh' },
-    { key: 'fuelPrice', label: 'Fuel price', hint: 'Per litre, for the cost of a hybrid\'s drives', type: 'number', default: 1.6, steps: FUEL_STEPS, decimals: 2, unit: '/l' },
+    { key: 'fuelPrice', label: 'Fuel price', hint: 'Per litre, or per gallon in Imperial, for the cost of a hybrid\'s drives', type: 'number', default: 1.6, steps: FUEL_STEPS, decimals: 2, unit: '/l',
+        measure: 'perVol' },
     { key: 'readings', label: 'Readings page', hint: 'The battery unit\'s raw replies, to check a car', type: 'bool', default: false },
     // the one Units choice of every Garage app (lib/units.js, T52)
     UNITS.ROW,
@@ -152,7 +162,7 @@ const INFO = {
     fuel: { label: 'Fuel in the tank', title: 'Fuel that sits', draw: A.shareArt,
         text: 'A plug-in hybrid driven mostly on electricity keeps the same fuel for months. Fuel ages, and an engine that rarely runs warm collects water in its oil. Electric counts the days since the level last rose (a refuel) and the litres used each month; after 3 months it suggests a longer drive with the engine warm and using up the tank before you refill.' },
     readings: { label: 'Readings', title: 'The raw replies', draw: A.cellsArt,
-        text: 'Every value Electric asks the battery unit for, with the bytes it answered or why it did not. For checking a car whose identifiers differ.' },
+        text: 'Every value Electric asks the battery unit for, with the bytes it answered or why it did not. For checking a car whose identifiers differ. While this page is shown, a hybrid or electric car is also asked for the drive motor\'s and inverter\'s temperatures and the charger\'s power and efficiency, shown decoded when the car answers. Their identifiers come from another car\'s capture and are not yet confirmed on a car, so check them before you trust them.' },
 };
 
 /* ---------- small parts ---------- */
@@ -295,7 +305,10 @@ function pageDrives(cv, S) {
             rows.push(['Engine', dist(d.km - d.evKm, 1) + ', ' + d.starts + (d.starts === 1 ? ' start' : ' starts') + (d.cold ? ', ' + d.cold + ' cold' : '') + (d.unwarm ? ', ' + d.unwarm + ' stopped before warm' : '')]);
             if (d.temps && d.temps.length) rows.push(['At each start', d.temps.map((q) => 'oil ' + f(U.temp(q[0])) + ', coolant ' + f(U.temp(q[1]))).join('; ') + ' ' + U.tempU]);
         }
-        rows.push(['Battery used', f(d.kwh, 2) + ' kWh' + (d.km > 1 && bev ? ', ' + f(d.kwh / d.km * 100, 1) + ' kWh/100 km' : '')]);
+        // the drive's use from the power read summed over its distance, so it shows when the trip computer says nothing
+        // (a hybrid: over its electric km)
+        const du = useOf(d.kwh, bev ? d.km : d.evKm);
+        rows.push(['Battery used', f(d.kwh, 2) + ' kWh' + (isNum(du) ? ', ' + useText(du) + (bev ? '' : ' electric') : '')]);
         rows.push(['Regen', f(d.regen, 2) + ' kWh']);
         if (cost) rows.push(['Cost', money(cost.total) + (cost.fuelL !== null ? ' (fuel ' + f(cost.fuelL, 1) + ' l' + (cost.fuelMeasured ? ')' : ', estimate)') : '')]);
         const pitch = Math.min(52, Math.floor((H - (d.hardCold ? 112 : 80)) / rows.length));
@@ -315,12 +328,12 @@ function pageDrives(cv, S) {
             : { label: '7 days electric', value: week && week.share, decimals: 0, unit: '%', info: INFO.share, color: 'ok',
                 sub: week ? f(U.dist(week.evKm), 0) + ' of ' + dist(week.km, 0) + ', ' + week.starts + ' engine starts' : '' }),
     ], rx, x1);
-    // the last drives: the electric share of each (a hybrid), or kWh/100 km (an electric car)
+    // the last drives: the electric share of each (a hybrid), or its use (an electric car), in the Units choice
     const by = y0 + ch + 14, bh = H - ch - 14, list = S.drives ? S.drives.st.list.slice(-10) : [];
-    UI.card(cv, rx, by, x1 - rx, bh, bev ? 'Last drives, kWh/100 km' : 'Last drives, electric share', { info: INFO.share });
+    UI.card(cv, rx, by, x1 - rx, bh, bev ? 'Last drives, ' + useU() : 'Last drives, electric share', { info: INFO.share });
     if (!list.length) { cv.text('Drives show here as you drive', (rx + x1) / 2, by + bh / 2 + 10, 18, C.dim, { align: 'center', literal: true }); return; }
-    const vals = list.map((q) => (bev ? (q.km > 1 ? q.kwh / q.km * 100 : null) : M.shareOf(q)));
-    bars(cv, rx + 16, by + 56, x1 - rx - 40, bh - 70, vals, { min: 0, max: bev ? null : 100, unit: bev ? 'kWh' : '%',
+    const vals = list.map((q) => (bev ? (q.km > 1 ? useOf(q.kwh, q.km) : null) : M.shareOf(q)));
+    bars(cv, rx + 16, by + 56, x1 - rx - 40, bh - 70, vals, { min: 0, max: bev ? null : 100, unit: bev ? (U.miles ? 'mi' : 'kWh') : '%',
         labels: list.map((q) => dist(q.km, 0)), color: C.green, maxBar: 40 });
 }
 
@@ -330,10 +343,10 @@ function pageDrives(cv, S) {
 function pageEfficiency(cv, S) {
     const x0 = L(), x1 = Rr(), y0 = T(), H = UI.hh(), lw = Math.round((x1 - x0) * 0.5), bev = S.kind === 'bev', st = S.settings;
     const list = S.drives ? S.drives.st.list.concat(S.drives.cur ? [S.drives.cur] : []) : [];
-    const days = M.effDays(list, S.now, UI.T.carTime);
-    if (!days.some(isNum)) empty(cv, x0, y0, lw, H, 'Last 30 days, kWh/100 km', 'No drives yet', 'Each day\'s use shows here as you drive.', INFO.eff);
+    const days = M.effDays(list, S.now, UI.T.carTime).map(use);
+    if (!days.some(isNum)) empty(cv, x0, y0, lw, H, 'Last 30 days, ' + useU(), 'No drives yet', 'Each day\'s use shows here as you drive.', INFO.eff);
     else {
-        UI.card(cv, x0, y0, lw, H, 'Last 30 days, kWh/100 km', { info: INFO.eff });
+        UI.card(cv, x0, y0, lw, H, 'Last 30 days, ' + useU(), { info: INFO.eff });
         const labels = days.map((x, i) => (i === 29 ? 'today' : i % 7 === 1 ? '-' + (29 - i) + ' d' : ''));
         bars(cv, x0 + 16, y0 + 56, lw - 36, H - 70, days, { min: 0, color: C.orange, labels: labels, maxBar: 12 });
     }
@@ -341,10 +354,12 @@ function pageEfficiency(cv, S) {
     const ef = M.efficiency(month, st.price, bev ? null : st.fuelPrice, bev ? null : S.v.fuelAvg);
     const sum = ef.list.reduce((o, e) => { o.km += e.d.km; o.kwh += Math.max(0, e.d.kwh); o.cost += isNum(e.cost100) ? e.cost100 * e.d.km / 100 : 0; o.l += isNum(e.l100) ? e.l100 * e.d.km / 100 : 0; return o; }, { km: 0, kwh: 0, cost: 0, l: 0 });
     const rx = x0 + lw + 14, ch = Math.floor((H - 14) / 2), y1 = y0 + ch + 14, h2 = H - ch - 14;
-    const driveSub = (e) => dateText(e.d.end) + ', ' + dist(e.d.km) + ', ' + f(e.kwh100, 1) + ' kWh' + (isNum(e.l100) ? ', ' + f(e.l100, 1) + ' l' : '');
+    const driveSub = (e) => dateText(e.d.end) + ', ' + dist(e.d.km) + ', ' + (U.miles ? useText(use(e.kwh100)) : f(e.kwh100, 1) + ' kWh') + (isNum(e.l100) ? ', ' + f(e.l100, 1) + ' l' : '');
     row(y0, [
         (x, w) => UI.stat(cv, x, y0, w, ch, { label: 'Per 100 km, 30 days', value: sum.km >= 2 ? sum.cost / sum.km * 100 : null, decimals: 2, info: INFO.eff, color: 'ok',
-            sub: sum.km >= 2 ? f(sum.kwh / sum.km * 100, 1) + ' kWh' + (!bev && sum.l > 0 ? ' and ' + f(sum.l / sum.km * 100, 1) + ' l' : '') + ' per 100 km, ' + dist(sum.km) : 'no drives of 2 km or more' }),
+            sub: sum.km < 2 ? 'no drives of 2 km or more' : U.miles
+                ? useText(use(sum.kwh / sum.km * 100)) + (!bev && sum.l > 0 ? ', ' + f(sum.l / sum.km * 100, 1) + ' l per 100 km' : '') + ', ' + dist(sum.km)
+                : f(sum.kwh / sum.km * 100, 1) + ' kWh' + (!bev && sum.l > 0 ? ' and ' + f(sum.l / sum.km * 100, 1) + ' l' : '') + ' per 100 km, ' + dist(sum.km) }),
         (x, w) => (ef.best ? UI.stat(cv, x, y0, w, ch, { label: 'Cheapest drive', value: ef.best.cost100, decimals: 2, unit: '/100 km', info: INFO.eff, color: 'ok', sub: driveSub(ef.best) })
             : empty(cv, x, y0, w, ch, 'Cheapest drive', '--', null, INFO.eff)),
     ], rx, x1);
@@ -387,17 +402,19 @@ function pageEnergy(cv, S) {
     const total = isNum(v.kw) ? Math.max(0, v.kw) : null, drive = isNum(total) ? Math.max(0, total - clim - comfort - base) : null;
     const parts = [['Driving', drive, C.orange], ['Climate', clim, C.amber], ['Seats and wheel', comfort, C.amber], ['Car electrics', base, C.blue]];
     const maxKw = Math.max(1, parts.reduce((m, p) => Math.max(m, p[1] || 0), 0));
-    const pitch = Math.floor((h1 - 64) / parts.length), bw = hw - 330;
+    // the bars start after the longest name (a longer language), never under it; they still end where they did
+    const lw = Math.max(150, Math.ceil(Math.max.apply(null, parts.map((p) => cv.textWidth(UI.litText(p[0]), 17, lit)))) + 16);
+    const pitch = Math.floor((h1 - 64) / parts.length), bw = hw - 160 - 20 - lw;
     parts.forEach((p, i) => {
         const yy = y1 + 64 + i * pitch + pitch / 2;
         cv.text(p[0], x0 + 20, yy + 6, 17, C.dim, lit);
-        UI.bar(cv, x0 + 170, yy - 6, bw, 12, isNum(p[1]) ? p[1] / maxKw : 0, p[2], 'el|where' + i);
+        UI.bar(cv, x0 + 20 + lw, yy - 6, bw, 12, isNum(p[1]) ? p[1] / maxKw : 0, p[2], 'el|where' + i);
         cv.text(f(p[1], 1) + ' kW', x0 + hw - 20, yy + 6, 17, C.text, { font: 'bold', align: 'right', literal: true });
     });
     // use per speed band
     const bx = x0 + hw + 14, bands = S.bands || [];
-    UI.card(cv, bx, y1, x1 - bx, h1, 'Use per speed, kWh/100 km', { info: INFO.bands });
-    const per100 = bands.map((b) => (isNum(b.pctPerKm) ? b.pctPerKm * S.kpp * 100 : null));
+    UI.card(cv, bx, y1, x1 - bx, h1, 'Use per speed, ' + useU(), { info: INFO.bands });
+    const per100 = bands.map((b) => (isNum(b.pctPerKm) ? use(b.pctPerKm * S.kpp * 100) : null));
     if (!per100.some(isNum)) { cv.text('Learned as you drive on electricity', (bx + x1) / 2, y1 + h1 / 2 + 10, 18, C.dim, { align: 'center', literal: true }); return; }
     bars(cv, bx + 16, y1 + 54, x1 - bx - 40, h1 - 66, per100, { min: 0, color: C.orange, maxBar: 44,
         labels: bands.map((b) => (b.to ? (b.from ? kmh(b.from) + '-' + kmh(b.to) : 'to ' + kmh(b.to)) : 'over ' + kmh(b.from)) + ' ' + U.speedU) });
@@ -508,17 +525,45 @@ function pageNone(cv) {
         (x0 + x1) / 2, y0 + 290, 17, C.dim, { align: 'center', literal: true }, x1 - x0 - 80);
 }
 
+/** The drive motor's, inverter's and charger's values in words (T591), or '' for a value shown as bytes only. */
+function decoded(r) {
+    const x = r.value || {}, list = (ks) => ks.filter((k) => isNum(x[k])).map((k) => f(U.temp(x[k])));
+    if (r.name === 'motorT') { const l = list(['t1', 't2']); return l.length ? 'motor ' + l.join(', ') + ' ' + U.tempU : ''; }
+    if (r.name === 'inverterT') {
+        const l = list(['u', 'v', 'w']), o = [];
+        if (l.length) o.push('inverter ' + l.join(', ') + ' ' + U.tempU);
+        if (isNum(x.charger)) o.push('charger ' + deg(x.charger));
+        return o.join(', ');
+    }
+    if (r.name === 'charger') { const o = []; if (isNum(x.kw)) o.push(f(x.kw, 1) + ' kW'); if (isNum(x.eff)) o.push(f(x.eff) + ' %'); return o.join(', '); }
+    return '';
+}
+
 function pageReadings(cv, S) {
     const x0 = L(), x1 = Rr(), y0 = T(), H = UI.hh(), raws = S.raws || [];
     UI.card(cv, x0, y0, x1 - x0, H, 'Readings', { info: INFO.readings });
     if (!raws.length) { cv.text('Nothing asked yet', (x0 + x1) / 2, y0 + H / 2, 20, C.dim, { align: 'center', literal: true }); return; }
-    const pitch = 32, fit = Math.floor((H - 80) / pitch);
-    raws.slice(0, fit).forEach((r, i) => {
-        const y = y0 + 80 + i * pitch;
-        cv.text(r.name, x0 + 20, y, 16, C.dim, lit);
-        cv.text(r.id, x0 + 260, y, 16, C.text, { font: 'bold', literal: true });
-        UI.fitText(cv, r.ok ? r.bytes : r.why || 'not asked', x0 + 420, y, 15, r.ok ? C.green : C.amber, lit, x1 - x0 - 440);
-    });
+    // the rows flow down a column, each as many lines as its reply needs (never cut), then into a second column
+    // when one does not hold them all (the motor and charger rows come last); what fits in neither is left out
+    const pitch = 32, more = 20, top = y0 + 80, bottom = y0 + H - 16;
+    const cols = raws.length > Math.floor((H - 80) / pitch) ? 2 : 1, cw = (x1 - x0) / cols;
+    const ix = cols > 1 ? 170 : 260, bx = cols > 1 ? 290 : 420, room = cw - bx - 20;
+    let col = 0, y = top;
+    // a reply of more than 2 lines (the cells' voltages) goes after the short ones: it never pushes the motor and
+    // charger rows off the page, only itself; the long ones go shortest first, so a 3 line inverter row in two columns
+    // is never left out behind the cells' voltages (F486)
+    const rows = raws.map((r, i) => {
+        const dv = r.ok ? decoded(r) : '', txt = r.ok ? (dv ? dv + '   ' : '') + r.bytes : r.why || 'not asked';
+        return { r: r, i: i, txt: txt, need: Math.max(1, Math.ceil(cv.textWidth(txt, 15 * 0.85, { literal: true }) / room)) };
+    }).sort((a, b) => (a.need > 2) - (b.need > 2) || (a.need > 2 ? a.need - b.need : 0) || a.i - b.i);
+    for (const q of rows) {
+        const r = q.r, txt = q.txt, need = q.need;
+        if (y + (need - 1) * more > bottom) { if (++col >= cols) break; y = top; }
+        const cx = x0 + col * cw;
+        cv.text(r.name, cx + 20, y, 16, C.dim, lit);
+        cv.text(r.id, cx + ix, y, 16, C.text, { font: 'bold', literal: true });
+        y += pitch + (UI.fitText(cv, txt, cx + bx, y, 15, r.ok ? C.green : C.amber, lit, room) - 1) * more;
+    }
 }
 
 const DRAW = { 'Range': pageRange, 'Drives': pageDrives, 'Efficiency': pageEfficiency, 'Energy': pageEnergy, 'Battery': pageBattery, 'Charges': pageCharges, '48 V': page48, 'This car': pageNone, 'Readings': pageReadings };
@@ -541,7 +586,7 @@ const TOPICS = [
     { title: 'The mode, switched for you', draw: A.modeArt,
         text: 'For a plug-in hybrid, in Settings, both off until you turn them on.\n\nBattery Control at every start: the car always starts in Hybrid; a few seconds after it is ready to drive, Battery Control comes on with the charge target from the car\'s own menu.\n\nSport at a low charge: when the charge is down to your level, the Sport mode you chose comes on, so the engine does the work and the rest stays for later.\n\nEach acts once per drive. A mode you pick yourself is left alone.' },
     { title: 'Thanks', draw: A.packArt,
-        text: 'The range model and many of the battery unit\'s identifiers come from eDrive in idrive7-apps by cauliflowermossgrape (MIT), the electric car identifiers from the OBDb captures (CC BY-SA 4.0).' },
+        text: 'The range model and many of the battery unit\'s identifiers come from eDrive in idrive7-apps by cauliflowermossgrape (MIT), the electric car, drive motor and charger identifiers from the OBDb captures (CC BY-SA 4.0).' },
     UI.DEMO_TOPIC,
 ];
 const HELP_TOPICS = TOPICS.concat([UI.REPORT_TOPIC, UI.DATA_TOPIC]);
@@ -594,7 +639,9 @@ function sample(now, kind, demo, settings) {
         bands: model.bands(), sohHist: demo && M.hasHv(kind) && isNum(soh) ? [[202601, 3.1], [202603, 2.6], [202605, 2.2], [202607, 1.5], [202609, 1.1], [202611, 0.4], [202612, 0]].map((q) => [q[0], Math.round((soh + q[1]) * 10) / 10]) : [],
         tank: demo && kind === 'phev' ? { days: 104, note: 'Filled 104 days ago.', month: 3.8 } : {},
         raws: demo ? [{ name: 'charge', id: '07 DDBC', ok: true, bytes: '62 DD BC 02 44' }, { name: 'pack V', id: '07 DDB4', ok: true, bytes: '62 DD B4 89 80' },
-            { name: 'SOH', id: '07 6335', ok: false, why: 'NRC 31 request out of range' }] : [],
+            { name: 'SOH', id: '07 6335', ok: false, why: 'NRC 31 request out of range' },
+            { name: 'motorT', id: '1A DEA6', ok: true, bytes: '62 DE A6 0A 28 0A 8C', value: { t1: 40.6, t2: 42.1 } },
+            { name: 'charger', id: '15 DE85', ok: true, bytes: '62 DE 85 5E 5E 0E 74', value: { eff: 94, kw: 3.7 } }] : [],
     };
     S.has = (k) => (k === 'soc' ? isNum(v.soc) : k === 'kw' ? isNum(v.kw) : k === 'batt' ? !!v.batt : k === 'limits' ? !!v.limits : k === 'mode' ? !!v.mode : v[k] != null);
     return S;
@@ -612,4 +659,7 @@ function demoDrives(now, bev) {
         mk(30, 19, 0.74, 2, 2.9, 0.6), mk(9, 6.5, 1, 0, 1.1, 0.2), mk(2.5, 17.3, 0.68, 2, 2.6, 0.5)]);
 }
 
-module.exports = { draw, rowsFor, tabsFor, sample, NOOP, DEFAULTS, APP_ROWS, DEMO_ROW, DEMO_KIND, INFO, TOPICS, TITLE, PAGES };
+/** The use in a Units choice (lib/units.js value), for the tests: { value, unit }. */
+function useIn(units, per100) { const was = U; U = UNITS.of(units); try { return { value: use(per100), unit: useU() }; } finally { U = was; } }
+
+module.exports = { useIn, draw, rowsFor, tabsFor, sample, NOOP, DEFAULTS, APP_ROWS, DEMO_ROW, DEMO_KIND, INFO, TOPICS, TITLE, PAGES };

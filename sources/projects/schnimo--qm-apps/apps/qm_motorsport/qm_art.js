@@ -10,9 +10,49 @@ module.exports = {
 /** get(name) -> { w, h, d } (decoded once) for canvas.blit, or null. */
 const zlib = require('zlib');
 const cache = {};
-module.exports.get = (name) => {
+function raw(name) {
     if (cache[name] !== undefined) return cache[name];
     const a = module.exports[name];
     try { cache[name] = a && a.z ? { w: a.w, h: a.h, d: new Uint8Array(zlib.inflateSync(Buffer.from(a.z, 'base64'))) } : null; } catch (e) { cache[name] = null; }
     return cache[name];
+}
+/**
+ * The plain-white badge (M Sport look): every light or coloured part (border, lettering, map, flag, swoosh) in
+ * white, the shield's dark fill in a deep navy; the same shape and alpha.
+ */
+const FILL = [16, 22, 32];
+function white(name) {
+    const k = name + '|white';
+    if (cache[k] !== undefined) return cache[k];
+    const em = raw(name);
+    if (!em) return (cache[k] = null);
+    const d = new Uint8Array(em.d.length);
+    for (let i = 0; i < d.length; i += 4) {
+        const m = Math.max(em.d[i], em.d[i + 1], em.d[i + 2]), v = Math.max(0, Math.min(1, (m - 70) / 110));
+        for (let j = 0; j < 3; j++) d[i + j] = Math.round(FILL[j] + (255 - FILL[j]) * v);
+        d[i + 3] = em.d[i + 3];
+    }
+    return (cache[k] = { w: em.w, h: em.h, d });
+}
+/** Any { w, h, d } picture in plain white (the M Sport look), cached per picture. */
+const whiteOf = new WeakMap();
+module.exports.whiten = (em) => {
+    if (!em) return em;
+    let w = whiteOf.get(em);
+    if (!w) {
+        const d = new Uint8Array(em.d.length);
+        for (let i = 0; i < d.length; i += 4) {
+            const m = Math.max(em.d[i], em.d[i + 1], em.d[i + 2]), v = Math.max(0, Math.min(1, (m - 70) / 110));
+            for (let j = 0; j < 3; j++) d[i + j] = Math.round(FILL[j] + (255 - FILL[j]) * v);
+            d[i + 3] = em.d[i + 3];
+        }
+        w = { w: em.w, h: em.h, d }; whiteOf.set(em, w);
+    }
+    return w;
+};
+let style = null;
+/** get(name) -> { w, h, d } (decoded once) for canvas.blit, or null; plain white while the M Sport look is on. */
+module.exports.get = (name) => {
+    if (!style) { try { style = require('./qm_mstyle'); } catch (e) { style = { on: () => false }; } }
+    return style.on() ? white(name) : raw(name);
 };

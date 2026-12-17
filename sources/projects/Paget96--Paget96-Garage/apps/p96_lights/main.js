@@ -35,16 +35,25 @@ try { allInTurn(require('./kit/diag').Diag); } catch (e) { /* no kit here (previ
 const AMB = (function () { try { return require('./garage_ambient'); } catch (e) { return require('../../lib/ambient'); } })();
 const DM = (function () { try { return require('./garage_drivemode'); } catch (e) { return require('../../lib/drivemode'); } })();
 const E = (function () { try { return require('./garage_engine'); } catch (e) { return require('../../lib/engine'); } })();
+const GD = (function () { try { return require('./garage_guard'); } catch (e) { return require('../../lib/guard'); } })();
 const { Silent } = require('./silent');
 const SL = require('./slots');
+const LK = require('./looks');
+const CM = require('./carmap');
 
 
 mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
+        // a timer or callback that throws is logged (with its place, then at most a line a minute) and keeps running:
+        // uncaught, the kit ends the app, and on the head unit a crash wipes the app's data (F229, F286, T655)
+        const guard = new GD.Guard(log, { tag: 'lights' });
+        const safe = (name, fn) => guard.wrap(name, fn);
         UI.attach(ctx);
         const val = (k) => { const v = settings.get(k); return v !== undefined && v !== null ? v : P.DEFAULTS[k]; };
         const now = () => Date.now();
+        // an identifier a unit says it does not have is not asked again for 30 min (F277)
+        const noSuch = new CM.NoSuch(now);
         const t0 = now();
         const usingDemo = () => val('demo') === 'on';
         // no arming (owner 2026-12-02 01:52): everything goes to the car at once, only the demo stays on the drawing
@@ -77,8 +86,7 @@ mgu.run({
             // 2026-12-01 15:42). Shown: the hue as the car sends it, 4095 and up meaning none; never raw JSON
             // most cars send only a place in the car's own colour menu
             statusAmbientLightInteriorColour: (v) => {
-                const h = AMB.statusOf(v).hue, m = /(\d+)$/.exec(String((v && v.statusMenuAmbientePanoramicRoofInteriorLighting) || ''));
-                carAmbient = h != null ? 'hue ' + h : m && Number(m[1]) >= 1 && Number(m[1]) <= 12 ? 'colour ' + m[1] + ' of the car menu' : null;
+                carAmbient = CM.ambientText(AMB.statusOf(v).hue, v);
                 slots.heard(v);
             },
         }, log).then((r) => { iuk = r; }, () => {});
@@ -115,9 +123,9 @@ mgu.run({
                     // init() never throws: without its link everything after it failed for good, and said nothing
                     if (!d.p) throw new Error(d.error || 'no diagnostic link');
                     diag = turns(d); linkWhy = null;
-                    lights = new Lights({ diag, log, known: settings.get('lightsKnown') });
+                    lights = new Lights({ diag, log, known: settings.get('lightsKnown'), bdc: settings.get('lightsBdc') });
                     footwells();
-                    lights.on('found', () => { if (!lights.blind && settings.get('frontHung') && asked) settings.set('frontHung', false, 'app'); asked = false; if (UI.look.ambient && !V.ours && !comfort) UI.look.ambient.read(lights.lights, now() - 30000); try { settings.set('lightsKnown', lights.lights, 'app'); } catch (e) { /* not saved */ } });
+                    lights.on('found', safe('lights found', () => { if (!lights.blind && settings.get('frontHung') && asked) settings.set('frontHung', false, 'app'); asked = false; if (UI.look.ambient && !V.ours && !comfort) UI.look.ambient.read(lights.lights, now() - 30000); try { settings.set('lightsKnown', lights.lights, 'app'); if (settings.get('lightsBdc') !== lights.bdc) settings.set('lightsBdc', lights.bdc, 'app'); } catch (e) { /* not saved */ } }));
                     lamps = new Lamps({ diag, log, allowed: (w) => (V.run ? allowed(w === 'fogs' ? 'fogs' : 'lamps') : 'you stopped it'), hold: (on) => lights.hold('strobe', on), units: () => val('units') });
                     if (comfort) lights.hold('comfort', true);
                     // looked for only with someone in the car; a car that never says so: only while the app is on screen
@@ -127,7 +135,7 @@ mgu.run({
                     // the colour chosen last is put on again (kept until The car's own colour or Stop all)
                     lights.hold('left', left);
                     if (V.ours) applyAmbient();
-                    lamps.on('beat', (b) => { if (V.playAt != null && V.run) V.playAt = now() - ((b + V.run.from) % PF.BEATS) * V.run.ms; });
+                    lamps.on('beat', safe('beat', (b) => { if (V.playAt != null && V.run) V.playAt = now() - ((b + V.run.from) % PF.BEATS) * V.run.ms; }));
                     findLamps();
                     search.tick();
                 } catch (e) { linkWhy = String((e && e.message) || e).slice(0, 80); log.warn('body controller: ' + e); diag = null; lights = null; lamps = null; search = null; }
@@ -136,37 +144,50 @@ mgu.run({
             return linking;
         }
 
-        setInterval(() => { if (search) search.tick(); }, 1000);
-        setInterval(() => { if (!lamps && shown && armed()) link(); }, 10000);      // a link that did not open: tried again
+        setInterval(safe('search', () => { if (search) search.tick(); }), 1000);
+        setInterval(safe('link', () => { if (!lamps && armed() && (shown || (!left && (V.ours || V.modes.on)))) return link(); }), 10000);      // a link that did not open: tried again, with a colour to put on also off the screen (the head unit just on)
         // another tool colouring the same lights (comfort.js): ours writes nothing meanwhile, and says so on the page
+        let comfortNear = false;          // the Comfort tool runs, its own colours off (the page says so when ours fail)
         const lookComfort = () => {
+            comfortNear = CO.running(require('fs'));
             const on = CO.colouring(require('fs'));
             if (on === comfort) return;
             comfort = on;
             log.info('lights: the Comfort tool ' + (on ? 'colours the cabin, Lights stands aside' : 'is off, Lights writes again'));
             if (!lights) return;
             // what our lights show is no longer what we wrote last: every one is written again
-            if (!on) { lights._last.clear(); lights.redraw(); }
+            if (!on) putBack();
             lights.hold('comfort', on);
         };
         lookComfort();
+        /*
+         * What is chosen now put on again after a pause, not what the lights were given before it: a drive mode (or a
+         * colour) that came while the car was locked and left is kept but not sent, so on the owner's G20 a drive in
+         * Sport left the front red at the next start in Comfort until Stop all (2026-12-16). show() with nothing known
+         * as written gives every bus back first, as Stop all does.
+         */
+        const putBack = () => {
+            lights._last.clear();
+            applyAmbient();
+            lights.redraw();
+        };
         // locked and left: no colour is written; someone back in the car: the colours chosen go on again
         let wasLeft = false;
-        setInterval(() => {
+        setInterval(safe('left', () => {
             if (!lights || left === wasLeft) return;
             wasLeft = left;
-            if (!left) { lights._last.clear(); lights.redraw(); }
+            if (!left) putBack();
             lights.hold('left', left);
-        }, 1000);
-        setInterval(lookComfort, 10000);
+        }), 1000);
+        setInterval(safe('comfort', lookComfort), 10000);
         // the colour Lights puts on the front of the cabin, for every Garage app (lib/ambient.js); the car's own: null
         tellColour = () => {
             const r = V.regionColours, front = r.dash || r.frontDoors, on = V.ours && lights && !left && !comfort && armed();
             // only what the car took: a colour chosen whose writes were refused is not what the dash shows (owner 2026-12-09 04:00)
-            const c = !on || !lights.lit(now()) ? null : front ? front.rgb : V.sceneSent && !V.scene.own ? V.scene.upper.rgb : null;
+            const c = !on || !lights.lit() ? null : front ? front.rgb : V.sceneSent && !V.scene.own ? V.scene.upper.rgb : null;
             if (UI.look.ambient) UI.look.ambient.ours(c);
         };
-        setInterval(() => tellColour(), 500);       // (ours() writes only a change, and again every 8 s)
+        setInterval(safe('colour for the apps', () => tellColour()), 500);      // (ours() writes only a change, and again every 8 s)
 
         /*
          * The front light's own colour (owner 2026-12-09 04:23: "on mora uvek da cita"), for a car that names only a place in
@@ -176,7 +197,7 @@ mgu.run({
          */
         let frontDue = null, frontBusy = false, frontAt = 0, where = null;
         const frontSoon = (ms) => { frontDue = now() + ms; };
-        setInterval(() => {
+        setInterval(safe('front light', () => {
             const t = now(), A = UI.look.ambient;
             // (as lib/ambient.js heard it, so what is read is kept for the mode it belongs to; the car fades over a second)
             if (A && A.where() !== where) { where = A.where(); frontDue = t + 1500; }
@@ -190,16 +211,80 @@ mgu.run({
                 if (r && r.hung) { if (!left && ignition !== false) { settings.set('frontHung', true, 'app'); log.warn('lights: the read of the front light got no answer, not read again'); } return; }
                 if (r && r.lights && !V.ours) A.read(r.lights, t);
             }).catch((e) => log.warn('front light: ' + e)).then(() => { frontBusy = false; });
-        }, 250);
+        }), 250);
 
         /* ---------- what is on screen ---------- */
         const st = { page: 'main', tab: 0, topic: 0, settings: {}, status: 'WAIT', statusColor: 'dim', demo: false, now: t0 };
-        st.report = Report.forApp(ctx);
+        // the drive mode signals' raw values, each logged once when it changes (F417, T601)
+        const dmRaw = { FES: null, 'M Drive': null, last: null, bdc: null };
+        // a raw value short enough for a report line: no quotes or braces, the fields the car left not filled dropped and
+        // the words every field shares ("controlDisplayEngineMode" is EngineMode)
+        const dmShort = (json) => {
+            if (json === undefined || json === null || json === '') return 'nothing';
+            return String(json).replace(/"[^"]*":"?SIGNAL_UNBEFUELLT"?,?/g, '').replace(/\b(controlDisplay|actualValue|status)(?=[A-Z])/g, '')
+                .replace(/["{}]/g, '').replace(/,+$/, '').replace(/,/g, ', ') || 'not filled';
+        };
+        const dmRawSeen = (name, v) => {
+            let s;
+            try { s = (v && typeof v === 'object') ? JSON.stringify(v) : String(v); } catch (e) { s = String(v); }
+            if (s === dmRaw[name]) return;
+            const was = dmRaw[name];
+            dmRaw[name] = s;
+            dmRaw.last = name + ' at ' + new Date().toISOString().slice(11, 19) + (was == null ? ', first value' : ', before: ' + dmShort(was));
+            log.info('lights: drive mode signal ' + name + ': ' + (s.length > 250 ? dmShort(s).slice(0, 250) : s));
+            dmBdcSoon();
+        };
+        /*
+         * T450 (I397): the body module's own drive mode, 22 E468, one byte numbered as FES numbers it (1 Sport, 4 Comfort,
+         * 7 ECO PRO). Read only, once 4 s after either signal changed, into the log and Send a report: whether an XM's body
+         * module sees Sport while FES stays at Comfort (F417). Nothing goes by it yet.
+         */
+        let dmBdcT = null;
+        const dmBdcSoon = () => {
+            if (dmBdcT) clearTimeout(dmBdcT);
+            dmBdcT = setTimeout(safe('drive mode read', () => { dmBdcT = null; readDmBdc().catch(() => {}); }), 4000);
+        };
+        async function readDmBdc() {
+            if (usingDemo() || left || ignition === false || readBusy || (lamps && lamps.running) || (CV.read && CV.read.state.running)) return;
+            readBusy = true;
+            try {
+                let d = null;
+                try { d = await reader(); } catch (e) { return; }
+                const addr = lights && lights.bdc ? lights.bdc : 0x40, ask = [0xE4, 0x68];
+                if (noSuch.skip(addr, 0xE468)) return;
+                let r = null;
+                try { r = await d.physical(addr, 0x22, ask, 1500, replyTo(0x22, ask)); } catch (e) { r = null; }
+                noSuch.heard(addr, 0xE468, r);
+                const v = r && r[0] === 0x62 && r.length > 3 ? r[3] : null;
+                const s = v === null ? (r && r[0] === 0x7f ? 'refused' : 'no answer') + ' at ' + addr.toString(16).toUpperCase()
+                    : v + ' (' + (DM.modeClass(v) || 'other') + ')';
+                if (s !== dmRaw.bdc) log.info('lights: drive mode in the body module (22 E468): ' + s);
+                dmRaw.bdc = s;
+            } finally { readBusy = false; }
+        }
+        /*
+         * Send a report carries how Lights reaches this car's lights (a 2023 XM on iDrive 8, 2026-12-11: one light, the
+         * cabin stayed blue whatever was picked, a show lit nothing): the search's lines, whether the colours go blind
+         * (writes taken, nothing read back), the drive mode as the car sends it and BMW colours' place. Nothing else.
+         */
+        st.report = Report.forApp(ctx, { details: () => {
+            // (an XM on iDrive 8 stayed in Comfort put in Sport, F417: what each of the two signals sends comes first, short
+            // and a line each, so none is cut: its three reports of 2026-12-16 came without them)
+            const L = ['FES: ' + dmShort(dmRaw.FES), 'M Drive: ' + dmShort(dmRaw['M Drive']), 'Last change: ' + (dmRaw.last || 'none'), 'Body module E468: ' + (dmRaw.bdc || 'not read')];
+            if (noSuch.list().length) L.push('Not asked for 30 min (not supported): ' + noSuch.list().join(', '));
+            const hx = (n) => (typeof n === 'number' ? n.toString(16).toUpperCase() : '-');
+            L.push('Lights: ' + (lights ? lights.state + ', ' + lights.lights.length + (lights.blind ? ' (blind: writes taken, nothing read back)' : '') + ', body module at ' + hx(lights.bdc) + (lights.kind ? ' ' + lights.kind : '') : 'not linked yet' + (linkWhy ? ' (' + linkWhy + ')' : '')));
+            if (lights && lights.error) L.push('Last error: ' + lights.error);
+            L.push('Drive mode: ' + (driveMode.now() == null ? 'not sent' : String(driveMode.now())) + ', BMW colours ' + (bmw ? 'on' : 'off') + ', the car on colour ' + (slots.slot || '-'));
+            if (lamps) L.push('Outside lamps: ' + (lamps.kind || '-') + (lamps.note ? ', ' + lamps.note : ''));
+            if (lights) lights.trace.forEach((x) => L.push(x));
+            return L;
+        } });
         // the light shows: the ready made ones and the user's own (profiles.js), shown a group at a time
         const PFILE = path.join(ctx.dataDir, 'profiles.json'), store = PF.load(PFILE);
         const listOf = (g) => PF.inGroup(g, store).filter((p) => p.pattern !== 'fogSides' || (lamps && lamps.fogSides === true));
         let presets = listOf('Party');
-        const V = { view: { yaw: 0, pitch: 30, roll: 0 }, region: 'all', customOpen: false, custom: settings.get('customColour') || null, regionColours: {}, paused: null, outsideWant: settings.get('outsideWant') || {}, live: { on: true, rows: [], note: null }, preset: 0, scene: { kind: 'solid', upper: { rgb: P.COLOURS[4][1], bright: 70 }, lower: { rgb: P.COLOURS[4][1], bright: 70 }, speed: 2 },
+        const V = { view: { yaw: 0, pitch: 30, roll: 0 }, region: 'all', customOpen: false, custom: settings.get('customColour') || null, regionColours: {}, strips: [], paused: null, outsideWant: settings.get('outsideWant') || {}, live: { on: true, rows: [], note: null }, preset: 0, scene: { kind: 'solid', upper: { rgb: P.COLOURS[4][1], bright: 70 }, lower: { rgb: P.COLOURS[4][1], bright: 70 }, speed: 2 },
             flash: { pattern: 'both', rate: 'normal' }, playAt: null };
 
         // the colours chosen stay on when the app is left and come back at the next start
@@ -216,9 +301,12 @@ mgu.run({
         };
         const overRegion = (key) => {
             const c = V.regionColours[key];
-            lights.overlay('reg|' + key, c ? (l) => P.regionOf(l) === key : null, () => ({ rgb: c.rgb, bright: c.bright }), true);
+            // (a single strip with its own colour keeps it when its region takes a colour after it: the overlay set last wins)
+            const single = /^loc\|/.test(key);
+            lights.overlay('reg|' + key, c ? (l) => P.inRegion(l, key) && (single || !V.regionColours['loc|' + l.loc]) : null, () => ({ rgb: c.rgb, bright: c.bright }), true);
         };
-        const sendScene = () => { if (bmw) return; V.sceneSent = V.ours = !V.scene.own; keepAmbient(); if (armed()) link().then(() => { if (lights && !allowed('ambient')) { if (V.scene.own) lights.carColour(); else lights.show(V.scene); } }); };
+        // from ({ rgb, bright }, a change of drive mode with Fade into the new colour on): 1.5 s from it into the scene, then the scene
+        const sendScene = (from) => { if (bmw) return; V.sceneSent = V.ours = !V.scene.own; keepAmbient(); if (armed()) link().then(() => { if (lights && !allowed('ambient')) { if (V.scene.own) lights.carColour(); else lights.show(from ? Object.assign({}, V.scene, { kind: 'cross', from: from, then: V.scene }) : V.scene); } }); };
         /*
          * A colour for each drive mode (owner 2026-12-09 03:16: red in Sport, blue in Comfort), off by default: a change of
          * mode puts that mode's colour on the whole cabin, through the same scene as a colour tapped. A region's own colour
@@ -236,35 +324,76 @@ mgu.run({
          * first mode after the start, and a colour picked by hand (force), go at once.
          */
         const MODE_HOLD_MS = 3000;
+        // what the last change of mode did, on the By drive mode card (owner 2026-12-11 23:05: the colours did not follow
+        // the mode for a while after the start, and nothing on the screen said why)
+        const said = (m, what) => { V.modeLast = { m: m, at: now(), what: what }; };
         const modeColour = (force, held) => {
             const m = modeNow();
             if (!force && !held && m && modeOn && m !== modeOn) {
                 if (modePend && modePend.m === m) return;
                 if (modePend) clearTimeout(modePend.t);
                 log.info('lights: drive mode ' + m + ' seen, waiting ' + MODE_HOLD_MS / 1000 + ' s for it to hold');
-                modePend = { m: m, t: setTimeout(() => { modePend = null; if (modeNow() === m) modeColour(false, true); }, MODE_HOLD_MS) };
+                said(m, 'waiting ' + MODE_HOLD_MS / 1000 + ' s for it to hold');
+                modePend = { m: m, t: setTimeout(safe('drive mode hold', () => { modePend = null; if (modeNow() === m) modeColour(false, true); }), MODE_HOLD_MS) };
                 return;
             }
             if (modePend && m === modeOn) { clearTimeout(modePend.t); log.info('lights: drive mode ' + modePend.m + ' did not hold'); modePend = null; }
             const was = modeOn;
             if (m) modeOn = m;
+            if (m && (m !== was || force)) {
+                if (bmw) said(m, 'nothing sent: BMW colours only is on');
+                else if (!V.modes.on) said(m, 'nothing sent: Change the colour with the drive mode is off');
+            }
             if (bmw || !V.modes.on || !m || (m === was && !force)) return;
             const rgb = V.modes[m], up = V.scene.upper, regions = Object.keys(V.regionColours);
             V.ours = true;
             V.regionColours = {};
-            if (!regions.length && V.scene.kind !== 'rainbow' && V.sceneSent && !V.scene.own && up.rgb.join() === rgb.join()) return;
-            V.scene = Object.assign({}, V.scene, { own: false, kind: V.scene.kind === 'rainbow' ? 'solid' : V.scene.kind, upper: { rgb: rgb, bright: up.bright }, lower: { rgb: rgb, bright: up.bright } });
-            log.info('lights: ' + m + ', its colour ' + rgb.join(', '));
-            sendScene();
+            // (Fade through its colours would hide the mode's colour, as Rainbow would: both become Solid in it)
+            const runs = V.scene.kind === 'rainbow' || V.scene.kind === 'fade';
+            if (!regions.length && !runs && V.sceneSent && !V.scene.own && up.rgb.join() === rgb.join()) { said(m, 'the cabin already has its colour'); return; }
+            // Fade into the new colour (on by default): from the colour the cabin had, when it had one of ours and the
+            // mode changed (not the first mode after the start)
+            const from = V.modes.cross !== false && was && V.sceneSent && !V.scene.own && !regions.length ? { rgb: up.rgb.slice(), bright: up.bright } : null;
+            V.scene = Object.assign({}, V.scene, { own: false, kind: runs ? 'solid' : V.scene.kind, upper: { rgb: rgb, bright: up.bright }, lower: { rgb: rgb, bright: up.bright } });
+            log.info('lights: ' + m + ', its colour ' + rgb.join(', ') + (from ? ', faded into over 1.5 s' : ''));
+            said(m, 'its colour sent to the lights');
+            sendScene(from);
             if (lights) regions.forEach((k) => lights.overlay('reg|' + k, null));
         };
+        /*
+         * Saved looks (looks.js): up to 8, each the whole cabin (scene, regions' own colours, drive mode colours). Putting
+         * one on is the same writes as picking its colours by hand, through the same gate; nothing in BMW colours only.
+         */
+        V.looks = LK.clean(settings.get('looks'));
+        V.looksSel = null;
+        const keepLooks = () => { try { settings.set('looks', V.looks, 'app'); } catch (e) { /* not saved */ } };
+        const lookOn = (i) => {
+            const lk = V.looks[i];
+            if (!lk) return;
+            if (bmw) { V.looksNote = 'BMW colours only is on: turn it off to put a look on'; return; }
+            V.looksNote = null;
+            log.info('lights: saved look ' + (i + 1) + ' put on');
+            // (the crossing is a choice of its own, not part of a look)
+            V.modes = Object.assign({}, P.MODE_COLOURS, JSON.parse(JSON.stringify(lk.modes)), { cross: V.modes.cross !== false }); keepModes();
+            const regions = Object.keys(lk.regions);
+            // the car's own colour, no region of its own: as The car's own colour does (the drive mode colours as the look has them)
+            if (lk.scene.own && !regions.length) { stopAll('saved look', true); return; }
+            const was = Object.keys(V.regionColours);
+            V.ours = true;
+            V.regionColours = JSON.parse(JSON.stringify(lk.regions));
+            V.scene = JSON.parse(JSON.stringify(lk.scene));
+            if (lights) was.filter((k) => regions.indexOf(k) < 0).forEach((k) => lights.overlay('reg|' + k, null));
+            sendScene();
+            regions.forEach(sendRegion);
+        };
         ctx.signals.watch('de.bmw.infotainment.drivingexcitement.FES', '1', { statusFESVehicleDynamicSwitchHMI: (v) => {
-            const raw = (v && typeof v === 'object' ? v.actualValueModeDrivingExperience : v);
-            if (raw === undefined || raw === null || raw === '' || raw === 'SIGNAL_UNBEFUELLT') return;
+            dmRawSeen('FES', v);
+            const raw = CM.fesRaw(v);
+            if (raw === null) return;
             if (String(raw) !== String(driveMode.raw)) log.info('lights: drive mode from the car: ' + raw + ' = ' + DM.modeClass(raw));
             driveMode.fromCar(raw, DM.modeClass(raw) !== null); modeColour();
         } }, log, { pollMs: 1000 }).catch(() => {});
-        ctx.signals.watch('de.bmw.infotainment.misc.MDrive', '1', { controlDisplayMSystems: (v) => { if (driveMode.fromM(v)) modeColour(); } }, log, { pollMs: 1000 }).catch(() => {});
+        ctx.signals.watch('de.bmw.infotainment.misc.MDrive', '1', { controlDisplayMSystems: (v) => { dmRawSeen('M Drive', v); if (driveMode.fromM(v)) modeColour(); } }, log, { pollMs: 1000 }).catch(() => {});
         const go = (i) => { st.page = 'main'; st.tab = (i + P.TABS.length) % P.TABS.length; };
         // a region's own colour: laid over the lights of that region (lights.js overlay), the rest keep the scene
         // a colour for the region picked (All: the whole cabin's scene)
@@ -272,9 +401,22 @@ mgu.run({
             if (bmw) return;
             V.ours = true;
             // (by drive mode: a colour picked by hand is for now, the next change of mode puts that mode's on; owner 2026-12-09 04:23)
-            if (V.region !== 'all') { const was = V.regionColours[V.region]; V.regionColours[V.region] = { rgb: rgb, bright: was ? was.bright : V.scene.upper.bright }; sendRegion(V.region); return; }
-            V.scene = Object.assign({}, V.scene, { own: false, upper: { rgb: rgb, bright: V.scene.upper.bright }, lower: { rgb: rgb, bright: V.scene.upper.bright } }); sendScene();
+            // a region, one light, or Lines or Backlight: each region of the group
+            if (V.region !== 'all') {
+                members().forEach((k) => { const was = V.regionColours[k]; V.regionColours[k] = { rgb: rgb, bright: was ? was.bright : V.scene.upper.bright }; sendRegion(k); });
+                return;
+            }
+            // Fade: the colour goes into the place picked of its colours
+            if (V.scene.kind === 'fade' && Array.isArray(V.scene.colours)) {
+                const cs = V.scene.colours.slice(), i = Math.max(0, Math.min(cs.length - 1, V.fadeSel || 0));
+                cs[i] = rgb.slice();
+                V.scene = Object.assign({}, V.scene, { own: false, colours: cs, upper: { rgb: cs[0], bright: V.scene.upper.bright }, lower: { rgb: cs[1], bright: V.scene.upper.bright } }); sendScene();
+                return;
+            }
+            V.scene =Object.assign({}, V.scene, { own: false, upper: { rgb: rgb, bright: V.scene.upper.bright }, lower: { rgb: rgb, bright: V.scene.upper.bright } }); sendScene();
         };
+        // the regions the chip picked stands for (pages.js membersOf: Lines and Backlight are several)
+        const members = () => P.membersOf(V.region, lights && lights.lights.length ? lights.lights : null);
         const sendRegion = (key) => {
             if (bmw) return;
             V.ours = true; keepAmbient();
@@ -292,7 +434,7 @@ mgu.run({
             stopShow();
             try { if (lights) { lights.lights.forEach((l, i) => lights.overlay('charge|' + i, null)); Object.keys(V.regionColours).forEach((k) => lights.overlay('reg|' + k, null)); lights.carColour(); } } catch (e) { /* stopping */ }
             if (V.modes.on && !keep) { V.modes.on = false; keepModes(); }
-            V.regionColours = {}; V.scene = Object.assign({}, V.scene, { own: true }); V.ours = false; V.sceneSent = false; keepAmbient();
+            V.regionColours = {}; V.strips = []; V.scene = Object.assign({}, V.scene, { own: true }); V.ours = false; V.sceneSent = false; keepAmbient();
             if (why) log.info('lights: stopped, ' + why);
             frontSoon(2500);
         };
@@ -303,18 +445,75 @@ mgu.run({
         let openDoors = [];
         // with a door open the footwells are the car's own: its bright white entry light, not a colour of ours
         const footwells = () => { if (lights) lights.carOwn('entry', openDoors.length ? (l) => /^Footwell/.test((l && l.name) || '') : null); };
+        // Open door red "Car's own" (the default; always on a car seen to warn by itself, owner 2026-12-15: "Moj sistem ima to
+        // vec po defaultu"): the open door's line is the car's while the door is open, so the body module's own warning
+        // shows and no colour of ours fights it
+        const doorMode = () => (settings.get('doorNative') ? 'car' : val('doorRed'));
+        let doorCheck = null;            // the door whose line is being looked at (nativeCheck below)
+        const carDoors = () => {
+            if (!lights) return;
+            const two = val('doorTwo') === 'on';
+            lights.carOwn('door', openDoors.length && (doorCheck || doorMode() === 'car') ? (l) => (doorMode() === 'car' ? openDoors : [doorCheck]).some((k) => DR.lightsOf(lights.lights, k, two).indexOf(l) >= 0) : null);
+        };
+        /*
+         * Does the car warn by itself? The open door's line is left to the car and its bus read while the door stays open,
+         * every 0.7 s from 1.5 s after it opened (the car's warning blinks); red on the line alone (door.js nativeRed) is
+         * kept (doorNative) and Open door red shows greyed with the reason (owner 2026-12-15: "gray out ukoliko auto to
+         * ima"). Checked with Open door red on ours too, before ours blinks: it was not, so a car with the warning never
+         * greyed once ours had been picked (owner 2026-12-16). After DOOR_CHECKS doors without it, not looked for again.
+         */
+        const DOOR_CHECKS = 3, DOOR_READS = 5, DOOR_WAIT_MS = 20000;
+        const doorUnsure = () => !settings.get('doorNative') && (settings.get('doorChecked') || 0) < DOOR_CHECKS;
+        const nativeCheck = async (k) => {
+            const door = DR.lightsOf(lights.lights, k, false), until = now() + DOOR_WAIT_MS;
+            let reads = 0;
+            await new Promise((r) => setTimeout(r, 1500));
+            while (reads < DOOR_READS && now() < until && openDoors.indexOf(k) >= 0 && lights && armed() && !bmw) {
+                // (the car still counts as left as the door opens: the reads wait for it, with the writes)
+                const r = lights.held ? null : await lights.readFront(door.map((l) => l.loc)).catch(() => null);
+                if (r && r.hung) return;
+                if (r && r.lights) {
+                    if (DR.nativeRed(r.lights, door)) {
+                        settings.set('doorNative', true, 'app');
+                        lights.log.info('lights: the car blinks the open door\'s line red itself: Open door red left to it');
+                        return;
+                    }
+                    // (the other lights red as well: that read says nothing)
+                    if (DR.tells(r.lights, door)) reads++;
+                }
+                await new Promise((res) => setTimeout(res, 700));
+            }
+            if (reads < DOOR_READS) return;
+            settings.set('doorChecked', (settings.get('doorChecked') || 0) + 1, 'app');
+            lights.log.info('lights: no red of the car\'s own on the open door\'s line (' + settings.get('doorChecked') + ' of ' + DOOR_CHECKS + ')');
+        };
+        let redOn = [];                  // the doors ours blinks on
+        const ourRed = () => {
+            if (!lights) return;
+            const want = armed() && !bmw && doorMode() === 'on' && !doorCheck ? openDoors : [];
+            redOn.filter((k) => want.indexOf(k) < 0).forEach((k) => lights.overlay('door|' + k, null));
+            want.filter((k) => redOn.indexOf(k) < 0).forEach((k) => lights.overlay('door|' + k, (l) => DR.lightsOf(lights.lights, k, val('doorTwo') === 'on').indexOf(l) >= 0, DR.blink));
+            redOn = want.slice();
+        };
+        const doorsNow = (opened) => {
+            if (!lights) return;
+            if (opened && !doorCheck && doorUnsure() && !lights.blind && armed() && !bmw && DR.lightsOf(lights.lights, opened, false).length) {
+                doorCheck = opened;
+                nativeCheck(opened).catch((e) => log.warn('door check: ' + e)).then(() => { doorCheck = null; carDoors(); ourRed(); });
+            }
+            carDoors();
+            ourRed();
+        };
         ctx.signals.watch('de.bmw.body.DoorsWindowsRoofMirrors', '1', {
             CentralLockingSystemAndPanelStatus: (v) => {
-                const now2 = Object.keys(DR.DOORS).filter((k) => v && (v[k] === 1 || /_OFFEN$/.test(String(v[k]))));
+                const now2 = CM.openDoors(v, Object.keys(DR.DOORS));
                 if (now2.join() === openDoors.join()) return;
-                const was = openDoors; openDoors = now2;
+                const was = openDoors, opened = now2.filter((k) => was.indexOf(k) < 0)[0];
+                openDoors = now2;
                 footwells();
-                if (!armed() || val('doorRed') !== 'on' || bmw) return;
-                link().then(() => {
-                    if (!lights) return;
-                    was.filter((k) => now2.indexOf(k) < 0).forEach((k) => lights.overlay('door|' + k, null));
-                    now2.forEach((k) => lights.overlay('door|' + k, (l) => DR.lightsOf(lights.lights, k, val('doorTwo') === 'on').indexOf(l) >= 0, DR.blink));
-                });
+                doorsNow(opened);
+                if (lights || !armed() || bmw || !now2.length || doorMode() !== 'on') return;
+                link().then(() => doorsNow(openDoors.indexOf(opened) >= 0 ? opened : null));
             },
         }, log).catch(() => {});
 
@@ -326,7 +525,7 @@ mgu.run({
          */
         const charge = new CH.ChargeLight();
         const chargeClear = () => { if (lights) lights.lights.forEach((l, i) => lights.overlay('charge|' + i, null)); };
-        setInterval(() => {
+        setInterval(safe('charge light', () => {
             const t = now();
             if (!charge.tick(E.electricShare(require('fs'), t), armed() && val('chargeLight') === 'on' && !bmw, t)) return;
             if (V.playAt != null) return;
@@ -337,9 +536,9 @@ mgu.run({
                     const u = CH.cabinU(CARV.lightU(l));
                     lights.overlay('charge|' + i, (x) => x === l, (ms) => CH.lightAt(u, ms, soc));
                 });
-                setTimeout(() => { if (charge.at === at0) chargeClear(); }, CH.SHOW_MS + 100);
+                setTimeout(safe('charge light end', () => { if (charge.at === at0) chargeClear(); }), CH.SHOW_MS + 100);
             }).catch((e) => log.warn('charge light: ' + e));
-        }, 5000);
+        }), 5000);
 
         /* ---------- the lamps as the car drives them now: reads only, while Lamps now is on ---------- */
         // Over the one link everything here uses (turns.js). Every way it cannot read is written on the card instead of
@@ -360,12 +559,17 @@ mgu.run({
                 let d = null;
                 try { d = await reader(); } catch (e) { V.live.rows = []; V.live.note = 'The car\'s diagnostics did not open: ' + String((e && e.message) || e).slice(0, 80); return; }
                 const rows = [];
-                let asked = 0, answered = 0;
+                let asked = 0, answered = 0, none = 0;
                 const rd = async (addr, did) => {
+                    if (noSuch.skip(addr, did)) { none++; return null; }
                     asked++;
                     // only this read's answer: every app hears every answer of the unit (our own colour writes too)
                     const ask = [did >> 8, did & 255];
-                    try { const r = await d.physical(addr, 0x22, ask, 1500, replyTo(0x22, ask)); if (r && r[0] === 0x62) { answered++; return r; } return null; } catch (e) { return null; }
+                    let r = null;
+                    try { r = await d.physical(addr, 0x22, ask, 1500, replyTo(0x22, ask)); } catch (e) { r = null; }
+                    noSuch.heard(addr, did, r);
+                    if (r && r[0] === 0x62) { answered++; return r; }
+                    return null;
                 };
                 for (const side of [[0x43, 'Left'], [0x44, 'Right']]) {
                     const r = await rd(side[0], 0xD6DB);           // FLM02 (a G20's LED headlights): 15 channels of 5 bytes, PWM % first
@@ -377,14 +581,16 @@ mgu.run({
                 const b = await rd(0x40, 0xE3B9);                   // the body controller's lamp outputs (BDC_G05)
                 if (b) { let n = 0; for (let i = 4; i < b.length; i++) if (b[i]) n++; rows.push(['Body controller outputs on', String(n), false]); }
                 V.live.rows = rows;
-                V.live.note = rows.length ? null : answered ? 'The car answered with no lamp data' : 'No answer from the headlights or the body controller (' + asked + ' asked)';
+                V.live.note = rows.length ? null : answered ? 'The car answered with no lamp data'
+                    : !asked && none ? 'This car\'s headlights and body controller have no lamp data: asked again in 30 min'
+                    : 'No answer from the headlights or the body controller (' + asked + ' asked)';
             } finally { readBusy = false; }
         }
-        setInterval(() => { readLive().catch(() => {}); }, 1500);
+        setInterval(safe('lamps now', () => { readLive().catch(() => {}); }), 1500);
         // a read asked for while driving starts as soon as the car stands still (codingRead)
-        setInterval(() => {
+        setInterval(safe('coding read', () => {
             if (CV.waiting && !codingHold() && !(CV.retryAt > now()) && !(CV.read && CV.read.state.running)) { CV.retryAt = 0; codingRead(CV.full).catch((e) => { CV.note = String(e).slice(0, 90); }); }
-        }, 1000);
+        }), 1000);
 
         /* ---------- reading the coding (coding.js): reads only, every read kept as a backup ---------- */
         const CODING = require('./coding'), WAIT_STILL = 'Waiting for the car to stand still: the read goes on by itself', WAIT_ON = 'Waiting for the ignition: the read goes on by itself when it is on';
@@ -403,7 +609,7 @@ mgu.run({
             CV.note = null; CV.codes = null; CV.page = 0;
             // what was found before is asked again, the search goes on where it stopped (owner, 2026-12-09 00:03)
             CV.read = CODING.reader(d, log, { map: CODING.loadMap(ctx.dataDir), keep: (m) => CODING.saveMap(ctx.dataDir, m), away: codingHold, full: CV.full,
-                carOn: () => ignition === true && !left });
+                carOn: () => ignition === true && !left, yieldTo: () => !!(lights && lights.writing) });
             const dump = await CV.read.run();
             // the car drove off, or was switched off: never read on the move, but nobody has to press it again at the next stop (owner, 2026-12-09 00:16)
             const why = CV.read.state.note;
@@ -429,7 +635,7 @@ mgu.run({
             topic: (i) => { st.topic = i; },
             set: (k, v) => { settings.set(k, v, 'user'); if (k === 'demo' && v !== 'on') link(); if (k === 'demo' && v === 'on') stopAll('demo'); },
             stopAll: () => stopAll('Stop all'),
-            lookAgain: () => { asked = true; if (search) search.again(); else link(); },
+            lookAgain: () => { asked = true; settings.set('doorChecked', 0, 'app'); if (search) search.again(); else link(); },
             region: (k) => { V.region = k; },
             // the controller's buttons on the Ambient page: a push round (dir -1 or 1), leaning back (dp 1) or straight above (-1)
             // each holds the car there for 10 s (owner, 2026-11-27 00:59), then it turns on by itself from that pose
@@ -462,12 +668,36 @@ mgu.run({
             },
             demoOff: () => settings.set('demo', 'off', 'user'),
             modesOpen: (on) => { V.modesOpen = !!on; },
+            // Saved looks (looks.js), in the Colour card's place: a tap puts a look on and picks its place
+            looksOpen: (on) => { V.looksOpen = !!on; V.looksNote = null; V.looksName = null; V.looksAsk = false; },
+            looksPick: (i) => { V.looksSel = i; V.looksNote = null; lookOn(i); },
+            // the cabin as it is now: over the place picked, else into the first empty one
+            looksSave: () => {
+                let i = V.looksSel;
+                if (i == null) i = V.looks.indexOf(null);
+                if (i == null || i < 0) { V.looksNote = 'All 8 places hold a look: pick one to save over'; return; }
+                const was = V.looks[i], lk = LK.of(was ? was.name : 'Look ' + (i + 1), V.scene, V.regionColours, V.modes);
+                if (!lk) return;
+                V.looks[i] = lk; V.looksSel = i; keepLooks();
+                V.looksNote = was ? 'Saved over ' + was.name : 'Saved as ' + lk.name;
+            },
+            looksRename: () => { const lk = V.looks[V.looksSel]; if (lk) V.looksName = { text: lk.name }; },
+            looksKey: (k) => { if (V.looksName) V.looksName = { text: UI.keyPress(V.looksName.text, k, LK.NAME_MAX) }; },
+            looksNameSave: () => {
+                const lk = V.looks[V.looksSel], name = V.looksName ? LK.nameOf(V.looksName.text) : '';
+                if (lk && name) { lk.name = name; keepLooks(); }
+                V.looksName = null;
+            },
+            looksNameCancel: () => { V.looksName = null; },
+            looksDelete: () => { if (V.looks[V.looksSel]) V.looksAsk = true; },
+            looksDeleteYes: () => { if (V.looks[V.looksSel]) { V.looks[V.looksSel] = null; keepLooks(); V.looksNote = null; } V.looksAsk = false; },
+            looksDeleteNo: () => { V.looksAsk = false; },
             // BMW colours only (slots.js): every colour of ours given back first, then only the car's own menu is moved
             bmwOpen: (on) => { V.bmwOpen = !!on; V.bmwNote = null; },
             bmwOnly: (on) => {
                 if (!!on === bmw) return;
                 if (on) {
-                    if (lights) openDoors.forEach((k) => lights.overlay('door|' + k, null));
+                    if (lights) openDoors.forEach((k) => lights.overlay('door|' + k, null)); redOn = [];
                     chargeClear();
                     stopAll('BMW colours only');
                 }
@@ -478,21 +708,61 @@ mgu.run({
             bmwSlot: (n) => { if (!bmw) act.bmwOnly(true); V.bmwNote = slots.pick(n); },
             bmwBack: () => { V.bmwNote = slots.back(); },
             modes: (on) => { V.modes.on = !!on; keepModes(); if (on) modeColour(true); },
+            modesCross: (on) => { V.modes.cross = !!on; keepModes(); },
             modeColour: (m, rgb) => { V.modes[m] = rgb; keepModes(); if (m === modeNow()) modeColour(true); },
             colour: (rgb) => setColour(rgb),
             // Custom: a palette instead of the tiles; the colour picked there is kept for next time
             customOpen: () => { V.customOpen = !V.customOpen; },
             customPick: (rgb) => { V.custom = rgb; try { settings.set('customColour', rgb, 'app'); } catch (e) { /* not saved */ } setColour(rgb); },
             // a region back to what All shows
-            regionReset: (k) => { delete V.regionColours[k]; sendRegion(k); },
-            effect: (kind) => { V.scene = Object.assign({}, V.scene, { kind: kind, own: false }); sendScene(); },
+            /*
+             * A single strip (T572): a tap on the cabin picks one light, which gets a chip of its own (picked, so the next
+             * colour goes to it alone); a second tap on it gives it back to its region, its own colour gone.
+             */
+            strip: (l) => {
+                if (!l || l.loc == null) return;
+                const key = 'loc|' + l.loc, list = lights && lights.lights.length ? lights.lights : null;
+                if (V.strips.indexOf(key) >= 0 || V.regionColours[key]) {
+                    V.strips = V.strips.filter((k) => k !== key);
+                    if (V.regionColours[key]) { delete V.regionColours[key]; sendRegion(key); }
+                    const rg = P.regionOf(l);
+                    if (V.region === key) V.region = P.regionsOf(list || [l]).some((r) => r[0] === rg) ? rg : 'all';
+                    log.info('lights: ' + (l.name || key) + ' back to its region');
+                    return;
+                }
+                V.strips.push(key); V.region = key;
+                log.info('lights: ' + (l.name || key) + ' picked on its own');
+            },
+            regionReset: (k) => { P.membersOf(k, lights && lights.lights.length ? lights.lights : null).forEach((m) => { delete V.regionColours[m]; sendRegion(m); }); },
+            effect: (kind) => {
+                // Fade starts from the colour on and one beside it in the list, the first place picked
+                const more = {};
+                if (kind === 'fade' && !(Array.isArray(V.scene.colours) && V.scene.colours.length >= 2)) more.colours = LK.fadeStart(V.scene.upper.rgb, P.COLOURS);
+                if (kind === 'fade') V.fadeSel = 0;
+                V.scene = Object.assign({}, V.scene, more, { kind: kind, own: false }); sendScene();
+            },
+            // Fade's places: a tap picks one, a tap on the one picked takes it out (two stay), + adds one (five at most)
+            fadeSlot: (i) => {
+                const cs = (V.scene.colours || []).slice();
+                if (i < cs.length) {
+                    if (V.fadeSel === i && cs.length > 2) { cs.splice(i, 1); V.fadeSel = Math.min(i, cs.length - 1); }
+                    else { V.fadeSel = i; return; }
+                } else if (cs.length < 5) { cs.push(LK.fadeNext(cs, P.COLOURS)); V.fadeSel = cs.length - 1; }
+                else return;
+                const b = V.scene.upper.bright;
+                V.scene = Object.assign({}, V.scene, { own: false, colours: cs, upper: { rgb: cs[0], bright: b }, lower: { rgb: cs[1], bright: b } }); sendScene();
+            },
+            speed: (n) => { if ([1, 2, 3].indexOf(n) >= 0) { V.scene = Object.assign({}, V.scene, { speed: n, own: false }); sendScene(); } },
             bright: (d) => {
                 // a chosen region gets its own brightness (owner 2026-12-02 01:26): it keeps the colour it shows and
                 // takes the step on its own; All sets every region
                 if (V.region !== 'all') {
-                    const own = V.regionColours[V.region] || { rgb: V.scene.upper.rgb, bright: V.scene.upper.bright };
-                    V.regionColours[V.region] = { rgb: own.rgb, bright: Math.max(10, Math.min(100, own.bright + d)) };
-                    sendRegion(V.region); return;
+                    members().forEach((k) => {
+                        const own = V.regionColours[k] || { rgb: V.scene.upper.rgb, bright: V.scene.upper.bright };
+                        V.regionColours[k] = { rgb: own.rgb, bright: Math.max(10, Math.min(100, own.bright + d)) };
+                        sendRegion(k);
+                    });
+                    return;
                 }
                 const b = Math.max(10, Math.min(100, V.scene.upper.bright + d));
                 V.scene = Object.assign({}, V.scene, { own: false, upper: { rgb: V.scene.upper.rgb, bright: b }, lower: { rgb: V.scene.lower.rgb, bright: b } }); sendScene();
@@ -575,7 +845,7 @@ mgu.run({
         const { Stalk } = require('./stalk');
         let stalk = null, stalkWatch = false;
         const stalkPulls = () => { const n = Number(settings.get('stalkFlash')); return n >= 2 && n <= 5 ? n : 0; };
-        const flasherOn = (v) => { const x = v && v.statusMainBeam_headlightFlasher, y = x && typeof x === 'object' ? (x.name !== undefined ? x.name : x.value) : x; return y === 1 || y === 'EIN' || y === true; };
+        const flasherOn = CM.flasherOn;
         function stalkSay(r) {
             if (r === 'stop') { if (V.run && V.run.stalk) { stopShow('the stalk was held'); stalk.running(false, now()); } return; }
             if (r !== 'start' || V.run || V.playAt != null || !armed()) return;
@@ -606,12 +876,12 @@ mgu.run({
             left = l;
             log.info(l ? 'lights: the car says no vehicle state and was not driven or used for 15 minutes: counted as left' : 'lights: in use again');
         };
-        setInterval(() => {
+        setInterval(safe('silent car', () => {
             if (vstate !== null) return;
             const t = now();
             if (shown || moving() || V.run) silent.use(t);
             silentLeft(silent.left(t));
-        }, 1000);
+        }), 1000);
         ui.onVisible((name, on) => {
             if (name !== 'MAIN') return;
             shown = !!on;
@@ -620,7 +890,7 @@ mgu.run({
             if (!on) stopShow('the app left the screen');
         });
         // a show started standing still stops when the car moves, and when its speed stops coming (F342)
-        setInterval(() => { if (V.run && armed() && moving() !== false) stopShow(moving() ? 'the car moves' : still.why()); }, 500);
+        setInterval(safe('show guard', () => { if (V.run && armed() && moving() !== false) stopShow(moving() ? 'the car moves' : still.why()); }), 500);
         ui.onClick('BTN_PAGE', () => go(st.tab + 1));
         ui.onClick('BTN_PREV', () => go(st.tab - 1));
         ui.onClick('BTN_SETTINGS', () => { st.page = st.page === 'settings' ? 'main' : 'settings'; });
@@ -640,9 +910,12 @@ mgu.run({
             const p = presets[V.preset] || presets[0];
             const beatF = V.playAt != null || !armed() ? ((t - (V.playAt || t0)) / PF.msOf(p, store)) % PF.BEATS : 0, beat = Math.floor(beatF);
             return {
-                armed: armed(), moving: usingDemo() ? false : moving(), presets: presets, preset: V.preset, beatF: beatF, smoothOf: (q) => PF.smoothOf(q, store), msOf: (q) => PF.msOf(q, store), group: V.group, edit: V.edit, mineCount: store.mine.length, playing: V.playAt != null, beat: beat, flash: V.flash,
-                ambient: { state: lights ? lights.state : null, n: lights ? lights.lights.length : 0, lights: lights ? lights.lights : [], scene: V.scene, ours: !!V.ours && armed(), error: V.ours && lights ? lights.error : null, hung: !V.ours && !!settings.get('frontHung'), looking: !!(search && search.busy), comfort: comfort && armed() },
-                carAmbient: carAmbient, bmw: { on: bmw, open: !!V.bmwOpen || bmw, slot: slots.slot, before: slots.before, busy: slots.busy, error: slots.error, note: V.bmwNote || null }, modes: V.modes, modesOpen: !!V.modesOpen, mode: modeNow(), modeRaw: driveMode.now(), view: V.view, region: V.region, regionColours: V.regionColours, paused: V.paused, outsideWant: V.outsideWant, outside: {}, live: V.live, outTab: V.outTab || 0, outView: OUT.view(t),
+                doorNative: !!settings.get('doorNative'), armed: armed(), moving: usingDemo() ? false : moving(), presets: presets, preset: V.preset, beatF: beatF, smoothOf: (q) => PF.smoothOf(q, store), msOf: (q) => PF.msOf(q, store), group: V.group, edit: V.edit, mineCount: store.mine.length, playing: V.playAt != null, beat: beat, flash: V.flash,
+                ambient: { state: lights ? lights.state : null, n: lights ? lights.lights.length : 0, blind: !!(lights && lights.blind), lights: lights ? lights.lights : [], scene: V.scene, ours: !!V.ours && armed(), error: V.ours && lights ? lights.error : null, hung: !V.ours && !!settings.get('frontHung'), looking: !!(search && search.busy), comfort: comfort && armed(), comfortNear: !comfort && armed() && comfortNear },
+                carAmbient: carAmbient, bmw: { on: bmw, open: !!V.bmwOpen || bmw, slot: slots.slot, before: slots.before, busy: slots.busy, error: slots.error, note: V.bmwNote || null }, modes: V.modes, modesOpen: !!V.modesOpen, mode: modeNow(), modeLast: V.modeLast || null, modeLink: lights ? null : linkWhy,
+                fadeSel: V.fadeSel || 0,
+                looks: { open: !!V.looksOpen, list: V.looks, sel: V.looksSel, note: V.looksNote || null, name: V.looksName || null, ask: !!V.looksAsk,
+                    on: V.looks.map((lk) => !!lk && LK.same(lk, V.scene, V.regionColours, V.modes)) }, modeRaw: driveMode.now(), view: V.view, region: V.region, regionColours: V.regionColours, strips: V.strips,paused: V.paused, outsideWant: V.outsideWant, outside: {}, live: V.live, outTab: V.outTab || 0, outView: OUT.view(t),
                 coding: { state: CV.read ? CV.read.state : null, changes: CV.changes || null, note: CV.note, waiting: !!CV.waiting, saved: CV.saved, list: CV.list, codes: CV.codes, page: CV.page, ask: !!CV.ask },
                 lamps: { kind: lamps ? lamps.kind : null, running: (lamps && lamps.running) || (V.run ? 'sequence' : null), note: V.note || (lamps ? lamps.note : null), noteType: V.note ? 'warn' : lamps ? lamps.noteType : null },
             };
@@ -714,10 +987,20 @@ mgu.run({
                     else V.view.yaw = P.cabinAngle ? P.cabinAngle() : 0;
                 }
                 SPIN.drag = { x: x, y: y, t: t, x0: x, y0: y, way: null }; SPIN.vy = 0; V.view.free = false;
+                // a tap that does not move the cabin picks a single strip (T572)
+                SPIN.tap = st.tab === 0 ? { x: x, y: y, t: t } : null;
                 return true;
             }
             const d = SPIN.drag;
             if (!d) return false;
+            if (SPIN.tap && phase === 2 && Math.hypot(x - SPIN.tap.x, y - SPIN.tap.y) >= 14) SPIN.tap = null;
+            if (SPIN.tap && phase !== 2) {
+                const tp = SPIN.tap; SPIN.tap = null;
+                if (st.tab === 0 && t - tp.t < 600) {
+                    const l = P.pickStrip(tp.x, tp.y, lights && lights.lights.length ? lights.lights : null, UI.rhd());
+                    if (l) act.strip(l);
+                }
+            }
             const dt = Math.max(1, t - d.t), dx = x - d.x, dy = y - d.y;
             if (phase === 2 && st.tab === 0 && P.cabinSlant && P.cabinSlant()) {
                 // the slanted cabin: sideways turns it round, up and down looks from higher or lower (30 to 75 degrees, at rest 45, owner 2026-12-01 23:44)

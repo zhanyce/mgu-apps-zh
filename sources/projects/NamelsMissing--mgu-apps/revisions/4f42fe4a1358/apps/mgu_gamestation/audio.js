@@ -10,7 +10,11 @@ const STOP_MS = 120;
 const MAX_ATTEMPTS = 4;
 const HELPER = '/var/opt/mgu-gamestation-audio/current/mgu-gamestation-audio';
 const MAX_PENDING = RATE * 4 / 25;
+// Game sound for a paired phone (Settings > Game Audio Output > Paired phone only): 24 kHz stereo S16_LE
+// over the controller WebSocket. Auto plays through the car's speakers instead (audio_route.js).
+const PHONE_RATE = 24000;
 const {readFrontSource} = require('./audio_route');
+const {serviceUp, spawnService, probeService} = require('./audio_socket');
 
 class PcmConverter {
     constructor() { this.reset(); }
@@ -71,14 +75,27 @@ function readDevice(dir) {
     } catch (_) { return ''; }
 }
 
+/** 48 kHz stereo S16_LE -> 24 kHz (pairs averaged). */
+function halfRate(pcm) {
+    const frames = pcm.length >> 3, out = Buffer.allocUnsafe(frames * 4);
+    for (let i = 0; i < frames; i++) {
+        const o = i * 8;
+        out.writeInt16LE((pcm.readInt16LE(o) + pcm.readInt16LE(o + 4)) >> 1, i * 4);
+        out.writeInt16LE((pcm.readInt16LE(o + 2) + pcm.readInt16LE(o + 6)) >> 1, i * 4 + 2);
+    }
+    return out;
+}
+
 /** A process per active playback interval. Closing it discards the pipe and PCM device queue. */
 class AudioOutput {
     constructor(dataDir, options) {
         const opts = options || {};
         this.readDevice = opts.readDevice || (() => readDevice(dataDir));
-        this.spawn = opts.spawn || spawn;
+        // The service (Store tool mgu-gamestation-audio 0.3.0) holds the SmartX group; without it the helper
+        // runs as the app's own child (works only for endpoints the app's uid may open).
+        this.spawn = opts.spawn || ((command, args, o) => serviceUp() ? spawnService('play', args[0]) : spawn(command, args, o));
         this.command = opts.command || HELPER;
-        this.probe = opts.probe || (device => new Promise((resolve, reject) => {
+        this.probe = opts.probe || (device => serviceUp() ? probeService(device) : new Promise((resolve, reject) => {
             execFile(this.command, ['--probe', device], {timeout: 1800, killSignal: 'SIGKILL', maxBuffer: 4096},
                 (error, _, stderr) => error ? reject(new Error('ALSA endpoint: ' +
                     (String(stderr || '').trim().slice(-200) || error.message))) : resolve());
@@ -106,10 +123,19 @@ class AudioOutput {
         this.readyTimer = null;
         this.waitForOpen = !!this.router;
         this.onState = opts.onState || (() => {});
+        // {listening() -> bool, send(Buffer) -> bool}: a phone that asked for the game sound
+        this.phone = opts.phone || null;
+        this.phoneConverter = new PcmConverter();
+        this.phoneCarry = Buffer.alloc(0);
+        this.phoneSent = this.phoneDrops = this.phoneAt = 0;
+    }
+    /** The game sound goes to a phone: output "Paired phone only" and a phone has its sound on. */
+    usingPhone() {
+        return !!this.phone && this.mode === 'phone' && !!this.phone.listening();
     }
     configure(enabled, percent, mode) {
         const on = enabled === true, volume = Math.max(0, Math.min(1, Number(percent) / 100 || 0));
-        const next = mode === 'off' || mode === 'legacy' ? mode : this.router ? 'auto' : 'legacy';
+        const next = mode === 'off' || mode === 'legacy' || mode === 'phone' ? mode : this.router ? 'auto' : 'legacy';
         if (this.enabled !== on || this.mode !== next || (this.volume > 0) !== (volume > 0)) this.stop();
         this.enabled = on;
         this.mode = next;
@@ -123,6 +149,7 @@ class AudioOutput {
         }
         if (!this.active) {
             this.active = true;
+            if (this.router) this.router.taken = false;     // a new play interval may take the car's speakers again
             this.device = this.mode === 'legacy' ? this.readDevice() : '';
             this.resetCounters();
             this.failed = false;
@@ -149,7 +176,7 @@ class AudioOutput {
         if (this.routeJob || this.closing || this.failures >= MAX_ATTEMPTS) return;
         const generation = this.generation;
         const valid = () => this.active && this.generation === generation;
-        if (!this.active || this.mode !== 'auto') {
+        if (!this.active || this.mode !== 'auto' || this.usingPhone()) {
             if (this.router.owner && this.now() >= this.retryAt) this.runJob(() => this.router.release());
             return;
         }
@@ -188,6 +215,7 @@ class AudioOutput {
         return this.routeJob;
     }
     acceptsPcm() {
+        if (this.usingPhone()) return this.active;
         return this.active && !!this.device && this.enabled && !this.failed && !this.closing &&
             !(this.mode === 'legacy' && this.router && this.router.owner);
     }
@@ -195,7 +223,7 @@ class AudioOutput {
         const child = this.spawn(this.command, [this.device], {stdio: ['pipe', 'pipe', 'pipe']});
         this.child = child;
         child.pcmStats = null;
-        if (this.waitForOpen) this.readyTimer = setTimeout(() => this.fail(child, 'ALSA setup timed out'), 2000);
+        if (this.waitForOpen || child.awaitStats) this.readyTimer = setTimeout(() => this.fail(child, 'ALSA setup timed out'), 2000);
         let report = '';
         child.on('error', e => this.fail(child, e.message));
         child.stdin.on('error', e => { if (e.code !== 'EPIPE') this.fail(child, e.message); });
@@ -253,10 +281,11 @@ class AudioOutput {
         if (!block || !this.active) return false;
         this.received += block.left ? block.left.length : 0;
         this.inputRate = block.rate;
+        if (this.usingPhone()) return this.writePhone(block);
         if (!this.acceptsPcm()) return false;
         try {
             const now = this.now(), child = this.child || this.start();
-            if (this.waitForOpen && !child.pcmStats) return false;
+            if ((this.waitForOpen || child.awaitStats) && !child.pcmStats) return false;
             const pending = child.stdin.writableLength === undefined ? child.stdin._writableState.length : child.stdin.writableLength;
             if (pending > 0 || this.lastWrite && (now - this.lastWrite > 120 || now < this.lastWrite)) {
                 this.dropped++;
@@ -284,6 +313,26 @@ class AudioOutput {
                     if (!this.routeJob) this.runJob(() => {});
                 }
             }
+        }
+    }
+    writePhone(block) {
+        if (this.child) this.closeChild();
+        try {
+            const pcm = this.phoneConverter.convert(block, this.volume);
+            const all = this.phoneCarry.length ? Buffer.concat([this.phoneCarry, pcm]) : pcm;
+            const whole = all.length - all.length % 8;
+            this.phoneCarry = Buffer.from(all.slice(whole));
+            if (!whole) return true;
+            if (whole > MAX_PENDING) { this.phoneDrops++; this.phoneConverter.reset(); return false; }
+            if (!this.phone.send(halfRate(all.slice(0, whole)))) { this.phoneDrops++; return false; }
+            this.phoneSent += whole / 8;
+            this.phoneAt = this.now();
+            this.blocks++;
+            return true;
+        } catch (e) {
+            this.phoneConverter.reset();
+            this.failLater(e.message);
+            return false;
         }
     }
     collect(child) {
@@ -315,6 +364,8 @@ class AudioOutput {
     }
     stop() {
         this.active = false;
+        this.phoneConverter.reset();
+        this.phoneCarry = Buffer.alloc(0);
         this.generation++;
         if (this.routeJob) this.releaseAfterJob = true;
         this.device = '';
@@ -324,7 +375,9 @@ class AudioOutput {
     }
     diagnostics() {
         const stream = this.child && this.child.stdin, stats = this.child && this.child.pcmStats;
-        return {backend: 'Native ALSA / ' + this.mode, state: stats ? 'PCM' : this.child ? 'Opening' :
+        const phone = this.usingPhone();
+        return {backend: (phone ? 'Phone / ' : 'Native ALSA / ') + this.mode,
+            state: phone ? (this.active && this.now() - this.phoneAt < 1000 ? 'PCM' : 'idle') : stats ? 'PCM' : this.child ? 'Opening' :
             this.enabled && this.mode !== 'off' ? 'idle' : 'off',
             device: this.device, rate: RATE, format: 'S16_LE stereo', targetMs: BUFFER_MS,
             pending: stream ? (stream.writableLength === undefined ? stream._writableState.length : stream.writableLength) : 0,
@@ -335,8 +388,9 @@ class AudioOutput {
             droppedFrames: this.deviceDrops + (stats ? stats.droppedFrames : 0),
             overflows: this.dropped, route: this.routeInfo(), error: this.error,
             opened: this.opened, received: this.received, queued: this.queued, blocks: this.blocks, inputRate: this.inputRate,
-            written: this.written + (stats && stats.writtenFrames || 0)};
+            written: this.written + (stats && stats.writtenFrames || 0),
+            phone: {listening: !!(this.phone && this.phone.listening()), sent: this.phoneSent, drops: this.phoneDrops, rate: PHONE_RATE}};
     }
 }
 
-module.exports = {AudioOutput, PcmConverter, readDevice, readFrontSource, HELPER};
+module.exports = {AudioOutput, PcmConverter, readDevice, readFrontSource, halfRate, HELPER, PHONE_RATE};

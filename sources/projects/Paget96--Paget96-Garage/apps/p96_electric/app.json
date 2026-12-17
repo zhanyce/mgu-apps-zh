@@ -2,7 +2,7 @@
   "id": "p96_electric",
   "title": "车机电驱数据（简中）",
   "description": "The high-voltage battery of a plug-in hybrid or an electric car: real electric range that learns your driving, electric and engine km per drive, where the power goes, regen, cells, temperature and health, charging with the time to your target, and every charge with its cost; on a 48 V mild hybrid its 48 V battery",
-  "version": "0.1.93",
+  "version": "0.1.143",
   "vendor": "custom",
   "autostart": true,
   "loggingId": "PGV1",
@@ -12,7 +12,7 @@
     "ID8"
   ],
   "requires": {
-    "p96-renderd": "0.3.7",
+    "p96-renderd": "0.3.9",
     "idrive7-renderd": "2.1.18"
   },
   "signals": {
@@ -504,7 +504,7 @@
     }
   ],
   "config": {
-    "comment": "Read only. Every value is read with UDS ReadDataByIdentifier (0x22) through the kit's read-only link (kit/readonly-diag.js refuses anything that is not a read). Each value tries its candidates in order and keeps the first that answers: value = raw * factor + offset, raw = 'bytes' big-endian bytes from 'at' (0 = the first data byte after the DID); 'fields' are several values in one reply, 'array' a list (cells) up to 7FFF; 'ecu' is decimal (7 = the high-voltage battery unit SME, 2 = the 48 V battery, 84 = the 48 V converter, 120 = the climate unit). The identifiers, scalings and notes are eDrive's (idrive7-apps, MIT), the fully electric ones from the OBDb captures of the iX3 and iX (CC BY-SA 4.0); several are not yet confirmed on a car (see each note). powerSign: kW = V x A / 1000 x powerSign (+ = the battery gives power).",
+    "comment": "Read only. Every value is read with UDS ReadDataByIdentifier (0x22) through the kit's read-only link (kit/readonly-diag.js refuses anything that is not a read). Each value tries its candidates in order and keeps the first that answers: value = raw * factor + offset, raw = 'bytes' big-endian bytes from 'at' (0 = the first data byte after the DID); 'fields' are several values in one reply, 'array' a list (cells) up to 7FFF; 'ecu' is decimal (7 = the high-voltage battery unit SME, 2 = the 48 V battery, 84 = the 48 V converter, 120 = the climate unit). The identifiers, scalings and notes are eDrive's (idrive7-apps, MIT), the fully electric ones from the OBDb captures of the iX3 and iX (CC BY-SA 4.0); several are not yet confirmed on a car (see each note). powerSign: kW = V x A / 1000 x powerSign (+ = the battery gives power); the start value only: the app learns the sign from the charge level falling or rising and keeps it (model.js PowerSign).",
     "ecu": 7,
     "soc": [
       {
@@ -791,6 +791,95 @@
             "max": 1000
           }
         }
+      }
+    ],
+    "motorT": [
+      {
+        "ecu": 26,
+        "did": "DEA6",
+        "fields": {
+          "t1": {
+            "at": 0,
+            "bytes": 2,
+            "factor": 0.0156,
+            "signed": true,
+            "min": -40,
+            "max": 200
+          },
+          "t2": {
+            "at": 2,
+            "bytes": 2,
+            "factor": 0.0156,
+            "signed": true,
+            "min": -40,
+            "max": 200
+          }
+        },
+        "note": "the drive motor's two temperatures at the drive electronics (EME, 26 = 0x1A), raw x 39 / 2500 degC; from the OBDb capture of the 3 Series plug-in hybrid (CC BY-SA 4.0), not yet confirmed on a car; asked only while the Readings page is shown"
+      }
+    ],
+    "inverterT": [
+      {
+        "ecu": 26,
+        "did": "DE8C",
+        "fields": {
+          "u": {
+            "at": 0,
+            "bytes": 2,
+            "factor": 0.0156,
+            "signed": true,
+            "min": -40,
+            "max": 200
+          },
+          "v": {
+            "at": 2,
+            "bytes": 2,
+            "factor": 0.0156,
+            "signed": true,
+            "min": -40,
+            "max": 200
+          },
+          "w": {
+            "at": 4,
+            "bytes": 2,
+            "factor": 0.0156,
+            "signed": true,
+            "min": -40,
+            "max": 200
+          },
+          "charger": {
+            "at": 22,
+            "bytes": 2,
+            "factor": 0.0156,
+            "signed": true,
+            "min": -40,
+            "max": 200
+          }
+        },
+        "note": "the inverter's phase temperatures and the charger board's at the drive electronics (EME), raw x 39 / 2500 degC; same source and the same caveat"
+      }
+    ],
+    "charger": [
+      {
+        "ecu": 21,
+        "did": "DE85",
+        "fields": {
+          "eff": {
+            "at": 1,
+            "bytes": 1,
+            "factor": 1,
+            "min": 50,
+            "max": 100
+          },
+          "kw": {
+            "at": 2,
+            "bytes": 2,
+            "factor": 0.001,
+            "min": 0,
+            "max": 25
+          }
+        },
+        "note": "the on-board charger (21 = 0x15): its DC efficiency (%) and the power it gives the battery (W, shown in kW); same source and the same caveat"
       }
     ],
     "b48": [

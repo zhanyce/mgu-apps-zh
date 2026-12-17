@@ -1,0 +1,16 @@
+{
+  "repo": "Paget96/Paget96-Garage",
+  "commit": "c0b54a8051fdbd6029d139dda40ca51cca783fea",
+  "files": 1243,
+  "size": 285765887,
+  "sha256": "9213f1c56fd4300b1d2d29a10b977e54bca37125bee28c88cf09dddf836bb22a",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "kit",
+    "lib",
+    "tools/build.py",
+    "LICENSE",
+    "NOTICE",
+    "TRADEMARKS.md"
+  ]
+}

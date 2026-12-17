@@ -243,7 +243,7 @@ def build_ui(spec, language='en'):
         groups = []
         if kind == 'canvas':
             items = []
-            gid, gx, gc = comp('graphic', scr.get('graphic', scr['name'] + '_GFX'), rows=[{'Graphic': {'value': '', 'type': 'Text'}}])
+            gid, gx, gc = comp('graphic', scr.get('graphic', scr['name'] + '_GFX'), rows=[{}])
             items.append((gid, gx, gc))
             groups.append(('List', items))
             bar = []
@@ -264,7 +264,7 @@ def build_ui(spec, language='en'):
                 if kindi == 'twocol':
                     rows = [{'Text1stCol': {'value': label, 'type': 'Text'}, 'Text2ndCol': {'value': '', 'type': 'Text'}}]
                 elif kindi in ('graphic',):
-                    rows = [{'Graphic': {'value': '', 'type': 'Text'}}]
+                    rows = [{}]
                 elif kindi == 'laptimer':
                     rows = [{}]
                 else:
@@ -425,6 +425,10 @@ def build(app_id, language='en'):
             # a committed pack (e.g. dtc_scanner/dtc_db.pack); a local folder of the same name replaces it
             shutil.copy(os.path.join(adir, f), os.path.join(src, 'javascript', f))
             print('  %s (committed)' % f)
+    # The cluster card and Vehicle power must use the same IBS/PCU decoder.
+    if app_id == 'cluster_light_keeper':
+        shutil.copy(os.path.join(ROOT, 'components', 'cluster-light-keeper-helper',
+                                 'files', 'batteries.js'), os.path.join(src, 'javascript'))
     # kit runtime
     if app_id == 'dtc_scanner' and language == 'zh-CN':
         from build_diagnostic_zh import catalog

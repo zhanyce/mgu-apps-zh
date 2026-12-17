@@ -44,7 +44,8 @@ const HIDE_GRACE_MS = 1500, KEEP_MS = 120000;
 // layers (cluster-render 0.8.11): a string a change, no pixels; the distance counts down between fixes every FLOW_MS
 // at the car's speed, in 10 m steps; the picture is written only for a new warning, and the bar's strip (badge.BAR)
 // at most every DRAW_MS. A renderer without text layers gets the pixels as before.
-const FLOW_MS = 250, TEXT_BOX_W = 320, TEXT_SLOTS = ['num', 'unit', 'chip', 'remain'];
+// (Blitzer 2) 'you': the car's speed on the card's right (or a section's most)
+const FLOW_MS = 250, TEXT_BOX_W = 320, TEXT_SLOTS = ['num', 'unit', 'chip', 'remain', 'you'];
 const kitFonts = require('./kit/fonts');
 // (0.5.0, the car: a 50 on the motorway with no camera there) on a motorway, a camera counts only this close to it
 const ON_ROAD_M = 30;
@@ -314,7 +315,8 @@ class Blitzer {
         const lang = this.st.get('lang') || 'sr';
         const probe = badge.texts(this.canvas, { mode: 'cam', d: 500, limit: 50, kmh: 80, over: true }, lang);
         const probe2 = badge.texts(this.canvas, { mode: 'road', avg: 100, remain: 1000, len: 2000 }, lang);
-        const items = [probe.num, probe.unit, probe.chip, probe2.remain];
+        const probe3 = badge.texts(this.canvas, { mode: 'cam', d: 500, limit: 50, kmh: 40, over: false }, lang);
+        const items = [probe.num, probe.unit, probe.chip, probe2.remain, probe3.you];
         const fonts = {}, layers = {};
         items.forEach((t) => {
             const f = kitFonts.get(t.font, t.size), key = t.font + ':' + f.size;

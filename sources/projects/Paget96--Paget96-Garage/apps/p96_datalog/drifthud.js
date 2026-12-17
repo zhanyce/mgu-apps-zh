@@ -32,7 +32,7 @@ const play = { at: null, scene: new Scene(), ms: 0, last: 0, run: true, speed: 1
 
 function dataOf(m) {
     const s = m.slide(), v = m.v, n = s.now;
-    return { angle: n ? n.angle : 0, heading: s.heading, road: n ? n.road : (isNum(v.steer) ? v.steer / S.RATIO : 0), kmh: isNum(v.speed) ? v.speed : 0, rear: n ? n.rear : 0, brake: isNum(v.gLong) && v.gLong < -0.2, wheels: v.wheels };
+    return { angle: n ? n.angle : 0, heading: s.heading, road: n ? n.road : (isNum(v.steer) ? v.steer / s.ratio : 0), kmh: isNum(v.speed) ? v.speed : 0, rear: n ? n.rear : 0, brake: isNum(v.gLong) && v.gLong < -0.2, wheels: v.wheels };
 }
 /** New events of the slide: what comes in, pulses and the result. */
 function events(s, now) {

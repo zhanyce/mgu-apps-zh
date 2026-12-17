@@ -147,9 +147,9 @@ function rangeArt(cv, x, y, w, h, t) {
 function doorsArt(cv, x, y, w, h, t) {
     const cx = x + w / 2, cy = y + h / 2 - 10, k = Math.min(0.95, (h - 60) / 320), side = 63 * 0.84 * k;
     UI.carTop(cv, cx, cy, k);
-    const open = ease(tri(t, 4));
+    const open = ease(tri(t, 4)), drv = UI.rhd() ? 1 : -1;
     // the four doors along the sides (front from -52, rear from 8, as long as the cabin); the driver's swings open
-    [[-1, -52], [1, -52], [-1, 8], [1, 8]].forEach((d, i) => {
+    [[drv, -52], [-drv, -52], [drv, 8], [-drv, 8]].forEach((d, i) => {
         const ang = (i === 0 ? open : 0) * 0.9, hx = cx + d[0] * side, hy = cy + d[1] * k, L = 56 * k;
         cv.line(hx, hy, hx + d[0] * L * Math.sin(ang), hy + L * Math.cos(ang), 5, i === 0 && open > 0.1 ? C.amber : C.green);
     });
@@ -164,9 +164,9 @@ function doorsArt(cv, x, y, w, h, t) {
  */
 function carState(cv, cx, cy, k, st) {
     st = st || {};
-    const side = 63 * 0.84 * k, open = st.doors || [];
+    const side = 63 * 0.84 * k, open = st.doors || [], drv = UI.rhd() ? 1 : -1;      // the driver's side: Settings, All apps
     UI.carTop(cv, cx, cy, k);
-    [['driver', -1, -52], ['passenger', 1, -52], ['driver rear', -1, 8], ['passenger rear', 1, 8]].forEach((d) => {
+    [['driver', drv, -52], ['passenger', -drv, -52], ['driver rear', drv, 8], ['passenger rear', -drv, 8]].forEach((d) => {
         const o = open.indexOf(d[0]) >= 0, ang = o ? 0.9 : 0, hx = cx + d[1] * side, hy = cy + d[2] * k, L = 56 * k;
         cv.line(hx, hy, hx + d[1] * L * Math.sin(ang), hy + L * Math.cos(ang), 5, o ? C.amber : C.green);
     });

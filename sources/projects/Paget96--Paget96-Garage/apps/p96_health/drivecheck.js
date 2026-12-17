@@ -6,7 +6,8 @@
  * Health compares the values that must agree and says, in plain words and with its evidence, what is out of step.
  * Pure logic: the app feeds it samples, it keeps no timers and reads nothing itself.
  *
- *   const dc = new DriveCheck({ cylinders: 4, learned });   dc.feed(sample)  (about every 2 s while driving)
+ *   const dc = new DriveCheck({ cylinders: 4, learned, units });   dc.feed(sample)  (about every 2 s while driving)
+ *   units: lib/units.js of(), the words' temperatures and pressures (metric when missing); dc.units may change
  *   dc.checks()   -> [{ key, label, state: 'ok' | 'watch' | 'out' | 'nodata', words }]  one row per check
  *   dc.findings() -> [{ key, cyl, words, evidence, times, first, last }]               what repeated, worst first
  *   dc.learned()  -> what this car's normal is, per condition, to keep for the next drive (JSON)
@@ -77,19 +78,31 @@ const CHECKS = [
     ['tyres', 'Tyres hold their pressure alike', 'mechanics'],
 ];
 const GROUPS = [['engine', 'Engine'], ['fuel', 'Fuel and air'], ['electric', 'Electrics'], ['cooling', 'Cooling'], ['mechanics', 'Mechanics']];
-/* actual against target: [actual, target, tolerance (absolute, or fraction of target when rel), unit, words] */
+/* actual against target: [actual, target, tolerance (absolute, or fraction of target when rel), unit, words].
+ * unit 'press' is a pressure in bar and 'dtemp' a difference in °C: both shown in the driver's Units (UNIT_OF). */
 const TRACK = {
     lambda: ['lambda', 'lambdaTarget', 0.05, '', 'the mixture'],
     vanosIn: ['vanosIn', 'vanosInTarget', 5, '°', 'the intake camshaft'],
     vanosEx: ['vanosEx', 'vanosExTarget', 5, '°', 'the exhaust camshaft'],
-    rail: ['rail', 'railTarget', 0.12, ' bar', 'the fuel pressure', true],
-    boost: ['boost', 'boostTarget', 0.15, ' bar', 'boost'],
+    rail: ['rail', 'railTarget', 0.12, 'press', 'the fuel pressure', true],
+    boost: ['boost', 'boostTarget', 0.15, 'press', 'boost'],
 };
+/* metric, when the app gives no Units (lib/units.js of() gives the same fields) */
+const METRIC = { psi: false, press: (b) => b, pressU: 'bar', pressD: 2, temp: (c) => c, tempU: '°C', dtemp: (c) => c };
+/* a size in a unit kind, for the evidence: [value, unit text as it follows the number] */
+function unitOf(u, size, unit) {
+    if (unit === 'press') return [u.press(size), ' ' + u.pressU];
+    if (unit === 'dtemp') return [u.dtemp(size), u.tempU];
+    return [size, unit ? (unit.charAt(0) === ' ' || unit.charAt(0) === '°' ? '' : ' ') + unit : ''];
+}
 
 class DriveCheck {
     constructor(o) {
         o = o || {};
         this.cylinders = o.cylinders || 0;
+        // the driver's Units for the words (lib/units.js of(); the app may set it again before each feed): every
+        // threshold and learned value stays metric
+        this.units = o.units || null;
         this.L = o.learned && typeof o.learned === 'object' ? JSON.parse(JSON.stringify(o.learned)) : {};
         this.seen = {};           // check -> samples that had its values
         this.events = {};         // finding key -> { key, check, cyl, words, times: [ms], first, last, worst, cond }
@@ -97,6 +110,12 @@ class DriveCheck {
         this.prev = null;
         this.n = 0;
     }
+
+    /* the words' units: a temperature, a difference of temperatures, a pressure in bar */
+    _u() { return this.units || METRIC; }
+    _t(c) { const u = this._u(); return Math.round(u.temp(c)) + ' ' + u.tempU; }
+    _dt(c) { const u = this._u(); return Math.round(u.dtemp(c)) + ' ' + u.tempU; }
+    _p(b) { const u = this._u(); return u.press(b).toFixed(u.pressD) + ' ' + u.pressU; }
 
     feed(s) {
         if (!s || s.t == null) return;
@@ -184,7 +203,7 @@ class DriveCheck {
         const st = this.state.warmup || (this.state.warmup = { since: null });
         if (s.coolant >= 80 && st.since == null) st.since = s.t;
         if (st.since != null && s.t - st.since > 15 * 60000 && s.coolant - s.oil > 35)
-            this._event('warmup', 'warmup', 0, 'the oil stays much colder than the coolant (' + Math.round(s.oil) + ' against ' + Math.round(s.coolant) + ' °C)', s.t, s.coolant - s.oil, null, '°C');
+            this._event('warmup', 'warmup', 0, 'the oil stays much colder than the coolant (' + this._t(s.oil) + ' against ' + this._t(s.coolant) + ')', s.t, s.coolant - s.oil, null, 'dtemp');
     }
 
     /* a condition held for a few samples in a row before it counts (a sensor's single odd reading is not one) */
@@ -205,23 +224,24 @@ class DriveCheck {
     _cooling(s, cond) {
         if (s.coolant == null) return;
         this.seen.overheat = (this.seen.overheat || 0) + 1;
-        if (this._held('hot', s.coolant > 113, 2)) this._event('overheat', 'overheat', 0, 'the engine runs too hot (' + Math.round(s.coolant) + ' °C): coolant level, the fan or the water pump', s.t, s.coolant - 110, cond, '°C');
+        if (this._held('hot', s.coolant > 113, 2)) this._event('overheat', 'overheat', 0, 'the engine runs too hot (' + this._t(s.coolant) + '): coolant level, the fan or the water pump', s.t, s.coolant - 110, cond, 'dtemp');
         if (s.speed == null) return;
         this.seen.thermostat = (this.seen.thermostat || 0) + 1;
         const st = this.state.drive || (this.state.drive = { moving: 0, at: null });
         if (s.speed > 30) { if (st.at == null) st.at = s.t; } else if (st.at != null && s.speed < 5) st.at = null;
         if (st.at != null && s.t - st.at > 20 * 60000 && (s.outside == null || s.outside > -10) && s.coolant < 75)
-            this._event('thermostat', 'thermostat', 0, 'the engine does not reach its temperature after 20 minutes of driving (' + Math.round(s.coolant) + ' °C): the thermostat may stay open', s.t, 90 - s.coolant, null, '°C');
+            this._event('thermostat', 'thermostat', 0, 'the engine does not reach its temperature after 20 minutes of driving (' + this._t(s.coolant) + '): the thermostat may stay open', s.t, 90 - s.coolant, null, 'dtemp');
     }
 
     /* air: the intercooler brings the charge air near the outside air at speed; far above it under load, the
      * intercooler is blocked or the air is heat soaked */
     _air(s, cond) {
-        if (s.chargeAir == null || s.outside == null) return;
+        // no speed signal at all is not "moving": some head units never send it, and standing still the charge air
+        // is always far above the outside air (F249)
+        if (s.chargeAir == null || s.outside == null || s.speed == null) return;
         this.seen.intercooler = (this.seen.intercooler || 0) + 1;
-        const moving = s.speed == null || s.speed > 50;
-        if (this._held('ic', moving && s.load != null && s.load > 50 && s.chargeAir - s.outside > 40, 3))
-            this._event('intercooler', 'intercooler', 0, 'the charge air stays ' + Math.round(s.chargeAir - s.outside) + ' °C above the outside air under load: the intercooler is blocked, dirty or the air heat soaked', s.t, s.chargeAir - s.outside - 25, cond, '°C');
+        if (this._held('ic', s.speed > 50 && s.load != null && s.load > 50 && s.chargeAir - s.outside > 40, 3))
+            this._event('intercooler', 'intercooler', 0, 'the charge air stays ' + this._dt(s.chargeAir - s.outside) + ' above the outside air under load: the intercooler is blocked, dirty or the air heat soaked', s.t, s.chargeAir - s.outside - 25, cond, 'dtemp');
     }
 
     /* mechanics: the gearbox oil too hot; one tyre losing pressure against the others over the drive */
@@ -229,7 +249,7 @@ class DriveCheck {
         if (s.gearbox != null) {
             this.seen.gearbox = (this.seen.gearbox || 0) + 1;
             if (this._held('gb', s.gearbox > TEMPS.gearbox.limit, 2))   // lib/engine.js TEMPS, the same in every app (T32, F67)
-                this._event('gearbox', 'gearbox', 0, 'the gearbox oil runs too hot (' + Math.round(s.gearbox) + ' °C): towing, the track, or its cooler', s.t, s.gearbox - 120, cond, '°C');
+                this._event('gearbox', 'gearbox', 0, 'the gearbox oil runs too hot (' + this._t(s.gearbox) + '): towing, the track, or its cooler', s.t, s.gearbox - 120, cond, 'dtemp');
         }
         const ty = nums(s.tyres);
         if (ty.length === 4) {
@@ -238,7 +258,7 @@ class DriveCheck {
             if (!st.start) st.start = ty.slice();
             const drop = ty.map((p, i) => st.start[i] - p), m = median(drop);
             const NAMES = ['front left', 'front right', 'rear left', 'rear right'];
-            drop.forEach((d, i) => { if (d - m > 0.15) this._event('tyres|' + i, 'tyres', 0, 'the ' + NAMES[i] + ' tyre loses pressure while the others hold (' + (d - m).toFixed(2) + ' bar this drive): a slow puncture or its valve', s.t, d - m, null, ' bar'); });
+            drop.forEach((d, i) => { if (d - m > 0.15) this._event('tyres|' + i, 'tyres', 0, 'the ' + NAMES[i] + ' tyre loses pressure while the others hold (' + this._p(d - m) + ' this drive): a slow puncture or its valve', s.t, d - m, null, 'press'); });
         }
     }
 
@@ -254,9 +274,12 @@ class DriveCheck {
     findings() {
         return Object.keys(this.events).map((k) => this.events[k]).filter((e) => e.times.length >= REPEAT)
             .sort((a, b) => b.times.length - a.times.length)
-            .map((e) => ({ key: e.key, check: e.check, cyl: e.cyl, words: e.words.charAt(0).toUpperCase() + e.words.slice(1),
-                evidence: e.times.length + ' times this drive, up to ' + (Math.round(e.worst * 10) / 10) + (e.unit ? (e.unit.charAt(0) === ' ' || e.unit.charAt(0) === '°' ? '' : ' ') + e.unit : '') + ' off',
-                times: e.times.length, first: e.first, last: e.last }));
+            .map((e) => {
+                const w = unitOf(this._u(), e.worst, e.unit);
+                return { key: e.key, check: e.check, cyl: e.cyl, words: e.words.charAt(0).toUpperCase() + e.words.slice(1),
+                    evidence: e.times.length + ' times this drive, up to ' + (Math.round(w[0] * 10) / 10) + w[1] + ' off',
+                    times: e.times.length, first: e.first, last: e.last };
+            });
     }
 
     /** One row per check: off (no values from this car), ok, watch (seen once or twice), out (a finding). */

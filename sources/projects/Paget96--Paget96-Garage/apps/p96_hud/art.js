@@ -29,8 +29,8 @@ function glassArt(cv, x, y, w, h, t) {
     }
     say(cv, call ? 'a call comes first: our picture steps aside' : p >= 7.2 ? 'and it is back' : 'only light on the glass', x + w / 2, y + h - 14, call ? C.amber : C.soft);
 }
-/** The five layouts one after the other. */
-const WAYS = [['drive', 'Drive', 'the gear, your values, the revs'], ['track', 'Track', 'shift lights, the lap and its delta'], ['turn', 'Turn', 'the next turn while a route runs'], ['minimal', 'Minimal', 'the gear and the speed'], ['map', 'Map', 'the roads round you, the speed, the turn']];
+/** The four layouts one after the other. */
+const WAYS = [['drive', 'Drive', 'the gear, your values, the revs'], ['track', 'Track', 'shift lights, the lap and its delta'], ['turn', 'Turn', 'the next turn while a route runs'], ['minimal', 'Minimal', 'the gear and the speed']];
 function layoutArt(cv, x, y, w, h, t) {
     const k = Math.floor(t / 4) % WAYS.length, g = glass(x, y + 44, w, h - 44), cw = (w - 12 * (WAYS.length - 1)) / WAYS.length;
     WAYS.forEach((q, i) => {
@@ -112,4 +112,4 @@ function clusterArt(cv, x, y, w, h, t) {
     say(cv, tiles ? 'six values between BMW\'s dials' : 'our dials: amber over the safe revs while cold', x + w / 2, y + h - 14, DIMC);
 }
 
-module.exports = { clusterArt, limitArt, glassArt, layoutArt, positionArt, showArt, startArt, driveArt: layoutOf(0), trackArt: layoutOf(1), turnArt: layoutOf(2), minimalArt: layoutOf(3), mapArt: layoutOf(4) };
+module.exports = { clusterArt, limitArt, glassArt, layoutArt, positionArt, showArt, startArt, driveArt: layoutOf(0), trackArt: layoutOf(1), turnArt: layoutOf(2), minimalArt: layoutOf(3) };

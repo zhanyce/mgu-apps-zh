@@ -4,13 +4,12 @@
 /**
  * The HUD as the driver sees it, for the app's own screen: a night road seen through the windscreen with the HUD
  * picture laid on it as light (black adds nothing, as on the glass). One pixel picture, made again only when the
- * frame it shows changed, handed to the screen as an image (kit record.js setImage).
+ * frame it shows changed, handed to the screen as image pieces (kit record.js setImage; see send()).
  */
 const { Canvas } = (function () { try { return require('./kit/canvas'); } catch (e) { return require('../../kit/runtime/canvas'); } })();
 const REC = (function () { try { return require('./kit/record'); } catch (e) { return require('../../kit/runtime/record'); } })();
 const H = require('./hud-draw');
 
-const ID = 0x6b0d0001;
 let road = null, hudCv = null, out = null, lastKey = '';
 
 /** The road behind the glass, w x h, made once: sky, horizon lights, the lane lines, the bonnet's edge. */
@@ -52,10 +51,48 @@ function draw(cv, x, y, w, h, f, place) {
             const oi = M.oi[n], q = M.q[n];
             for (let c = 0; c < 3; c++) { const bb = s[si + c] * 0.95; o[oi + c] = (255 - (255 - r[oi + c]) * (255 - bb) / 255) * q; }
         }
-        REC.setImage(ID, pw, ph, o);
+        send();
     }
-    if (cv.image) cv.image(ID, x, y, w, h);
+    if (cv.image) {
+        const fx = w / pw, fy = h / ph;
+        for (const q of geo.pieces) cv.image(q.id, x + q.x * fx, y + q.y * fy, q.w * fx, q.h * fy);
+    }
     else cv.drawImage(out.d, pw, ph, x, y, w, h);
+}
+
+/*
+ * T512: the whole picture went to the renderer on every new frame (about 1 MB a frame, 28 to 44 MB/s at 30 fps), though
+ * only the HUD picture's own rows change. It goes as pieces instead: the road round the HUD picture (top, bottom, left,
+ * right) sent once per size and place, the HUD picture's area in strips of STRIP rows, each sent only when its bytes
+ * changed (the demo drive at 30 fps: about 1.7 MB/s, a seventeenth to a twenty-sixth of before).
+ */
+const STRIP = 16, PIECE_ID = 0x6b0d0100;
+function pieceOf(i, x, y, w, h, live) {
+    return { id: PIECE_ID + i, x: x, y: y, w: w, h: h, live: live, buf: Buffer.alloc(w * h * 4), sent: false };
+}
+function piecesOf(pw, ph, dx, dy, dw, dh) {
+    const x0 = Math.max(0, Math.min(pw, dx)), x1 = Math.max(x0, Math.min(pw, dx + dw));
+    const y0 = Math.max(0, Math.min(ph, dy)), y1 = Math.max(y0, Math.min(ph, dy + dh));
+    const all = [[0, 0, pw, y0, false], [0, y1, pw, ph - y1, false], [0, y0, x0, y1 - y0, false], [x1, y0, pw - x1, y1 - y0, false]];
+    for (let s = y0; s < y1; s += STRIP) all.push([x0, s, x1 - x0, Math.min(STRIP, y1 - s), true]);
+    return all.filter((a) => a[2] > 0 && a[3] > 0).map((a, i) => pieceOf(i, a[0], a[1], a[2], a[3], a[4]));
+}
+/** Copies each piece out of the composed picture and hands the renderer the ones that changed. */
+function send() {
+    const pw = out.w, ob = Buffer.from(out.d.buffer, out.d.byteOffset, out.d.length);
+    for (const q of geo.pieces) {
+        if (q.sent && !q.live) continue;
+        const rb = q.w * 4;
+        let same = q.sent;
+        for (let r = 0; r < q.h && same; r++) {
+            const s = ((q.y + r) * pw + q.x) * 4;
+            if (ob.compare(q.buf, r * rb, r * rb + rb, s, s + rb) !== 0) same = false;
+        }
+        if (same) continue;
+        for (let r = 0; r < q.h; r++) { const s = ((q.y + r) * pw + q.x) * 4; ob.copy(q.buf, r * rb, s, s + rb); }
+        REC.setImage(q.id, q.w, q.h, q.buf);
+        q.sent = true;
+    }
 }
 
 /*
@@ -63,7 +100,7 @@ function draw(cv, x, y, w, h, f, place) {
  * card at its edges (OS X has no hard frame; premultiplied, as the renderer blends images: kit canvas.js drawImage),
  * and for every screen pixel the picture covers, which picture pixel it shows and how faded it is.
  */
-const geo = { key: '', faded: null, oi: null, si: null, q: null, n: 0 };
+const geo = { key: '', faded: null, oi: null, si: null, q: null, n: 0, pieces: [] };
 function layout(pw, ph, p, pkey) {
     road = roadOf(pw, ph); out = new Canvas(pw, ph);
     const fade = new Float32Array(pw * ph);
@@ -95,7 +132,7 @@ function layout(pw, ph, p, pkey) {
             oi[n] = t * 4; si[n] = (sy * H.IW + Math.min(H.IW - 1, Math.floor(xx * H.IW / dw))) * 4; q[n] = fade[t]; n++;
         }
     }
-    Object.assign(geo, { key: pkey, faded: faded, oi: oi, si: si, q: q, n: n });
+    Object.assign(geo, { key: pkey, faded: faded, oi: oi, si: si, q: q, n: n, pieces: piecesOf(pw, ph, dx, dy, dw, dh) });
 }
 
 module.exports = { draw };

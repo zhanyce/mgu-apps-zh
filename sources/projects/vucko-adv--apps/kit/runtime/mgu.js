@@ -52,6 +52,36 @@ function fileLog(level, msg) {
     noteSlow('log write', Date.now() - t0);
 }
 /*
+ * (Zeiger 0.91.2, the app fell out in the car and the log had rotated past it) How the run before this one ended,
+ * read once here before this run writes: its last FATAL line, a clean exit, a signal, or no last word at all (stopped
+ * from outside: memory, the head unit's watchdog, power), with its last line's time and the last memory figure. In
+ * the log as "previous run: ..." and ctx.lastRun, for the Lab's first line.
+ */
+const LAST_RUN = (() => {
+    const tail = (f, n) => {
+        try {
+            const st = fs.statSync(f), k = Math.min(st.size, n), fd = fs.openSync(f, 'r'), b = Buffer.alloc(k);
+            try { fs.readSync(fd, b, 0, k, st.size - k); } finally { fs.closeSync(fd); }
+            return b.toString('utf8').split('\n').slice(k < st.size ? 1 : 0).filter((l) => l.trim());
+        } catch (e) { return []; }
+    };
+    let lines = tail(LOG_FILE, 128 * 1024);
+    const startAt = (ls) => { for (let i = ls.length - 1; i >= 0; i--) if (/ INFO starting /.test(ls[i])) return i; return -1; };
+    if (startAt(lines) < 0) lines = tail(LOG_FILE + '.1', 128 * 1024).concat(lines);
+    if (!lines.length) return null;
+    const run = lines.slice(Math.max(0, startAt(lines)));
+    const time = (l) => (/^\S+/.exec(l) || [''])[0];
+    const body = (l) => l.replace(/^\S+ \S+ /, '').slice(0, 300);
+    let mem = null;
+    for (let i = run.length - 1; i >= 0 && mem === null; i--) { const m = /memory (\d+) MB|rss=(\d+)MB/.exec(run[i]); if (m) mem = m[1] || m[2]; }
+    const last = run[run.length - 1], memo = mem !== null ? ', memory then ' + mem + ' MB' : '';
+    const fatal = run.filter((l) => / FATAL /.test(l) && !/exit code/.test(l)).pop();
+    const exit = run.filter((l) => /signal SIG/.test(l)).pop() || run.filter((l) => /exit code/.test(l)).pop();
+    if (fatal) return { at: time(fatal), how: 'crashed: ' + body(fatal) + memo };
+    if (exit) return { at: time(exit), how: body(exit) + (/memory|rss=/.test(exit) ? '' : memo) };
+    return { at: time(last), how: 'no last word (stopped from outside: memory, watchdog or power); its last line: ' + body(last) + memo };
+})();
+/*
  * Stall watch (Zeiger 0.50.14): in the car the app stood still for over 2 s at a time (the needles' ticks and the
  * fail-safe's renewals 2.1 s apart), the rev counter stepping. A 100 ms timer that comes STALL_MS or more late logs
  * the stall at once (one per STALL_LOG_MS), with the long pieces of work that ended in it (noteSlow: 50 ms or more)
@@ -121,6 +151,8 @@ const log = {};
 
 // crashes otherwise only reach DLT; keep the reason next to the app's log
 process.on('uncaughtException', (e) => { fileLog('FATAL', 'uncaught: ' + (e && e.stack || e)); process.exit(1); });
+// (0.91.2) the head unit stopping us: say so (the default would end the app without a line)
+['SIGTERM', 'SIGINT', 'SIGHUP'].forEach((sig) => process.on(sig, () => { fileLog('WARN', 'signal ' + sig + ', memory ' + Math.round(process.memoryUsage().rss / 1048576) + ' MB'); process.exit(0); }));
 process.on('exit', (code) => fileLog(code ? 'FATAL' : 'INFO', 'exit code ' + code + ' rss=' + Math.round(process.memoryUsage().rss / 1048576) + 'MB'));
 
 /* ---------------- settings (persisted in data/settings.json) ---------------- */
@@ -541,6 +573,7 @@ async function run(impl) {
 async function runInner(impl) {
     const app = new OnlineApp();
     log.info('starting ' + SPEC.id + ' ' + SPEC.version);
+    if (LAST_RUN) log.warn('previous run ended ' + LAST_RUN.at + ': ' + LAST_RUN.how);
     // interfaces this unit lacks, which the installer left out (app.json "_optional")
     try {
         const missing = JSON.parse(fs.readFileSync(path.join(__dirname, 'missing-interfaces.json'), 'utf8'));
@@ -576,6 +609,8 @@ async function runInner(impl) {
     ui.display = display;
     const ctx = {
         app, ui, settings, log, spec: SPEC, dataDir: DATA_DIR, display, widget,
+        /** (0.91.2) how the run before this one ended: { at (ISO time), how } or null */
+        lastRun: LAST_RUN,
         /** slow(name, ms) (Zeiger 0.50.14): a piece of work that took ms, named in the log's stall lines */
         slow: noteSlow,
         signals: require('./signals'),

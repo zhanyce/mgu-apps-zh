@@ -8,9 +8,10 @@
  *
  *   const pc = new Plausible();
  *   pc.asked(addr, t, ms, reply)   every request: when, how long the answer took (ms), the reply (null: none)
- *   pc.feed(x, p)                  a Drive check sample (drivecheck.js) and the engine profile (lib/engine.js)
+ *   pc.feed(x, p, fmt)             a Drive check sample (drivecheck.js) and the engine profile (lib/engine.js)
+ *       fmt = { temp(c): '85 °C', press(bar): '0.60 bar', pressN(bar, decimals): '120 bar' }, the driver's Units
  *   pc.lines(t, opts)              -> [{ unit, state: 'ok' | 'watch' | 'out', words }]  one or more per unit
- *       opts = { quiet(addr): bool, name(addr): 'the engine unit (DME)', temp(c): '85 °C', press(bar): '0.6 bar' }
+ *       opts = { quiet(addr): bool, name(addr): 'the engine unit (DME)' }
  *
  * Two kinds of check, all estimates (not a dealer diagnosis):
  *   - Late answers: the answer time per unit over its last WINDOW requests, and how many got no answer at all.
@@ -38,16 +39,25 @@ const fix = (v, d) => (isNum(v) ? v.toFixed(d) : '--');
 const cap = (s) => { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); };
 const secs = (ms) => (Math.round(ms / 100) / 10).toFixed(1) + ' s';
 
-/* values that stay the same when stuck: [sample key, words, decimals, unit] */
-const STUCK = [['lambda', 'the mixture (lambda)', 3, ''], ['rail', 'the fuel pressure', 0, ' bar'], ['intakeAir', 'the intake air temperature', 0, ' °C'], ['manifold', 'the intake pressure', 2, ' bar']];
+/* values that stay the same when stuck: [sample key, words, how it is written: 'lambda', 'rail', 'press' or 'temp'] */
+const STUCK = [['lambda', 'the mixture (lambda)', 'lambda'], ['rail', 'the fuel pressure', 'rail'], ['intakeAir', 'the intake air temperature', 'temp'], ['manifold', 'the intake pressure', 'press']];
+
+/*
+ * The writers of fmt = { temp(c), press(bar), pressN(bar, decimals) } in the driver's Units (main.js unitFmt), metric
+ * where one is missing: the fuel rail is written in whole numbers (pressN), every other pressure as press.
+ */
+function writers(fmt) {
+    const f = fmt || {};
+    const pn = f.pressN || ((b, d) => fix(b, d) + ' bar');
+    return { t: f.temp || ((c) => Math.round(c) + ' °C'), pr: f.press || ((b) => pn(b, 2)), pn: pn };
+}
 
 /**
  * The values that cannot be right in this sample: [{ key, words }], words without the unit's name (it leads).
- * p: the engine profile (diesel, rail range), fmt: { temp, press }.
+ * p: the engine profile (diesel, rail range), fmt: { temp, press, pressN } (writers above).
  */
 function oddValues(x, p, fmt) {
-    const out = [], P = p || {}, f = fmt || {};
-    const t = f.temp || ((c) => Math.round(c) + ' °C'), pr = f.press || ((b) => fix(b, 1) + ' bar');
+    const out = [], P = p || {}, w = writers(fmt), t = w.t, pr = w.pr;
     if (!x || !(x.rpm > 400)) return out;
     const warm = isNum(x.coolant) && x.coolant >= WARM;
     // a warm petrol engine under load runs close to lambda 1 (fuel cut on a closed throttle is light load, left out)
@@ -72,7 +82,7 @@ function oddValues(x, p, fmt) {
     // fuel pressure far below the lowest this engine runs at, with the engine running
     const lo = P.diesel ? 250 : P.rail ? P.rail[0] : 40;
     if (x.rpm > 600 && isNum(x.rail) && x.rail < lo * 0.5) {
-        out.push({ key: 'rail', words: 'gave a fuel pressure of ' + fix(x.rail, 0) + ' bar with the engine running, below half of the ' + lo + ' bar it needs at least: the reading is off, or the pump is' });
+        out.push({ key: 'rail', words: 'gave a fuel pressure of ' + w.pn(x.rail, 0) + ' with the engine running, below half of the ' + w.pn(lo, 0) + ' it needs at least: the reading is off, or the pump is' });
     }
     return out;
 }
@@ -82,6 +92,7 @@ class Plausible {
         this.u = {};            // addr -> [{ t, ms, ok }], the last WINDOW requests
         this.odd = {};          // key -> { n, last, words }
         this.st = {};           // key -> { v, since, n, rmin, rmax }
+        this.fmt = null;        // the last sample's writers (Units)
     }
     /** A request to addr at t that took ms and got reply (an array is an answer, a refusal too). */
     asked(addr, t, ms, reply) {
@@ -92,6 +103,7 @@ class Plausible {
     /** A Drive check sample x with the engine profile p. */
     feed(x, p, fmt) {
         if (!x || !isNum(x.t)) return;
+        this.fmt = fmt || null;          // the stuck values' words follow the Units of the last sample
         oddValues(x, p, fmt).forEach((o) => {
             const s = this.odd[o.key] || (this.odd[o.key] = { n: 0, last: null });
             if (s.last == null || x.t - s.last >= GAP_MS) { s.n++; s.last = x.t; }
@@ -115,13 +127,14 @@ class Plausible {
     }
     /** The odd values shown now (seen REPEAT times) and the stuck ones: [{ key, words }], engine unit only. */
     found(t) {
-        const out = [];
+        const out = [], w = writers(this.fmt);
+        const val = (how, v) => (how === 'rail' ? w.pn(v, 0) : how === 'press' ? w.pr(v) : how === 'temp' ? w.t(v) : fix(v, 3));
         Object.keys(this.odd).forEach((k) => { const s = this.odd[k]; if (s.n >= REPEAT) out.push({ key: k, words: s.words }); });
         STUCK.forEach((k) => {
             const s = this.st[k[0]];
             if (!s || s.n < STUCK_N || !isNum(s.at) || s.at - s.since < STUCK_MS || s.rmax - s.rmin < STUCK_RPM) return;
             if (isNum(t) && t - s.at > 30000) return;           // not read lately: say nothing about it
-            out.push({ key: 'stuck|' + k[0], words: 'kept ' + k[1] + ' at exactly ' + fix(s.v, k[2]) + k[3] + ' for ' + Math.round((s.at - s.since) / 60000) +
+            out.push({ key: 'stuck|' + k[0], words: 'kept ' + k[1] + ' at exactly ' + val(k[2], s.v) + ' for ' + Math.round((s.at - s.since) / 60000) +
                 ' min while the revs moved from ' + Math.round(s.rmin) + ' to ' + Math.round(s.rmax) + ' rpm: the value seems stuck' });
         });
         return out;
@@ -151,7 +164,7 @@ class Plausible {
         return out;
     }
     /** Forgets everything (a new drive, the demo). */
-    clear() { this.u = {}; this.odd = {}; this.st = {}; }
+    clear() { this.u = {}; this.odd = {}; this.st = {}; this.fmt = null; }
 }
 
 module.exports = { Plausible, oddValues, WINDOW, MIN_ASKED, SLOW_MS, MISSED_SHARE, REPEAT, GAP_MS, STUCK_MS };

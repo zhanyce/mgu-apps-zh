@@ -1,12 +1,12 @@
 {
   "repo": "NamelsMissing/mgu-apps",
-  "commit": "4f42fe4a135840f851207da1b2ebdc6c359a696e",
-  "files": 40,
-  "size": 35475280,
-  "sha256": "67783c22880650e8bde51c4a08db1e883249ec36e3c452fa68a2a49a8b910105",
+  "commit": "e2e9104c952e472a255ae317ec2baab37b567142",
+  "files": 613,
+  "size": 50745425,
+  "sha256": "b73aed50e902f09be9831d1bc76036d658f831cd006c588e74b5b78b135373b4",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/mgu_gamestation"
   ],
-  "upstreamVersion": "0.9.1"
+  "upstreamVersion": "0.16.1"
 }

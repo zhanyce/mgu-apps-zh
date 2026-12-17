@@ -4,7 +4,7 @@
  * BMW ID7 GameStation: wiring. Drawing lives in ui.js, the running game in session.js,
  * files in library.js, the phone pads in controller_server.js (firewall: native/game-net).
  * Emulation runs locally in JavaScript or the native helper; phones are input devices only.
- * Emulation is strictly inhibited without a recent, valid speed of <= 0.5 km/h.
+ * Emulation requires a recent, valid speed. By default it runs only while parked.
  */
 const mgu = require('./kit/mgu');
 const G = require('./kit/gauges');
@@ -22,6 +22,8 @@ const {AudioOutput} = require('./audio');
 const {AudioRoute} = require('./audio_route');
 const {IDrivePad, padsForMode} = require('./idrive_pad');
 const {makeUi, PAGE, PAGE_SIZE, PLATFORMS, IMAGE, W, H} = require('./ui');
+const consoleOrder = require('./console_order');
+const consoleArt = require('./console_art');
 
 const NOTICE_MS = {info: 5000, warn: 8000, error: 10000};
 const MODE_ORDER = ['phones', 'phone', 'idrive', 'hybrid'];
@@ -30,6 +32,14 @@ const TEST_IMAGE = 72, METRICS_ROWS = 10;
 // Direct video (0.9.0): native cores write frames to /dev/shm and mgu-render reads them itself.
 const VIDEO_ID = 75, VIDEO_REREGISTER_MS = 2000;
 const MSG_VIDEO = 13, MSG_DROP_VIDEO = 14;
+// Box art (0.10.0): PNG files the renderer decodes itself (X_PNG), in 40 picture ids reused oldest first.
+const X_PNG = 0x4d520007, COVER_FIRST = 120, COVER_SLOTS = 40, COVER_MAX = 256, COVER_UPLOADS_PER_TICK = 2;
+// Console pictures on the overview (0.15.0): one fixed picture id per console, after the covers.
+const CONSOLE_FIRST = COVER_FIRST + COVER_SLOTS, CONSOLE_MAX = 320;
+const {Covers} = require('./covers');
+const {ScreenMirror} = require('./screen_mirror');
+const mirrorFrames = require('./mirror_frames');
+const MIRROR_EVERY_MS = 66;   // at most 15 pictures a second to the cluster / HUD (the HUD takes 10)
 const KEY_NAMES = {a: 'A', b: 'B', c: 'C', x: 'X', y: 'Y', l: 'L', r: 'R', start: 'START', select: 'SELECT'};
 
 mgu.run({
@@ -43,20 +53,35 @@ mgu.run({
         }
         const log = {info: text => record('info', text), warn: text => record('warn', text)};
         log.info('[GameStation] started');
+        // The phone server is created further down; the sink asks it lazily.
+        let server = null;
         const audio = new AudioOutput(ctx.dataDir, {router: new AudioRoute(ctx.signals),
+            phone: {listening: () => !!server && server.soundListening(), send: pcm => !!server && server.sendSound(pcm)},
             onError: message => log.warn('[GameStation] audio: ' + message),
             onState: message => log.info('[GameStation] audio: ' + message)});
         const audioOn = () => ctx.settings.get('audioEnabled') === true && ctx.settings.get('audioOutput') !== 'off';
         const configureAudio = () => audio.configure(audioOn(), ctx.settings.get('audioVolume'), ctx.settings.get('audioOutput'));
         const configuredDisplay = () => {
             const mode = ctx.settings.get('gameDisplayMode');
-            return mode === 'immersive' || mode === 'fullscreen' ? mode : 'standard';
+            return mode === 'immersive' || mode === 'fullscreen' || mode === 'absolute' ? mode : 'standard';
         };
         const ui = makeUi(G, kitCanvas);
         const library = new Library(ctx.dataDir);
+        const covers = new Covers(ctx.dataDir, log);
+        // key -> {id, info, mtime, used}; info is the renderer connection's READY info (new on reconnect)
+        const coverPics = new Map();
+        let coverUploads = 0, consoleUploads = 0, coverAskedAt = 0, coverAskedKey = '';
         const idrive = new IDrivePad();
+        // Cluster / HUD: the running game as a cluster-render video layer (Settings > Also show game on).
+        const mirror = new ScreenMirror({log, app: 'mgu_gamestation',
+            onEvent: (level, code, detail) => { if (level !== 'INFO') log.warn('[GameStation] ' + code + ' ' + detail); }});
+        const mirrorState = {};
+        let mirrorDue = 0, mirrorBuffer = null;
 
         let page = PAGE.GAMES, platform = 0, deleting = false, armed = null, notice = null;
+        let browsing = false, homePage = 0;     // Games: console overview, or one console's games
+        let order = consoleOrder.load(ctx.dataDir, PLATFORMS.map(p => p.id)), arranging = false, arrangeSel = null;
+        const consolePics = new Map();
         const listPage = {};
         let session = null, running = false, grabbed = false, lastInputgateAt = 0;
         let counts = library.counts(), countsAt = Date.now();
@@ -68,20 +93,24 @@ mgu.run({
         const lastGame = library.last();
         if (lastGame) platform = Math.max(0, PLATFORMS.findIndex(p => p.id === lastGame.kind));
 
-        const mode = () => MODE_ORDER.indexOf(ctx.settings.get('controllerMode')) >= 0 ? ctx.settings.get('controllerMode') : 'phones';
+        const configuredMode = () => MODE_ORDER.indexOf(ctx.settings.get('controllerMode')) >= 0 ? ctx.settings.get('controllerMode') : 'phones';
+        const mode = () => {
+            const selected = configuredMode();
+            if (!passengerPlay()) return selected;
+            return selected === 'idrive' ? 'phone' : selected === 'hybrid' ? 'phones' : selected;
+        };
         const useIDrive = () => mode() === 'idrive' || mode() === 'hybrid';
-        const singlePlayer = () => mode() === 'idrive' || mode() === 'phone';
         function say(text, level) {
             level = level || 'info';
             notice = text ? {text: String(text), level, until: Date.now() + NOTICE_MS[level]} : null;
         }
 
-        /* ---------------- safety: fresh speed <= 0.5 km/h, fail closed ---------------- */
+        /* ---------------- vehicle speed and gameplay permission ---------------- */
         let speed = null, speedAt = 0, checkSafety = () => {};
         ctx.signals.watch('de.bmw.infotainment.vehicle.Vehicle2', '1', {
             statusCarSpeed2: v => {
                 const raw = v && v.speedVehicleCentreOfGravity;
-                if (typeof raw === 'number' && isFinite(raw) && raw >= 0 && raw !== 65535) {
+                if (Number.isInteger(raw) && raw >= 0 && raw < 65535) {
                     speed = raw * 0.015625;
                     speedAt = Date.now();
                 } else speed = null;
@@ -96,6 +125,8 @@ mgu.run({
         };
         const parked = () => fresh() && speed <= SPEED_MAX_KMH;
         const lock = () => !fresh() ? 'nosignal' : speed > SPEED_MAX_KMH ? 'moving' : 'parked';
+        const passengerPlay = () => lock() === 'moving' && ctx.settings.get('passengerPlayWhileMoving') === true;
+        const gameAllowed = () => parked() || passengerPlay();
         const lockHint = () => lock() === 'nosignal' ? 'Waiting for a valid vehicle-speed signal. Games stay paused.' :
             lock() === 'moving' ? 'The car is moving. Games are paused until it stands still.' : '';
 
@@ -111,6 +142,7 @@ mgu.run({
             if (key === 'audioEnabled' || key === 'audioVolume' || key === 'audioOutput' || key === null) {
                 stopTone(); configureAudio();
             }
+            if (key === 'passengerPlayWhileMoving') checkSafety();
             if (key === 'gameDisplayMode' || key === null) setDisplayMode(configuredDisplay());
             if (key === 'audioDiagnostics' && ctx.settings.get(key) === true) {
                 if (ctx.display && ctx.display.sheet && ctx.display.closeSheet) ctx.display.closeSheet();
@@ -138,7 +170,7 @@ mgu.run({
         const gpu = () => ctx.display && ctx.display.gpu;
         const gpuActive = () => ctx.display && typeof ctx.display.active === 'function' && ctx.display.active('MAIN');
         const videoIssue = () => {
-            if (!session || session.arcade || !ctx.display || typeof ctx.display.active !== 'function' ||
+            if (!session || !ctx.display || typeof ctx.display.active !== 'function' ||
                 (process.env.MGU_RENDERER || ctx.settings.get('renderer')) === 'software') return null;
             const client = gpu();
             if (!gpuActive()) return {title: 'VIDEO OUTPUT UNAVAILABLE', detail: 'The GPU renderer is not ready for this screen.'};
@@ -152,7 +184,7 @@ mgu.run({
             if (client.imageStats.error) return {title: 'FRAME UPLOAD FAILED', detail: client.imageStats.error};
             return null;
         };
-        const mayRun = () => !!session && page === PAGE.PLAY && parked() && inFront() && !videoIssue() && !gameMenu;
+        const mayRun = () => !!session && page === PAGE.PLAY && gameAllowed() && inFront() && !videoIssue() && !gameMenu;
         function releaseImage(id) {
             if (gpu()) gpu().dropImage(id);
             imageById.delete(id);
@@ -172,6 +204,71 @@ mgu.run({
             b.writeUInt32LE(type, 0); b.writeUInt32LE(4 + len, 4); b.writeUInt32LE(id, 8);
             if (name) name.copy(b, 12);
             return !!client._write(b);
+        }
+        /** {id, w, h} of a game's box art shown by the renderer, or null (the console tag is drawn instead). */
+        function coverFor(kind, name) {
+            const info = covers.info(kind, name), client = gpu();
+            if (!info || !client || !client.ready || !client.native || !client.info || !client.info.png ||
+                typeof client._write !== 'function' || !gpuActive()) return null;
+            const key = kind + '/' + name, now = Date.now();
+            let pic = coverPics.get(key);
+            if (pic && pic.info === client.info && pic.mtime === info.mtime) {
+                pic.used = now;
+                return pic;
+            }
+            if (coverUploads >= COVER_UPLOADS_PER_TICK) return null;
+            let id = pic ? pic.id : 0;
+            if (!id) {
+                const taken = new Set(Array.from(coverPics.values()).map(p => p.id));
+                for (let i = 0; i < COVER_SLOTS && !id; i++) if (!taken.has(COVER_FIRST + i)) id = COVER_FIRST + i;
+                if (!id) {          // reuse the picture shown longest ago
+                    let oldest = null;
+                    coverPics.forEach((p, k) => { if (!oldest || p.used < oldest[1].used) oldest = [k, p]; });
+                    id = oldest[1].id;
+                    coverPics.delete(oldest[0]);
+                }
+            }
+            let png;
+            try { png = fs.readFileSync(info.file); } catch (_) { return null; }
+            const pad = (4 - (png.length & 3)) & 3, b = Buffer.alloc(16 + png.length + pad);
+            b.writeUInt32LE(X_PNG, 0); b.writeUInt32LE(8 + png.length + pad, 4);
+            b.writeUInt32LE(id, 8); b.writeUInt32LE(COVER_MAX, 12);
+            png.copy(b, 16);
+            if (!client._write(b)) return null;
+            coverUploads++;
+            const scale = Math.min(1, COVER_MAX / Math.max(info.w, info.h));
+            pic = {id, w: Math.max(1, Math.round(info.w * scale)), h: Math.max(1, Math.round(info.h * scale)),
+                info: client.info, mtime: info.mtime, used: now};
+            coverPics.set(key, pic);
+            return pic;
+        }
+        /** {id, w, h} of a console's picture (console_art.js) shown by the renderer, or null. */
+        function consolePicture(kind) {
+            const art = consoleArt.art[kind], client = gpu(), index = PLATFORMS.findIndex(p => p.id === kind);
+            if (!art || index < 0 || !client || !client.ready || !client.native || !client.info || !client.info.png ||
+                typeof client._write !== 'function' || !gpuActive()) return null;
+            const known = consolePics.get(kind);
+            if (known && known.info === client.info) return known;
+            if (consoleUploads >= COVER_UPLOADS_PER_TICK) return null;      // own budget: box art is not held back
+            const png = Buffer.from(art.png, 'base64'), id = CONSOLE_FIRST + index;
+            const pad = (4 - (png.length & 3)) & 3, b = Buffer.alloc(16 + png.length + pad);
+            b.writeUInt32LE(X_PNG, 0); b.writeUInt32LE(8 + png.length + pad, 4);
+            b.writeUInt32LE(id, 8); b.writeUInt32LE(CONSOLE_MAX, 12);
+            png.copy(b, 16);
+            if (!client._write(b)) return null;
+            consoleUploads++;
+            const scale = Math.min(1, CONSOLE_MAX / Math.max(art.w, art.h));
+            const pic = {id, w: Math.max(1, Math.round(art.w * scale)), h: Math.max(1, Math.round(art.h * scale)), info: client.info};
+            consolePics.set(kind, pic);
+            return pic;
+        }
+        /** Ask for box art of the games on screen (car online; the phone can also send them). */
+        function askCovers(items) {
+            if (ctx.settings.get('coverDownload') === 'off' || !items.length) return;
+            const key = items.map(i => i.kind + '/' + i.name).join('|'), now = Date.now();
+            if (key === coverAskedKey && now - coverAskedAt < 60000) return;
+            coverAskedKey = key; coverAskedAt = now;
+            covers.request(items);
         }
         function registerDirect(force) {
             if (!direct || !direct.width) return;
@@ -207,7 +304,6 @@ mgu.run({
             running = go && !session.paused;
             if (!tone) audio.setActive(running && !!byId[session.kind].audio);
             if (session.game.setAudioEnabled) session.game.setAudioEnabled(audio.acceptsPcm());
-            if (session.arcade) session.game.cpuPlayer2 = singlePlayer();
             const ran = session.step(padsForMode(mode(), idrive.buttons(), server.pads()), go);
             fpsFrames += ran;
             if (session.paused && running) {
@@ -215,7 +311,7 @@ mgu.run({
                 releasePlay();
                 log.warn('[GameStation] ' + session.reason + ': ' + session.detail);
             }
-            if (!session.arcade && running && emulationTimer === null) {
+            if (running && emulationTimer === null) {
                 const delay = session.game.asynchronous ? 100 : Math.max(1, session.frameMs * (1 - session.carry) -
                     Math.max(0, Date.now() - session.last));
                 emulationTimer = setTimeout(() => { emulationTimer = null; checkSafety(); advanceGame(); }, delay);
@@ -234,6 +330,7 @@ mgu.run({
             audio.stop();
             clearTimeout(emulationTimer);
             emulationTimer = null;
+            touch.down = false;
             if (session && session.game.releaseInput) session.game.releaseInput();
             server.releasePads();
             syncIDriveCapture();
@@ -292,6 +389,8 @@ mgu.run({
             if (!session) return;
             session.stop();
             releaseImage(IMAGE);
+            mirror.setActive(false, 'game closed');
+            mirrorFrames.close(mirrorState);
             dropDirect();
             pictureRect = null;
             touch = {x: 0, y: 0, down: false};
@@ -302,7 +401,7 @@ mgu.run({
         }
         function start(kind, name, preferJs) {
             if (!inFront()) return;
-            if (!parked()) { say(lockHint(), 'warn'); return; }
+            if (!gameAllowed()) { say(lockHint(), 'warn'); return; }
             if (session && session.kind === kind && session.name === name) { open(PAGE.PLAY); return; }
             quit();
             let game = null, next = null;
@@ -312,7 +411,7 @@ mgu.run({
                 const bytes = spec.extensions.length ? library.read(kind, name) : null;
                 const save = spec.battery && !spec.coreSaves ? library.loadSave(kind, name) : null;
                 let videoFile = null, env = null;
-                if (/Native$/.test(spec.core || '') || kind === 'nes') {
+                if (/Native$/.test(spec.core || '') || kind === 'nes' || spec.nativeCore) {
                     if (directAvailable()) {
                         videoFile = '/dev/shm/mgu-video-gs-' + process.pid + '-' + (++directSeq);
                         try { fs.unlinkSync(videoFile); } catch (_) { /* none left over */ }
@@ -331,7 +430,7 @@ mgu.run({
                     if (!next.frame) log.info('[GameStation] first emulator image ' + w + 'x' + h);
                     next.paint(px, w, h);
                 }, {
-                    name, save, preferJs, videoFile, env, canAudio: () => mayRun() && audio.acceptsPcm(), cpuPlayer2: singlePlayer(), keymap: ctx.settings.get('chip8Mapping'),
+                    name, save, preferJs, videoFile, env, canAudio: () => mayRun() && audio.acceptsPcm(), keymap: ctx.settings.get('chip8Mapping'),
                     pointer: () => touch,
                     onVideo: (file, w, h, changed) => {
                         if (!next || session !== next) return;
@@ -355,8 +454,8 @@ mgu.run({
                     },
                     onError: message => {
                         if (!next || session !== next) return;
-                        if (kind === 'nes' && !next.frames && mayRun()) {
-                            log.warn('[GameStation] native NES startup failed, using nes-js: ' + message);
+                        if ((kind === 'nes' || byId[kind].nativeCore) && !preferJs && !next.frames && mayRun()) {
+                            log.warn('[GameStation] native ' + kind + ' startup failed, using the JavaScript core: ' + message);
                             quit();
                             start(kind, name, true);
                             return;
@@ -369,7 +468,8 @@ mgu.run({
                 });
                 if (game.setAudioEnabled) game.setAudioEnabled(false);
                 next = new Session(game, kind, name, {store: (k, n, b) => library.store(k, n, b),
-                    audio: block => audio.write(block), canAudio: () => mayRun() && audio.acceptsPcm(), log});
+                    audio: block => audio.write(block), canAudio: () => mayRun() && audio.acceptsPcm(), log,
+                    overloadRatio: spec.overloadRatio});
                 if (spec.states) next.romHash = crypto.createHash('sha256').update(bytes).digest('hex');
                 if (save) say('In-game save loaded.');
             } catch (e) {
@@ -387,7 +487,6 @@ mgu.run({
             outputDue = 0;
             session.title = game.title || title(name);
             session.hasSave = !!byId[kind].coreSaves || typeof game.sram === 'function' && !!game.sram();
-            idrive.setPong(kind === 'arcade');
             library.remember(kind, name);
             deleting = false; armed = null; fps = 0; fpsFrames = 0; fpsAt = Date.now();
             page = PAGE.PLAY;
@@ -397,13 +496,13 @@ mgu.run({
         function togglePause() {
             if (!session) return;
             if (!inFront()) return;
-            if (session.paused && parked() && session.game.asynchronous && session.game.stopped) {
+            if (session.paused && gameAllowed() && session.game.asynchronous && session.game.stopped) {
                 const {kind, name, frames} = session;
                 quit();
                 start(kind, name, kind === 'nes' && !frames);
                 return;
             }
-            if (!parked()) { say(lockHint(), 'warn'); return; }
+            if (!gameAllowed()) { say(lockHint(), 'warn'); return; }
             if (videoIssue()) {
                 if (gpu() && gpu().imageStats.error) gpu().dropImage(IMAGE);
                 return;
@@ -423,7 +522,7 @@ mgu.run({
             if (next !== PAGE.DIAG) { stopTone(); stopGpuTest(); }
             if (leaving) session.save();
             if (next !== page) notice = null;
-            if (next !== PAGE.GAMES) { deleting = false; armed = null; }
+            if (next !== PAGE.GAMES) { deleting = false; armed = null; arranging = false; arrangeSel = null; }
             page = next;
             if (next !== PAGE.PLAY) gameMenu = false;
             if (next !== PAGE.DIAG) { audioPage = false; metricsPage = 0; }
@@ -431,13 +530,15 @@ mgu.run({
             if (leaving) { running = false; session.hold(); releasePlay(); }
             if (next === PAGE.GAMES) refreshCounts();
         }
+        /** The console cards in the order shown: the arranged one, or consoles with games first. */
+        function shownConsoles(platforms) {
+            const list = (platforms || PLATFORMS.map(p => Object.assign({count: counts[p.id] || 0}, p)))
+                .map((p, index) => ({index: PLATFORMS.findIndex(q => q.id === p.id), id: p.id, short: p.short, count: p.count}));
+            return consoleOrder.sort(list, order);
+        }
         function refreshCounts() { counts = library.counts(); countsAt = Date.now(); }
         function entries() {
             const spec = PLATFORMS[platform];
-            if (spec.id === 'arcade') return [{kind: 'arcade', name: 'pong', title: 'Pong',
-                detail: 'Two players, or one against the car'}];
-            if (spec.id === 'mine') return [{kind: 'mine', name: 'mineworks', title: 'Mineworks Tycoon',
-                detail: 'Build shafts, hire managers and upgrade transport; auto-save and offline income'}];
             return library.list(spec.id).map(g => ({kind: g.kind, name: g.name, title: g.title,
                 detail: (g.size >= 1048576 ? (g.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(g.size / 1024)) + ' KB') +
                     (g.saved ? '  ·  save kept' : '')}));
@@ -456,6 +557,7 @@ mgu.run({
             if (session && session.kind === item.kind && session.name === item.name) quit();
             try {
                 library.remove(item.kind, item.name);
+                covers.remove(item.kind, item.name);
                 say('Deleted ' + item.title + '.');
                 log.info('[GameStation] deleted on the car: ' + key);
             } catch (e) { say('Could not delete: ' + e.message, 'error'); }
@@ -480,7 +582,25 @@ mgu.run({
         const actions = {
             open,
             pictureRect: r => { pictureRect = r; },
-            platform: i => { platform = i; deleting = false; armed = null; open(PAGE.GAMES); },
+            platform: i => {
+                if (arranging) { arrangeSel = PLATFORMS[i] ? PLATFORMS[i].id : null; return; }
+                platform = i; deleting = false; armed = null; open(PAGE.GAMES); browsing = true;
+            },
+            home: () => { deleting = false; armed = null; browsing = false; },
+            // Arrange: pick a card, move it earlier / later; the order is kept in the data folder.
+            arrange: () => { arranging = !arranging; arrangeSel = null; },
+            arrangeMove: d => {
+                if (!arrangeSel) return;
+                const shown = shownConsoles().map(c => c.id);
+                order = consoleOrder.move(shown, arrangeSel, d);
+                try { consoleOrder.save(ctx.dataDir, order); } catch (e) { log.warn('[GameStation] console order: ' + e.message); }
+                homePage = Math.floor(order.indexOf(arrangeSel) / 10);
+            },
+            arrangeReset: () => {
+                order = null; arrangeSel = null;
+                try { consoleOrder.save(ctx.dataDir, null); } catch (e) { log.warn('[GameStation] console order: ' + e.message); }
+            },
+            homeTurn: d => { homePage = Math.max(0, homePage + d); },
             turn: d => { listPage[platform] = (listPage[platform] || 0) + d; },
             play: item => start(item.kind, item.name),
             resumeLast: () => { const l = library.last(); if (l) start(l.kind, l.name); else say('The last game is no longer on the car.', 'warn'); },
@@ -489,7 +609,7 @@ mgu.run({
             togglePause,
             gameMenu: toggleGameMenu,
             fullscreen: () => setDisplayMode(displayMode === 'standard' ?
-                (configuredDisplay() === 'immersive' ? 'immersive' : 'fullscreen') : 'standard'),
+                (configuredDisplay() === 'standard' ? 'fullscreen' : configuredDisplay()) : 'standard'),
             toggleAudio: () => {
                 if (ctx.settings.get('audioOutput') === 'off') {
                     ctx.settings.set('audioOutput', 'auto');
@@ -506,7 +626,7 @@ mgu.run({
                 else openAudioDiagnostics();
             },
             tone: toggleTone,
-            gpuTest: () => gpuTest ? stopGpuTest() : startGpuTest(0, false),
+            gpuTest: () => gpuTest ? stopGpuTest() : parked() && startGpuTest(0, false),
             gpuMotion: () => { if (gpuTest) startGpuTest(gpuTest.index, !gpuTest.moving); },
             gpuSize: () => { if (gpuTest) startGpuTest((gpuTest.index + 1) % SIZES.length, gpuTest.moving); },
             metricsScroll: d => { metricsPage = Math.max(0, Math.min(audioPage ? 1 : 2, metricsPage + d)); },
@@ -518,16 +638,8 @@ mgu.run({
             refresh: refreshCounts,
             quit: () => { quit(); open(PAGE.GAMES); },
             nextMode: () => {
-                const next = MODE_ORDER[(MODE_ORDER.indexOf(mode()) + 1) % MODE_ORDER.length];
+                const next = MODE_ORDER[(MODE_ORDER.indexOf(configuredMode()) + 1) % MODE_ORDER.length];
                 ctx.settings.set('controllerMode', next);
-            },
-            drawArcade: (cv, x, y, w, h, fitted) => {
-                if (!session || !session.arcade) return;
-                const game = session.game;
-                if (fitted) return game.draw(cv, x, y, w, h);
-                const scale = Math.min(w / game.width, h / game.height);
-                const gw = scale * game.width, gh = scale * game.height;
-                game.draw(cv, x + (w - gw) / 2, y + (h - gh) / 2, gw, gh);
             },
         };
 
@@ -538,17 +650,21 @@ mgu.run({
         }
         function phoneState() {
             return {title: session ? session.title : '', kind: session ? session.kind : '',
-                paused: !!(session && (session.paused || !mayRun())), moving: !parked(),
-                lock: lock(), gameMenu: page === PAGE.PLAY && displayMode !== 'standard', controllerMode: mode(), players: session ? byId[session.kind].players : 2};
+                paused: !!(session && (session.paused || !mayRun())), moving: lock() === 'moving', blocked: !gameAllowed(),
+                lock: lock(), gameMenu: page === PAGE.PLAY && displayMode !== 'standard', controllerMode: mode(), players: session ? byId[session.kind].players : 2,
+                sound: audioOn() && ctx.settings.get('audioOutput') === 'phone'};
         }
-        const server = new ControllerServer(ctx.dataDir, {
+        server = new ControllerServer(ctx.dataDir, {
             upload: (kind, name) => { refreshCounts(); say('Game added from a phone: ' + name); },
+            covers,
+            cover: (kind, name) => say('Cover added from a phone: ' + name),
             removing: (kind, name) => { if (session && session.kind === kind && session.name === name) quit(); },
-            removed: (kind, name) => { refreshCounts(); say('Deleted from a phone: ' + name); },
+            removed: (kind, name) => { covers.remove(kind, name); refreshCounts(); say('Deleted from a phone: ' + name); },
+            sound: (player, on) => log.info('[GameStation] phone P' + player + ' game sound ' + (on ? 'on' : 'off')),
             command: (player, msg) => {
                 if (!session || !isPhonePlayer(player)) return;
                 if (msg.type === 'gameMenu') return toggleGameMenu();
-                if (msg.type === 'resume' && gameMenu && parked() && inFront()) return togglePause();
+                if (msg.type === 'resume' && gameMenu && gameAllowed() && inFront()) return togglePause();
                 if (!mayRun()) return;
                 if (msg.type === 'pause' && !session.paused) togglePause();
                 else if (msg.type === 'resume' && session.paused) togglePause();
@@ -577,17 +693,28 @@ mgu.run({
             y >= pictureRect.y && y < pictureRect.y + pictureRect.h;
         if (ctx.onTap) ctx.onTap((x, y) => {
             if (session && byId[session.kind].touch && onPicture(x, y)) return;      // the DS touch screen
-            if (x >= 0 && x < W && y >= 52) toggleGameMenu();
+            if (x >= 0 && x < W && (y >= 52 || displayMode === 'absolute')) toggleGameMenu();
         });
         // Touch on the game picture is the DS stylus (pointer coordinates over the whole picture).
         if (typeof ctx.onTouch === 'function') ctx.onTouch((phase, x, y) => {
-            if (!session || !byId[session.kind].touch || !pictureRect) { touch.down = false; return; }
+            if (!mayRun() || session.paused || !byId[session.kind].touch || !pictureRect) { touch.down = false; return; }
             if (phase === 3 || !onPicture(x, y)) { touch.down = false; return; }
             touch = {x: (x - pictureRect.x) / pictureRect.w, y: (y - pictureRect.y) / pictureRect.h, down: true};
         });
-        if (typeof ctx.onTab === 'function') ctx.onTab(i => open(i));
+        // The Games tab always opens the console overview.
+        if (typeof ctx.onTab === 'function') ctx.onTab(i => { if (i === PAGE.GAMES) { browsing = false; deleting = false; } open(i); });
+        let usingPassengerMode = false;
         checkSafety = () => {
             if (!parked() || !inFront()) { stopTone(); stopGpuTest(); }
+            if (!parked()) mirror.setActive(false, 'vehicle not parked');
+            const passengerMode = passengerPlay();
+            if (passengerMode !== usingPassengerMode) {
+                usingPassengerMode = passengerMode;
+                if (session && session.game.releaseInput) session.game.releaseInput();
+                touch.down = false;
+                server.releasePads();
+                server.broadcast(phoneState());
+            }
             if (running && !mayRun()) {
                 if (page === PAGE.PLAY && displayMode !== 'standard' && !inFront()) {
                     gameMenu = true;
@@ -613,6 +740,7 @@ mgu.run({
             clearTimeout(emulationTimer);
             stopGpuTest();
             quit();
+            mirror.close();
             server.stop();
             process.removeListener('exit', shutdown);
             return audio.stop();
@@ -627,23 +755,22 @@ mgu.run({
             const knob = {label: 'iDrive controller', ok: live, wait: !live, state: live ? 'Ready' : 'Turn or press the knob'};
             const phoneRow = i => ({label: 'Phone (player ' + (i + 1) + ')', ok: phone[i], wait: !phone[i],
                 state: phone[i] ? 'Connected' : 'Scan the code in Controllers'});
-            const cpu = session && session.arcade ? {label: 'The car (CPU)', ok: true, state: 'Plays the right paddle'} :
-                {label: 'Not used', ok: true, state: 'Single player setup'};
+            const cpu = {label: 'Not used', ok: true, state: 'Single player setup'};
             const m = mode();
             if (session && byId[session.kind].players === 1)
                 return [useIDrive() ? knob : phoneRow(0), {label: 'Not used', ok: true, state: 'One-player core'}];
             return [m === 'idrive' || m === 'hybrid' ? knob : phoneRow(0), m === 'phones' || m === 'hybrid' ? phoneRow(1) : cpu];
         }
         function help() {
-            if (!useIDrive()) return session && session.arcade ? 'Phones: up / down move the paddle.' : '';
+            if (!useIDrive()) return '';
             const cw = KEY_NAMES[idrive.turnClockwise] || 'B', ccw = KEY_NAMES[idrive.turnCounterclockwise] || 'X';
-            if (session && session.kind === 'mine') return 'Mineworks: UP/DOWN choose; A upgrade; B hire manager; START boosts. Touch also works.';
             if (session && session.kind === 'chip8') return 'iDrive keypad uses the selected mapping. A phone shows all 16 keys.';
             if (session && (session.kind === 'sms' || session.kind === 'gg'))
                 return 'iDrive: push = D-pad, press = 1, turn mapped to B = 2, double press = ' +
                     (session.kind === 'sms' ? 'PAUSE.' : 'START.');
-            return session && session.arcade ? 'iDrive: turn or push up / down to move the paddle.' :
-                'iDrive: push = D-pad · press = A · hold = SELECT · double press = START · turn right = ' + cw + ' · turn left = ' + ccw + '.';
+            if (session && session.kind === 'n64')
+                return 'iDrive: push = control stick · press = A · double press = START · C buttons, Z and an analog stick come from a phone or controller.';
+            return 'iDrive: push = D-pad · press = A · hold = SELECT · double press = START · turn right = ' + cw + ' · turn left = ' + ccw + '.';
         }
         function pads() {
             const net = server.net, listening = !!server.listening, m = mode(), phone = server.status();
@@ -663,7 +790,7 @@ mgu.run({
                 p2Used ? {role: 'Controller and adding games', link: link(1), locked: blocked, ok: phone[1], wait: !phone[1],
                     state: phone[1] ? 'Phone connected' : 'Waiting for a phone'} :
                     {role: 'Not a controller in this setup. Adds games.', link: link(1), locked: blocked, ok: true,
-                        state: m === 'idrive' || m === 'phone' ? 'CPU in Pong' : ''},
+                        state: ''},
             ];
             const rows = [
                 {name: 'Wi-Fi port', state: net.ready ? 'ok' : net.known ? 'wait' : 'bad',
@@ -672,18 +799,39 @@ mgu.run({
                     value: listening ? (server.address || 'No BMW Wi-Fi address') + ':' + server.port : server.error || 'Starting'},
                 {name: 'iDrive', state: !useIDrive() ? 'off' : idrive.live() ? 'ok' : 'wait',
                     value: !useIDrive() ? 'Not used in this setup' : idrive.live() ? 'Knob events received' : 'No knob events yet'},
-                {name: 'Vehicle', state: parked() ? 'ok' : lock() === 'moving' ? 'bad' : 'wait',
-                    value: parked() ? 'Parked, games allowed' : lockHint()},
+                {name: 'Vehicle', state: gameAllowed() ? 'ok' : lock() === 'moving' ? 'bad' : 'wait',
+                    value: passengerPlay() ? 'Passenger play, phone controllers' : parked() ? 'Parked, games allowed' : lockHint()},
+                {name: 'Game sound', state: !audioOn() ? 'off' : ctx.settings.get('audioOutput') !== 'phone' ? 'ok' : server.soundListening() ? 'ok' : 'wait',
+                    value: !audioOn() ? 'Off in Settings' : ctx.settings.get('audioOutput') === 'legacy' ? 'Previously configured PCM' :
+                        ctx.settings.get('audioOutput') !== 'phone' ? 'Car speakers' : server.soundListening() ? 'Playing on a phone' : 'Tap Sound on a phone'},
                 {name: 'Game', state: session ? 'ok' : 'off', value: session ? session.title + (session.paused ? ' (paused)' : '') : 'None running'},
             ];
             return {mode: m, slots, rows, ready, blocked};
+        }
+        /** Cluster / HUD mirror: on while a game runs (parked, not paused); a small picture every 66 ms. */
+        function serviceMirror(now) {
+            mirror.configure(ctx.settings.get('mirror'));
+            mirror.setActive(parked() && mayRun() && !session.paused, 'game paused or closed');
+            if (mirror.active && now >= mirrorDue) {
+                mirrorDue = now + MIRROR_EVERY_MS;
+                let pic = null;
+                if (session.direct && direct && direct.session === session) pic = mirrorFrames.fromVideoFile(direct.file, mirrorState);
+                else if (session.frame) {
+                    const f = session.frame;
+                    pic = mirrorFrames.fromRgba(f.pixels, f.width, f.height, mirrorBuffer);
+                    if (pic) mirrorBuffer = pic.frame;
+                }
+                if (pic) mirror.frame(pic.frame, pic.w, pic.h);
+            }
+            mirror.tick();
         }
         function diagnostics() {
             const d = audio.diagnostics(), memory = process.memoryUsage(), phones = server.status();
             const rows = [
                 ['GameStation', ctx.spec.version],
                 ['Core / ROM', session ? session.kind + ' / ' + session.name : 'None'],
-                ['Core / version', session ? (session.kind === 'nes' && session.game.asynchronous ? 'FCEUmm fb919fb / Native' : byId[session.kind].core) : '-'],
+                ['Core / version', session ? (session.kind === 'nes' && session.game.asynchronous ? 'FCEUmm fb919fb / Native' :
+                    byId[session.kind].nativeCore && session.game.asynchronous ? byId[session.kind].nativeCore : byId[session.kind].core) : '-'],
                 ['Emulated FPS', session ? fps + ' FPS / ' + Math.round(fps * session.frameMs / 10) + '% speed' : 'Idle'],
                 ['Frame time', session ? session.average().toFixed(1) + ' ms avg / ' + session.maximum().toFixed(1) + ' ms max' +
                     (session.game.asynchronous ? ' (helper round trip)' : '') : '-'],
@@ -694,12 +842,13 @@ mgu.run({
                 ['Renderer', gpuActive() ? (gpu().native ? 'GPU / mgu-render/1' : 'GPU / legacy ' + gpu().protocolVersion) : 'HMI'],
                 ['Capabilities', gpu() && gpu().info ? Object.keys(gpu().info).filter(k => gpu().info[k] === true).join(', ') : '-'],
                 ['Image output', videoFps + ' queued FPS / ' + (gpu() ? gpu().imageStats.submitted : 0) + ' total'],
-                ['Discarded images', session && !session.arcade ? session.discarded + ' before staging' : '-'],
+                ['Discarded images', session ? session.discarded + ' before staging' : '-'],
                 ['Queue pressure', gpu() ? gpu().imageStats.deferred + ' deferred attempts' : '-'],
                 ['Upload enqueue', gpu() ? gpu().imageStats.enqueueMs.toFixed(2) + ' ms (client)' : '-'],
                 ['Renderer stats', gpu() && gpu().stats ? gpu().stats.fps + ' UI FPS / ' + (gpu().stats.avgUs / 1000).toFixed(2) + ' ms avg' : 'Unavailable'],
                 ['Image presentation', 'Unobservable / verify on display'],
                 ['Last video error', gpu() && gpu().imageStats.error || (videoIssue() ? videoIssue().title : 'None')],
+                ...mirror.rows().map(row => [row.name + ' mirror', row.value]),
                 ['Network', server.error || (server.address || 'Wi-Fi address unavailable') + ' / port ' +
                     (server.net.ready ? 'open' : 'closed')],
                 ['Controllers', mode() + ' / ' + phones.filter(Boolean).length + ' phone(s) online'],
@@ -709,7 +858,9 @@ mgu.run({
             const stream = toneResult || d;
             const audioRows = [
                 ['Audio output', d.backend + ' / ' + d.state],
-                ['BMW source', route.source ? route.source + ' / ID ' + route.sourceID : 'Dedicated source unconfirmed'],
+                ['Phone sound', d.phone.listening ? 'On / ' + d.phone.sent + ' frames sent / ' + d.phone.drops + ' dropped' : 'Off (tap Sound on a paired phone)'],
+                ['BMW source', route.source ? route.source + ' / ID ' + route.sourceID + (route.device ? ' / ' + route.device : '') : 'Not yet discovered'],
+                ['Audio service', require('./audio_socket').serviceUp() ? 'mgu-gamestation-audio running' : 'Not running (Store tool mgu-gamestation-audio 0.3.0)'],
                 ['BMW sink', route.sink ? route.sink + ' / ID ' + route.sinkID : '-'],
                 ['Connection', route.state + (route.connectionID ? ' / ID ' + route.connectionID : '')],
                 ['ALSA endpoint', d.device || '-'],
@@ -741,24 +892,54 @@ mgu.run({
             if (armed && Date.now() - armed.at > 5000) armed = null;
             if (Date.now() - countsAt > 10000) refreshCounts();
             const last = library.last();
-            const m = {page, allowed: parked(), lock: lock(), lockHint: lockHint(), notice,
+            const m = {page, allowed: gameAllowed(), parked: parked(), lock: lock(), lockHint: lockHint(), notice,
                 platform, deleting, armed: armed && armed.key,
                 running: session ? {kind: session.kind, name: session.name} : null,
                 last: last && !(session && session.kind === last.kind && session.name === last.name) ? last : null,
-                platforms: PLATFORMS.map(p => Object.assign({count: p.builtIn || p.id === 'arcade' ? 1 : counts[p.id] || 0}, p)),
+                platforms: PLATFORMS.map(p => Object.assign({count: counts[p.id] || 0}, p)),
                 game: null};
             if (session) {
                 const f = session.direct ? session.video : session.frame, spec = byId[session.kind];
                 m.game = {title: session.title, platform: spec.title.toUpperCase(), paused: session.paused,
-                    reason: session.reason, detail: session.detail || '', focus: inFront(), arcade: session.arcade,
+                    reason: session.reason, detail: session.detail || '', focus: inFront(),
                     videoIssue: videoIssue(),
                     width: f ? f.width : 0, height: f ? f.height : 0, players: players(), help: help(),
                     saved: !!session.hasSave, states: !!session.romHash, audio: audio.diagnostics().state,
                     scale: ctx.settings.get('videoScale'), displayMode, gameMenu,
                     audioOn: audioOn(), volume: Number(ctx.settings.get('audioVolume')) || 0,
-                    fps: running ? fps : undefined, videoFps: session.direct ? fps : videoFps, direct: !!session.direct};
+                    fps: running ? fps : undefined, videoFps: session.direct ? fps : videoFps, direct: !!session.direct,
+                    touch: !!spec.touch};
             }
-            if (page === PAGE.GAMES) m.list = listOf();
+            if (page === PAGE.GAMES && !browsing) {
+                coverUploads = 0; consoleUploads = 0;
+                m.home = true;
+                m.homePage = homePage;
+                const asked = [];
+                const playingKind = session ? session.kind : null;
+                m.consoles = shownConsoles(m.platforms).map(c => Object.assign(c, {playing: playingKind === c.id}));
+                m.arranging = arranging; m.arrangeSel = arrangeSel; m.customOrder = !!order;
+                const pages = Math.max(1, Math.ceil(m.consoles.length / 10));
+                homePage = m.homePage = Math.min(pages - 1, homePage);
+                m.consoles.slice(homePage * 10, homePage * 10 + 10).forEach(c => {
+                    const games = c.count ? library.list(c.id).slice(0, 3) : [];
+                    games.forEach(g => asked.push(g));
+                    c.covers = games.map(g => coverFor(g.kind, g.name));
+                    c.art = consolePicture(c.id);
+                });
+                const back = session ? {kind: session.kind, name: session.name, title: session.title, running: true,
+                    state: session.paused ? 'PAUSED' : 'RUNNING'} : last ? Object.assign({}, last, {state: 'LAST PLAYED'}) : null;
+                if (back && byId[back.kind]) {
+                    m.resume = Object.assign(back, {console: byId[back.kind].short, tag: byId[back.kind].tag,
+                        cover: coverFor(back.kind, back.name)});
+                    asked.push({kind: back.kind, name: back.name});
+                }
+                askCovers(asked);
+            } else if (page === PAGE.GAMES) {
+                m.list = listOf();
+                coverUploads = 0;
+                m.list.items = m.list.items.map(item => Object.assign({}, item, {cover: coverFor(item.kind, item.name)}));
+                askCovers(m.list.items);
+            }
             if (page === PAGE.PADS) m.pads = pads();
             if (page === PAGE.DIAG) m.diagnostics = diagnostics();
             return m;
@@ -770,9 +951,9 @@ mgu.run({
             audio.service();
             server.poll();
             checkSafety();
-            if (!session || session.arcade || emulationTimer === null) advanceGame();
+            if (!session || emulationTimer === null) advanceGame();
             if (direct && direct.session === session) registerDirect(false);
-            if (session && !session.arcade && !session.direct && page === PAGE.PLAY && now + 1 >= outputDue) {
+            if (session && !session.direct && page === PAGE.PLAY && now + 1 >= outputDue) {
                 const selected = Number(ctx.settings.get('videoFpsLimit'));
                 const limit = selected === 20 || selected === 30 || selected === 60 ? selected :
                     now < videoBusyUntil || session.average() > session.frameMs ? 20 : 30;
@@ -788,7 +969,8 @@ mgu.run({
                     outputDue = Math.max(outputDue + period, now + period - 1);
                 }
             }
-            if (gpuTest && page === PAGE.DIAG && inFront() && (!gpuTest.due || (gpuTest.moving && now >= gpuTest.due))) {
+            serviceMirror(now);
+            if (gpuTest && page === PAGE.DIAG && parked() && inFront() && (!gpuTest.due || (gpuTest.moving && now >= gpuTest.due))) {
                 testImage(gpuTest.pixels, gpuTest.w, gpuTest.h, gpuTest.phase);
                 setImage(TEST_IMAGE, gpuTest.w, gpuTest.h, gpuTest.pixels, true);
                 gpuTest.registered = true;
@@ -829,7 +1011,11 @@ mgu.run({
                 lastDeferred = video ? video.deferred : 0;
             }
             if (now - lastBroadcast >= 1000) { lastBroadcast = now; server.broadcast(phoneState()); }
-            const cv = ui.draw(ctx.canvas(W, H), ctx.theme(), viewModel(), actions);
+            const m = viewModel(), g = m.game;
+            // Absolute fullscreen: the game alone on the whole screen while it runs; the menu brings the header back.
+            if (typeof ctx.bare === 'function') ctx.bare(m.page === PAGE.PLAY && !!g && g.displayMode === 'absolute' && !g.gameMenu &&
+                m.allowed && !g.paused && g.focus && !g.videoIssue);
+            const cv = ui.draw(ctx.canvas(W, H), ctx.theme(), m, actions);
             return ctx.ui.image('MAIN_GFX', cv);
         });
     },

@@ -1,12 +1,12 @@
 {
   "repo": "Paget96/Paget96-Garage",
-  "commit": "263c6825187c28209652292f4bde6de62b443dbd",
-  "files": 24,
-  "size": 8154447,
-  "sha256": "66255baeff22ec6816a3909e491c694af648527d523b2f605c314417d3787e41",
+  "commit": "c0b54a8051fdbd6029d139dda40ca51cca783fea",
+  "files": 1243,
+  "size": 285765887,
+  "sha256": "9213f1c56fd4300b1d2d29a10b977e54bca37125bee28c88cf09dddf836bb22a",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/p96_lights"
   ],
-  "upstreamVersion": "0.6.125"
+  "upstreamVersion": "0.6.187"
 }

@@ -16,6 +16,25 @@ const FM = require('./fuelmix');
 const THERMO = (kind, unit) => A.thermoArt(M.ZONES[kind], unit || '°C', M.ZONES[kind].cold != null ? ['warming', 'ready', 'warm', 'too hot'] : ['', 'cool', 'warm', 'too hot']);
 
 const INFO = {
+    engineUnit: {
+        label: 'Engine', title: 'What the engine unit answers, value by value', draw: A.logArt,
+        text: 'Every value Datalog asks the engine unit for, with its identifier, the value it makes and the bytes that ' +
+            'came back, so a number that looks wrong can be checked against the raw answer.\n\n' +
+            'A value without bytes says why: still reading, no answer in time, busy, refused (with the unit\'s code), ' +
+            'left out of the answer, out of range or a no value code, or not on this car (asked on its own three times ' +
+            'while the unit answered other reads). OBD 0B and the like: the value came from the standard OBD read instead.\n\n' +
+            'The chip says the link: LIVE while the unit answers, NO ANSWER when it went quiet, WAITING before the first ' +
+            'read, DEMO in the demo (nothing is read then).',
+        note: 'Read only. Kept on screen only: nothing of it is saved or sent.',
+    },
+    capture: {
+        label: 'Capture', title: 'Every value the car sent in 30 seconds', draw: A.logArt,
+        text: 'Capture lists every value the car sent to Datalog in 30 seconds, raw as it came: the first value, the least ' +
+            'and the most, and how many times it came. A value the car names (an enum) is listed by its name.\n\n' +
+            'It runs only while the car stands still, and stops when the car moves. It asks the car for nothing new: it ' +
+            'lists what Datalog already receives. A value that came 0 times was there at the start and did not change.',
+        note: 'Kept on screen only: nothing of it is saved or sent. Not in the demo.',
+    },
     clips: {
         label: 'Clips', title: 'The last minute, saved when it mattered', draw: A.logArt,
         text: 'With Clip recording on (Settings), Datalog keeps the last minute of driving in memory: speed, revs, the g ' +
@@ -101,11 +120,23 @@ const INFO = {
             'early ends it too.',
         note: 'Only on closed roads or a strip. Never in traffic.',
     },
+    runSplits: {
+        label: 'Splits', title: 'Splits from the trace', draw: A.splitsArt,
+        text: 'A saved run keeps the car\'s speed every 0.2 s. From it the Log reads the time from the launch to every ' +
+            '10 mph or 10 km/h the run reached, and the longer windows the timer does not take: 60 to 130 mph, or 100 to ' +
+            '200 and 200 to 300 km/h, each only when the run got there.\n\n' +
+            'Each time is worked out between the two speeds round it, so it is a little less exact than the times the run ' +
+            'took as it went.',
+        note: 'Only on closed roads or a strip. Never in traffic.',
+    },
     lastRun: {
         label: 'Last run', title: 'Times and splits', draw: A.splitsArt,
-        text: 'The time over the run length, the moments on the way, the trap speed (the speed at the line) and your ' +
-            'reaction. In the Log, thin lines on the speed mark the gear changes.\n\n' +
-            'Times come from the car\'s own speed, worked out between samples.',
+        text: 'The time over the run length, the moments on the way, the trap speed (the mean speed over the last 20 m, 66 ft, ' +
+            'to the line, as a drag strip times it) and your reaction. In the Log, thin lines on the speed mark the gear changes.\n\n' +
+            'Times come from the car\'s own speed, worked out between samples. Timing says how exact: plus or minus a quarter of ' +
+            'the gap between speed samples at the launch and at the line. When the car\'s first speed is higher than it could ' +
+            'reach in that gap, its speed signal starts late and the time may read up to 0.16 s short. A run whose speed ' +
+            'stops coming for 3 s ends there.',
         note: 'Green line: the time in standard air (SAE J1349). Road: the slope the acceleration sensor felt, with the ' +
             'time on a flat road. Wheelspin: an estimate, the wheels\' speed against that acceleration.',
     },
@@ -113,7 +144,10 @@ const INFO = {
         label: 'Start lights', title: 'How fast do you leave?', draw: D.lightsArt,
         text: 'With the car READY tap Start lights. Five red lights come on one after another and stay on for a time that is ' +
             'different every time, then all turn green.\n\nThe response is the time from green until the car moves, split into you ' +
-            '(green to the accelerator) and the car (accelerator to moving). Moving before green is too early.',
+            '(green to the accelerator) and the car (accelerator to moving). Moving one foot (30 cm) or 5 km/h before green is too ' +
+            'early; a creep less than that, back to a stop, is not, and after a creep the time is to the first foot, as on a strip.\n\nSettings, Start ' +
+            'lights, also has a drag strip tree: Sportsman, three ambers 0.5 s apart and green 0.5 s after the last; Pro, all ' +
+            'three at once and green 0.4 s later.',
         note: 'It does not count into the run\'s time. Only on a closed road or a strip.',
     },
     lapTrack: {
@@ -158,7 +192,7 @@ const INFO = {
         text: 'The angle between where the nose points and where the car really goes. On the ground the arrow shows the way it ' +
             'goes, the coloured fan the angle to the nose. From 10° the car slides.\n\nWorked out from the speed, the yaw rate, the ' +
             'sideways g and the steering wheel. The white marks are the angle of your best slide.',
-        note: 'An estimate, a few degrees off. The steering ratio and wheelbase are a mid size BMW\'s.',
+        note: 'An estimate, a few degrees off. The wheelbase is a mid size BMW\'s; the steering ratio too, until gentle corners both ways have taught this car\'s.',
     },
     slipTyres: {
         label: 'Tyres', title: 'Which end slides', draw: D.slipArt,
@@ -216,14 +250,53 @@ const INFO = {
         label: 'xDrive', title: 'The drivetrain', draw: A.xdriveArt,
         text: 'The car from above: the engine and gearbox drive the rear axle all the time, and the transfer case in the middle ' +
             'sends part of the torque forward to the front axle while xDrive is normal. Beside each wheel its speed, from the ' +
-            'car\'s own wheel sensors.\n\nThis page is only on a car whose transfer case answers: a rear-wheel drive car never shows it.',
-        note: 'How the torque is split at a given moment is the transfer case\'s own decision; the car does not report it, so it is not shown.',
+            'car\'s wheel sensors. Where the car sends its own torque split and marks it valid, the share of the torque ' +
+            'at each axle shows on the axle, in %. A car that does not send it is asked its transfer case instead: the torque ' +
+            'it sends to the front axle shows in Nm (no %: the total is not known) or "clutch open" with all ' +
+            'to the rear. A car giving neither shows no numbers. Only a car whose transfer case answers has this page.',
+        note: 'The split is the car\'s own figure, not worked out by the app. It has not been checked on a car yet.',
+    },
+    steerWheel: {
+        label: 'Steering', title: 'The steering wheel and the front wheels', draw: HW.driftArt,
+        text: 'How far the steering wheel is turned, from the car\'s own steering angle, and what that makes at the front ' +
+            'wheels: the wheel\'s angle divided by the steering ratio. The ratio is learned on this car in gentle corners ' +
+            '(from the turn rate and the speed); until then a usual BMW ratio of 1:15.5 is used and the page says so.',
+        note: 'Nothing is read for this page: the values the car sends anyway, as the Drift page has them.',
+    },
+    steerTurn: {
+        label: 'Steering', title: 'Turning as steered?', draw: HW.driftArt,
+        text: 'How fast the car turns (its yaw rate, degrees a second) against the turn the steering asks for: what a gripping ' +
+            'car turns at this speed with the front wheels where they are, normal understeer included. Under 80 % of it is ' +
+            'understeer (the front slides wide), over 120 % oversteer (the rear steps out). Told from 20 km/h on and only ' +
+            'while the steering asks for 3 degrees a second or more.\n\nThe first few gentle corners teach the app which way ' +
+            'each signal counts; until then the turn is not shown.',
+        note: 'An estimate from a simple model of a mid size car. Only on closed roads or a track.',
+    },
+    steerG: {
+        label: 'Steering', title: 'Sideways g', draw: HW.driftArt,
+        text: 'The sideways g from the car\'s own sensor, and the highest each way and the fastest turn since the app started.',
+    },
+    inclinePitch: {
+        label: 'Incline', title: 'How steeply the nose points', draw: A.inclineArt,
+        text: 'The car seen from the side: + is nose up, - nose down, with the grade in % beside it. Read from the airbag ' +
+            'unit\'s own acceleration sensor while this page is open, every 0.2 to 1 s. While the car moves, its own speeding ' +
+            'up and turning are taken off; over 40 km/h nothing is shown.\n\nOn flat ground, tap Zero here so the ground there ' +
+            'reads 0.',
+        note: 'Only on the airbag unit this read is known on (0F2040). The axes are not checked on a car of ours yet.',
+    },
+    inclineRoll: {
+        label: 'Incline', title: 'How far the car leans', draw: A.inclineArt,
+        text: 'The car seen from behind: + is the right side down, - the left. A value shaken more than a steady car would ' +
+            'be is left out, and the last one stays up to 15 s, marked old.',
+        note: 'No safe angle is given: nobody knows it for your car and its load.',
     },
     xdriveState: {
         label: 'xDrive', title: 'xDrive normal or off', draw: A.xdriveArt,
         text: 'Read from the DSC every 2 seconds while this page is open (its xDrive function, LMV): Normal, all four wheels can ' +
             'be driven, or Off, rear-wheel drive until it is back. Nothing is written from this page.\n\nSwitching xDrive off is a ' +
-            'separate switch in Settings (xDrive off by Cancel hold), only on the DSCs where other drivers confirmed it.',
+            'separate switch in Settings (xDrive off by Cancel hold), only on the DSCs where other drivers confirmed it.\n\n' +
+            'On the right, the mode as the car itself sends it, when it does: 4WD, 4WD Sport, 2WD (all to the rear) or Sand, ' +
+            'in red with "derated" when the car says xDrive is not available.',
         note: 'Off by itself, without the switch: the car has a fault or is in a workshop mode; Health reads its faults.',
     },
     xdriveAxles: {
@@ -279,7 +352,9 @@ const INFO = {
         label: 'Temperatures', title: 'Is the car ready, or too hot?', draw: THERMO('oil'),
         text: 'Engine oil, coolant and gearbox oil from the car, intake and charge air from the engine unit. Green is ' +
             'ready, amber is still warming up or getting warm, red is too hot.\n\n' +
-            'Wait for the oil to be green before a run: cold oil wears the engine and the engine unit holds power back.',
+            'Wait for the oil to be green before a run: cold oil wears the engine and the engine unit holds power back.\n\n' +
+            'On a petrol engine the coolant line can also show the temperature the engine unit aims for, how far its ' +
+            'thermostat heats and the electric fan, each only when the car reports it.',
         note: 'Oil ready from ' + M.ZONES.oil.cold + ' °C, hot over ' + M.ZONES.oil.hot + ' °C. The exhaust gas line shows only when your car reports it.',
     },
     warmLimit: {
@@ -301,11 +376,21 @@ const INFO = {
         text: W.ADVICE.join('\n'),
         note: 'Idling warms the oil slowly and unevenly.',
     },
+    warmCool: {
+        label: 'Before you switch off', title: 'Let the turbo cool', draw: A.warmAdviceArt,
+        text: 'After hard use (over ' + W.COOL.hardRpm + ' rpm, ' + W.COOL.hardKw + ' kW or ' + W.COOL.hardBar + ' bar of boost for ' +
+            W.COOL.holdS + ' s or more) Datalog asks for ' + W.COOL.baseS + ' s of gentle running plus ' + W.COOL.perS +
+            ' s for each hard second, ' + W.COOL.minS + ' to ' + W.COOL.maxS + ' s. It counts down while the engine runs under ' +
+            W.COOL.gentleRpm + ' rpm; 15 minutes off clears it.',
+        note: 'These numbers are ours, from what other drivers\' apps use; they are not BMW figures.',
+    },
     warmPart: {
         label: 'Oil, coolant, gearbox', title: 'How warm each part is', draw: THERMO('oil'),
         text: 'Each part from cold to warm: engine oil ' + W.FROM.oil + ' to ' + W.WARM.oil + ' °C, coolant ' + W.FROM.coolant +
             ' to ' + W.WARM.coolant + ' °C, gearbox oil ' + W.FROM.gearbox + ' to ' + W.WARM.gearbox + ' °C. Amber while it ' +
-            'warms, green when warm.\n\nThe minutes are a guess from the last two minutes of warming.',
+            'warms, green when warm. The coolant and the gearbox oil also count as warm once they stop rising within ' +
+            W.SETTLE_BAND + ' °C of their mark (the car holds them lower under load); the engine oil must reach its mark.' +
+            '\n\nThe minutes are a guess from the last two minutes of warming.',
         note: 'The same numbers in every Paget96 Garage app.',
     },
     tempsChart: {
@@ -314,6 +399,57 @@ const INFO = {
             'intercooler needs time; a rising oil line during a session is normal up to about ' + M.ZONES.oil.hot + ' °C.',
         note: 'Let the engine idle a minute after hard runs, the turbo cools down.',
     },
+    beforeAfter: { label: 'Before and after', title: 'Did the change change anything?', draw: THERMO('oil'),
+        text: 'Tap Mark a change twice within 5 s when you fit a part, a map or new oil. Datalog keeps the peaks of every drive ' +
+            'of 3 minutes or more: oil, coolant, intake and charge air and boost, as far as your car reports them.\n\n' +
+            'Before is the mean of the last 5 drives before the mark (at least 3), After the mean of the drives after it. Normal ' +
+            'spread is how much the drives before differed among themselves: only a difference above it says Changed.\n\n' +
+            'Fuel use and average speed depend on traffic more than on the car: they only say Changed or Same.',
+        note: 'Values from the engine unit count only while Datalog was on the screen. The newest 30 drives are kept.' },
+    brakes: { label: 'Brakes', title: 'How fast the car stops', draw: A.runArt,
+        text: 'Any stop from 100 or 200 km/h (60 or 100 mph in miles) to a standstill within 15 s is timed by itself, from the moment ' +
+            'the speed falls through the start speed: the time, the distance and the hardest braking in g. A stop where the speed ' +
+            'rises again on the way down is not counted.\n\nThe road\'s grade comes from the car\'s acceleration sensor, with the same stop ' +
+            'on a flat road beside it. Uphill the hill brakes too: past the Downhill runs limit, such a stop is no best.\n\n' +
+            'With this view open and your foot off the accelerator, the DSC\'s brake pressure is read: the highest of a stop shows beside it.',
+        note: 'From the car’s speed, so a late speed sample changes it a little. Only on closed roads or a strip.' },
+    rolling: { label: 'Rolling times', title: 'From 100 to 200 and 200 to 250 km/h, from any pull', draw: A.runArt,
+        text: 'Any pull through 100 to 200 or 200 to 250 km/h (60 to 130 or 100 to 150 mph in miles) within 30 s is timed by ' +
+            'itself, from the moment the speed rises through the start: no standing start and nothing to arm. A lift or a brake ' +
+            '(the speed falling 2 km/h below its highest) ends the try; where the accelerator is read, it must stay at full ' +
+            'throttle, a gear change aside. "Pedal not read" marks a time where it was not.\n\n' +
+            'The road\'s grade comes from the car\'s acceleration sensor, with the same pull on a flat road beside it. Downhill the ' +
+            'hill pushes too: past the Downhill runs limit, such a pull is no best.',
+        note: 'From the car’s speed, so a late speed sample changes it a little. Only on closed roads or a strip.' },
+    shifts: { label: 'Upshifts', title: 'How fast the gearbox changes up', draw: A.shiftArt,
+        text: 'Each upshift under load (over 150 Nm, or 0.08 g forward): from the moment the revs stop climbing in the old gear to the moment ' +
+            'they match the new gear (within 3 %). Datalog learns each gear\'s ratio from the revs and the speed, only under load, so a lift or a ' +
+            'coast never teaches it a wrong one.\n\nAverage is every counted shift of that change; Best 10 % is the quickest tenth, shown from ten shifts on.',
+        note: 'From what the car sends anyway (revs, speed, gear, torque): nothing is asked of the gearbox.' },
+    kickdown: { label: 'Kickdown', title: 'How long it takes to answer your foot', draw: A.kickArt,
+        text: 'A kickdown is the pedal going to full throttle and the engine\'s torque rising by 150 Nm to at least 85 % of the most it has ' +
+            'given at those revs. The time runs from your foot to that torque, per driving mode.\n\n"Held" counts the times the gearbox answered ' +
+            'without changing down. A change of gear that had already started is never counted as a kickdown.',
+        note: 'Only when the oil is warm: a cold gearbox is slower on purpose.' },
+    oilBands: { label: 'By gearbox oil', title: 'Cold oil, slower shifts', draw: A.shiftArt,
+        text: 'The same upshifts, sorted by the gearbox oil temperature at the time. Cold oil is thick, so the gearbox shifts softer and slower ' +
+            'until it is warm. A warm gearbox that gets slower over the months is worth a look at a workshop.',
+        note: 'Every change counted together here; the left table has each change. Only where the car sends the gearbox oil.' },
+    pullGrid: { label: 'Pull per gear', title: 'How hard each gear pulls', draw: A.pullArt,
+        text: 'The forward g in each gear at each 250 rpm, from full throttle only. Brighter is more pull. An empty square is a gear and rev ' +
+            'range not driven at full throttle yet.',
+        note: 'A tune or a change shows up here as brighter squares in the same gear.' },
+    myWarnings: { label: 'My warnings', title: 'Your own limits on the values', draw: A.boostArt,
+        text: 'In Settings, My warnings, set a limit on engine oil, coolant, gearbox oil, charge air, boost or the lowest tyre. ' +
+            'When the value stays past it for a second, its card leads the Now page and the header says WARNING on every page.\n\n' +
+            'Tap the card to mute it: it stays quiet until the value is back inside the limit, then it arms again. It ends by itself ' +
+            'once the value is back by a small margin (3 degrees, 0.05 bar), so it does not flicker at the limit.',
+        note: 'Never set off by a value the car stopped sending. Only a mark on the screen: nothing is sent to the car.' },
+    coolDown: { label: 'Turbo cool-down', title: 'Let the turbo cool before you switch off', draw: A.boostArt,
+        text: 'After hard driving (boost over 1 bar or the engine over 5000 rpm for a few seconds), this card counts 90 s from ' +
+            'the last hard moment while the car stands with the engine running. Driving gently home counts too, so often there is ' +
+            'nothing left to wait for when you stop.',
+        note: 'Only a hint: Datalog never switches the engine off and sends nothing to the car. The 90 s is a rule of thumb, not tested on every car.' },
     oil: { label: 'Engine oil', title: 'Engine oil temperature', draw: THERMO('oil'),
         text: 'From the car\'s engine signals. Cold oil is thick and protects less; the engine unit limits revs and power until it is warm.',
         note: 'Ready from ' + M.ZONES.oil.cold + ' °C, normal up to ' + M.ZONES.oil.hot + ' °C, too hot over ' + M.ZONES.oil.limit + ' °C.' },
@@ -343,8 +479,12 @@ const INFO = {
     },
     peakPower: { label: 'Peak power', title: 'The most power of the pull', draw: A.dynoArt,
         text: 'Power = torque x rpm (hp = Nm x rpm / 7 121). Estimated at the engine from the engine unit\'s torque, ' +
-            'corrected to standard air. A real dyno measures at the wheels, where 10 to 15 % less arrives.',
-        note: 'Compare pulls in the same gear on similar days.' },
+            'corrected to standard air. A real dyno measures at the wheels, where 10 to 15 % less arrives.\n\n' +
+            'With the car\'s weight set (Settings, Dyno), a second curve comes from how the car moves: the change of the wheel speed ' +
+            'times the weight with the spinning parts of the gear, plus the road\'s grade from the cruise before the pull, rolling and ' +
+            'the air drag of the body at the outside air\'s density. That is the power at the wheels; the drivetrain loss added back ' +
+            'gives the engine figure. Tap the card to switch the sheet. Where the two part, the engine unit\'s own figure is off.',
+        note: 'Compare pulls in the same gear on similar days. The weight with driver and fuel matters most: 50 kg is some 3 %.' },
     peakTorque: { label: 'Peak torque', title: 'The most twisting force', draw: A.dynoArt,
         text: 'The engine unit\'s own torque figure (what it works out from air, fuel and ignition), at the clutch, corrected to standard air.',
         note: 'A turbo engine holds its peak torque over a wide band, then it falls as power peaks.' },
@@ -365,10 +505,11 @@ const INFO = {
         note: 'When the corrected times are closer than the raw ones, the air made the difference.' },
     ethanol: {
         label: 'Ethanol in the tank', title: 'How much ethanol the fuel holds', draw: FM.fuelArt,
-        text: 'Some engines report the ethanol share of a fuel line sensor through the standard OBD read (PID 52); else ' +
-            'Datalog asks the engine unit\'s own value, which some flex fuel kits fill in.\n\nWith an MHD map, turn on Settings, Fuel mix, Ethanol from an MHD map: Datalog then reads the share the ' +
-            'flex fuel sensor reports and the share the map uses, through a read block it sets up in the engine unit ' +
-            'and clears when you leave. Otherwise Datalog shows -- and never guesses: set the tank\'s share in the calculator.',
+        text: 'Some engines report a fuel line sensor\'s ethanol share through OBD (PID 52); else Datalog asks the engine ' +
+            'unit\'s own value, which some flex fuel kits fill in.\n\nWith an MHD map, turn on Settings, Fuel mix, Ethanol from an MHD map: Datalog then reads the share the ' +
+            'flex fuel sensor reports and the share the map uses, through a read block in the engine unit\'s RAM, gone at ignition off. Otherwise it shows --, never a guess.\n\n' +
+            'Once a minute it also reads the fuel quality the engine adapted to and its history, as the unit\'s raw numbers: ' +
+            'their meaning is not confirmed yet.',
         note: 'Pump petrol is E5 or E10; E85 is 70 to 85 % ethanol, depending on the season and the station.',
     },
     blend: {
@@ -390,9 +531,9 @@ const TOPICS = [
     { title: 'Start a run', draw: A.runArt, note: 'Only on closed roads or a strip. Never in traffic.',
         text: 'Stop the car on a closed road or strip. Datalog shows READY when the car has stood still for a second.\n\n' +
             'Go full throttle. The time starts the moment the car moves, so your reaction is shown on its own and not counted.\n\n' +
-            'At the run length (Settings: 201 m, 402 m or 1/2 mile) the run is saved with the air, boost and temperatures.' },
+            'At the run length (Settings: 201 m, 402 m, 1/2 mile or 1000 m) the run is saved with the air, boost and temperatures.' },
     { title: 'Read the result', draw: A.splitsArt, note: 'Lifting off before the line ends the run early.',
-        text: 'Runs shows the last run big, with 0 to 100 km/h, 60 to 100 km/h, 201 m, the trap speed and your reaction.\n\n' +
+        text: 'Runs shows the last run big, with 0 to 100 km/h, 60 to 100 km/h, 201 m, the trap speed and your reaction (and 0 to 60 mph first when Units shows mph).\n\n' +
             'The list on the right has every run of today, the best one marked.' },
     { title: 'Start lights', draw: D.lightsArt, note: 'Only on closed roads or a strip. Never in traffic.',
         text: 'On Runs, with the car READY, tap Start lights: five red lights, a wait of unknown length, then green.\n\n' +
@@ -413,6 +554,11 @@ const TOPICS = [
         text: 'In 2nd or 3rd gear, from about 2 000 rpm, go full throttle to the shift point. Datalog keeps the pull and draws ' +
             'power and torque over the rpm, corrected to standard air.\n\nThe Dyno page shows the widest pull of the session, ' +
             'its peaks marked.' },
+    { title: 'Shift times', needs: 'gear', draw: A.shiftArt, note: 'Only on closed roads for full throttle. Never in traffic.',
+        text: 'The Shifts page times every upshift under load and every kickdown, from what the car sends anyway: nothing is asked of the gearbox.\n\n' +
+            'Drive as you always do. Each change fills its row; Best 10 % shows from ten shifts on. Kickdown is timed per driving mode, ' +
+            'and "Held" counts the times the gearbox answered without changing down.\n\n' +
+            'By gearbox oil shows the same shifts by how warm the oil was. Pull per gear fills in as you drive at full throttle.' },
     { title: 'Weather correction', needs: 'intake', draw: A.correctionArt, note: 'The raw time is always next to the corrected one.',
         text: 'Warm or thin air costs power. Datalog corrects every time to standard air (SAE J1349) from the intake air ' +
             'temperature and the outside pressure, so runs on different days can be compared.\n\n' +
@@ -429,18 +575,32 @@ const TOPICS = [
     { title: 'Tyres and temps', needs: 'oil', draw: A.tyreArt, note: 'Set pressures cold, check them hot.',
         text: 'Tyres shows each tyre\'s pressure and temperature from the car\'s tyre sensors, and how much each grew from ' +
             'cold to hot this session.\n\n' +
-            'Temps shows oil, coolant, gearbox and the air, green when ready, red when too hot.' },
+            'Temps shows oil, coolant, gearbox and the air, green when ready, red when too hot.\n\n' +
+            'Changed a part, a map or the oil? On Temps tap Before and after, then Mark a change twice within 5 s, before you ' +
+            'drive off. After a drive the table shows each peak before and after the mark and whether it changed by more than ' +
+            'the drives before differed among themselves. It needs 3 drives of 3 minutes or more before the mark.' },
     { title: 'xDrive', needs: 'xdrive', draw: A.xdriveArt, note: 'Reads only: this page never changes the car.',
         text: 'xDrive shows the drivetrain from above: the rear axle always driven, the front axle through the transfer case ' +
-            'while xDrive is normal, each wheel\'s speed, and whether the DSC says xDrive is normal or off.\n\n' +
+            'while xDrive is normal, each wheel\'s speed, and whether the DSC says xDrive is normal or off. Where the car sends ' +
+            'its own torque split (BasicDataSet, marked valid by its qualifier), the share at each axle shows in %; ' +
+            'where it does not, the transfer case\'s torque to the front axle shows in Nm while the page is open; neither is checked on a car yet.\n\n' +
+            'A car that sends no wheel speeds gets them from its brake unit (DSC_G30N and IB_G05 only); on IB_G05 a wheel the ' +
+            'car brakes by itself turns red. Not checked on a car yet either.\n\n' +
             'The page is there only when the car\'s transfer case answers, so a rear-wheel drive car never shows it.' },
+    { title: 'Incline', needs: 'incline', draw: A.inclineArt, note: 'Reads only: this page never changes the car.',
+        text: 'Incline shows how steeply the car stands: pitch from the side (nose up or down, and the grade in %) and roll ' +
+            'from behind (which side is down), in degrees, from the airbag unit\'s sensor while the page is open.\n\n' +
+            'Stand on flat ground and tap Zero here once; Clear zero takes it back. Nothing is shown over 40 km/h.\n\n' +
+            'The page is there only when the car\'s airbag unit is the one this read is known on.' },
     { title: 'Cockpit sets', draw: HW.cockpitArt, note: 'Your sets are kept on the head unit.',
         text: 'Cockpit has sets of tiles, named above them: tap a name to show that set, + makes a new one.\n\n' +
             'Hold a name (or tap Arrange) to put the sets in the order you like, rename them, delete one or open its tiles. ' +
             'There, drag any of the tiles onto the cockpit, or tap it; drag a tile to move it, x takes it away.' },
     { title: 'Clips', draw: HW.clipsArt, note: 'Clip recording is off until you turn it on in Settings.',
         text: 'Clip recording keeps the last minute of driving in memory and saves it when you brake hard or the g forces ' +
-            'pass 1 g. The Clips page lists the saved minutes with their highest speed, g and boost, and plays one back.' },
+            'pass 1 g. The Clips page lists the saved minutes with their highest speed, g and boost, and plays one back. ' +
+            'Settings, Clip channels picks what a clip keeps besides speed, revs, pedal and gear, which are always in it: ' +
+            '16 values at most, and a change starts with the next clip.' },
     { title: 'Fuel mix', needs: 'petrol', draw: FM.fuelArt, note: 'Only run a blend your engine and its tune are made for.',
         text: 'Fuel mix shows the ethanol share in the tank when your engine reports it. Most do not; then it says so. ' +
             'With an MHD map, Ethanol from an MHD map in Settings reads it from the map (off until you turn it on).\n\n' +

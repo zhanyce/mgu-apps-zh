@@ -5,8 +5,9 @@
  * groups on the left and the open group's rows on the right (a switch, a segmented choice, or - value +), in the same
  * fonts (zsb, zsm). Blitzer's own colour is the camera amber of its warnings.
  *
- *   Drive     what matters at a glance: the warning as the cluster shows it now (or "road clear" / why not), the
- *             speed, the limit, the warnings this drive; on the right the GPS, the camera data and two switches.
+ *   Drive     (Blitzer 2, Dec 13 2026) what is next and how far: the next camera very large (the sign, the distance,
+ *             what and where; red over the limit), or "road clear" / why not; on the right your speed against the
+ *             limit and three switches (warnings, sound, demo drive).
  *   Cameras   the country packs (the ones near the car marked) and every kind of warning, drawn as on the cluster.
  *   Settings  Warnings, What to warn about, GPS (the sources the Store found and the catalog list, page by page),
  *             Demo, About.
@@ -98,7 +99,7 @@ class Page {
         this.gpsPage = 0;
         this.liveKey = null;
         this.samples = null;
-        this.cv = new Canvas(badge.W, badge.H);
+        this.cv = new Canvas(badge.H, badge.H);
     }
 
     start() {
@@ -181,16 +182,13 @@ class Page {
         return this.ctx.ui.image('MAIN_GFX', cv);
     }
 
-    /**
-     * the live warning as the cluster draws it, as an image at 1:1 (the page's images are opaque and scaled nearest
-     * pixel): laid over the hero's own colour here, sent again only when it changes
-     */
-    liveImage(v) {
-        const lang = this.get('lang') || 'sr', k = badge.key(v, lang);
+    /** a warning with no limit: its glyph, as the cluster's card draws it, at 1:1 over the card's colour */
+    podImage(v) {
+        const k = [v.mode, v.kind].join('|');
         if (k !== this.liveKey) {
             this.liveKey = k;
-            badge.draw(this.cv, v, lang);
-            rec.setImage(IMG_LIVE, badge.W, badge.H, over(this.cv.d, HERO_BG));
+            badge.pod(this.cv, v);
+            rec.setImage(IMG_LIVE, badge.H, badge.H, over(this.cv.d, HERO_BG));
         }
         return IMG_LIVE;
     }
@@ -201,24 +199,35 @@ class Page {
             : v.mode === 'section' ? 'Average-speed section: your average since its start'
                 : v.kind === 'red' ? 'Red-light camera' : v.kind === 'mobile' ? 'A place where mobile cameras stand' : v.kind === 'bump' ? 'Speed bump' : v.kind === 'school' ? 'School zone' : 'Speed camera';
         const lim = v.limit ? ', limit ' + v.limit : '';
-        const over = v.over ? (v.mode === 'cam' ? ' · ' + Math.max(1, Math.round(v.kmh - v.limit)) + ' km/h over' : ' · over the limit') : '';
+        const over = v.over ? (v.mode === 'cam' ? ', ' + Math.max(1, Math.round(v.kmh - v.limit)) + ' km/h over' : ', over the limit') : '';
         return what + lim + over;
     }
 
+    /**
+     * (Blitzer 2, Dec 13 2026) Drive: one question answered from across the car, what is next and how far. Left, the next
+     * camera very large (the sign, the distance, what and where), red over the limit; or the road clear, or why there is
+     * no warning. Right, your speed against the limit, and the switches reached for while driving.
+     */
     drive(cv, bottom, g) {
-        const app = this.app, v = app.view, top = 52, tilesH = 132, gap = 14;
-        const hx = L, hw = 1000, hy = top, hh = bottom - 12 - top - tilesH - gap;
-        // the hero: the warning now, or the road clear, or why there is none
-        const acc = v ? badge.accent(v) : null;
+        const app = this.app, v = app.view, top = 52, rw = 380, gap = 20;
+        const hx = L, hw = R - L - rw - gap, hy = top, hh = bottom - 12 - top;
+        const over = !!(v && v.over && v.limit);
         cv.roundRect(hx, hy, hw, hh, 22, HERO_BG);
-        if (acc) cv.gradientRect(hx + 2, hy + 2, hw - 4, 56, [[0, A(acc, 0.18)], [1, A(acc, 0)]]);
-        cv.strokeRoundRect(hx, hy, hw, hh, 22, acc ? 2 : 1, acc ? A(acc, 0.8) : C.faint);
+        if (over) cv.gradientRect(hx + 2, hy + 2, hw - 4, hh * 0.6, [[0, A(C.bad, 0.16)], [1, A(C.bad, 0)]]);
+        cv.strokeRoundRect(hx, hy, hw, hh, 22, over ? 2 : 1, over ? C.bad : C.faint);
         if (v) {
-            cv.text('ON THE CLUSTER NOW', hx + 32, hy + 40, 17, acc, { font: B, spacing: 2, literal: true });
-            if (this.get('enabled') === false) pill(cv, hx + hw - 20, hy + 14, 'HIDDEN: WARNINGS OFF', C.dim);
-            const by = hy + 64 + Math.max(0, (hh - 64 - badge.H - 56) / 2);
-            cv.image(this.liveImage(v), hx + (hw - badge.W) / 2, by, badge.W, badge.H);
-            cv.text(fit(cv, this.words(v), 22, hw - 64, M), hx + hw / 2, by + badge.H + 40, 22, v.over ? C.text : C.soft, { font: M, align: 'center', literal: true });
+            const what = over ? 'Over the limit' : v.mode !== 'cam' ? 'Average-speed section' : v.kind === 'bump' || v.kind === 'school' ? 'Ahead' : 'Next camera';
+            cv.text(what, hx + 32, hy + 46, 22, over ? '#ff9a92' : C.dim, { font: M, literal: true });
+            if (this.get('enabled') === false) pill(cv, hx + hw - 20, hy + 18, 'NOT ON THE CLUSTER: WARNINGS OFF', C.dim);
+            const cy = hy + hh / 2 + 6, sx = hx + 32 + 74;
+            if (v.limit) {
+                cv.circle(sx, cy, 74, C.sign); cv.circle(sx, cy, 56, '#ffffff');
+                cv.text(String(v.limit), sx, cy + 21, v.limit > 99 ? 50 : 60, '#111111', { font: B, align: 'center', literal: true });
+            } else cv.image(this.podImage(v), sx - badge.H / 2, cy - badge.H / 2, badge.H, badge.H);
+            const [n, u] = v.mode === 'cam' ? badge.distText(v.d, 10).split(' ') : [String(Math.round(v.avg)), 'km/h'];
+            const nx = sx + 74 + 40, nw = cv.text(n, nx, cy + 30, 120, over && v.mode !== 'cam' ? C.bad : C.text, { font: B, literal: true });
+            cv.text(u, nx + nw + 12, cy + 30, 36, C.dim, { font: M, literal: true });
+            cv.text(fit(cv, this.words(v), 24, hw - (nx - hx) - 32, M), nx, cy + 74, 24, C.soft, { font: M, literal: true });
         } else {
             // (0.7.2) cluster-render 0.9.0 keeps an app off the cluster until the next ignition when its layers kept restarting it
             const q = app.cr && app.cr.quarantined;
@@ -229,52 +238,37 @@ class Page {
             const big = q ? 'Cluster blocked' : g.state === 'live' || g.state === 'weak' || g.state === 'demo' ? 'Road clear' : g.state === 'wait' ? 'Waiting for GPS' : 'No GPS found';
             const sub = q ? 'Until the next ignition; warnings show here. Why: ' + q : g.state === 'weak' ? 'The GPS is weak (' + g.line + '): a warning may come late.' : g.state === 'live' || g.state === 'demo' ? 'No camera in the next 30 seconds. A warning shows here and on the cluster.'
                 : g.state === 'wait' ? 'Blitzer listens to the sources the Store found. Drive off: the position comes with the car.'
-                    : 'The Store found no position source on this car. Settings › GPS lists what the car offers.';
+                    : 'The Store found no position source on this car. Settings, GPS lists what the car offers.';
             cv.text(big, cx + 110, cy + 4, 54, C.text, { font: B, literal: true });
             cv.text(fit(cv, sub, 20, hw - (cx + 110 - hx) - 32, M), cx + 110, cy + 42, 20, C.dim, { font: M, literal: true });
         }
-        // the tiles: the speed, the limit, the warnings this drive
-        const ty = hy + hh + gap, tw = (hw - 2 * gap) / 3;
-        const fix = app.pos.fix, fresh = fix && Date.now() - fix.t < FIX_STALE_MS, kmh = fresh ? Math.round(app.kmh(fix)) : null;
-        const limit = v && v.limit ? v.limit : null;
-        tile(cv, hx, ty, tw, tilesH, 'SPEED', kmh === null ? '–' : String(kmh), 'km/h', limit && kmh > limit ? C.bad : C.text);
-        tile(cv, hx + tw + gap, ty, tw, tilesH, 'LIMIT AHEAD', limit ? '' : '–', limit ? '' : 'no camera ahead', C.text);
-        if (limit) {
-            const cx = hx + tw + gap + 24 + 38, cy = ty + 84;
-            cv.circle(cx, cy, 38, C.sign); cv.circle(cx, cy, 29, '#ffffff');
-            cv.text(String(limit), cx, cy + 11, limit > 99 ? 28 : 34, '#111111', { font: B, align: 'center', literal: true });
-            cv.text(v.mode === 'cam' ? badge.distText(v.d) + ' ahead' : badge.distText(v.remain) + ' to the end', cx + 56, cy + 10, 26, C.soft, { font: B, literal: true });
-        }
-        tile(cv, hx + 2 * (tw + gap), ty, tw, tilesH, 'WARNINGS THIS DRIVE', String(app.warned), app.warned === 1 ? 'camera' : 'cameras', C.text);
+        // the foot of the card: the warnings this drive, and where the position comes from
+        cv.text(app.warned + (app.warned === 1 ? ' warning' : ' warnings') + ' this drive', hx + 32, hy + hh - 26, 19, C.dim, { font: M, literal: true });
+        cv.text(fit(cv, 'GPS: ' + g.line, 19, hw / 2, M), hx + hw - 32, hy + hh - 26, 19, g.state === 'weak' ? C.warn : C.dim, { font: M, align: 'right', literal: true });
+        cv.target(hx + hw / 2, hy + hh - 60, hw / 2, 60, () => { this.tab = 2; this.group = 4; this.kick(); }, 'gps', 12);
 
-        // the right: GPS, the cameras, two switches
-        const rx = hx + hw + 24, rw = R - rx;
-        let y = top;
-        const ch1 = 132;
-        card(cv, rx, y, rw, ch1);
-        cv.text('GPS', rx + 24, y + 38, 17, C.dim, { font: B, spacing: 2, literal: true });
-        pill(cv, rx + rw - 18, y + 16, g.state === 'live' ? 'LIVE' : g.state === 'weak' ? 'WEAK' : g.state === 'demo' ? 'DEMO' : g.state === 'wait' ? 'WAITING' : 'NOT FOUND', this.stateColor(g.state));
-        cv.text(fit(cv, g.state === 'live' ? 'Good fix' : g.state === 'weak' ? 'Weak fix' : g.state === 'demo' ? 'Demo drive' : g.state === 'wait' ? 'Not sending yet' : 'Not found', 30, rw - 48, B), rx + 24, y + 82, 30, g.state === 'weak' ? C.warn : C.text, { font: B, literal: true });
-        // (0.8.0) the fixes' rate, their age and the jumps; the source's name on the GPS settings page
-        cv.text(fit(cv, g.line, 18, rw - 48, M), rx + 24, y + 110, 18, C.dim, { font: M, literal: true });
-        cv.target(rx, y, rw, ch1, () => { this.tab = 2; this.group = 2; this.kick(); }, 'gps', 16);
-        y += ch1 + 14;
-        const ch2 = 132, db = app.db, loaded = Object.keys(db.loaded);
-        card(cv, rx, y, rw, ch2);
-        cv.text('CAMERAS', rx + 24, y + 38, 17, C.dim, { font: B, spacing: 2, literal: true });
-        cv.text(num(db.total()), rx + 24, y + 86, 40, C.text, { font: B, literal: true });
-        cv.text('in ' + db.index.length + ' countries', rx + 24 + cv.textWidth(num(db.total()), 40, { font: B, literal: true }) + 12, y + 86, 20, C.dim, { font: M, literal: true });
-        let chx = rx + 24;
-        if (loaded.length) loaded.forEach((cc) => { chx += chip(cv, chx, y + 98, cc.toUpperCase(), C.acc) + 8; });
-        else cv.text('loaded once the position is known', rx + 24, y + 116, 18, C.dim, { font: M, literal: true });
-        cv.target(rx, y, rw, ch2, () => this.openTab(1), 'cams', 16);
-        y += ch2 + 14;
-        const ch3 = bottom - 12 - y;
-        card(cv, rx, y, rw, ch3);
-        const rh = ch3 / 2;
-        switchRow(cv, this, rx + 24, y, rw - 48, rh, 'enabled', 'Warnings on the cluster');
-        cv.fillRect(rx + 24, y + rh, rw - 48, 1, C.faint);
-        switchRow(cv, this, rx + 24, y + rh, rw - 48, rh, 'posDemo', 'Demo drive');
+        // the right: your speed against the limit
+        const rx = hx + hw + gap, sh = 214, fix = app.pos.fix, fresh = fix && Date.now() - fix.t < FIX_STALE_MS;
+        const kmh = fresh ? Math.round(app.kmh(fix)) : null, limit = v && v.limit ? v.limit : null;
+        card(cv, rx, top, rw, sh);
+        cv.text('Your speed', rx + 26, top + 42, 19, C.dim, { font: M, literal: true });
+        const fast = limit && kmh !== null && kmh > limit, sw = cv.text(kmh === null ? '-' : String(kmh), rx + 26, top + 140, 96, over ? C.bad : fast ? C.acc : C.text, { font: B, literal: true });
+        cv.text('km/h', rx + 26 + sw + 10, top + 140, 28, C.dim, { font: M, literal: true });
+        if (limit) {
+            cv.text('Limit ' + limit, rx + 26, top + sh - 24, 20, C.soft, { font: B, literal: true });
+            if (kmh !== null) {
+                const d = kmh - limit;
+                cv.text(d > 0 ? d + ' over' : -d + ' under', rx + rw - 26, top + sh - 24, 20, d > 0 ? (over ? C.bad : C.acc) : C.dim, { font: B, align: 'right', literal: true });
+            }
+        } else cv.text('No camera ahead', rx + 26, top + sh - 24, 20, C.dim, { font: M, literal: true });
+        // the switches
+        const ty = top + sh + 16, th = bottom - 12 - ty, rh = th / 3;
+        card(cv, rx, ty, rw, th);
+        switchRow(cv, this, rx + 24, ty, rw - 48, rh, 'enabled', 'Warnings on the cluster');
+        cv.fillRect(rx + 24, ty + rh, rw - 48, 1, C.faint);
+        soundRow(cv, this, rx + 24, ty + rh, rw - 48, rh);
+        cv.fillRect(rx + 24, ty + 2 * rh, rw - 48, 1, C.faint);
+        switchRow(cv, this, rx + 24, ty + 2 * rh, rw - 48, rh, 'posDemo', 'Demo drive');
         // the warning changes with the drive: redraw while one shows or the position is live
         if (v || fresh) { clearTimeout(this.liveT); this.liveT = setTimeout(() => this.kick(), 500); }
     }
@@ -315,10 +309,12 @@ class Page {
         const gx = L, gw = 460, gy = 52, gap = 8, gh = Math.min(76, Math.floor((bottom - 12 - gy - gap * (GROUPS.length - 1)) / GROUPS.length));
         GROUPS.forEach((g, i) => {
             const y = gy + i * (gh + gap), sel = i === this.group;
-            cv.roundRect(gx, y, gw, gh, 14, sel ? A(C.acc, 0.12) : C.glass);
-            cv.strokeRoundRect(gx, y, gw, gh, 14, sel ? 2 : 1, sel ? C.acc : C.faint);
+            // (Blitzer 2) the open group raised, an amber edge on its left
+            cv.roundRect(gx, y, gw, gh, 14, sel ? A('#ffffff', 0.09) : C.glass);
+            cv.strokeRoundRect(gx, y, gw, gh, 14, 1, sel ? A('#ffffff', 0.16) : C.faint);
+            if (sel) cv.roundRect(gx + 6, y + 12, 4, gh - 24, 2, C.acc);
             cv.text(g.name, gx + 22, y + gh / 2 - 2, 25, C.text, { font: B, literal: true });
-            cv.text(fit(cv, this.summary(g), 17, gw - 44, M), gx + 22, y + gh / 2 + 22, 17, sel ? C.accSoft : C.dim, { font: M, literal: true });
+            cv.text(fit(cv, this.summary(g), 17, gw - 44, M), gx + 22, y + gh / 2 + 22, 17, sel ? C.soft : C.dim, { font: M, literal: true });
             cv.target(gx, y, gw, gh, () => { this.group = i; this.gpsPage = 0; this.kick(); }, 'group:' + i, 14);
         });
         const g = GROUPS[this.group], px = gx + gw + 24, pw = R - px, py = gy, ph = bottom - 12 - py;
@@ -433,14 +429,6 @@ function card(cv, x, y, w, h) {
     cv.roundRect(x, y, w, h, 18, C.glass);
     cv.strokeRoundRect(x, y, w, h, 18, 1, C.faint);
 }
-function tile(cv, x, y, w, h, label, big, unit, col) {
-    card(cv, x, y, w, h);
-    cv.text(label, x + 24, y + 36, 16, C.dim, { font: B, spacing: 2, literal: true });
-    if (big) {
-        const bw = cv.text(big, x + 24, y + h - 26, 56, col, { font: B, literal: true });
-        if (unit) cv.text(unit, x + 24 + bw + 10, y + h - 28, 22, C.dim, { font: M, literal: true });
-    }
-}
 function toggle(cv, x, y, on, w, h) {
     cv.roundRect(x, y, w, h, h / 2, on ? C.acc : A('#ffffff', 0.18));
     cv.circle(on ? x + w - h / 2 : x + h / 2, y + h / 2, h / 2 - 4, '#ffffff');
@@ -451,6 +439,13 @@ function switchRow(cv, page, x, y, w, h, k, label) {
     toggle(cv, x + w - 76, mid - 20, page.get(k) === true, 76, 40);
     cv.target(x - 12, y + 4, w + 24, h - 8, () => page.set(k, !(page.get(k) === true)), 'sw:' + k, 12);
 }
+// (Blitzer 2) the sound as a switch: off, or back to over the music
+function soundRow(cv, page, x, y, w, h) {
+    const mid = y + h / 2, on = page.get('sound') !== 'off';
+    cv.text('Sound', x, mid + 9, 24, C.text, { font: B, literal: true });
+    toggle(cv, x + w - 76, mid - 20, on, 76, 40);
+    cv.target(x - 12, y + 4, w + 24, h - 8, () => page.set('sound', on ? 'off' : 'overlay'), 'sw:sound', 12);
+}
 function pill(cv, xr, y, s, c) {
     const w = cv.textWidth(s, 16, { font: B, spacing: 2, literal: true }) + 52;
     cv.roundRect(xr - w, y, w, 36, 18, A('#000000', 0.5));
@@ -458,11 +453,4 @@ function pill(cv, xr, y, s, c) {
     cv.circle(xr - w + 20, y + 18, 5, c);
     cv.text(s, xr - w + 33, y + 24, 16, c, { font: B, spacing: 2, literal: true });
 }
-function chip(cv, x, y, s, c) {
-    const w = cv.textWidth(s, 16, { font: B, spacing: 1.5, literal: true }) + 22;
-    cv.roundRect(x, y, w, 26, 8, A(c, 0.18));
-    cv.text(s, x + 11, y + 19, 16, c, { font: B, spacing: 1.5, literal: true });
-    return w;
-}
-
 module.exports = Page;

@@ -139,6 +139,7 @@ function infoTiles(cv, x, y, w, h, title, items, foot, footColor) {
 }
 function panel(cv, x, y, w, h) {
     const k = 22;
+    if (require('./qm_mglass').glass(cv, x, y, w, h, k)) return;     // M Sport: deep-blue glass
     cv.fill([[x, y], [x + w - k, y], [x + w, y + k], [x + w, y + h], [x + k, y + h], [x, y + h - k]], '#15171b');
     cv.fillRect(x, y, 96, 3, GOLD);
 }
@@ -164,7 +165,7 @@ function drawTune(cv, t, G, ui, lay) {
     panel(cv, rx, top, rw, bot - top);
     if (ui.active) {
         cv.text('PULL RUNNING...', lx + lw / 2, top + (bot - top) / 2, 40, GOLD, { align: 'center', font: 'bold', spacing: 0.2 });
-        cv.text('Keep it pinned to near the redline, then lift', lx + lw / 2, top + (bot - top) / 2 + 40, 18, DIM, { align: 'center' });
+        cv.text('Pinned to the redline, then lift', lx + lw / 2, top + (bot - top) / 2 + 40, 18, DIM, { align: 'center' });
     }
     if (!pull || !pull.samples || pull.samples.length < 5) {
         if (!ui.active) {
@@ -172,7 +173,7 @@ function drawTune(cv, t, G, ui, lay) {
             // the steps, live: done ones ticked green, the one you're on gold, the rest grey
             const oil = ui.oil, warm = isNum(oil) && oil >= 80;
             const oilTxt = isNum(oil) ? ' · now ' + Math.round(ui.tU === '°F' ? oil * 1.8 + 32 : oil) + ' ' + (ui.tU || '°C') : '';
-            const steps = ['Warm up: oil over ' + (ui.tU === '°F' ? '176 °F' : '80 °C') + (oilTxt || '.'), 'Somewhere safe and legal: a track or a closed road.', '3rd gear, about 2,500 rpm, then full throttle.', 'Hold it to near the redline, then lift.', 'The analysis shows here, and on the cluster.'];
+            const steps = ['Warm up: oil over ' + (ui.tU === '°F' ? '176 °F' : '80 °C') + (oilTxt || '.'), 'Track or closed road only', '3rd gear · 2,500 rpm · full throttle', 'Hold to the redline, then lift', 'Results here and on the cluster'];
             const at = warm ? 2 : 0;       // step 2 can't be seen from the car: it counts as done once warm
             steps.forEach((s2, i) => {
                 const y = top + 100 + i * 62, done = i < at, now = i === at;
@@ -181,13 +182,13 @@ function drawTune(cv, t, G, ui, lay) {
                 else cv.text(String(i + 1), lx + 46, y + 1, 18, now ? '#111111' : CREAM, { align: 'center', font: 'bold' });
                 cv.text(s2, lx + 80, y + 1, 19, done ? DIM : now ? CREAM : '#cfcbc2', now ? { font: 'bold' } : undefined);
             });
-            cv.text(warm ? 'Ready: do a full-throttle pull' : 'Warming up...', lx + 26, bot - 24, 16, warm ? GREEN : ORANGE, { font: 'bold', spacing: 0.2 });
+            cv.text(warm ? 'Ready · full-throttle pull' : 'Warming up...', lx + 26, bot - 24, 16, warm ? GREEN : ORANGE, { font: 'bold', spacing: 0.2 });
         }
         infoTiles(cv, rx, top, rw, bot - top, 'WHAT A PULL IS CHECKED FOR', [
-            ['FUELLING', 'Lambda under boost: lean or too rich', GREEN], ['BOOST', 'Against target, spikes, fade at the top', GOLD],
-            ['LOAD', 'Torque the engine asked for vs got', GOLD], ['TIMING', 'Pulled timing: signs of knock', ORANGE],
-            ['INTAKE AIR', 'How fast the charge air heats up', BLUE], ['HIGH-PRESSURE FUEL', 'Does the pump hold to the redline', BLUE],
-            ['LOW-PRESSURE FUEL', 'The in-tank pump keeping up', BLUE], ['OIL', 'Warm enough for the pull to count', ORANGE]],
+            ['FUELLING', 'Lean or rich under boost', GREEN], ['BOOST', 'Target, spikes, fade', GOLD],
+            ['LOAD', 'Torque asked vs made', GOLD], ['TIMING', 'Timing pulled · knock', ORANGE],
+            ['INTAKE AIR', 'Charge air heat-up', BLUE], ['HIGH-PRESSURE FUEL', 'Holds to the redline', BLUE],
+            ['LOW-PRESSURE FUEL', 'In-tank pump keeps up', BLUE], ['OIL', 'Warm enough to count', ORANGE]],
             'WAITING FOR A PULL');
         return;
     }
@@ -206,7 +207,7 @@ function drawTune(cv, t, G, ui, lay) {
             const bw = i ? 40 : 84, bx = lx + lw - 26 - (list.length - 1) * 48 - 92 + (i ? 92 + (i - 1) * 48 : 0), on = i === st0.sel, by = top + 20;
             cv.quad([[bx + 6, by], [bx + bw + 6, by], [bx + bw, by + 30], [bx, by + 30]], on ? GOLD : '#1e2126');
             cv.text(i ? String(i + 1) : 'LATEST', bx + bw / 2 + 3, by + 21, 14, on ? '#111111' : CREAM, { align: 'center', font: 'bold', spacing: 0.15 });
-            if (typeof cv.target === 'function') cv.target(bx + offX, by, bw + 6, 30, () => { st0.sel = i; }, 'tune.h' + i, 6, 6);
+            if (typeof cv.target === 'function') cv.target(bx + offX, by, bw + 6, 30, () => { st0.sel = i; }, 'tune.h' + i, 6, 6, null, on);
         });
         cv.text('GEAR ' + r.gear + ' · ' + Math.round(st.rpm0 / 10) * 10 + '–' + Math.round(st.rpm1 / 10) * 10 + ' RPM · ' + st.secs.toFixed(1) + ' S · ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), lx + 26, top + 72, 14, DIM, { font: 'bold', spacing: 0.2 });
         let y = top + 86;

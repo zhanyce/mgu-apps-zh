@@ -112,7 +112,7 @@ class Slots {
         if (this.busy || this._want === null) return;
         const wait = this._last + MIN_GAP_MS - this.now();
         if (wait > 0) {
-            if (!this._timer) this._timer = setTimeout(() => { this._timer = null; this._next(); }, wait);
+            if (!this._timer) this._timer = setTimeout(() => { this._timer = null; try { this._next(); } catch (e) { this.busy = false; this.log.warn('lights: BMW colours: ' + (e && e.message || e)); } }, wait);      // a throw logged, never ends the app (F286, T655)
             return;
         }
         const n = this._want;

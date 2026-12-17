@@ -356,6 +356,73 @@ void main() {
 }
 `;
 
+const SEGFX = `// A zone bar drawn by the GPU (Zeiger 0.85.0, hud.js _segGpuSetup / _updateSegGpu), a cluster-render "effect" layer
+// (GLSL ES 1.00): what hud.js _updateZone writes as pixels, worked out here per pixel. u_tex the lit picture (ETC2; its
+// place in it u_src), u_tab one row: a texel a segment (R + 256 (G % 64) its step in rpm, G / 64 its own zone, B its
+// mean brightness 0-255), then a texel a column of the bar (R + 256 G its segment + 1, 0 none), all opaque; u_n the segments; u_vz the value, where yellow and red
+// start, the head's length (rpm); u_c0..2 the zones' colours, u_given those recoloured when lit, u_track the unlit
+// colour (a 0: none), u_look: dark, dim, shade (zoneTrackShade), faint (1 yellow + 2 red).
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform sampler2D u_tex;
+uniform sampler2D u_tab;
+uniform vec2 u_size;
+uniform vec4 u_src;
+uniform float u_n;
+uniform vec4 u_vz;
+uniform vec3 u_c0;
+uniform vec3 u_c1;
+uniform vec3 u_c2;
+uniform vec3 u_given;
+uniform vec4 u_track;
+uniform vec4 u_look;
+
+vec3 zoneCol(float k) { return k > 1.5 ? u_c2 : k > 0.5 ? u_c1 : u_c0; }
+float zoneGiven(float k) { return k > 1.5 ? u_given.z : k > 0.5 ? u_given.y : u_given.x; }
+
+void main() {
+    vec2 p = floor(vec2(v_uv.x * u_size.x, v_uv.y * u_size.y));
+    float tw = u_n + u_size.x;
+    vec4 mx = texture2D(u_tab, vec2((u_n + p.x + 0.5) / tw, 0.5));
+    float idx = floor(mx.r * 255.0 + 0.5) + 256.0 * floor(mx.g * 255.0 + 0.5);
+    if (idx < 0.5) { gl_FragColor = vec4(0.0); return; }
+    vec4 tb = texture2D(u_tab, vec2((idx - 0.5) / tw, 0.5));
+    float gb = floor(tb.g * 255.0 + 0.5);
+    float own = floor(gb / 64.0);
+    float stp = floor(tb.r * 255.0 + 0.5) + 256.0 * (gb - own * 64.0);
+    float mean = tb.b * 255.0;
+    vec2 t = clamp(vec2(u_src.x + p.x, u_src.y + p.y), vec2(0.0), u_src.zw - 1.0);
+    vec4 c = texture2D(u_tex, (t + 0.5) / u_src.zw);
+    float v = u_vz.x;
+    bool lit = v >= stp;
+    float k = stp >= u_vz.z ? 2.0 : stp >= u_vz.y ? 1.0 : 0.0;
+    float lum = max(c.r, max(c.g, c.b));
+    float faintK = k > 1.5 ? (u_look.w > 1.5 ? 1.0 : 0.0) : k > 0.5 ? mod(u_look.w, 2.0) : 0.0;
+    vec4 o = vec4(0.0);
+    if (u_track.a > 0.5 && !lit && (k > 0.5 || own > 0.5)) {
+        if (c.a >= 200.0 / 255.0) {
+            vec3 col = k > 0.5 ? zoneCol(k) * u_look.x : u_track.rgb;
+            float f = (u_look.z > 0.5 && mean > 0.0) ? clamp(lum * 255.0 / mean, 0.35, 1.8) : 1.0;
+            o = vec4(min(col * f, vec3(1.0)), 1.0);
+        }
+    } else if (lit && abs(k - own) < 0.5 && zoneGiven(k) < 0.5) {
+        o = c;
+    } else if (lit || (k > 0.5 && (abs(k - own) > 0.5 || faintK > 0.5) && u_look.y > 0.0)) {
+        o = vec4(zoneCol(k) * lum, c.a * (lit ? 1.0 : u_look.y));
+    }
+    if (lit && u_vz.w > 0.0 && o.a > 0.0 && v - stp < u_vz.w) {
+        // (Zeiger 0.88.2) 12 steps, as hud.js HEAD_STEPS: 1 (the back) to 4 (the front)
+        float hot = 1.0 + 3.0 * min(11.0, floor((1.0 - (v - stp) / u_vz.w) * 12.0)) / 11.0;
+        o.rgb += (1.0 - o.rgb) * hot * 0.2125;
+    }
+    gl_FragColor = o;
+}
+`;
+
 const CURTAIN = `// The curtain between two themes (Zeiger 0.37.0), a cluster-render "effect" layer (GLSL ES 1.00): black at
 // u_alpha over the whole panel, and a thin line in the middle that fills from the left as the new theme's layers come
 // (u_prog 0..1; not u_p: cluster-render fills u_mvp, u_mv, u_m, u_v and u_p itself, as mat4s), so the wait reads as loading, not as a fault. u_size the layer in px, u_line the line's middle (x, y) and
@@ -1500,4 +1567,4 @@ void main() {
 }
 `;
 
-module.exports = { glowbg: GLOWBG, ringtint: RINGTINT, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };
+module.exports = { segfx: SEGFX, glowbg: GLOWBG, ringtint: RINGTINT, texpic: TEXPIC, texpatch: TEXPATCH, curtain: CURTAIN, bandflash: BANDFLASH, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, dial: DIAL, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES };

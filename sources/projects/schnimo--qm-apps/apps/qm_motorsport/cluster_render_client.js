@@ -232,18 +232,19 @@ class ClusterRender extends EventEmitter {
         this.blocked = false;
         this.connected = false;
         this.inbuf = Buffer.alloc(0);
-        sock.on('connect', () => {
+        const safe = (where, fn) => require('./qm_safe').guard('cluster link ' + where, fn);   /* a throw is logged, never ends the app (QM) */
+        sock.on('connect', safe('connect', () => {
             /* Everything made before now goes in the replay below. */
             this.connected = true;
             this._send({ op: 'hello', app: this.app, proto: PROTO });
             this._replay(false);
-        });
+        }));
         /* A socket close() let go is not this.sock any more: its late events
          * are ignored. */
-        sock.on('data', (d) => { if (this.sock === sock) this._data(d); });
-        sock.on('drain', () => { if (this.sock === sock) { this.blocked = false; this._pump(); } });
+        sock.on('data', safe('data', (d) => { if (this.sock === sock) this._data(d); }));
+        sock.on('drain', safe('drain', () => { if (this.sock === sock) { this.blocked = false; this._pump(); } }));
         sock.on('error', () => {});
-        sock.on('close', () => {
+        sock.on('close', safe('close', () => {
             if (this.sock !== sock) return;
             const wasReady = this.ready;
             this.sock = null;
@@ -256,7 +257,7 @@ class ClusterRender extends EventEmitter {
             const ms = BACKOFF_MS[Math.min(this.backoff, BACKOFF_MS.length - 1)];
             this.backoff++;
             this.timer = setTimeout(() => { this.timer = null; this._open(); }, ms);
-        });
+        }));
     }
 
     /* A canvas, or a layer drawn in one. */

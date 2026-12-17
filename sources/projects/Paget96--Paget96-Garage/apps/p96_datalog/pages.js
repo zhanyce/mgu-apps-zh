@@ -27,19 +27,37 @@ const DS = require('./stability');
 const ART = require('./art');
 const FM = require('./fuelmix');
 const DR = require('./driftpage');
+const SLW = require('./startlights').armWhy;
 const DH = require('./drifthud');
 const LP = require('./lapspage');
+const WR = require('./warnings');
+const BR = require('./brakes');
+const RL = require('./rolling');
+const DME = require('./dme');
+const CAP = require('./capture');
 function need(local, repo) {
     try { return require(local); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; return require(repo); }
 }
 const E = need('./garage_engine', '../../lib/engine');
 const UNITS = need('./garage_units', '../../lib/units');
 const Clip = need('./garage_clip', '../../lib/clip');
+const SB = need('./garage_shiftband', '../../lib/shiftband');
+const GA = need('./kit/gauges', '../../kit/runtime/gauges');
+/**
+ * Engine speed digits as the kit gauges write them with hold: true (T695, I226): the value of `key` taken at most every
+ * 200 ms and held in between, so the number does not flicker at 60 fps; a bar or needle beside it reads the live value.
+ */
+function heldRpm(key, v) {
+    // a missing value goes through too: the kit forgets the held one, so the next value shows at once
+    return typeof GA.hold === 'function' ? GA.hold('dlrpm|' + key, isNum(v) ? v : null, 200) : v;
+}
 
 const NAME = 'DATALOG';
 // Compare lives inside Log (owner, 2026-11-26 23:56): pick A and B in the list, compare right there
 // Warm-up second, under Now (owner, Q7 and Q8, 2026-12-02)
-const TABS = ['Now', 'Warm-up', 'Cockpit', 'Runs', 'Laps', 'Lap times', 'Drift', 'Dyno', 'Bottleneck', 'Correction', 'Tyres', 'xDrive', 'Boost', 'Temps', 'Fuel mix', 'Log', 'Clips'];
+const TABS = ['Now', 'Warm-up', 'Cockpit', 'Runs', 'Laps', 'Lap times', 'Drift', 'Steering', 'Dyno', 'Shifts', 'Bottleneck', 'Correction', 'Tyres', 'xDrive', 'Incline', 'Boost', 'Temps', 'Fuel mix', 'Engine', 'Log', 'Clips']
+    // Incline (T447) and Steering (T278) only once the menu has an icon of its own for each (ICON_OF in lib/ui.js, lane A's)
+    .filter((n) => (n !== 'Incline' && n !== 'Steering') || UI.iconFor(n) !== 'list');
 /** Warm-up needs a combustion engine that reports its engine oil, its gearbox oil or its coolant. */
 function hasWarmup(m) {
     const p = m.car ? m.car() : null;
@@ -68,10 +86,18 @@ function tabsFor(m) {
         Laps: () => m.has('position'), 'Lap times': () => m.has('position'),
         // Drift (T75): the yaw rate, the sideways g and the steering wheel
         Drift: () => m.has('slip'),
+        // Steering (T278): the steering wheel at least; the turn and the g come once the car sends them
+        Steering: () => m.has('steer'),
+        // Shifts, the shift times (T200): the gear and the revs
+        Shifts: () => m.has('gear') && m.has('rpm'),
         // Fuel mix (I49): a petrol engine; never a diesel, an electric car or one whose fuel is not known yet
         'Fuel mix': () => hasPetrol(m),
+        // Engine (T321): once the engine unit gave a value, or in the demo
+        Engine: () => m.isDemo() || !!(m.engineView && (m.engineView().rows || []).some((r) => r.raw)),
         // xDrive (owner 2026-12-10): only a car whose transfer case answered (xdview.js); never a rear wheel drive car
         xDrive: () => m.isDemo() || !!(m.xdv && m.xdv.view().has === true),
+        // Incline (T447): only a car whose airbag unit is the one the read is known on (incline.js)
+        Incline: () => m.isDemo() || !!(m.incline && m.incline.view().has === true),
         // Clips (T58): while Clip recording is on, or when clips are saved
         Clips: () => m.isDemo() || m.setting('clipRec') === 'on' || (m.clips && m.clips().length > 0),
     };
@@ -86,7 +112,7 @@ const isNum = (x) => typeof x === 'number' && isFinite(x);
 function units(m) {
     const u = UNITS.of(m.setting('units')), imp = u.imperial;
     return {
-        imp: imp,
+        imp: imp, mph: !!u.miles,
         speed: u.speed, speedU: u.speedU,
         press: u.press, pressU: u.pressU, pressD: u.pressD,
         temp: u.temp, tempU: u.tempU,
@@ -94,7 +120,7 @@ function units(m) {
         baro: (kPa) => (isNum(kPa) ? (imp ? kPa * 0.2953 : kPa * 10) : null), baroU: imp ? 'inHg' : 'hPa', baroD: imp ? 2 : 0,
         // the least a small chart's range spans, per unit (owner, 2026-11-26 20:16): a wobble of a degree or a hPa stays small
         tempSpan: imp ? 10 : 6, baroSpan: imp ? 0.3 : 10, pressSpan: u.psi ? 7 : 0.5,
-        dist: (len) => (u.miles ? { 201: '1/8 mile', 402: '1/4 mile', 804: '1/2 mile' }[len] : M.LENGTH_NAME[len]),
+        dist: (len) => (u.miles ? { 201: '1/8 mile', 402: '1/4 mile', 804: '1/2 mile', 1000: '0.62 mile' }[len] : M.LENGTH_NAME[len]),
         height: (met) => Math.round(u.miles ? met * 3.28084 : met) + (u.miles ? ' ft' : ' m'),
     };
 }
@@ -161,11 +187,23 @@ function head(cv, m) {
     UI.header(cv, {
         // xDrive switched off (xdrive.js): the status pill says so while it is; in the header menu layout the kit's
         // header carries the same mark (main.js badges)
-        status: m.ui.xdOff ? 'xDrive OFF' : m.isLive() ? 'LIVE' : 'WAIT', statusColor: m.ui.xdOff ? 'bad' : m.isLive() ? 'ok' : 'dim',
+        // the driver's own warning (T590): WARNING in the pill while one is on and not muted
+        status: m.ui.xdOff ? 'xDrive OFF' : warnOn(m) ? 'WARNING' : m.isLive() ? 'LIVE' : 'WAIT', statusColor: m.ui.xdOff || warnOn(m) ? 'bad' : m.isLive() ? 'ok' : 'dim',
         // the DEMO pill in LIVE's place while the demo is on; tapped, the demo goes off at once (D26)
         demo: m.isDemo() && !m.ui.xdOff, onDemo: () => { if (m.settings && m.settings.set) m.settings.set('demo', 'off', 'user'); },
         onHelp: () => { m.ui.view = 'help'; }, onSettings: () => { m.ui.view = 'settings'; },
     });
+}
+
+/** A warning of the driver's own on now and not muted (T590). */
+function warnOn(m) { return !!(m.warnings && m.warnings().some((w) => !w.muted)); }
+/** The Now page card of one of the driver's own warnings (T590): the value, the limit, a tap mutes it. */
+function warnCard(m, w, U) {
+    const val = w.temp ? U.temp(w.v) : w.press ? U.press(w.v) : w.v, lim = w.temp ? U.temp(w.limit) : w.press ? U.press(w.limit) : w.limit;
+    const unit = w.temp ? U.tempU : w.press ? U.pressU : '', d = w.temp ? 0 : w.press ? U.pressD : 1;
+    return { label: w.label, value: val, decimals: d, unit: unit, color: w.muted ? 'dim' : 'amber', info: INFO.myWarnings,
+        sub: (w.below ? 'under your ' : 'over your ') + fix(lim, d) + ' ' + unit + (w.muted ? ', muted' : ', tap to mute'),
+        go: w.muted ? null : () => m.muteWarning(w.key) };
 }
 
 /* ---------- Now ---------- */
@@ -214,6 +252,8 @@ function pageNow(cv, m, t) {
     const outsideGap = isNum(v.intake) && isNum(v.outside) ? v.intake - v.outside : null;
     const chargeGap = isNum(v.charge) && isNum(v.intake) ? v.charge - v.intake : null;
     const rw = runWords(m, now), last = log.last, running = log.state === 'run';
+    // after hard driving, while the car stands: the turbo cool-down count leads the cards (T92), a hint only
+    const cool = m.coolDown ? m.coolDown() : null;
     const lastSpeeds = last ? thin(column(last, 'v'), 40).map(U.speed) : null;
     // [the value the card needs, the card]: only the ones this car reports, in this order, as many as fit
     const cards = [
@@ -243,6 +283,12 @@ function pageNow(cv, m, t) {
                 sub: lo ? 'lowest: ' + lo + ', of the four' : 'from the tyre sensors', info: INFO.tyresNow };
         })()],
     ].filter((c) => !c[0] || m.has(c[0])).map(oldMark(m));
+    // the driver's own warnings on now lead the cards, at most two (T590)
+    (m.warnings ? m.warnings() : []).slice(0, 2).reverse().forEach((w) => cards.unshift(warnCard(m, w, U)));
+    if (cool) {
+        cards.unshift(cool.done ? { label: 'Turbo cool-down', value: 'OK', unit: '', sub: 'fine to switch off', color: 'ok', info: INFO.coolDown }
+            : { label: 'Turbo cool-down', value: cool.left, decimals: 0, unit: 's', sub: 'keep idling, then switch off', color: 'amber', info: INFO.coolDown });
+    }
     // with the boost ring: 3 x 2 cards beside it; without: 4 x 2 over the whole width
     // (three cards or fewer: one row, each the full height, so the page is not half empty)
     // (four cards beside the ring: two by two, so none is left alone on a row)
@@ -250,7 +296,7 @@ function pageNow(cv, m, t) {
     // a tap on a card opens its own page (owner, 2026-12-01 19:01): temperatures on Temps, the run on Runs, tyres on Tyres
     const go = (page) => () => { if (tabsFor(m).indexOf(page) >= 0) m.ui.page = page; };
     const GO = { 'Intake air': 'Temps', 'Charge air': 'Temps', 'Engine oil': 'Temps', Gearbox: 'Temps', Coolant: 'Temps', 'Outside air': 'Temps', Run: 'Runs', Tyres: 'Tyres' };
-    cards.slice(0, cols * 2).forEach((g, i) => UI.stat(cv, x0 + (i % cols) * (w + gap), T + Math.floor(i / cols) * (gh + 14), w, gh, GO[g.label] ? Object.assign({ go: go(GO[g.label]) }, g) : g));
+    cards.slice(0, cols * 2).forEach((g, i) => UI.stat(cv, x0 + (i % cols) * (w + gap), T + Math.floor(i / cols) * (gh + 14), w, gh, GO[g.label] && !('go' in g) ? Object.assign({ go: go(GO[g.label]) }, g) : g));
 }
 
 /* ---------- Cockpit ---------- */
@@ -282,8 +328,10 @@ function tileSpec(m, key) {
         steer: () => ({ value: isNum(v.steer) ? Math.round(v.steer) : null, unit: '°', caption: 'steering wheel', artValue: v.steer }),
         boost: () => ({ value: U.press(v.boost), decimals: U.pressD, unit: ' ' + U.pressU, caption: 'boost', go: 'Boost' }),
         speed: () => ({ value: U.speed(v.speed), unit: ' ' + U.speedU, caption: 'speed' }),
-        rpm: () => ({ value: v.rpm, unit: ' rpm', caption: 'engine speed' }),
-        gear: () => ({ value: v.gear, caption: v.gearGuessed ? 'gear, estimated' : 'gear' }),
+        // the digits held 200 ms (T695, I226): at 60 fps a gliding engine speed flickered; the bar under it stays live
+        rpm: () => ({ value: heldRpm('ck', v.rpm), smooth: false, unit: ' rpm', caption: 'engine speed' }),
+        // the car's own shift arrow (T398) in the caption while it sends one
+        gear: () => { const sh = m.shift ? m.shift() : null; return { value: v.gear, caption: sh ? 'shift ' + sh : v.gearGuessed ? 'gear, estimated' : 'gear', color: sh === 'up' ? 'green' : sh === 'down' ? 'amber' : undefined }; },
         torque: () => ({ value: v.torque, unit: ' Nm', caption: 'torque' }),
         coolant: () => temp(v.coolant, 'coolant'), oil: () => temp(v.oil, 'engine oil'), gearbox: () => temp(v.gearbox, 'gearbox oil'),
         intake: () => temp(v.intake, 'intake air'), charge: () => temp(v.charge, 'charge air'), outside: () => temp(v.outside, 'outside air'),
@@ -291,8 +339,21 @@ function tileSpec(m, key) {
         lambda: () => ({ value: v.lambda, decimals: 2, caption: 'lambda' }),
         knock: () => ({ value: v.knock, decimals: 1, unit: '°', caption: 'knock retard' }),
         rail: () => ({ value: v.rail, unit: ' bar', caption: 'fuel pressure' }),
+        // T119: OBD 0A and 0E, in the driver's pressure unit and degrees before top dead centre
+        fuelLow: () => ({ value: U.press(v.fuelLow), decimals: U.pressD, unit: ' ' + U.pressU, caption: 'low side fuel pressure' }),
+        timing: () => ({ value: v.timing, decimals: 1, unit: '°', caption: 'ignition timing' }),
+        // the fuel use (T107, T225): per distance above 5 km/h, per hour beside it; standing, per hour only
+        fuelRate: () => {
+            const lh = isNum(v.fuelRate) ? v.fuelRate : null, d = FM.per100(lh, v.speed), gal = 3.785411784;
+            const hour = lh === null ? null : U.imp ? lh / gal : lh, hourU = U.imp ? 'gal/h' : 'l/h';
+            if (d === null) return { value: hour, decimals: 1, unit: ' ' + hourU, caption: isNum(lh) ? 'fuel use, standing' : 'fuel use' };
+            return { value: U.imp ? 235.215 / d : d, decimals: 1, unit: U.imp ? ' mpg' : ' l/100 km', caption: 'fuel use now', left: [isNum(hour) ? hour.toFixed(1) : null, hourU] };
+        },
     }[key];
     const g = o ? o() : { caption: t ? t.name.toLowerCase() : key };
+    // the fuel and air tiles' fixed marks with the engine running (T119, I106)
+    const tn = WR.tone(key, v);
+    if (tn && !g.color) g.color = tn;
     if (t && t.art && UI.TILE_ART[t.art]) g.art = UI.TILE_ART[t.art]; else if (t) g.icon = t.icon;
     // a value this car does not report: the tile stays, and says so
     const has = key === 'alt' ? m.has('kPa') : m.has(key);
@@ -379,15 +440,80 @@ function cockpitTile(cv, m, key, x, y, w, h, opts) {
             cv.text(cap, sx, gc.y + 20, 15, C.soft, { font: 'label', align: 'center', literal: true });
         };
         gtxt(v.gLong, 'long', gx + gw * 0.15); gtxt(v.gLat, 'lat', gx + gw * 0.85);
+        // the peak hold (T356): the most of each since the last tap on the tile, which clears it
+        const pk = m.gPeak || {}, ptxt = (val, sx) => { if (isNum(val)) cv.text('max ' + val.toFixed(2), sx, gc.y + 40, 13, C.dim, { font: 'label', align: 'center', literal: true }); };
+        if (rh >= 150) { ptxt(pk.long, gx + gw * 0.15); ptxt(pk.lat, gx + gw * 0.85); }
+        if (!opts.edit && cv.target && m.gPeakReset) cv.target(x, y, w, h, () => m.gPeakReset(), 'ck|gpeak', 6);
         const total = isNum(v.gLong) && isNum(v.gLat) ? Math.hypot(v.gLong, v.gLat) : null;
         const ts = isNum(total) ? total.toFixed(2) : '--', tw = cv.textWidth(ts, 32, { font: 'bold', literal: true });
         cv.text(ts, gc.x - (tw + 16) / 2, gy + rh * 0.86, 32, C.strong, { font: 'bold', literal: true });
         cv.text('G', gc.x - (tw + 16) / 2 + tw + 3, gy + rh * 0.86, 18, C.strong, { font: 'bold', literal: true });
+        if (isNum(pk.total) && rh >= 150 && gw >= 260) cv.text('max ' + pk.total.toFixed(2), gx + gw - 14, gy + rh * 0.86, 13, C.dim, { font: 'label', align: 'right', literal: true });
         if (gen.a < 1) cv.alpha(1);
         return;
     }
     const g = tileSpec(m, key);
-    UI.tile(cv, x, y, w, h, Object.assign({}, g, { key: 'ck|' + key, go: g.go ? go(g.go) : null }));
+    const bar = (key === 'rpm' || key === 'boost') && h >= 140 && m.has(key) ? key : null;
+    // a tile with a bar: its caption moves up 10 px to make room (a blank caption keeps the value where every tile has it)
+    UI.tile(cv, x, y, w, h, Object.assign({}, g, { key: 'ck|' + key, go: g.go ? go(g.go) : null }, bar ? { caption: ' ' } : {}));
+    if (bar) tileBar(cv, m, bar, x, y, w, h, g.caption);
+}
+/**
+ * The bar along the bottom of the Engine speed and Boost tiles (T543, T544; Q79, owner 2026-12-15 12:45: as drawn in
+ * reports/garage/2026-12-11-datalog-revbar-preview.html). Engine speed: 0 to the end of the rev scale, white, then the
+ * yellow shift band (lib/shiftband.js, the Yellow band setting) up to the redline, then red; with the oil cold, red from
+ * the safe limit of the Warm-up page and no yellow. Boost: 0 to the car's top boost. Both: a white tick at the peak of
+ * the last 3 s and the number in the top right corner, then they follow the live value down.
+ */
+const UPSHIFT_COL = { 'SPOT ON': C.green, EARLY: C.text, LATE: C.amber, 'COLD REV': C.amber, LIMITER: C.red };
+function tileBar(cv, m, key, x, y, w, h, caption) {
+    const en = UI.enter(x, y), v = m.v, U = units(m);
+    y += en.dy;
+    if (en.a < 1) cv.alpha(en.a);
+    cv.text(caption, x + w / 2, y + h - 22, 14, C.dim, { font: 'label', align: 'center', literal: true });
+    const bx = x + 20, bw = w - 40, by = y + h - 14, bh = 6;
+    const live = key === 'rpm' ? v.rpm : v.boost;
+    let top, red = null, band = null, mark = null;
+    if (key === 'rpm') {
+        const st = m.warmup(), cold = st.cold && hasWarmup(m);
+        top = st.max > 0 ? st.max : st.redline;
+        red = cold ? st.rpm : st.redline;
+        band = SB.bandOf({ shift: st.shift ? st.shift.rpm : null, redline: st.redline, cold: cold }, m.setting(SB.KEY));
+        mark = cold ? C.amber : C.red;
+    } else top = m.boostTop();
+    if (!(top > 0)) { if (en.a < 1) cv.alpha(1); return; }
+    const fx = (q) => bx + bw * Math.max(0, Math.min(1, q / top));
+    const val = isNum(live) ? UI.glide('dlckbar|' + key, Math.max(0, live)) : 0;
+    const band8 = SB.COLOUR.slice(0, 3);
+    // the track: dim, the band and the red zone tinted
+    cv.roundRect(bx, by, bw, bh, 3, withA(C.strong, 0.16));
+    if (isNum(band)) cv.roundRect(fx(band), by, fx(isNum(red) ? red : top) - fx(band), bh, 0, band8.concat([SB.COLOUR[3]]));
+    if (isNum(red)) cv.roundRect(fx(red), by, bx + bw - fx(red), bh, 0, withA(C.red, 0.4));
+    // the fill: white, yellow inside the band, red past the red line
+    const seg = (a, b, col) => { if (b > a) cv.roundRect(fx(a), by, fx(b) - fx(a), bh, 0, col); };
+    const a0 = isNum(band) ? band : isNum(red) ? red : top, r0 = isNum(red) ? red : top;
+    seg(0, Math.min(val, a0), withA(C.strong, 0.9));
+    if (isNum(band)) seg(band, Math.min(val, r0), band8.concat([235]));
+    if (isNum(red)) seg(red, Math.min(val, top), C.red);
+    if (mark && isNum(red)) cv.roundRect(fx(red) - 1.5, by - 5, 3, bh + 10, 1.5, mark);
+    // the peak: a tick on the bar and the number, held 3 s
+    if (!m.ckPeak) m.ckPeak = new CKS.Peak(3000);
+    const pk = m.ckPeak.feed(key + (m.isDemo && m.isDemo() ? '|demo' : ''), isNum(live) ? Math.max(0, live) : null);
+    // the word for the last upshift, held 3 s (T282): SPOT ON, EARLY, LATE, COLD REV or LIMITER, top left; it wins
+    // over the PEAK number when a narrow tile has no room for both
+    const up = key === 'rpm' && m.upshift ? m.upshift() : null, F16 = { font: 'bold', literal: true };
+    const upW = up ? cv.textWidth(up.word, 16, F16) : 0;
+    // the car's own shift arrow (T398) where the upshift word sits, while there is no word
+    const sh = key === 'rpm' && !up && m.shift ? m.shift() : null;
+    if (sh) cv.text(sh === 'up' ? 'SHIFT UP' : 'SHIFT DOWN', x + 16, y + 30, 16, sh === 'up' ? C.green : C.amber, F16);
+    if (up) cv.text(up.word, x + 16, y + 30, 16, UPSHIFT_COL[up.word] || C.strong, F16);
+    if (isNum(pk)) {
+        cv.roundRect(fx(pk) - 1.5, by - 6, 3, bh + 12, 1.5, C.strong);
+        const s = 'PEAK ' + (key === 'rpm' ? rpmText(pk) : U.press(pk).toFixed(U.pressD) + ' ' + U.pressU);
+        const leftW = up ? upW : sh ? cv.textWidth(sh === 'up' ? 'SHIFT UP' : 'SHIFT DOWN', 16, F16) : 0;
+        if (!leftW || leftW + cv.textWidth(s, 16, F16) + 48 <= w) cv.text(s, x + w - 16, y + 30, 16, C.strong, { font: 'bold', align: 'right', literal: true });
+    }
+    if (en.a < 1) cv.alpha(1);
 }
 
 /**
@@ -555,13 +681,14 @@ const withA = (c, a) => UI.withAlpha(c, a);
 /** A run's time beside its time on a flat road (T57): '12.84 s   flat 12.61 s', the raw time alone on a flat or unknown road. */
 function withFlat(run, key, raw) {
     if (!isNum(raw)) return '--';
-    const g = run ? run.grade : null, f = isNum(g) && Math.abs(g) >= 0.003 ? M.flatTime(key, raw, g) : null;
+    // the grade as it changed along the run where the run has it (T283), else the run's mean grade
+    const g = run ? run.grade : null, f = isNum(g) && Math.abs(g) >= 0.003 ? (run.flat && isNum(run.flat[key]) ? run.flat[key] : M.flatTime(key, raw, g, run.window)) : null;
     return secs(raw) + ' s' + (isNum(f) ? '   flat ' + secs(f) + ' s' : '');
 }
-/** The splits of a run as rows [label, value text]. */
-function splitRows(run, U) {
+/** The splits of a run as rows [label, value text]. fit: the rows the card has room for (optional). */
+function splitRows(run, U, fit) {
     const rows = [];
-    M.splitsFor(run ? run.length : 402).forEach((s) => {
+    M.splitsFor(run ? run.length : 402, run ? run.window : null, { mph: U.mph }).forEach((s) => {
         if (run && s.key === M.finalKey(run.length)) return;
         const raw = run && run.result ? run.result[s.key] : null;
         rows.push([s.label, withFlat(run, s.key, raw)]);
@@ -575,9 +702,24 @@ function splitRows(run, U) {
     const trap = run && run.trap ? run.trap[fk] : null;
     rows.push(['Trap speed', isNum(trap) ? fix(U.speed(trap), 1) + ' ' + U.speedU : '--']);
     if (run && isNum(run.vmax)) rows.push(['Top speed', fix(U.speed(run.vmax), 1) + ' ' + U.speedU]);
+    // how exact the time is (T423): the plus-minus from the speed's gaps, and a speed signal that starts late
+    if (run && isNum(run.pm)) rows.push(['Timing', '± ' + secs(run.pm) + ' s' + (run.short ? ', may read up to 0.16 s short' : '')]);
     if (run && isNum(run.spin)) rows.push(['Wheelspin', run.spin >= 10 ? 'about ' + run.spin + ' % in the first 3 s' : 'little or none']);
     rows.push(['Reaction', run && isNum(run.reaction) ? secs(run.reaction) + ' s' : '--']);
     if (run && isNum(run.response)) rows.push(['Off the lights', Math.round(run.response * 1000) + ' ms']);
+    // more rows than the card has room for (a long run with the driver's own window): pairs share a row
+    if (fit && rows.length > fit) {
+        const pair = (a, b, label) => {
+            const i = rows.findIndex((r) => r[0] === a), j = rows.findIndex((r) => r[0] === b);
+            if (i < 0 || j < 0 || rows.length <= fit) return;
+            rows[i] = [label, rows[i][1] + ', ' + rows[j][1]];
+            rows.splice(j, 1);
+        };
+        pair('Trap speed', 'Top speed', 'Trap, top speed');
+        pair('Reaction', 'Off the lights', 'Reaction, off the lights');
+        // still short of room: the timing row goes first (the run's file keeps it)
+        if (rows.length > fit) { const i = rows.findIndex((r) => r[0] === 'Timing'); if (i >= 0) rows.splice(i, 1); }
+    }
     return rows;
 }
 /** The big card of one run: its time, the corrected time and the splits. live: the run going on now. */
@@ -601,7 +743,7 @@ function runCard(cv, m, x, y, w, h, run, opts) {
     }
     else if (run && m.has('intake') && m.has('kPa')) ltext(cv, 'no air data for this run: not corrected', x + 20, y + 160, 18, C.dim);
     else ltext(cv, 'Stop the car, wait for READY, then go.', x + 20, y + 160, 18, C.dim);
-    const rows = running ? [] : splitRows(run, U);
+    const rows = running ? [] : splitRows(run, U, Math.floor((h - 226) / 30) + 1);
     const top = y + 206, pitch = Math.min(38, (h - 226) / Math.max(1, rows.length - 1));
     rows.forEach((r, i) => {
         const ry = top + i * pitch;
@@ -610,7 +752,7 @@ function runCard(cv, m, x, y, w, h, run, opts) {
         if (i < rows.length - 1) cv.fillRect(x + 20, ry + pitch / 2 - 2, w - 40, 1, C.hair);
     });
     if (running) {
-        const live = log.live().result, done = M.splitsFor(len).filter((s) => isNum(live[s.key]));
+        const live = log.live().result, done = M.splitsFor(len, log.win, { mph: U.mph }).filter((s) => isNum(live[s.key]));
         done.forEach((s, i) => {
             const ry = top + i * 38;
             ltext(cv, s.label, x + 20, ry, 18, C.dim);
@@ -671,12 +813,24 @@ function pageRuns(cv, m) {
     runCard(cv, m, L, T, UI.pw(560), UI.hh(), log.last, { live: true });
     const x = L + UI.pw(574), w = R - x, lt = m.lights;
     // the start lights, offered while the car stands READY; while they run they take the list's place
+    // (only with the engine running and a forward gear in, T478; the button says what is missing)
     if (log.state === 'ready' && lt.phase === 'off') {
-        const bw = Math.ceil(cv.textWidth('Start lights', 17, { font: 'label' })) + 48;
-        UI.button(cv, L + UI.pw(560) - 20 - bw, T + 84, 'Start lights', () => lt.arm(Date.now()), { key: 'dllights' });
+        const why = m.isDemo() ? null : SLW(m.v), lab = why ? 'Lights: ' + why : 'Start lights';
+        const bw = Math.ceil(cv.textWidth(lab, 17, { font: 'label' })) + 48;
+        UI.button(cv, L + UI.pw(560) - 20 - bw, T + 84, lab, () => lt.arm(Date.now(), m.setting('lightsKind')), { key: 'dllights', disabled: !!why });
     }
     if (lt.phase !== 'off') { DR.lightsCard(cv, m, x, T, w, UI.hh(), { info: INFO.startLights }); return; }
+    // the right card shows the runs, the brake tests (T116) or the rolling times (T117); a button above the card's
+    // corner goes to the next view: Runs today, Brakes, Rolling, and round again
+    const view = m.ui.runsView === 'brakes' || m.ui.runsView === 'rolling' ? m.ui.runsView : 'runs';
+    const next = view === 'runs' ? 'brakes' : view === 'brakes' ? 'rolling' : 'runs';
+    const other = next === 'brakes' ? 'Brakes' : next === 'rolling' ? 'Rolling' : 'Runs today';
+    const tw = Math.ceil(cv.textWidth(other, 17, { font: 'label' })) + 48;
+    const swap = () => UI.button(cv, x + w - 76 - tw, T + 14, other, () => { m.ui.runsView = next; }, { key: 'dlrunsview' });
+    if (view === 'brakes') { brakesCard(cv, m, x, T, w, UI.hh()); swap(); return; }
+    if (view === 'rolling') { rollingCard(cv, m, x, T, w, UI.hh()); swap(); return; }
     UI.card(cv, x, T, w, UI.hh(), 'Runs today', { info: INFO.runsToday });
+    swap();
     if (!runs.length) ltext(cv, 'No runs in this session yet. Stop, wait for READY, go.', x + 20, T + 110, 20, C.dim);
     else runTable(cv, m, x, T + 60, w, runs, { max: 5 });
     // what "std. air" means, said where the column is (owner, 2026-11-26 23:52: "sta je corrected, nema objasnjenja")
@@ -686,6 +840,87 @@ function pageRuns(cv, m) {
     const foot = (hasCorr ? 'Std. air: the time this run would take in standard air (25 °C, 99 kPa, SAE J1349): warm air costs power, so runs on hot and cold days compare fairly. ' : '') + air + (m.setting('rollout') === true ? 'Times start after the first 30 cm (rollout).' : 'Times start when the car moves.');
     const fl = UI.wrap(cv, foot, 15, w - 40);
     fl.forEach((ln, i) => ltext(cv, ln, x + 20, UI.bottom() - 20 - (fl.length - 1 - i) * 21, 15, C.dim));
+}
+
+/* ---------- Brakes (T116, brakes.js): 100 or 200 to 0 km/h, 60 or 100 to 0 mph, from any stop ---------- */
+
+/** The right card of the Runs page in its Brakes view: the last stop, the best from each start speed, the newest five. */
+function brakesCard(cv, m, x, y, w, h) {
+    const U = units(m), b = m.brakes(), st = BR.starts(U.mph), now = m.lastT || Date.now();
+    const kmh = (s) => Math.round(U.speed(s)) + ' ' + U.speedU;
+    const dist = (d) => (U.mph ? (d * 3.28084).toFixed(0) + ' ft' : d.toFixed(1) + ' m');
+    const last = b.stops[b.stops.length - 1] || null;
+    UI.card(cv, x, y, w, h, 'Brakes', { info: INFO.brakes });
+    let yy = y + 104;
+    if (last) {
+        ltext(cv, secs(last.time) + ' s', x + 20, yy, 40, C.accent, 'bold');
+        // the highest brake pressure the DSC gave during the stop (T250), when it was read
+        rtext(cv, dist(last.dist) + (isNum(last.peakG) ? ', ' + last.peakG.toFixed(2) + ' g' : '') +
+            (isNum(last.peakBar) ? ', ' + Math.round(U.press(last.peakBar)) + ' ' + U.pressU : ''), x + w - 20, yy, 20, C.text, 'bold');
+        ltext(cv, 'Last stop: ' + kmh(last.from) + ' to 0, ' + dayName(last.at, now) + ' ' + clock(last.at), x + 20, yy + 28, 15, C.soft, null, w - 40);
+        // the road (T283): its grade from the car's acceleration sensor, and the same stop on a flat road
+        if (isNum(last.grade)) {
+            ltext(cv, M.slopeWords(last.grade) + (isNum(last.flatTime) ? ': on a flat road ' + secs(last.flatTime) + ' s, ' + dist(last.flatDist) : ''),
+                x + 20, yy + 50, 15, Math.abs(last.grade) >= 0.003 ? C.amber : C.dim, null, w - 40);
+            yy += 18;
+        }
+    } else {
+        UI.wrap(cv, 'No stop yet. From ' + kmh(st[0]) + ' or more, brake to a standstill: Datalog times it by itself.', 17, w - 40)
+            .slice(0, 2).forEach((ln, i) => ltext(cv, ln, x + 20, yy - 20 + i * 22, 17, C.soft));
+    }
+    yy += 66;
+    st.forEach((s) => {
+        const bs = b.best(s, m.setting('slopeLimit'));
+        ltext(cv, 'Best ' + kmh(s) + ' to 0', x + 20, yy, 17, C.soft, null, w * 0.5);
+        rtext(cv, bs ? secs(bs.time) + ' s, ' + dist(bs.dist) : '--', x + w - 20, yy, 18, bs ? C.green : C.dim, 'bold');
+        yy += 30;
+    });
+    b.stops.slice(-5, -1).reverse().forEach((s) => {
+        if (yy > y + h - 40) return;
+        ltext(cv, kmh(s.from) + ' to 0, ' + clock(s.at), x + 20, yy, 15, C.dim, null, w * 0.5);
+        rtext(cv, secs(s.time) + ' s, ' + dist(s.dist), x + w - 20, yy, 16, C.text);
+        yy += 24;
+    });
+    ltext(cv, 'Only on closed roads or a strip. Never in traffic.', x + 20, y + h - 16, 15, C.amber, 'bold', w - 40);
+}
+
+/* ---------- Rolling times (T117, rolling.js): 100 to 200 and 200 to 250 km/h from any pull ---------- */
+
+/** The right card of the Runs page in its Rolling view: the last pull, the best through each window, the newest few. */
+function rollingCard(cv, m, x, y, w, h) {
+    const U = units(m), r = m.rolls(), ws = RL.windows(U.mph), now = m.lastT || Date.now();
+    const span = (s) => Math.round(U.speed(s.from)) + ' to ' + Math.round(U.speed(s.to)) + ' ' + U.speedU;
+    const last = r.times[r.times.length - 1] || null;
+    UI.card(cv, x, y, w, h, 'Rolling', { info: INFO.rolling });
+    let yy = y + 104;
+    if (last) {
+        ltext(cv, secs(last.time) + ' s', x + 20, yy, 40, C.accent, 'bold');
+        rtext(cv, span(last), x + w - 20, yy, 20, C.text, 'bold');
+        ltext(cv, 'Last pull: ' + dayName(last.at, now) + ' ' + clock(last.at) + (last.pedal ? '' : ', pedal not read'), x + 20, yy + 28, 15, C.soft, null, w - 40);
+        // the road (T283): its grade from the car's acceleration sensor, and the same pull on a flat road
+        if (isNum(last.grade)) {
+            ltext(cv, M.slopeWords(last.grade) + (isNum(last.flatTime) ? ': on a flat road ' + secs(last.flatTime) + ' s' : ''),
+                x + 20, yy + 50, 15, Math.abs(last.grade) >= 0.003 ? C.amber : C.dim, null, w - 40);
+            yy += 18;
+        }
+    } else {
+        UI.wrap(cv, 'No pull yet. Accelerate through ' + span({ from: ws[0][0], to: ws[0][1] }) + ' or ' + span({ from: ws[1][0], to: ws[1][1] }) + ': Datalog times it by itself.', 17, w - 40)
+            .slice(0, 2).forEach((ln, i) => ltext(cv, ln, x + 20, yy - 20 + i * 22, 17, C.soft));
+    }
+    yy += 66;
+    ws.forEach((wd) => {
+        const bs = r.best(wd[0], wd[1], m.setting('slopeLimit'));
+        ltext(cv, 'Best ' + span({ from: wd[0], to: wd[1] }), x + 20, yy, 17, C.soft, null, w * 0.5);
+        rtext(cv, bs ? secs(bs.time) + ' s' : '--', x + w - 20, yy, 18, bs ? C.green : C.dim, 'bold');
+        yy += 30;
+    });
+    r.times.slice(-5, -1).reverse().forEach((s) => {
+        if (yy > y + h - 40) return;
+        ltext(cv, span(s) + ', ' + clock(s.at), x + 20, yy, 15, C.dim, null, w * 0.5);
+        rtext(cv, secs(s.time) + ' s', x + w - 20, yy, 16, C.text);
+        yy += 24;
+    });
+    ltext(cv, 'Only on closed roads or a strip. Never in traffic.', x + 20, y + h - 16, 15, C.amber, 'bold', w - 40);
 }
 
 /* ---------- Laps and Lap times (T96): lapspage.js ---------- */
@@ -703,14 +938,107 @@ function pageDrift(cv, m) {
     DH.pageDrift(cv, m, { U: units(m), info: INFO, when: (ms) => (dayName(ms, now) === 'Today' ? clock(ms) : dayName(ms, now)) });
 }
 
+/* ---------- Shifts (T200, shifts.js): upshift and kickdown times, by gearbox oil, the pull per gear ---------- */
+
+const sec = (x) => x.toFixed(2) + ' s';
+function shiftsUp(cv, x, y, w, h, D) {
+    UI.card(cv, x, y, w, h, 'Upshifts under load', { info: INFO.shifts });
+    const c1 = x + 150, c2 = x + 200, c3 = x + w - 190, c4 = x + w - 100, c5 = x + w - 20, hy = y + 58;
+    ltext(cv, 'CHANGE', x + 20, hy, 13, C.dim, 'bold');
+    rtext(cv, 'SHIFTS', c1, hy, 13, C.dim, 'bold');
+    ltext(cv, 'AVERAGE', c2, hy, 13, C.dim, 'bold');
+    rtext(cv, 'BEST 10 %', c4, hy, 13, C.dim, 'bold');
+    rtext(cv, 'LAST', c5, hy, 13, C.dim, 'bold');
+    const rows = D.ups.slice(0, Math.max(1, Math.floor((h - 92) / 26))), pitch = Math.min(40, (h - 92) / rows.length);
+    rows.forEach((r, i) => {
+        const ry = y + 92 + i * pitch;
+        cv.line(x + 16, ry - pitch / 2 - 4, x + w - 16, ry - pitch / 2 - 4, 1, C.hair);
+        ltext(cv, r.ch, x + 20, ry, 19, C.text, 'bold');
+        rtext(cv, r.n ? String(r.n) : '--', c1, ry, 18, r.n ? C.soft : C.dim);
+        if (r.avg != null) {
+            rtext(cv, sec(r.avg), c3 - 10, ry, 19, C.text, 'num');
+            UI.bar(cv, c2, ry - 10, Math.max(10, c3 - c2 - 84), 10, Math.min(1, r.avg / 0.5), r.avg > 0.3 ? C.amber : C.green, 'shup' + i);
+        } else ltext(cv, 'not seen yet', c2, ry, 16, C.dim);
+        rtext(cv, r.best != null ? sec(r.best) : '--', c4, ry, 18, r.best != null ? C.green : C.dim, 'num');
+        rtext(cv, r.last != null ? sec(r.last) : '--', c5, ry, 18, r.last != null ? C.soft : C.dim, 'num');
+    });
+}
+function shiftsKick(cv, x, y, w, h, D) {
+    UI.card(cv, x, y, w, h, 'Kickdown', { info: INFO.kickdown });
+    if (!D.kick.some((r) => r.n || r.held)) {
+        UI.wrap(cv, 'No kickdown yet. With the oil warm, press the pedal fully from a steady speed.', 16, w - 40).slice(0, 3)
+            .forEach((ln, i) => ltext(cv, ln, x + 20, y + 72 + i * 22, 16, C.dim));
+        return;
+    }
+    const hy = y + 62;
+    ltext(cv, 'MODE', x + 20, hy, 12, C.dim, 'bold');
+    rtext(cv, 'AVERAGE', x + w - 170, hy, 12, C.dim, 'bold');
+    rtext(cv, 'BEST', x + w - 96, hy, 12, C.dim, 'bold');
+    rtext(cv, 'HELD', x + w - 20, hy, 12, C.dim, 'bold');
+    const rows = D.kick.slice(0, Math.max(1, Math.floor((h - 96) / 22))), pitch = Math.min(30, (h - 96) / rows.length);
+    rows.forEach((r, i) => {
+        const ry = y + 94 + i * pitch, any = r.n || r.held;
+        ltext(cv, r.mode, x + 20, ry, 16, any ? C.text : C.dim, 'bold', w - 230);
+        rtext(cv, r.avg != null ? sec(r.avg) : '--', x + w - 170, ry, 16, r.avg != null ? C.text : C.dim, 'num');
+        rtext(cv, r.best != null ? sec(r.best) : '--', x + w - 96, ry, 16, r.best != null ? C.green : C.dim, 'num');
+        rtext(cv, any ? r.held + ' of ' + (r.n + r.held) : '--', x + w - 20, ry, 15, any ? C.soft : C.dim);
+    });
+}
+function shiftsOil(cv, x, y, w, h, D, U) {
+    UI.card(cv, x, y, w, h, 'By gearbox oil', { info: INFO.oilBands });
+    // the bands in the driver's units: 40, 70 and 100 degrees C
+    const deg = (c) => Math.round(U.temp(c)) + ' ' + U.tempU, band = [
+        'under ' + deg(40), deg(40) + ' to ' + deg(70), deg(70) + ' to ' + deg(100), 'over ' + deg(100)];
+    const pitch = Math.min(30, (h - 70) / D.oil.length);
+    D.oil.forEach((r, i) => {
+        const ry = y + 62 + i * pitch;
+        ltext(cv, band[i] || r.band, x + 20, ry, 14, r.n ? C.soft : C.dim, null, w - 110);
+        rtext(cv, r.avg != null ? sec(r.avg) : '--', x + w - 20, ry, 15, r.avg != null ? C.text : C.dim, 'num');
+        if (r.avg != null) UI.bar(cv, x + 20, ry + 4, w - 40, 6, Math.min(1, r.avg / 0.5), r.avg > 0.3 ? C.amber : C.green, 'shoil' + i);
+    });
+    if (D.gearbox != null) ltext(cv, 'Now ' + deg(D.gearbox), x + 20, y + h - 12, 13, C.dim);
+}
+function shiftsPull(cv, x, y, w, h, D) {
+    UI.card(cv, x, y, w, h, 'Pull per gear', { info: INFO.pullGrid });
+    const gx = x + 40, gy = y + 58, gw = w - 56, rows = D.pull.length, cols = D.pull[0].length;
+    const cw = gw / cols, chh = Math.max(4, Math.min(16, (h - 58 - 40) / rows));
+    let max = 0;
+    D.pull.forEach((r) => r.forEach((g) => { if (g != null && g > max) max = g; }));
+    D.pull.forEach((r, gi) => {
+        ltext(cv, String(gi + 1), x + 20, gy + gi * chh + chh - 3, 12, C.dim, 'bold');
+        r.forEach((g, ci) => {
+            const cx = gx + ci * cw, cy = gy + gi * chh;
+            if (g == null || !(max > 0)) { cv.roundRect(cx + 1, cy + 1, cw - 2, chh - 2, 2, C.track); return; }
+            cv.alpha(0.2 + 0.8 * g / max);
+            cv.roundRect(cx + 1, cy + 1, cw - 2, chh - 2, 2, C.orange);
+            cv.alpha(1);
+        });
+    });
+    const by = gy + rows * chh + 16;
+    ['2', '3', '4', '5', '6'].forEach((k, i) => cv.text(k, gx + (i * 4) * cw, by, 12, C.dim, { align: 'center', font: 'label', literal: true }));
+    ltext(cv, 'x 1 000 rpm, a row per gear', gx, by + 18, 12, C.dim, null, w - 60);
+}
+function pageShifts(cv, m) {
+    const D = m.shifts(), U = units(m);
+    const lw = UI.pw(760), gap = 14, x2 = L + lw + gap, w2 = R - x2, kh = Math.round(UI.hh() * 0.47), bw = Math.floor((w2 - gap) * 0.42);
+    shiftsUp(cv, L, T, lw, UI.hh(), D);
+    shiftsKick(cv, x2, T, w2, kh, D);
+    shiftsOil(cv, x2, T + kh + gap, bw, UI.hh() - kh - gap, D, U);
+    shiftsPull(cv, x2 + bw + gap, T + kh + gap, w2 - bw - gap, UI.hh() - kh - gap, D);
+}
+
 /* ---------- Dyno ---------- */
 
 const ORD = (g) => g + (g === 1 ? 'st' : g === 2 ? 'nd' : g === 3 ? 'rd' : 'th');
 /** "5 000": rpm with a thin space every three digits, as on a dyno sheet. */
 const rpmText = (r) => String(Math.round(r / 50) * 50).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 function pageDyno(cv, m) {
-    const imp = UNITS.of(m.setting('units')).miles, pull = m.shownPull(), sh = sheet(pull), now = m.lastT || Date.now();
+    const imp = UNITS.of(m.setting('units')).miles, pull = m.shownPull(), now = m.lastT || Date.now();
+    // the engine unit's curve, or the one from the car's motion (T125) once the Peak power card was tapped to it
+    const eng = sheet(pull), mo = m.motionSheet ? m.motionSheet(pull) : null, hasMo = !!(mo && !mo.why && eng);
+    const useMo = hasMo && m.ui.dynoSrc === 'motion', sh = useMo ? mo : eng;
     const lw = UI.pw(1100);
+    let baseNote = '';
     // torque in Nm (lb-ft with miles), power in hp
     const tq = (nm) => (imp ? nm * 0.737562 : nm), tqU = imp ? 'lb-ft' : 'Nm';
     if (!sh) {
@@ -719,16 +1047,34 @@ function pageDyno(cv, m) {
             .forEach((ln, i) => ltext(cv, ln, L + 20, T + 110 + i * 30, 20, C.dim));
     } else {
         const xs = sh.rpm.map((r) => r / 1000);
-        const lo = Math.floor(xs[0]), hi = Math.ceil(xs[xs.length - 1]), ticks = [];
+        // a pinned baseline pull (T125, I111): drawn faint behind, worked out the same way (engine unit or motion)
+        const base = m.dynoBase ? m.dynoBase() : null, isBase = !!(base && base.at === pull.at);
+        const bs = base && !isBase ? (useMo ? m.motionSheet(base) : sheet(base)) : null, bsh = bs && !bs.why && bs.rpm.length > 1 ? bs : null;
+        const bxs = bsh ? bsh.rpm.map((r) => r / 1000) : [];
+        const lo = Math.floor(Math.min(xs[0], bxs.length ? bxs[0] : Infinity)), hi = Math.ceil(Math.max(xs[xs.length - 1], bxs.length ? bxs[bxs.length - 1] : -Infinity)), ticks = [];
         for (let k = lo; k <= hi; k++) ticks.push(k);
-        const label = 'Dyno sheet: ' + (pull.at > now - 2 * 3600 * 1000 ? 'pull' : 'last pull') + ' in ' + ORD(pull.gear) + ' gear, ' + dayName(pull.at, now).replace('Today', 'today') + ' ' + clock(pull.at);
+        let label = (useMo ? 'From the motion: ' : 'Dyno sheet: ') + (pull.at > now - 2 * 3600 * 1000 ? 'pull' : 'last pull') + ' in ' + ORD(pull.gear) + ' gear, ' + dayName(pull.at, now).replace('Today', 'today') + ' ' + clock(pull.at);
+        const bl = isBase ? 'Unpin baseline' : 'Pin as baseline', bw = Math.ceil(cv.textWidth(bl, 17, { font: 'label' })) + 48;
+        // the faint curves named in the label where it still clears the pin button
+        const when = base ? dayName(base.at, now).replace('Today', 'today') + ' ' + clock(base.at) : '';
+        const withBase = label + ', faint: ' + when;
+        if (bsh && 20 + cv.textWidth(withBase, 19, { font: 'label' }) + 16 < lw - 76 - bw) label = withBase;
         const ip = sh.power.indexOf(sh.peakPower.v), it = sh.torque.indexOf(sh.peakTorque.v);
+        // the gain at the peaks against the baseline, in the marks: "+12" or "-4", "same" within half a unit
+        const gain = (d) => (Math.round(d) === 0 ? ' (same)' : ' (' + (d > 0 ? '+' : '') + Math.round(d) + ')');
+        const gp = bsh ? gain(sh.peakPower.v - bsh.peakPower.v) : '', gt = bsh ? gain(tq(sh.peakTorque.v) - tq(bsh.peakTorque.v)) : '';
         UI.dualChart(cv, L, T, lw, UI.hh(), xs,
             { values: sh.power, color: 'accent', unit: 'hp', min: 0 },
             { values: sh.torque.map(tq), color: 'info', unit: tqU, min: 0 },
             { label: label, info: INFO.dyno, xTicks: ticks, xRange: [lo, hi], xUnit: 'x 1 000 rpm',
-                marks: [{ side: 'left', i: ip, text: Math.round(sh.peakPower.v) + ' hp @ ' + rpmText(sh.peakPower.rpm) },
-                    { side: 'right', i: it, text: Math.round(tq(sh.peakTorque.v)) + ' ' + tqU + ' @ ' + rpmText(sh.peakTorque.rpm) }] });
+                behind: bsh ? [{ side: 'left', values: bsh.power, xs: bxs }, { side: 'right', values: bsh.torque.map(tq), xs: bxs }] : [],
+                marks: [{ side: 'left', i: ip, text: Math.round(sh.peakPower.v) + ' hp @ ' + rpmText(sh.peakPower.rpm) + gp },
+                    { side: 'right', i: it, text: Math.round(tq(sh.peakTorque.v)) + ' ' + tqU + ' @ ' + rpmText(sh.peakTorque.rpm) + gt }] });
+        // pin this pull as the baseline, or unpin it; the faint curves are named under the button
+        if (m.togglePin) UI.button(cv, L + lw - 76 - bw, T + 14, bl, () => m.togglePin(pull), { key: 'dlpin' });
+        baseNote = isBase ? 'This pull is the baseline: the next ones are drawn over it, their gain at the peaks in brackets.'
+            : bsh ? 'Faint: the baseline, ' + ORD(base.gear) + ' gear ' + when + '. In brackets: the gain at the peaks.'
+                : base ? 'The baseline of ' + when + ' cannot be drawn on this sheet.' : '';
     }
     // the right column reads like a dyno screen (owner, 2026-11-26 23:53): what the engine does now (gear, rpm, torque,
     // power in hp and kW), then the peaks of the pull with the rpm they came at, in both units
@@ -748,12 +1094,21 @@ function pageDyno(cv, m) {
     cell(x + 20 + 3 * cw, 'POWER', liveHp != null ? Math.round(liveHp) : null, 'hp', C.accent);
     if (liveHp != null) ltext(cv, Math.round(liveHp * 0.7457) + ' kW', x + 20 + 3 * cw, T + 118, 14, C.dim);
     // how to make a pull, where there is room for it (the full screen on the car has it)
-    if (ch >= 170) UI.wrap(cv, 'How: 2nd or 3rd gear, from about 2 000 rpm, full throttle to the shift point, only on a closed road.', 14, w - 40).forEach((ln, i, all) => ltext(cv, ln, x + 20, T + ch - 16 - (all.length - 1 - i) * 18, 14, C.dim));
+    // with a baseline pinned (T125), what the faint curves are takes its place
+    const howLines = ch >= 170 ? UI.wrap(cv, baseNote || 'How: 2nd or 3rd gear, from about 2 000 rpm, full throttle to the shift point, only on a closed road.', 14, w - 40) : [];
+    // only where it clears the kW line under the cells
+    if (ch - 16 - (howLines.length - 1) * 18 - 14 > 124) howLines.forEach((ln, i, all) => ltext(cv, ln, x + 20, T + ch - 16 - (all.length - 1 - i) * 18, 14, C.dim));
     const corr = sh && sh.corrected ? 'corrected, ' : '';
-    UI.stat(cv, x, T + ch + gap, w, ch, { label: 'Peak power', value: sh ? sh.peakPower.v : null, decimals: 0, unit: 'hp',
-        sub: sh ? Math.round(sh.peakPower.v * 0.7457) + ' kW at ' + rpmText(sh.peakPower.rpm) + ' rpm, ' + corr + 'est.' : 'at the engine, estimated', color: 'accent', info: INFO.peakPower });
+    // with a curve from the motion: a tap switches the sheet between the two; where they part, the engine's figure is off
+    const flip = hasMo ? () => { m.ui.dynoSrc = useMo ? 'engine' : 'motion'; } : null;
+    const off = hasMo ? Math.round((mo.peakPower.v / eng.peakPower.v - 1) * 100) : null;
+    const powSub = !sh ? 'at the engine, estimated'
+        : useMo ? Math.round(mo.peakWheel.v) + ' hp at the wheels, ' + (off === 0 ? 'as the engine unit' : Math.abs(off) + ' % ' + (off > 0 ? 'over' : 'under') + ' it') + ', tap: engine unit'
+            : Math.round(sh.peakPower.v * 0.7457) + ' kW at ' + rpmText(sh.peakPower.rpm) + ' rpm, ' + corr + (hasMo ? 'motion ' + Math.round(mo.peakPower.v) + ' hp, tap' : 'est.');
+    UI.stat(cv, x, T + ch + gap, w, ch, { label: useMo ? 'Peak power, motion' : 'Peak power', value: sh ? sh.peakPower.v : null, decimals: 0, unit: 'hp',
+        sub: powSub, color: 'accent', info: INFO.peakPower, go: flip });
     UI.stat(cv, x, T + 2 * (ch + gap), w, ch, { label: 'Peak torque', value: sh ? tq(sh.peakTorque.v) : null, decimals: 0, unit: tqU,
-        sub: sh ? (imp ? Math.round(sh.peakTorque.v) + ' Nm' : Math.round(sh.peakTorque.v * 0.737562) + ' lb-ft') + ' at ' + rpmText(sh.peakTorque.rpm) + ' rpm' : 'from the engine unit', color: 'info', info: INFO.peakTorque });
+        sub: sh ? (imp ? Math.round(sh.peakTorque.v) + ' Nm' : Math.round(sh.peakTorque.v * 0.737562) + ' lb-ft') + ' at ' + rpmText(sh.peakTorque.rpm) + ' rpm' : 'from the engine unit', color: 'info', info: INFO.peakTorque, go: flip });
 }
 
 /* ---------- Correction ---------- */
@@ -952,6 +1307,77 @@ function pageTyres(cv, m) {
         .forEach((ln, i) => ltext(cv, ln, x + 20, ny + 112 + i * 25, 17, C.dim));
 }
 
+/* ---------- Steering (T278, I209): the steering wheel, the front wheels, the turn against the steering, sideways g ---------- */
+
+const RAD = Math.PI / 180;
+function pageSteering(cv, m, t) {
+    const s = m.steerNow || { wheel: null, road: null, ratio: 15.5, learned: false, ready: false, turn: null, asked: null, how: null, g: null };
+    const pk = m.steerPeak || { left: 0, right: 0, turn: 0 };
+    const lw = UI.pw(700), hh = UI.hh(), cx = L + lw / 2;
+    UI.card(cv, L, T, lw, hh, 'Steering wheel', { info: INFO.steerWheel });
+    // the wheel, turned as the driver has it (+ left: turned to the left, counter-clockwise on the screen), below the numbers
+    const rr = Math.max(40, Math.min(lw * 0.2, (hh - 220) / 2)), cy = T + 150 + rr, a = isNum(s.wheel) ? UI.glide('dlstw', s.wheel) : 0;
+    const rot = (deg, r) => ({ x: cx + r * Math.sin((-a + deg) * RAD), y: cy - r * Math.cos((-a + deg) * RAD) });
+    const ring = isNum(s.wheel) ? C.soft : C.dim;
+    cv.arc(cx, cy, rr - 5, rr + 5, 0, 360, ring);
+    [90, 270, 180].forEach((d) => { const p = rot(d, rr - 4), q = rot(d, 18); cv.line(q.x, q.y, p.x, p.y, 6, ring); });
+    cv.circle(cx, cy, 20, ring);
+    const top = rot(0, rr); cv.circle(top.x, top.y, 7, C.accent);      // the top of the wheel
+    cv.text(isNum(s.wheel) ? Math.abs(Math.round(s.wheel)) + '°' : '--', L + 24, T + 92, 52, C.text, { font: 'num', literal: true });
+    ltext(cv, !isNum(s.wheel) ? 'the car sends no steering angle' : Math.abs(s.wheel) < 2 ? 'straight' : (s.wheel > 0 ? 'left' : 'right'), L + 24, T + 124, 18, C.dim, 'label', lw * 0.4);
+    rtext(cv, isNum(s.road) ? Math.abs(s.road).toFixed(1) + '°' : '--', L + lw - 24, T + 92, 36, C.text, 'bold');
+    rtext(cv, 'front wheels', L + lw - 24, T + 124, 18, C.dim, 'label');
+    cv.text('ratio 1:' + s.ratio.toFixed(1) + (s.learned ? ', learned on this car' : ', usual for a BMW until learned in gentle corners'),
+        cx, T + hh - 14, 15, C.dim, { font: 'label', align: 'center', literal: true });
+    // right top: how fast the car turns against what the steering asks for
+    const x = L + lw + 14, w = R - x, h1 = Math.round(hh * 0.5);
+    UI.card(cv, x, T, w, h1, 'Turn rate', { info: INFO.steerTurn });
+    const col = s.how === 'understeer' ? C.amber : s.how === 'oversteer' ? C.red : s.how ? C.green : C.dim;
+    const tw = cv.text(isNum(s.turn) ? Math.abs(s.turn).toFixed(1) : '--', x + 20, T + 92, 44, C.text, { font: 'num', literal: true });
+    cv.text('°/s', x + 30 + tw, T + 90, 20, C.dim, { font: 'label', literal: true });
+    ltext(cv, isNum(s.asked) && isNum(s.turn) ? 'the steering asks ' + Math.abs(s.asked).toFixed(1) + ' °/s' : s.ready ? 'drive to see it' : 'learning the car in a few gentle corners', x + 20, T + 124, 17, C.dim, 'label', w - 40);
+    ltext(cv, s.how === 'understeer' ? 'Understeer: turns less than steered' : s.how === 'oversteer' ? 'Oversteer: turns more than steered'
+        : s.how ? 'Turns as steered' : '--', x + 20, T + h1 - 26, 22, col, 'bold', w - 40);
+    // right bottom: the sideways g, and the peaks of this start
+    const y2 = T + h1 + 14, h2 = UI.bottom() - y2;
+    UI.card(cv, x, y2, w, h2, 'Sideways g', { info: INFO.steerG });
+    cv.text(isNum(s.g) ? Math.abs(s.g).toFixed(2) : '--', x + 20, y2 + 92, 44, C.text, { font: 'num', literal: true });
+    rtext(cv, isNum(s.g) && Math.abs(s.g) >= 0.02 ? (s.g > 0 ? 'to the left' : 'to the right') : 'g', x + w - 20, y2 + 88, 18, C.dim, 'label');
+    ltext(cv, 'Highest this start: left ' + pk.left.toFixed(2) + ' g, right ' + pk.right.toFixed(2) + ' g, turn ' + pk.turn.toFixed(0) + ' °/s', x + 20, y2 + h2 - 26, 16, C.dim, 'label', w - 40);
+}
+
+/* ---------- Incline (T447, I394): pitch and roll from the airbag unit's sensor, reads only (incline.js) ---------- */
+
+const IN = require('./incline');
+function inclineNow(m, t) {
+    if (m.isDemo()) return { has: true, pitch: 6 * Math.sin(t * 0.5), roll: 4 * Math.sin(t * 0.37), old: false, zero: null, why: null, demo: true };
+    return m.incline ? m.incline.view() : { has: null, pitch: null, roll: null, old: false, zero: null, why: null };
+}
+function pageIncline(cv, m, t) {
+    const v = inclineNow(m, t), hw = Math.round((CW - 14) / 2), ch = UI.hh() - 120, by = T + ch + 14;
+    const col = v.old ? C.dim : C.text;
+    [['Pitch', 'side', v.pitch, INFO.inclinePitch], ['Roll', 'rear', v.roll, INFO.inclineRoll]].forEach((c, i) => {
+        const x = L + i * (hw + 14), ok = isNum(c[2]);
+        UI.card(cv, x, T, hw, ch, c[0], { info: c[3] });
+        const k = Math.min(1.3, (hw - 60) / 360, (ch - 150) / 150);
+        ART.tiltCar(cv, x + hw / 2, T + ch - 70, k, ok ? c[2] : 0, c[1]);
+        cv.text(ok ? (c[2] > 0 ? '+' : '') + c[2].toFixed(1) + '°' : '--', x + 24, T + 92, 52, col, { font: 'num', literal: true });
+        const word = !ok ? (m.isDemo() ? '' : v.why || 'reading') : Math.abs(c[2]) < 0.5 ? 'level'
+            : c[1] === 'side' ? (c[2] > 0 ? 'nose up, ' : 'nose down, ') + Math.abs(IN.grade(c[2])).toFixed(0) + ' %'
+            : c[2] > 0 ? 'right side down' : 'left side down';
+        ltext(cv, word + (v.old ? ' (old)' : ''), x + 24, T + 124, 18, C.dim, 'label', hw - 48);
+    });
+    // below: the zero and where it comes from
+    UI.card(cv, L, by, CW, UI.bottom() - by, null);
+    const zx = L + 20, zy = by + Math.round((UI.bottom() - by - 52) / 2);
+    const zw = UI.button(cv, zx, zy, 'Zero here', () => { const r = m.incline ? m.incline.zero() : 'Not on this car'; m.ui.incMsg = r || 'Zero set: this ground reads 0 now'; },
+        { key: 'dlinczero', disabled: !!v.demo || v.pitch === null });
+    let x2 = zx + zw + 14;
+    if (v.zero) x2 += UI.button(cv, x2, zy, 'Clear zero', () => { m.incline.clearZero(); m.ui.incMsg = 'Zero cleared'; }, { key: 'dlincclear' }) + 14;
+    ltext(cv, m.ui.incMsg || (v.demo ? 'Demo: a car on a hump and a camber.' : 'From the airbag unit\'s sensor while this page is open; nothing over ' + IN.MAX_KMH + ' km/h. Not checked on a car of ours yet.'),
+        x2 + 6, zy + 33, 17, C.dim, 'label', R - x2 - 26);
+}
+
 /* ---------- xDrive (owner 2026-12-10): the drivetrain, only on a car whose transfer case answers (xdview.js) ---------- */
 
 const XV = require('./xdview');
@@ -961,7 +1387,10 @@ function xdNow(m) {
     return m.xdv ? m.xdv.view() : { has: null, vtg: null, dsc: null, state: null };
 }
 function pageXdrive(cv, m, t) {
-    const U = units(m), v = m.v, x0 = xdNow(m), ax = XV.axles(v.wheels, v.speed), on = x0.state === 'normal', off = x0.state === 'off';
+    const U = units(m), v = m.v, x0 = xdNow(m), on = x0.state === 'normal', off = x0.state === 'off';
+    // the car's wheel speeds, or the brake unit's own when the car sends none (T449)
+    const fromDsc = !v.wheels && !!x0.wheels, wh = v.wheels || x0.wheels || null, ax = XV.axles(wh, v.speed);
+    const weak = x0.weak || [], braking = x0.braking || [];
     // left: the drivetrain from above: the engine and gearbox, the rear axle always driven, the front axle through the
     // transfer case while xDrive is normal; each wheel's speed at its corner
     const lw = UI.pw(700);
@@ -982,15 +1411,39 @@ function pageXdrive(cv, m, t) {
     const big = 26;
     M.WHEELS.forEach((w, i) => {
         const left = i % 2 === 0, wy = i < 2 ? fy : ry, tx = left ? cx - half - 36 * k : cx + half + 36 * k;
-        const ws = v.wheels && isNum(v.wheels[w]) ? Math.round(UI.glide('dlxdw|' + w, U.speed(v.wheels[w]))) : null;
-        cv.text(ws === null ? '--' : String(ws), tx, wy + 9, big, C.strong, { font: 'bold', align: left ? 'right' : 'left', literal: true });
-        cv.text(w, tx, wy + 32, 15, C.dim, { font: 'label', align: left ? 'right' : 'left', literal: true });
+        const ws = wh && isNum(wh[w]) ? Math.round(UI.glide('dlxdw|' + w, U.speed(wh[w]))) : null;
+        // a weak sensor (the brake unit's quality 10 to 50 %) is drawn dim; the car braking this wheel by itself in red
+        const brk = braking.indexOf(w) >= 0, col = brk ? C.red : weak.indexOf(w) >= 0 ? C.dim : C.strong;
+        cv.text(ws === null ? '--' : String(ws), tx, wy + 9, big, col, { font: 'bold', align: left ? 'right' : 'left', literal: true });
+        cv.text(brk ? w + ' braked' : weak.indexOf(w) >= 0 ? w + ' weak' : w, tx, wy + 32, 15, brk ? C.red : C.dim, { font: 'label', align: left ? 'right' : 'left', literal: true });
     });
-    cv.text(v.wheels ? U.speedU + ', each wheel' : 'wheel speeds come once the car drives', cx, T + UI.hh() - 14, 15, C.dim, { font: 'label', align: 'center', literal: true });
+    // the car's own torque split (T121), only when the car sends it valid: the share at each axle
+    const rs = m.isDemo() ? (on ? 62 : 100) : isNum(v.rearShare) ? v.rearShare : null;
+    if (rs !== null) {
+        cv.text(Math.round(100 - rs) + ' %', cx, fy - 14 * k, 20, C.strong, { font: 'bold', align: 'center', literal: true });
+        cv.text(Math.round(rs) + ' %', cx, ry + 30 * k, 20, C.strong, { font: 'bold', align: 'center', literal: true });
+    }
+    // no split from the car: the transfer case's front axle torque (T318), in Nm only: the whole drive torque is not
+    // known (a plug-in hybrid's motor), so no %; an open clutch sends it all to the rear
+    const fnm = rs === null && isNum(x0.front) ? x0.front : null;
+    if (fnm !== null) {
+        cv.text(x0.frontOpen ? 'clutch open' : Math.round(fnm) + ' Nm', cx, fy - 14 * k, 20, x0.frontOpen ? C.dim : C.strong, { font: 'bold', align: 'center', literal: true });
+        if (x0.frontOpen) cv.text('all to the rear', cx, ry + 30 * k, 20, C.strong, { font: 'bold', align: 'center', literal: true });
+    }
+    // the caption: the most important part first, a part that does not fit the card is left off
+    const cap = [wh ? U.speedU + ', each wheel' + (fromDsc ? ' from the brake unit' : '') : 'wheel speeds come once the car drives'];
+    if (braking.length) cap.push('red: the car brakes it by itself');
+    if (rs !== null) cap.push('% of the torque to each axle, as the car says');
+    else if (fnm !== null) cap.push('torque to the front axle, as the transfer case says');
+    while (cap.length > 1 && cv.textWidth(cap.join('; '), 15) > lw - 40) cap.pop();
+    cv.text(cap.join('; '), cx, T + UI.hh() - 14, 15, C.dim, { font: 'label', align: 'center', literal: true });
     // right top: xDrive's state as the DSC says it
     const x = L + lw + 14, w = R - x, h1 = Math.round(UI.hh() * 0.33);
     UI.card(cv, x, T, w, h1, 'State of xDrive', { info: INFO.xdriveState });
     cv.text(on ? 'Normal' : off ? 'Off' : '--', x + 20, T + 86, 44, on ? C.green : off ? C.red : C.dim, { font: 'bold', literal: true });
+    // the mode as the car sends it (T121), red when the car says xDrive is derated or off
+    const awd = m.isDemo() ? { mode: '4WD', derated: false } : v.awd || null;
+    if (awd) cv.text((awd.mode || 'xDrive') + (awd.derated ? ' derated' : ''), x + w - 20, T + 86, 22, awd.derated ? C.red : C.strong, { font: 'bold', align: 'right', literal: true });
     ltext(cv, on ? 'all four wheels can be driven' : off ? 'rear-wheel drive until it is back' : 'asking the DSC', x + 20, T + 116, 17, C.dim, 'label', w - 40);
     // right middle: the axles
     const y2 = T + h1 + 14, h2 = Math.round(UI.hh() * 0.26);
@@ -1129,8 +1582,36 @@ function pageBottleneck(cv, m, t) {
 
 /* ---------- Temps ---------- */
 
+/**
+ * A petrol engine's cooling beside the coolant (T102): what the engine unit aims the coolant at, how far its map
+ * thermostat heats, and the electric fan. Only what this car gave; null when it gave none.
+ */
+function coolingWords(m, U) {
+    const v = m.v, out = [], val = (k) => (m.has(k) && isNum(v[k]) ? v[k] : null);
+    const tg = val('coolantTarget'), th = val('thermostat'), fan = val('fan'), rpm = val('fanRpm');
+    if (tg !== null) out.push('target ' +Math.round(U.temp(tg)) + ' ' + U.tempU);
+    if (th !== null) out.push('thermostat ' + Math.round(th) + ' %');
+    if (fan !== null) out.push('fan ' + Math.round(fan) + ' %' + (rpm !== null && rpm > 0 ? ', ' + Math.round(rpm) + ' rpm' : ''));
+    else if (rpm !== null) out.push('fan ' + Math.round(rpm) + ' rpm');
+    return out.length ? out.join('   ') : null;
+}
+
+/**
+ * How far from a card's right edge a button above its corner ends (T546): clear of the (i), and in the demo clear of
+ * the DEMO tag beside it too (lib/ui.js demoTag: right aligned 50 from the edge, 13 bold).
+ */
+function cornerOff(cv) {
+    return UI.isDemoShown() ? 50 + Math.ceil(cv.textWidth(UI.DEMO_MARK, 13, { font: 'bold' })) + 24 : 76;
+}
 function pageTemps(cv, m) {
     const v = m.v, U = units(m), lw = UI.pw(900);
+    // the drives before and after a marked change (T546): the whole page while open, Back to the temperatures
+    if (m.ui.tempsView === 'ba' && m.drives) {
+        const bw = Math.ceil(cv.textWidth('Back', 17, { font: 'label' })) + 48;
+        beforeAfterCard(cv, m, L, T, CW, UI.hh(), bw);
+        UI.button(cv, R - cornerOff(cv) - bw, T + 14, 'Back', () => { m.ui.tempsView = null; }, { key: 'dltempsview' });
+        return;
+    }
     UI.card(cv, L, T, lw, UI.hh(), 'Temperatures', { info: INFO.temps });
     const rows = [['Engine oil', 'oil', v.oil], ['Coolant', 'coolant', v.coolant], ['Gearbox oil', 'gearbox', v.gearbox],
         ['Intake air', 'intake', v.intake], ['Charge air', 'charge', v.charge], ['Exhaust gas (EGT)', 'egt', v.egt]].filter((r) => m.has(r[1]));
@@ -1142,15 +1623,77 @@ function pageTemps(cv, m) {
         if (isNum(r[2])) rtext(cv, Math.round(U.temp(UI.glide('dltemp|' + r[1], r[2]))) + ' ' + U.tempU, L + lw - 20, ry, 22, C.text, 'bold');
         else rtext(cv, '--', L + lw - 20, ry, 22, C.dim, 'bold');
         UI.bar(cv, L + UI.pw(272), ry + 14, lw - 292, 10, isNum(r[2]) ? (r[2] - lo) / (z.max - lo) : 0, M.zone(r[1], r[2]), 'dltb' + r[1]);
+        if (r[1] === 'coolant') { const c = coolingWords(m, U); if (c) ltext(cv, c, L + UI.pw(272), ry, 15, C.dim, null, lw - UI.pw(272) - 130); }
     });
-    const h = m.h10;
-    UI.chart(cv, L + lw + 14, T, R - L - lw - 14, UI.hh(), [
+    const cx = L + lw + 14, cw = R - cx, h = m.h10;
+    UI.chart(cv, cx, T, cw, UI.hh(), [
         { k: 'oil', name: 'oil', color: 'ok', values: h.oil.map(U.temp) },
         { k: 'gearbox', name: 'gearbox', color: 'info', values: h.gearbox.map(U.temp) },
         { k: 'charge', name: 'charge air', color: 'warm', values: h.charge.map(U.temp) },
         { k: 'coolant', name: 'coolant', color: C.text, values: h.coolant.map(U.temp) },
     ].filter((sr) => m.has(sr.k)).slice(0, 3), { label: 'Last 10 minutes', yTicks: 5, yUnit: U.tempU, xLabels: ['-10 min', '-8', '-6', '-4', '-2', 'now'], info: INFO.tempsChart, fill: false,
         seq: m.seq10, slots: 120, every: 5000, minSpan: U.tempSpan });
+    // the button that opens Before and after (T546), above the chart's corner
+    const tw = Math.ceil(cv.textWidth('Before and after', 17, { font: 'label' })) + 48;
+    if (m.drives) UI.button(cv, cx + cw - cornerOff(cv) - tw, T + 14, 'Before and after', () => { m.ui.tempsView = 'ba'; }, { key: 'dltempsview' });
+}
+
+/* ---------- Before and after (T546, I454, beforeafter.js): the drives before a marked change against those after ---------- */
+
+/**
+ * The card: Mark a change (a first tap asks for a second within 5 s), then Metric | Before | After | Normal spread |
+ * Result. A change counts only above the spread of the drives before; what depends on traffic says Changed or Same.
+ */
+function beforeAfterCard(cv, m, x, y, w, h, backW) {
+    const U = units(m), d = m.drives(), now = m.lastT || Date.now(), c = d.compare();
+    UI.card(cv, x, y, w, h, 'Before and after', { info: INFO.beforeAfter });
+    // Mark a change beside Back above the card's corner, the state under the card's label
+    const mw = Math.ceil(cv.textWidth('Mark a change', 17, { font: 'label' })) + 48;
+    UI.button(cv, x + w - cornerOff(cv) - backW - 12 - mw, y + 14, 'Mark a change', () => d.press(m.lastT || Date.now()), { key: 'dlbamark' });
+    let yy = y + 92;
+    const sw = w - 40;
+    if (d.armed(now)) ltext(cv, 'Tap again within 5 s to mark', x + 20, yy, 17, C.amber, 'bold', sw);
+    else if (c.mark !== null) ltext(cv, 'Change marked ' + dayName(c.mark, now) + ' ' + clock(c.mark) + ': ' + c.before + ' drives before, ' + c.after + ' after', x + 20, yy, 16, C.soft, null, sw);
+    else ltext(cv, 'Fit a part, a map or new oil, then mark the change before you drive off.', x + 20, yy, 16, C.soft, null, sw);
+    yy += 40;
+    if (!c.rows) {
+        UI.wrap(cv, c.reason + '.', 20, w - 40).slice(0, 2).forEach((ln, i) => ltext(cv, ln, x + 20, yy + 16 + i * 26, 20, C.dim, 'bold'));
+        UI.wrap(cv, 'Drives of 3 minutes or more count. The drives before the mark set what is normal for your car.', 15, w - 40)
+            .slice(0, 3).forEach((ln, i) => ltext(cv, ln, x + 20, yy + 76 + i * 21, 15, C.dim));
+        return;
+    }
+    // every cell as text first, so each column is as wide as its widest cell
+    const temp = (v) => Math.round(U.temp(v)) + ' ' + U.tempU, dtemp = (v) => '+/- ' + Math.max(1, Math.round(U.dtemp(v))) + ' ' + U.tempU;
+    const press = (v) => fix(U.press(v), U.pressD) + ' ' + U.pressU, dpress = (v) => '+/- ' + fix(U.press(v), U.pressD) + ' ' + U.pressU;
+    const cells = c.rows.map((r) => {
+        if (r.traffic) return { r: r, res: r.changed ? 'Changed' : 'Same' };
+        const isT = r.key !== 'boost';
+        return { r: r, bef: isT ? temp(r.before) : press(r.before), aft: isT ? temp(r.after) : press(r.after),
+            spr: isT ? dtemp(r.spread) : dpress(r.spread), res: r.changed ? 'Changed' : 'Within normal spread' };
+    });
+    const G = w > 900 ? 56 : 16, widest = (k, head, size, font) => cells.reduce((a, q) => (q[k] ? Math.max(a, cv.textWidth(q[k], size, { font: font })) : a), cv.textWidth(head, 13, { font: 'label' }));
+    const resR = x + w - 20, sprR = resR - widest('res', 'Result', 14, 'bold') - G, aftR = sprR - widest('spr', 'Normal spread', 15, 'label') - G;
+    const befR = aftR - widest('aft', 'After', 16, 'bold') - G, mx = x + 20, mW = befR - widest('bef', 'Before', 16, 'bold') - G - mx;
+    [['Metric', mx, false], ['Before', befR, true], ['After', aftR, true], ['Normal spread', sprR, true], ['Result', resR, true]].forEach((q) => {
+        if (q[2]) rtext(cv, q[0], q[1], yy, 13, C.dim); else ltext(cv, q[0], q[1], yy, 13, C.dim);
+    });
+    // every row in the card: closer together when there are many
+    const first = yy + 30, pitch = Math.min(32, (y + h - 16 - first) / Math.max(1, cells.length - 1));
+    cells.forEach((q, i) => {
+        const r = q.r, ry = first + i * pitch;
+        if (ry > y + h - 12) return;
+        if (r.traffic) {
+            const nw = cv.textWidth('not compared', 15, { font: 'label' });
+            ltext(cv, r.label, mx, ry, 15, C.soft, null, sprR - nw - G - mx);
+            rtext(cv, 'not compared', sprR, ry, 15, C.dim);
+        } else {
+            ltext(cv, r.label, mx, ry, 15, C.soft, null, mW);
+            rtext(cv, q.bef, befR, ry, 16, C.text, 'bold');
+            rtext(cv, q.aft, aftR, ry, 16, C.text, 'bold');
+            rtext(cv, q.spr, sprR, ry, 15, C.dim);
+        }
+        rtext(cv, q.res, resR, ry, 14, r.changed ? C.amber : r.traffic ? C.soft : C.green, 'bold');
+    });
 }
 
 /* ---------- Warm-up (T43, D34: every number from lib/warmup.js through m.warmup()) ---------- */
@@ -1160,8 +1703,26 @@ const HOLDS = { oil: 'the engine oil', gearbox: 'the gearbox oil', coolant: 'the
 /** The minutes words: 0 warm, a number "in about N min", null not warming yet. */
 const etaWords = (e) => (e === 0 ? 'warm' : isNum(e) ? 'warm in about ' + e + ' min' : 'not warming yet');
 let lastWhy = '';         // the reason line as it fades out
+/*
+ * Back to Now once warm (T356, I277): watched cold on this page, then everything that frees the revs is warm, the page
+ * goes back to Now JUMP_MS later; a tap on the ring stays. Leaving the page, or 2 s without drawing it, starts over, so a
+ * car that is warm when the page is opened never jumps. Returns the seconds left, or null when no jump is coming.
+ */
+const JUMP_MS = 5000;
+function warmJump(m, st, now) {
+    let j = m.ui.warmJump;
+    if (!j || now - (j.seen || 0) > 2000 || now < (j.seen || 0)) j = m.ui.warmJump = { cold: false, at: 0 };
+    j.seen = now;
+    if (j.stay || !st.known) return null;
+    if (st.cold) { j.cold = true; j.at = 0; return null; }
+    if (!j.cold) return null;
+    if (!j.at) j.at = now;
+    if (now - j.at >= JUMP_MS) { m.ui.warmJump = null; m.ui.page = 'Now'; return null; }
+    return Math.ceil((JUMP_MS - (now - j.at)) / 1000);
+}
 function pageWarmup(cv, m, t) {
     const U = units(m), st = m.warmup(), W = M.W, eta = st.eta || {}, parts = st.parts;
+    const back = warmJump(m, st, Date.now());
     const hh = UI.hh(), RP = 48, rr = Math.min(150, Math.round(hh * 0.3)), cx = L + RP + rr - 22, cy = T + Math.round(hh / 2), x0 = L + 2 * (RP + rr);
     /* the ring: the safe limit now, the red part up to the redline not allowed yet. It ends at the redline, so "full
        revs allowed" is the whole ring (owner 2026-12-03 20:23: allowed now, yet the ring stopped at 6 500 of 8 000) */
@@ -1190,7 +1751,9 @@ function pageWarmup(cv, m, t) {
     const sh = st.shift || { rpm: st.redline, cold: false, word: null }, sy = wy + 24 * k;
     // (the word, COLD GEARBOX, only when the reason line above does not already say it)
     line('shift ' + rpmText(sh.rpm) + ' rpm' + (sh.cold && sh.word && !(why && st.by) ? '  ' + sh.word : ''), sy, 16, sh.cold ? C.amber : C.soft);
-    cv.text('redline ' + rpmText(st.redline) + ' rpm', cx, Math.min(cy + rr + 46, T + hh - 6), 15, C.dim, { align: 'center', literal: true });
+    cv.text(back !== null ? 'Back to Now in ' + back + ' s, tap to stay' : 'redline ' + rpmText(st.redline) + ' rpm', cx,
+        Math.min(cy + rr + 46, T + hh - 6), 15, back !== null ? C.green : C.dim, { align: 'center', literal: true });
+    if (back !== null && cv.target) cv.target(cx - rr, cy - rr, 2 * rr, 2 * rr + 50, () => { m.ui.warmJump = { stay: true, seen: Date.now() }; }, 'go|warmstay', rr);
     /* one card for each part this car reports */
     const gap = 18, ks = ['oil', 'coolant', 'gearbox'].filter((k) => parts[k]), th = Math.floor((hh - 14) * 0.56), bh = hh - 14 - th;
     const cw = ks.length ? Math.floor((R - x0 - (ks.length - 1) * gap) / ks.length) : 0;
@@ -1226,8 +1789,16 @@ function pageWarmup(cv, m, t) {
     if (st.cold && gk.length) ltext(cv, 'A guess from the last two minutes of warming.', x0 + 22, by + bh - 14, 14, C.dim, 'label', fw - 44);
     /* the safe advice, as many as fit */
     const ax = x0 + fw + gap;
-    UI.card(cv, ax, by, aw, bh, 'While it warms', { info: INFO.warmAdvice });
+    const cool = isNum(st.cool) && st.cool > 0;
+    UI.card(cv, ax, by, aw, bh, cool ? 'Before you switch off' : 'While it warms', { info: cool ? INFO.warmCool : INFO.warmAdvice });
     let ly = by + 70;
+    // after hard use (lib/warmup.js cooldown, T620): the turbo's cool-down first, our own numbers and not BMW's
+    if (cool) {
+        ltext(cv, 'Let it idle ' + st.cool + ' s', ax + 22, ly + 6, 26, C.amber, 'bold', aw - 44);
+        UI.wrap(cv, 'or drive gently that long, so the turbo cools. Our numbers, not BMW figures.', 15, aw - 44).slice(0, 2)
+            .forEach((ln, i) => ltext(cv, ln, ax + 22, ly + 34 + i * 20, 15, C.soft));
+        return;
+    }
     W.ADVICE.some((s) => {
         const lines = UI.wrap(cv, s, 15, aw - 70);
         if (ly + (lines.length - 1) * 20 > by + bh - 12) return true;
@@ -1275,6 +1846,31 @@ function pageLog(cv, m) {
         void bw;
     }
 }
+/**
+ * A saved run read again from its trace (T247, I182): the time to every 10 mph or 10 km/h it reached and the longer
+ * windows the timer does not take (60 to 130 mph; 100 to 200 and 200 to 300 km/h), as many as fit (the windows first).
+ */
+function runSplits(cv, U, x, y, w, h, run) {
+    UI.card(cv, x, y, w, h, 'Splits from the trace', { info: INFO.runSplits });
+    const tr = run.trace || [], step = U.mph ? 16.09344 : 10;
+    const wins = U.mph ? [[60, 130]] : [[100, 200], [200, 300]];
+    // the windows first, so a long run's many steps never push them out
+    const rows = [];
+    wins.forEach((p) => {
+        const k = U.mph ? 1.609344 : 1, t = M.traceWindow(tr, p[0] * k, p[1] * k);
+        if (t !== null) rows.push([p[0] + ' - ' + p[1] + ' ' + U.speedU, t]);
+    });
+    M.speedSplits(tr, step).forEach((q) => rows.push(['0 - ' + Math.round(U.speed(q.v)) + ' ' + U.speedU, q.t]));
+    if (!rows.length) { ltext(cv, 'This run kept no speeds to read.', x + 20, y + 90, 17, C.dim, 'label', w - 40); return; }
+    const top = y + 64, rh = 26, foot = 30, per = Math.max(1, Math.floor((h - (top - y) - foot) / rh));
+    const cols = Math.min(3, Math.ceil(rows.length / per)), colW = (w - 40) / cols;
+    rows.slice(0, per * cols).forEach((r, i) => {
+        const c = Math.floor(i / per), cx = x + 20 + c * colW, ry = top + (i % per) * rh;
+        ltext(cv, r[0], cx, ry, 16, C.soft, 'label', colW - 70);
+        rtext(cv, secs(r[1]) + ' s', cx + colW - 12, ry, 16, C.text, 'bold');
+    });
+    ltext(cv, 'Worked out from the speed kept every 0.2 s.', x + 20, y + h - 14, 14, C.dim, 'label', w - 40);
+}
 function runDetail(cv, m, x, y, w, h, run, s) {
     const U = units(m), ui = m.ui, idx = s ? s.runs.indexOf(run) + 1 : 0;
     const half = Math.round(w * 0.5);
@@ -1282,18 +1878,22 @@ function runDetail(cv, m, x, y, w, h, run, s) {
     const cx = x + half + 14, cw = w - half - 14;
     const rl = runLabels(run.trace && run.trace.length ? run.trace[run.trace.length - 1][0] : 12);
     const withBoost = m.has('boost'), ch = withBoost ? (h - 74) / 2 : h - 60;
-    UI.chart(cv, cx, y, cw, ch, [{ name: 'speed', color: C.text, values: traceOver(run, 'v', rl.end).map(U.speed) }],
+    if (ui.logSplits) runSplits(cv, U, cx, y, cw, h - 60, run);
+    else UI.chart(cv, cx, y, cw, ch, [{ name: 'speed', color: C.text, values: traceOver(run, 'v', rl.end).map(U.speed) }],
         { label: 'Speed', yTicks: withBoost ? 2 : 4, yUnit: U.speedU, xLabels: withBoost ? [rl.labels[0], rl.labels[rl.labels.length - 1]] : rl.labels, info: INFO.lastRun, fill: false,
             xMarks: (run.shifts || []).filter((q) => q[0] > 0 && q[0] < rl.end).map((q) => ({ at: q[0] / rl.end, text: String(q[1]) })) });
-    if (withBoost) {
+    if (withBoost && !ui.logSplits) {
         UI.chart(cv, cx, y + ch + 14, cw, ch, [{ name: 'boost', color: 'accent', values: traceOver(run, 'boost', rl.end).map(U.press) }],
             { label: 'Boost', yTicks: 2, yUnit: U.pressU, xLabels: [rl.labels[0], rl.labels[rl.labels.length - 1]], info: INFO.boost, fill: false });
     }
     const by = y + h - 46;
     let bx = cx;
-    bx += UI.button(cv, bx, by, 'Back', () => { ui.logRun = null; }, { key: 'dlback' }) + 12;
-    bx += UI.button(cv, bx, by, ui.cmpA === run.at ? 'Run A' : 'Set as A', () => { ui.cmpA = run.at; if (ui.cmpB === run.at) ui.cmpB = null; }, { key: 'dlA', filled: ui.cmpA === run.at }) + 12;
-    UI.button(cv, bx, by, ui.cmpB === run.at ? 'Run B' : 'Set as B', () => { ui.cmpB = run.at; if (ui.cmpA === run.at) ui.cmpA = null; }, { key: 'dlB', filled: ui.cmpB === run.at });
+    // four buttons in the half: a smaller letter and gap where the half is narrow, so the last one stays inside
+    const narrow = cw < 440, bs = narrow ? 15 : undefined, gp = narrow ? 10 : 12;
+    bx += UI.button(cv, bx, by, 'Back', () => { ui.logRun = null; ui.logSplits = false; }, { key: 'dlback', size: bs }) + gp;
+    bx += UI.button(cv, bx, by, ui.logSplits ? 'Charts' : 'Splits', () => { ui.logSplits = !ui.logSplits; }, { key: 'dlsplits', filled: !!ui.logSplits, size: bs }) + gp;
+    bx += UI.button(cv, bx, by, ui.cmpA === run.at ? 'Run A' : 'Set as A', () => { ui.cmpA = run.at; if (ui.cmpB === run.at) ui.cmpB = null; }, { key: 'dlA', filled: ui.cmpA === run.at, size: bs }) + gp;
+    UI.button(cv, bx, by, ui.cmpB === run.at ? 'Run B' : 'Set as B', () => { ui.cmpB = run.at; if (ui.cmpA === run.at) ui.cmpA = null; }, { key: 'dlB', filled: ui.cmpB === run.at, size: bs });
 }
 
 /* ---------- Compare ---------- */
@@ -1318,11 +1918,14 @@ function pageCompare(cv, m) {
     const rows = [[U.dist(a.length) + ' time', a.result[fa], b.result[fb], 1]];
     const hasCorr = m.has('intake') && m.has('kPa');
     if (hasCorr) rows.push(['corrected', M.correctTime(a.result[fa], a.cf, true), M.correctTime(b.result[fb], b.cf, true), 1]);
-    M.splitsFor(Math.min(a.length, b.length)).forEach((sp) => { if (sp.key !== fa && sp.key !== fb) rows.push([sp.label, a.result[sp.key], b.result[sp.key], 1]); });
+    // the driver's own window only where both runs timed the same one
+    const sameWin = a.window && b.window && String(a.window) === String(b.window) ? a.window : null;
+    M.splitsFor(Math.min(a.length, b.length), sameWin, { mph: U.mph }).forEach((sp) => { if (sp.key !== fa && sp.key !== fb) rows.push([sp.label, a.result[sp.key], b.result[sp.key], 1]); });
     rows.push(['trap ' + U.speedU, U.speed(a.trap && a.trap[fa]), U.speed(b.trap && b.trap[fb]), -1]);
     rows.push(['reaction', a.reaction, b.reaction, 1]);
     // the time on a flat road (T57): only where the road was measured; a flat road keeps the raw time
-    const flat = (r, k) => (isNum(r.grade) ? (Math.abs(r.grade) < 0.003 ? r.result[k] : M.flatTime(k, r.result[k], r.grade)) : null);
+    // (with the grade as it changed along the run where the run has it, T283)
+    const flat = (r, k) => (isNum(r.grade) ? (Math.abs(r.grade) < 0.003 ? r.result[k] : r.flat && isNum(r.flat[k]) ? r.flat[k] : M.flatTime(k, r.result[k], r.grade)) : null);
     if (isNum(a.grade) || isNum(b.grade)) rows.splice(hasCorr ? 2 : 1, 0, ['flat road', flat(a, fa), flat(b, fb), 1]);
     UI.button(cv, L + 20, UI.bottom() - 58, 'Back to the log', () => { m.ui.logCompare = false; }, { key: 'dlcmpback' });
     const pitch = Math.min(40, (UI.hh() - 180) / rows.length);
@@ -1400,7 +2003,7 @@ function mhdLine(x) {
         return 'From the MHD map: the sensor reads E' + x.can + ', the map uses E' + x.active + '.' + v;
     }
     const why = { probe: 'Looking for an MHD map in the engine unit.', nomhd: 'No MHD map found in the engine unit.',
-        svk: 'MHD found, reading which map it is.', unsupported: 'This MHD map (' + (x.family || '?') + ') is not supported yet.',
+        svk: 'Reading which map the engine unit runs.', capped: 'Waiting: at most 18 setup requests an hour go to the engine unit.', unsupported: 'This map family (' + (x.family || '?') + ') is not supported yet.',
         busy: 'The engine unit has no free read block now (the MHD app may use them). Trying again.' };
     return why[x.state] || 'Setting up the read block in the engine unit.';
 }
@@ -1439,13 +2042,27 @@ function pageFuel(cv, m) {
     }
     const note = res.reach === 'low' ? 'Already over the target: petrol only gets closest.' : res.reach === 'high' ? 'E85 only cannot reach the target.' : '';
     ltext(cv, 'Mix after: E' + Math.round(res.result) + (note ? '. ' + note : ''), L + 22, ry + 104, 15, res.reach === 'ok' || res.reach === 'full' ? C.dim : C.amber, null, lw - 44);
+    // the fuel quality the engine adapted to (T190, T607): the raw numbers as the engine unit sends them, once it did;
+    // what they mean is not confirmed, so no words like low or high and no newest entry (the (i) says so)
+    const fq = m.v.fuelQ, fa = m.v.fuelAdapt;
+    if ((fq || isNum(fa)) && ry + 152 <= T + H - 6) {
+        ltext(cv, 'Fuel quality adapted to: ' + (isNum(fa) ? 'raw ' + fa : '--'), L + 22, ry + 130, 15, C.soft, null, lw - 44);
+        if (fq) ltext(cv, 'History as sent: ' + fq.entries.map((e) => e.q).join('  ') + ', counters ' + fq.counts.join(', '), L + 22, ry + 152, 15, C.dim, null, lw - 44);
+    }
     // right: the inputs
     UI.card(cv, rx, T, rw, H, 'E85 blend calculator', { info: INFO.blend });
     const pitch = Math.min(52, (H - 80) / 7), set = (k, val) => { if (m.settings) m.settings.set(k, val); };
     const tank = Number(m.setting('tankSize')) || 60, cy0 = T + 74;
     ltext(cv, 'Fuel tank', rx + 22, cy0 + 6, 18, C.soft, null, rw - 250);
-    UI.stepper(cv, rx + rw - 18, cy0, U.imp ? tank / GAL : tank, { decimals: U.imp ? 1 : 0, unit: U.imp ? 'gal' : 'l', key: 'dlfuel|tank',
-        onMinus: () => set('tankSize', Math.max(30, tank - 1)), onPlus: () => set('tankSize', Math.min(120, tank + 1)) });
+    // the same row as in Settings (T574): stored in litres, shown and stepped in whole gallons for Imperial
+    const tr = APP_ROWS.filter((r) => r.key === 'tankSize')[0], mu = UNITS.rowIn(tr, m.setting('units'));
+    const row = mu ? mu.row : tr, shown = mu ? mu.show(tank) : tank;
+    const step = (dir) => {
+        const nv = Math.min(row.max, Math.max(row.min, Math.round(shown) + dir * row.step));
+        set('tankSize', mu ? mu.store(nv) : nv);
+    };
+    UI.stepper(cv, rx + rw - 18, cy0, shown, { decimals: row.decimals, unit: row.unit, key: 'dlfuel|tank|' + row.unit,
+        onMinus: () => step(-1), onPlus: () => step(1) });
     FUEL_IN.forEach((r, i) => {
         const cy = cy0 + (i + 1) * pitch, k = r[0];
         ltext(cv, r[1], rx + 22, cy + 6, 18, C.soft, null, rw - 250);
@@ -1490,7 +2107,7 @@ function pageClips(cv, m, t) {
     if (pl && pl.run && s >= len) { s = len; ui.clipPlay = { run: false, from: len, t: wall }; }
     s = Math.max(0, Math.min(len, s));
     const val = (k) => { const v = Clip.at(c, k, s); return isNum(v) ? v : null; };
-    const cells = [['Speed', fix(U.speed(val('speed')), 0), U.speedU], ['Revs', fix(val('rpm'), 0), 'rpm'], ['g along', fix(val('gLong'), 2), 'g'], ['g across', fix(val('gLat'), 2), 'g']];
+    const cells = [['Speed', fix(U.speed(val('speed')), 0), U.speedU], ['Revs', fix(heldRpm('replay', val('rpm')), 0), 'rpm'], ['g along', fix(val('gLong'), 2), 'g'], ['g across', fix(val('gLat'), 2), 'g']];
     if (c.ch.boost && c.ch.boost.some(isNum)) cells.push(['Boost', fix(U.press(val('boost')), U.pressD), U.pressU]);
     const cw = (w - 44) / cells.length;
     cells.forEach((cl, i) => {
@@ -1573,16 +2190,97 @@ function dscWarning(m) {
             { label: 'I understand, turn on', kind: 'bad', run: () => { if (m.settings) m.settings.set(DS.SETTING, true, 'user'); close(); } }] };
 }
 
+/* ---------- Engine: every value the engine unit answers (T321, I245) ---------- */
+
+/** The Engine page's line per value: its label and how its number is written (dme.js DIDS names). */
+const ENGINE_ROWS = { intake: ['Intake air', 'temp'], charge: ['Charge air', 'temp'], manifold: ['Manifold, abs', 'press'], kPa: ['Outside pressure', 'kPa'],
+    boostTargetAbs: ['Boost target, abs', 'press'], torque: ['Torque', 'Nm'], pedal: ['Pedal', '%'], egt: ['Exhaust gas', 'temp'], wastegate: ['Wastegate open', '%'],
+    wgDuty: ['Wastegate duty', '%'], knock: ['Knock, pulled back', 'deg'], lambda: ['Lambda', 'lambda'], rail: ['Fuel rail', 'rail'] };
+const LINK_TINT = { LIVE: 'ok', 'NO ANSWER': 'bad', DEMO: 'warm', WAITING: 'dim' };
+const hex2 = (b) => ('0' + (b & 255).toString(16)).slice(-2).toUpperCase();
+/** One value as the page writes it, in the units set. */
+function engineValue(U, kind, v) {
+    if (!isNum(v)) return '--';
+    if (kind === 'temp') return fix(U.temp(v), 0) + ' ' + U.tempU;
+    if (kind === 'press') return fix(U.press(v), U.pressD) + ' ' + U.pressU;
+    if (kind === 'rail') return fix(U.press(v), 0) + ' ' + U.pressU;
+    if (kind === 'kPa') return fix(v, 1) + ' kPa';
+    if (kind === 'Nm') return fix(v, 0) + ' Nm';
+    if (kind === '%') return fix(v, 1) + ' %';
+    if (kind === 'deg') return fix(v, 1) + ' °';
+    return fix(v, 3);
+}
+/** The bytes that came, or the reason none did (dme.js note). */
+function engineWhy(r) {
+    if (r.raw) return r.raw.map(hex2).join(' ') + (r.why ? ', no value' : '') + (r.via ? ' (' + r.via + ')' : '');
+    if (r.why === 'refused' && r.code != null) return 'refused, code ' + hex2(r.code);
+    if (r.why === 'demo') return 'demo, nothing is read';
+    return r.why || '--';
+}
+function pageEngine(cv, m) {
+    if (m.ui.engCap) { pageCapture(cv, m); return; }
+    const U = units(m), ui = m.ui, ev = (m.engineView && m.engineView()) || { state: 'WAITING', rows: [] };
+    const state = LINK_TINT[ev.state] ? ev.state : 'WAITING';
+    const rows = ev.rows && ev.rows.length ? ev.rows : Object.keys(DME.DIDS).map((k) => ({ id: k, name: DME.DIDS[k].name, raw: null, value: null, why: state === 'DEMO' ? 'demo' : 'reading' }));
+    UI.card(cv, L, T, CW, UI.hh(), 'Engine unit, value by value', { info: INFO.engineUnit, infoIcon: true });
+    const pwid = Math.ceil(cv.textWidth(state, 15, { font: 'bold' })) + 28;
+    UI.pill(cv, R - 64 - pwid, T + 14, state, LINK_TINT[state]);
+    const c1 = L + UI.pw(300), c2 = L + UI.pw(560), c3 = L + UI.pw(590), rowH = 30, y0 = T + 92;
+    const per = Math.max(1, Math.floor((UI.bottom() - 70 - y0) / rowH)), off = Math.min(ui.engOff || 0, Math.max(0, rows.length - per));
+    [['Value', L + 26], ['Identifier', c1], ['Bytes, or why none', c3]].forEach((h) => ltext(cv, h[0], h[1], T + 70, 14, C.dim));
+    rtext(cv, 'Reads', c2, T + 70, 14, C.dim);
+    rows.slice(off, off + per).forEach((r, k) => {
+        const y = y0 + k * rowH, d = ENGINE_ROWS[r.name] || [r.name, ''], has = isNum(r.value);
+        ltext(cv, d[0], L + 26, y, 17, C.text, null, c1 - L - 36);
+        ltext(cv, r.id, c1, y, 17, C.dim, null, c2 - c1 - 110);
+        rtext(cv, has ? engineValue(U, d[1], r.value) : '--', c2, y, 17, has ? C.text : C.dim, has ? 'bold' : null);
+        const bad = !r.raw && (r.why === 'refused' || r.why === 'no answer' || r.why === 'busy');
+        ltext(cv, engineWhy(r), c3, y, 16, r.raw ? C.text : bad ? C.amber : C.dim, null, R - 20 - c3);
+    });
+    const by = UI.bottom() - 58;
+    if (off > 0) UI.button(cv, L + 20, by, 'Up', () => { ui.engOff = Math.max(0, off - per); }, { key: 'dlengup' });
+    if (off + per < rows.length) UI.button(cv, R - 130, by, 'More', () => { ui.engOff = off + per; }, { key: 'dlengmore' });
+    // Capture (T353): every value the car sends, 30 s on a standing car
+    UI.button(cv, L + 150, by, 'Capture 30 s', m.capture && !m.isDemo() ? () => { ui.engCap = true; ui.capOff = 0; m.capture.start(); } : null, { key: 'dlengcap' });
+}
+/** The value of a capture row as text: numbers trimmed to what they need, enum names as they came. */
+const capNum = (v) => (isNum(v) ? (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(+v.toPrecision(6))) : v == null ? '--' : String(v).length > 12 ? String(v).slice(0, 11) + '...' : String(v));
+function pageCapture(cv, m) {
+    const ui = m.ui, cv0 = m.capture ? m.capture.view() : { state: 'idle', rows: [], left: 0 };
+    const say = { running: 'Capturing, ' + cv0.left + ' s left. Keep the car standing.', moved: 'The car moved: a capture runs only on a standing car.',
+        done: cv0.rows.length ? cv0.rows.length + ' values' + (cv0.rows.length >= CAP.MAX_ROWS ? ' (the first ' + CAP.MAX_ROWS + ')' : '') + ' in 30 s.' : 'Nothing came in 30 s.',
+        idle: 'Not started.' }[cv0.state] || '';
+    UI.card(cv, L, T, CW, UI.hh(), 'Capture, every value the car sent', { info: INFO.capture, infoIcon: true });
+    ltext(cv, say, L + 26, T + 70, 16, cv0.state === 'moved' ? C.amber : C.dim, null, CW - 60);
+    const c1 = L + UI.pw(760), c2 = L + UI.pw(1000), c3 = L + UI.pw(1240), c4 = R - 24, rowH = 28, y0 = T + 124;
+    const per = Math.max(1, Math.floor((UI.bottom() - 70 - y0) / rowH)), rows = cv0.rows, off = Math.min(ui.capOff || 0, Math.max(0, rows.length - per));
+    ltext(cv, 'Value', L + 26, T + 100, 14, C.dim);
+    [['First', c1], ['Least', c2], ['Most', c3], ['Came', c4]].forEach((h) => rtext(cv, h[0], h[1], T + 100, 14, C.dim));
+    rows.slice(off, off + per).forEach((r, k) => {
+        const y = y0 + k * rowH, txt = r.min == null && r.texts.length > 1;
+        ltext(cv, r.key, L + 26, y, 15, C.text, null, c1 - L - 26 - UI.pw(150));
+        rtext(cv, capNum(r.first), c1, y, 15, C.text);
+        rtext(cv, txt ? r.texts.length + ' names' : capNum(r.min), c2, y, 15, C.dim);
+        rtext(cv, txt ? '' : capNum(r.max), c3, y, 15, C.dim);
+        rtext(cv, String(r.count), c4, y, 15, r.count ? C.text : C.dim, 'bold');
+    });
+    const by = UI.bottom() - 58;
+    UI.button(cv, L + 20, by, 'Back', () => { if (m.capture) m.capture.stop(); ui.engCap = false; }, { key: 'dlcapback' });
+    if (off > 0) UI.button(cv, L + 150, by, 'Up', () => { ui.capOff = Math.max(0, off - per); }, { key: 'dlcapup' });
+    if (off + per < rows.length) UI.button(cv, R - 130, by, 'More', () => { ui.capOff = off + per; }, { key: 'dlcapmore' });
+    if (cv0.state !== 'running') UI.button(cv, L + 280, by, 'Again', m.capture && !m.isDemo() ? () => { ui.capOff = 0; m.capture.start(); } : null, { key: 'dlcapagain' });
+}
+
 /* ---------- one frame ---------- */
 
-const PAGES = { Now: pageNow, 'Warm-up': pageWarmup, Cockpit: pageCockpit, Runs: pageRuns, Laps: pageLaps, 'Lap times': pageLapTimes, Drift: pageDrift, Dyno: pageDyno, Bottleneck: pageBottleneck, Correction: pageCorrection, Tyres: pageTyres, xDrive: pageXdrive, Boost: pageBoost, Temps: pageTemps, 'Fuel mix': pageFuel, Log: pageLog, Compare: pageCompare, Clips: pageClips };
+const PAGES = { Now: pageNow, 'Warm-up': pageWarmup, Cockpit: pageCockpit, Runs: pageRuns, Laps: pageLaps, 'Lap times': pageLapTimes, Drift: pageDrift, Steering: pageSteering, Dyno: pageDyno, Shifts: pageShifts, Bottleneck: pageBottleneck, Correction: pageCorrection, Tyres: pageTyres, xDrive: pageXdrive, Incline: pageIncline, Boost: pageBoost, Temps: pageTemps, 'Fuel mix': pageFuel, Engine: pageEngine, Log: pageLog, Compare: pageCompare, Clips: pageClips };
 
 /** Draw one frame of what model.ui shows. t: seconds (the animations). */
 function draw(cv, m, t) {
     const ui = m.ui;
     ART.setEngine(m.car());
     if (ui.view === 'help') {
-        const topics = TOPICS.filter((tp) => !tp.needs || (tp.needs === 'warmup' ? hasWarmup(m) : tp.needs === 'petrol' ? hasPetrol(m) : tp.needs === 'xdrive' ? tabsFor(m).indexOf('xDrive') >= 0 : m.has(tp.needs))).concat([UI.DEMO_TOPIC, UI.REPORT_TOPIC, UI.DATA_TOPIC]);
+        const topics = TOPICS.filter((tp) => !tp.needs || (tp.needs === 'warmup' ? hasWarmup(m) : tp.needs === 'petrol' ? hasPetrol(m) : tp.needs === 'xdrive' ? tabsFor(m).indexOf('xDrive') >= 0 : tp.needs === 'incline' ? tabsFor(m).indexOf('Incline') >= 0 : m.has(tp.needs))).concat([UI.DEMO_TOPIC, UI.REPORT_TOPIC, UI.DATA_TOPIC]);
         if (ui.topic >= topics.length) ui.topic = 0;
         UI.howToUse(cv, topics, ui.topic, t, { title: NAME, onSelect: (i) => { ui.topic = i; },
             onBack: () => { ui.view = 'main'; }, onSettings: () => { ui.view = 'settings'; } });
@@ -1594,7 +2292,10 @@ function draw(cv, m, t) {
         vals.demoCar = m.setting('demoCar');
         const rows = (m.isDemo() ? [E.DEMO_ROW] : []).concat(APP_ROWS.filter((r) => (r.key === 'boostTarget' || r.key === 'boostMax' ? m.has('boost') : r.key === 'tyreTarget' ? m.has('tyres') : r.key === 'tankSize' ? hasPetrol(m) : true)))
             // the xDrive switch's line under it: what the hold does now, while it is on (the status readout)
-            .map((r) => (r.key === XD.SETTING && m.xd && (m.xd.on || m.xd.view().off) ? Object.assign({}, r, { hint: m.xd.view().text }) : r));
+            .map((r) => (r.key === XD.SETTING && m.xd && (m.xd.on || m.xd.view().off) ? Object.assign({}, r, { hint: m.xd.view().text }) : r))
+            // the driver's own warnings (T590): only for a value this car shows; temperatures named in °F for Imperial
+            .filter((r) => { const w = WR.ROWS.filter((x) => x.key === r.key)[0]; return !w || m.has(w.value === 'tyreLow' ? 'tyres' : w.value); })
+            .map((r) => (r.warnTemp && units(m).imp ? Object.assign({}, r, { options: r.options.map((o) => (o[0] ? [o[0], Math.round(units(m).temp(o[0])) + ' ' + units(m).tempU] : o)) }) : r));
         UI.settingsPage(cv, rows, vals, (k, val) => {
             // xDrive by Cancel hold (I50): turning it on asks first; it stays Off until the warning is confirmed
             if (k === XD.SETTING && val === true && m.setting(k) !== true) { ui.xwarn = true; return; }
@@ -1614,4 +2315,4 @@ function draw(cv, m, t) {
     UI.overlay(cv, t);
 }
 
-module.exports = { draw, TABS, tabsFor, NAME, units, splitRows, PAGES, CK, sets, fuelInputs };
+module.exports = { draw, TABS, tabsFor, NAME, units, splitRows, PAGES, CK, sets, fuelInputs, coolingWords, warnOn, tileSpec, heldRpm };

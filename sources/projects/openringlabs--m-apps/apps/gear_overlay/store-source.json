@@ -1,7 +1,7 @@
 {
   "id": "gear_overlay",
-  "version": "1.0.3",
-  "upstreamVersion": "1.0.2",
+  "version": "1.0.4",
+  "upstreamVersion": "1.0.4",
   "title": "仪表挡位叠加",
   "description": "在原车仪表中央叠加可调位置、大小和样式的挡位显示。",
   "translations": {
@@ -73,7 +73,8 @@
     "X -": "左移",
     "X +": "右移",
     "Y -": "上移",
-    "Y +": "下移"
+    "Y +": "下移",
+    "Always on": "始终开启"
   },
   "displayTemplates": {
     "Overlay box: x={0} y={1} ({2}x{3})": "叠加区域 x={0} y={1}（{2} × {3}）",
@@ -101,6 +102,7 @@
     "4bbed315ae1d755c29d2",
     "4e03f959c008e567b526",
     "53bc179c49cb41ca6591",
+    "572c41f435b97d963c70",
     "5a050c080065eb8fbc34",
     "5e11be10e9f507b80ea7",
     "62f1e50caf73ddefdd38",

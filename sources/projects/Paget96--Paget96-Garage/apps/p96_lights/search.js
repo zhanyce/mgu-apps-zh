@@ -5,7 +5,8 @@
  * search.js: when Lights looks for the car's ambient lights (lights.js find() does the looking).
  *
  * - No lights known: at once, then every AGAIN_MS until some answer, only while may() says so (someone is in the car).
- * - Lights known from an earlier start: after SETTLE_MS, so the first colour goes out before the slow reads take the link.
+ * - Lights known from an earlier start: after SETTLE_MS, so the first colour goes out before the slow reads take the link;
+ *   when they did not answer (lights.answered false: the known ones kept), again every AGAIN_MS as with none known.
  * - HANGS searches in a row whose reads hung: the next starts with the write test and leaves the reads out (lights.js,
  *   writeFirst). The count is kept in the settings, a search that reads lights sets it back to 0.
  * - A light read as faulty: read once more FAULT_MS after a colour of ours is on, since some read faulty with the car off.
@@ -44,7 +45,7 @@ class Search {
         this.busy = false;
         const n = l.readFail ? Math.min(99, this.hangs + 1) : l.lights.length && !l.blind ? 0 : this.hangs;
         if (n !== this.hangs) { this.hangs = n; this.keep(n); }
-        this.due = l.lights.length ? null : this.now() + AGAIN_MS;
+        this.due = l.lights.length && l.answered !== false ? null : this.now() + AGAIN_MS;
     }
 }
 

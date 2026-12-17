@@ -1,0 +1,12 @@
+{
+  "repo": "giuseppesalatino-boop/mgu-apps",
+  "commit": "4085c54fb2b95193664393eccc0cf719306a64a2",
+  "files": 682,
+  "size": 10465827,
+  "sha256": "5405b2e603bd34a4bc8b9ea79ff1c79a648341dfc50197a496bee6bc80591441",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "vendor/idrive7-apps/kit",
+    "LICENSE"
+  ]
+}

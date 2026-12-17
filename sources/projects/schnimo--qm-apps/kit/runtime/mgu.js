@@ -135,8 +135,12 @@ class Settings {
      */
     static writeWhole(file, text) {
         const tmp = file + '.' + process.pid + '.tmp';
-        fs.writeFileSync(tmp, text);
+        // flushed to the disk before the rename (and the folder after it), so a power cut right after a save
+        // leaves the old settings or the new ones, never an empty file (QM)
+        const fd = fs.openSync(tmp, 'w', 0o644);
+        try { const b = Buffer.from(String(text), 'utf8'); let o = 0; while (o < b.length) o += fs.writeSync(fd, b, o, b.length - o); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
         fs.renameSync(tmp, file);
+        try { const d = fs.openSync(path.dirname(file), 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch (e) { /* the file is flushed */ }
     }
 
     /**

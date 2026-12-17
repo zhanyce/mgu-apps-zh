@@ -1,15 +1,102 @@
-# Cluster Light Keeper
+# Cockpit Tools
 
-Install **Cluster Light Keeper** from the AlexP50 BMW Apps source on the iDrive 7 Store. The Store installs its background tool as a dependency. Keep Cluster Functions connected to its original Store source. Install the keeper while the correct colours still work; after the next full iDrive boot, open the keeper and look for **Profile protected**.
+**Cockpit Tools 0.6.7** brings Green light, Display, Rear control and Vehicle power into one iDrive 7 menu. The orange marker on the left shows your current section. Use the iDrive dial or tap a row to choose an option. On **Display**, the illustration previews your settings; the status below reports whether the change has been applied.
 
-On first use the keeper saves profile B only if Cluster Functions already has it set and its saved camera learning agrees (green 2, red 0). While the head unit is awake the background tool checks about every 40 seconds, skipping Store deployments in progress. If a compatible update resets the profile, it restores that single setting and preserves all other settings. If the installed version no longer describes B as green 2, red 0, or learned values contradict the profile, the tool leaves it alone.
+Install or update **Cockpit Tools** and **Cockpit Tools background check** to 0.6.7 from AlexP50 BMW Apps. The app keeps the `cluster_light_keeper` package ID, so update your existing installation to retain your Keeper settings.
+
+## Rear control
+
+Open **Rear control** for G12 rear climate, seat adjustments, massage, shades and entertainment. The available controls depend on the car's equipment. If you only want these features, **Rear Comfort** remains available separately.
+
+Tap a seat on the overview to open its controls. Tap an orange marker or choose a seat part in the list. Selecting a marker does not move the seat. Hold a direction to move it. Release or slide off to end the hold. **Stop adjustment** cancels the app's sequence; the car may continue a preset it already accepted.
+
+On **Climate**, the large numbers show the rear settings. **Set 22°C** is a shortcut for that side. **Sync** asks BMW to mirror the front climate settings at the rear.
+
+### Executive Lounge
+
+1. Park with the front passenger seat empty and the travel path clear. Open **Rear control → Seats → Right rear → Lounge on**.
+2. Select a supported **front passenger** preset. **Overwrite M# and start** replaces that preset with the current passenger position. Choose **Start without saving** for the original sequence with no passenger recall.
+3. With memory selected, Lounge waits for BMW to confirm the save before moving the front seat forward, extending the footrest and requesting the right rear preset. A missing confirmation stops the sequence; the preset may still have been written.
+4. **Lounge off (M#)** requests footrest retraction and the rear reset. After BMW confirms that reset, the app requests the same passenger preset. It reports a return only after BMW confirms the position was reached.
+
+Keep the car stationary for the memory sequence. If BMW cannot confirm a step, check the seats before retrying. The selected slot survives changing pages in the running app. **Forget return** or restarting the app clears the association, not the BMW preset. Do not change that preset until you've returned the seat. The memory sequence has been tested with simulated BMW signals, not in a vehicle.
+
+## Vehicle power
+
+On the paired BMW, stop the car, select Park, apply the parking brake and switch off the engine. Select **Vehicle power → Prepare shutdown**. When the checks pass, press **Confirm shutdown** within 12 seconds. Switching pages or losing focus cancels the pending confirmation. The app repeats the checks before sending one request. Acceptance does not confirm that the car has finished going to sleep.
+
+### Battery monitor
+
+Open **Vehicle power → Battery monitor**. It reads while this page has focus, normally once every five seconds. The monitor sends read requests only. Leaving the view, switching apps or losing focus clears the readings. BMW parked-load warnings stop sampling. **Prepare shutdown** and **Confirm shutdown** are unavailable in this view.
+
+When both renderers are installed, Cockpit Tools connects to the iDrive 7 kit renderer first. It falls back to the Store renderer if needed. A change between the full-screen renderer and iDrive's built-in display keeps an open battery monitor running while the page has focus. It also preserves BMW stop warnings. Leaving the screen or losing focus still ends monitoring.
+
+A missed refresh clears stale readings and shows a retry countdown (5, 10, 20, then 30 seconds). A missing optional field leaves other valid readings visible. BMW load warnings and accessory power off stop polling until you reopen the page. The rotating app log in `data/cluster_light_keeper.log` records battery monitor starts, changed failures and recovery, including request IDs, error codes and elapsed time. It does not record raw battery replies.
+
+- **Main battery** highlights charging in green and discharging in amber. Amps and watts are net flow at the battery, not the charger output or total vehicle consumption. The mean uses up to one minute of readings. A change of direction or a gap resets the mean.
+- **Estimated time to start reserve** means time to BMW’s upper starting reserve at the present discharge rate. It needs four consistent samples over at least 15 seconds and the car’s valid reserve margin in Ah. A dash means no estimate. It is not a prediction of loss of starting ability or an exact time when the car will shut down. **Accessory timer** shows the separate terminal 30B run-on time when BMW supplies a finite value.
+- **Auxiliary battery** adapts to the reported power control unit. BUM shows auxiliary rail voltage, converter current and whole-Ah charge and discharge counters since reset. After at least 15 minutes of continuous readings, a net change above 2 Ah allows a conservative average current range instead of the counters. LTO can report charge, health, voltage and signed battery current. Its sign is shown as reported. Converter amps are not net battery amps.
+- **Consumer status** shows climate, seat heaters, steering wheel heating, rear screens and exterior lights together. The count includes only confirmed active groups. **All off** requires all five groups to report off. An orange **On** means at least one monitored function in that group is on. **Off** requires explicit off readings. **Unavailable** means there was not enough information to tell. These are switch states, not measured watts.
+
+These previews use simulated values.
+
+![Vehicle power menu](../../docs/cockpit-066/landing.png)
+![Battery monitor and consumer status](../../docs/cockpit-067/discharge.png)
+![Charging and LTO layout](../../docs/cockpit-067/charge.png)
+
+## Screen previews
+
+Rendered with simulated readings. The signal illustrates the saved profile, not a live traffic light.
+
+![Green light and gong level](../../docs/cockpit-050/keeper-status.png)
+![Cluster display settings](../../docs/cockpit-050/keeper-display.png)
+![Map edge blend preview](../../docs/cockpit-050/keeper-blend.png)
+![Rear control overview](../../docs/cockpit-050/rear-overview.png)
+![Right rear seat adjustments](../../docs/cockpit-050/rear-seats.png)
+![Left rear seat adjustments](../../docs/cockpit-050/rear-left.png)
+![Lumbar support](../../docs/cockpit-050/rear-lumbar.png)
+![Passenger memory](../../docs/cockpit-050/lounge-pick.png)
+![Overwrite warning](../../docs/cockpit-050/lounge-confirm.png)
+![Return to preset](../../docs/cockpit-050/lounge-saved.png)
+![Rear climate and Sync](../../docs/cockpit-050/rear-climate.png)
+![Seat climate](../../docs/cockpit-050/rear-heating.png)
+![Massage](../../docs/cockpit-050/rear-massage.png)
+![Sun blinds](../../docs/cockpit-050/rear-shades.png)
+![Rear screens](../../docs/cockpit-050/rear-screens.png)
+![Parked shutdown confirmation](../../docs/cockpit-066/ready.png)
+
+## Green light
+
+Keep Cluster Functions connected to its original Store source. Install Cockpit Tools while the correct colours still work. After the next full iDrive boot, open **Green light** and look for **Profile protected**.
+
+On first use the helper saves profile B only if Cluster Functions already has it set and its saved camera learning agrees (green 2, red 0). While the head unit is awake the helper checks about every 40 seconds, skipping Store deployments in progress. If a compatible update resets the profile, it restores that single setting and preserves all other settings. If the installed version no longer describes B as green 2, red 0, or learned values contradict the profile, the tool leaves it alone.
 
 The same check repairs the green-light gong when the installed Cluster Functions build uses the known numeric request and the BMW audio interface confirms the expected enum names. It keeps a backup of the latest original source in the background tool's data directory and changes only the gong request. This check is independent of whether the camera profile has been saved. Builds with a different request or audio interface are left alone.
 
-**Gong request ready** means the fix is on disk. It takes effect the next time Cluster Functions starts. The background helper does not restart Cluster Functions or verify that the car's speakers played the gong. If settings were restored while the app was running, the next app start will load them too. Uninstall the tool as well as the app to stop checking; reinstalling Cluster Functions from its original Store source restores its supplied app files.
+A ready gong with a POC volume selection means the fix is on disk. It takes effect the next time Cluster Functions starts. The background helper does not restart Cluster Functions or verify that the car's speakers played the gong. If settings were restored while the app was running, the next app start will load them too. Uninstall the tool as well as the app to stop checking; reinstalling Cluster Functions from its original Store source restores its supplied app files.
 
-## Automatic MINI_POC
+## Automatic POC
 
-Keeper 0.1.3 requests the exact MINI_POC recording from the head unit when Cluster Functions signals green after red. No preview button is required. The clip uses BMW's overlay audio route and leaves the factory sound set alone. If the route is unavailable, the file differs from the verified recording, or the player rejects the request, Cluster Functions uses its existing gong.
+The default **BMW** mode requests a single POC from the BMW gong player instead of opening a media overlay. BMW controls its volume and how it mixes with other audio. This path was tested offline; confirm loudness and CarPlay behaviour in your car.
 
-After updating Keeper and its background tool, restart iDrive so the new socket can start. Wait for Keeper to show **MINI_POC enabled**, then reopen Cluster Functions if it already loaded the old source. The status shows that the hook is installed; audio playback depends on the head unit's overlay support.
+With iDrive awake, the vehicle stopped and the transmission in Park, open **Green light**. Select **BMW**, **Original**, **+2**, **+4**, **+5** or **+6 dB**, then press **Test gong**. Each selection is saved for the next green light. The iDrive bar can also cycle through the choices and run the test. A request without a playback confirmation does not prove that the gong sounded.
+
+To compare the recorded levels, stop CarPlay audio first. When Cockpit Tools detects front CarPlay audio it blocks recorded tests and requests the native BMW gong for automatic cues instead. Other priority audio may interrupt playback. If Cockpit Tools cannot submit a cue, Cluster Functions can still use its existing gong.
+
+Original uses the verified POC recording from the head unit. Boosts describe the change in recording RMS level, not measured cabin loudness. They preserve the attack, peak and duration. Cockpit Tools does not edit BMW's sound bank or the car's volume settings.
+
+After updating the app and helper, restart iDrive and allow about 40 seconds for the helper to prepare the recordings. When the gong is ready, reopen Cluster Functions if it loaded the previous code. The status shows that the hook is installed; you can test the sound without waiting for a green light.
+
+## Optional cluster display
+
+Keep the existing Cluster Functions, map and renderer installed. The display option starts off. It accepts only the matching pair of app.js and full_map.js tested offline for TheoneLT83 Cluster Functions 0.9.162, 0.9.163 or 0.9.166. Other builds, mixed versions and modified files are skipped. The camera and POC checks are independent.
+
+1. Open **Display**, turn **Cluster display** on, then wait for **Ready** (about 40 seconds). This confirms the files on disk. Restart Cluster Functions to load them.
+2. Select a map blend width, a speed digit style and a horizontal and vertical position for the right widget. Speed and units still come from Cluster Functions. Cameras retain their original map blend and alerts retain their original position.
+3. Use **BC** on the full-screen map to select the battery or DPF page. Each can be switched off separately. The pages need a running engine and live readings. Pausing briefly on a page starts its first read; further reads are at most once per 10 seconds per page. Missing readings show dashes.
+
+The G12 main battery reading uses negative current for charging and positive for discharge. Aux circuit and Aux DC/DC show the N2 rail voltage and converter current. These do not measure the auxiliary battery's net current or charge percentage. Neither page estimates battery health.
+
+DPF activity is inferred from temperature and falling measured soot. Next distance and driving time are projections based on previous intervals and driving data, not a scheduled start or time to completion. When active regeneration is inferred, the estimates are hidden.
+
+**Restore before uninstalling:** turn **Cluster display** off, wait for **Off**, then restart Cluster Functions. This restores both original display files from verified backups without undoing the green-light fix. Removing Cockpit Tools settings alone is not a restore. If either file was independently modified or a backup is missing, keep the option off and reinstall Cluster Functions from its original source.

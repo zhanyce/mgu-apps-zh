@@ -19,7 +19,7 @@ const warnedMissing = new Set();
 
 function loadFont(name) {
     if (loadedFonts.has(name)) return loadedFonts.get(name);
-    const metrics = data.json('fonts/' + name + '.json');
+    const metrics = data.json('fonts/' + name + '.json', true);      // (0.88.0) kept below (loadedFonts), not in the pack's cache too
     if (!metrics || !metrics.glyphs || !metrics.alpha) throw new Error('font "' + name + '" is missing from hud/fonts');
     const alpha = Buffer.from(metrics.alpha, 'base64');
     if (alpha.length !== metrics.width * metrics.height) throw new Error('font "' + name + '": atlas size does not match');

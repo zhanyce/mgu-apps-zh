@@ -45,8 +45,9 @@ const GROUPS = [
     ] },
     // 0.82.1: 0.81.0's BC button had no row here (the page lists only these), so it could not be set
     // (0.83.0) the tint of BMW's own cluster gone (the user: it made no sense on the car)
-    { name: 'BC button', about: "The BC button on the stalk changes Corsa's right ring.", rows: [
-        ['bcButton', 'BC button', "the stalk's BC button changes Corsa's right ring"],
+    // (0.88.1) Apex's left block too (layout "bcCycle": "apexLeft", the user)
+    { name: 'BC button', about: "The BC button on the stalk changes Corsa's right ring, VFD's right window, Vintage's BC window and Apex's left block.", rows: [
+        ['bcButton', 'BC button', "Corsa's right ring, VFD's right window, Vintage's BC window, Apex's left block"],
     ] },
     { name: 'Warnings', about: 'Over its limit, the value flashes red on the cluster; a tyre under its pressure turns orange. Not during the start animation.', rows: [
         ['warnOil', 'Oil temperature', 'flashes from', 'OIL', '#ffb23e'],
@@ -62,8 +63,9 @@ const GROUPS = [
         ['shiftFlash', 'Shift flash', 'Apex: the rev band flashes toward the shift point'],
         ['coldGuard', 'Cold-engine rev guard', 'both zones lower while the oil is cold'],
     ] },
-    { name: 'Units and time', about: 'km/h and °C are drawn into the themes: keep the units metric.', rows: [
+    { name: 'Units and time', about: 'US units: the themes show mph, mi and °F where they can; some dials still have km/h drawn on.', rows: [
         ['units', 'Units', 'speed, temperatures, pressure'],
+        ['signs', 'Road signs', 'speed limit: red ring, or the white US / Canada sign'],
         ['clock', 'Clock', '12 or 24 hours'],
         ['timeZone', 'Time zone', 'the head unit\'s clock runs on UTC'],
         ['tankLitres', 'Fuel tank', 'for the fuel level, where the engine unit doesn\'t give it'],
@@ -95,7 +97,7 @@ const GROUPS = [
 // setting key's ending, label, the line under it); the layouts show a widget for its pick ("toggle": "<key>=<value>")
 const CUSTOM = {
     // 0.50.4: Apex and Apex Sport in one theme, the style a switch (the same picks for both)
-    apex: { key: 'apex', rows: [['Big', 'Big number', 'in the middle'], ['Left', 'Left block', 'two bars, the tyres, or empty'], ['Mid', 'Bottom middle', 'where the clock is'], ['Style', 'Style', 'clean, or sport with the red glow']], switch: 'Style', switchLabel: 'Style' },
+    apex: { key: 'apex', rows: [['Big', 'Big number', 'in the middle'], ['Left', 'Left block', 'two bars, the tyres, or empty'], ['Mid', 'Bottom middle', 'where the clock is'], ['Style', 'Style', 'clean, or sport with the glow in the middle'], ['Colour', 'Colour', 'ice, M blue, Java green, Twilight purple or Titan champagne']], switch: 'Style', switchLabel: 'Style' },
     // 0.45.0, a beta: the photo themes' Customise starts here (the readouts' font, the M badge under the car)
     ember: { key: 'ember', beta: true, rows: [['Font', 'Font', 'the readouts\' lettering'], ['Mid', 'Bottom middle', 'under the car'], ['Photo', 'Photo', 'Ember, Sunrise, Peaks or Road']], switch: 'Photo', switchLabel: 'Photo' },
     // 0.51.0: Dark Moon, Mist and Underpass in one theme, the photo a switch; the font and the bottom middle as Ember's
@@ -112,7 +114,7 @@ const CUSTOM = {
     vfd: { key: 'vfd', rows: [['Color', 'Colour', 'mint, ice, blue, white or green'], ['Bc', 'Right window', 'range, fuel average or now, average speed, boost or power']], switch: 'Color', switchLabel: 'Colour' },
 };
 // a theme whose gallery picture follows a setting: previews/<theme>-<value>.json when there is one (Vintage's colour)
-const PREVIEW_BY = { vintage: 'vintageColor', vfd: 'vfdColor', apex: 'apexStyle', ember: 'emberPhoto', dark_moon: 'darkMoonPhoto' };
+const PREVIEW_BY = { vintage: 'vintageColor', vfd: 'vfdColor', apex: 'apexColour', ember: 'emberPhoto', dark_moon: 'darkMoonPhoto' };
 // ... and its big card goes through them by itself: each held this long, then faded into the next (ms)
 const CYCLE_HOLD = 2200, CYCLE_FADE = 600;
 // Zeiger is in beta (0.45.0): a BETA mark in the header, and on a Customise that is newer still ("beta" above)
@@ -221,8 +223,13 @@ function customPreview(theme) {
             // ("night": its Lighting on Night), Vintage in cyan ("alt": { key, sets: { value: { base, keys } } })
             const alt = j.alt || (j.night ? { key: j.night.key, sets: { night: j.night } } : null);
             if (alt && alt.sets) {
-                out.alt = { key: alt.key, sets: {} };
-                Object.keys(alt.sets).forEach((v) => { const s = alt.sets[v]; if (s && s.base) out.alt.sets[v] = { base: img(s.base), keys: parts(s.keys || {}) }; });
+                // (0.84.0) a set made into images the first time it shows (Apex's ten looks would hold 20 MB from the start)
+                out.alt = { key: alt.key, sets: {}, get: (v) => {
+                    const s = out.alt.sets[v];
+                    if (s && s.src) { const src = s.src; s.src = null; s.base = img(src.base); s.keys = parts(src.keys || {}); }
+                    return s || null;
+                } };
+                Object.keys(alt.sets).forEach((v) => { const s = alt.sets[v]; if (s && s.base) out.alt.sets[v] = { src: s }; });
             }
         }
     } catch (e) { out = null; }
@@ -409,8 +416,6 @@ class Page {
         [120, 240, 360, 480, 600, 900, 1300, 1700].forEach((ms) => setTimeout(() => this.kick(), ms));
     }
     use(v) {
-        const scr = this.hud.screen;
-        if (scr) { if (v !== 'off' && scr.otherOn()) scr.claim(); else scr.release(); }
         this.set(this.key(), v);
     }
 
@@ -694,10 +699,17 @@ class Page {
         const found = probe.lines(this.probeR);
         const all = [found[0]].concat(probe.liveLines(this.probeL, this.probeR && this.probeR.db), found.slice(1));
         const rows = Math.max(3, Math.floor((bottom - y - 12) / LH) - 1);
-        cv.text(fit(cv, all[0], 17, w, M), x, y + 18, 17, C.soft, F);
+        cv.text(fit(cv, (this.probeR && this.probeR.hunt && (this.probePage || 0) === 0 ? this.probeR.hunt[0] : all[0]), 17, w, M), x, y + 18, 17, C.soft, F);
         const rest = all.slice(1), cw = Math.floor((w - 24) / 2), per = (rows - 1) * 2;
-        const pages = Math.max(1, Math.ceil(rest.length / per)), page = (this.probePage || 0) % pages;
-        rest.slice(page * per, page * per + per).forEach((l, i) => {
+        // (0.88.3) the hunt's one page first, across the whole width (probe.hunt); the lists as before after it
+        const hunt = this.probeR && this.probeR.hunt, h = hunt ? 1 : 0;
+        const pages = Math.max(1, Math.ceil(rest.length / per)) + h, page = (this.probePage || 0) % pages;
+        if (h && page === 0) {
+            hunt.slice(1, rows + 1).forEach((l, i) => {
+                const sub = /^ {2}/.test(l);
+                cv.text(fit(cv, l.trim(), 16, w - (sub ? 20 : 0), M), x + (sub ? 20 : 0), y + 18 + (i + 1) * LH, 16, sub ? C.text : C.accSoft, F);
+            });
+        } else rest.slice((page - h) * per, (page - h) * per + per).forEach((l, i) => {
             const sub = /^ {4}/.test(l), cx = x + (i < rows - 1 ? 0 : cw + 24), cy = y + 18 + ((i % (rows - 1)) + 1) * LH;
             cv.text(fit(cv, l.trim(), sub ? 16 : 17, cw - (sub ? 20 : 0), M), cx + (sub ? 20 : 0), cy, sub ? 16 : 17, sub ? C.text : C.accSoft, F);
         });
@@ -718,16 +730,49 @@ class Page {
                 const f = require('path').join(this.ctx.dataDir, 'zeiger.log'), fs = require('fs'), st = fs.statSync(f), n = Math.min(st.size, 96 * 1024);
                 const fd = fs.openSync(f, 'r'), buf = Buffer.alloc(n);
                 try { fs.readSync(fd, buf, 0, n, st.size - n); } finally { fs.closeSync(fd); }
-                lines = buf.toString('utf8').split('\n').filter((l) => l.trim()).slice(n < st.size ? 1 : 0).reverse();
+                lines = buf.toString('utf8').split('\n').filter((l) => l.trim()).slice(n < st.size ? 1 : 0);
+                // (0.91.2) a log that just rotated: the older file's end too, so the lines before it stay
+                if (n < 96 * 1024) {
+                    try {
+                        const f1 = f + '.1', s1 = fs.statSync(f1), k = Math.min(s1.size, 96 * 1024 - n), fd1 = fs.openSync(f1, 'r'), b1 = Buffer.alloc(k);
+                        try { fs.readSync(fd1, b1, 0, k, s1.size - k); } finally { fs.closeSync(fd1); }
+                        lines = b1.toString('utf8').split('\n').filter((l) => l.trim()).slice(k < s1.size ? 1 : 0).concat(lines);
+                    } catch (e) { /* no older file */ }
+                }
+                lines.reverse();
             } catch (e) { lines = ['(no log yet: ' + (e && e.code || e) + ')']; }
             this.logRead = { at: now, lines };
             clearTimeout(this.logT); this.logT = setTimeout(() => this.kick(), 2100);
         }
         cv.fillRect(x, y - 8, w, 1, C.faint);
+        // (0.90.10) the cluster's drops to BMW's own since Zeiger started: how many, the last one's time and theme
+        const dr = this.hud && this.hud.drops;
+        if (dr && dr.n) {
+            const off = typeof this.hud.utcOffset === 'function' ? this.hud.utcOffset() : null, d = new Date(dr.at + (typeof off === 'number' ? off * 60000 : 0)), p2 = (n) => (n < 10 ? '0' : '') + n;
+            const hms = (typeof off === 'number' ? [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()] : [d.getHours(), d.getMinutes(), d.getSeconds()]).map(p2).join(':');
+            cv.text(fit(cv, 'Cluster dropped ' + dr.n + 'x since start, last at ' + hms + ' on ' + dr.layout + (dr.lastChange !== null ? ', ' + dr.lastChange + ' s after a theme change' : ''), 16, w, M), x, y + 16, 16, C.accSoft, F);
+            y += LH;
+        }
+        // (0.91.2) how Zeiger's run before this one ended (a crash's reason, or no last word: stopped from outside)
+        const lr = this.ctx.lastRun;
+        if (lr) {
+            const off = this.hud && typeof this.hud.utcOffset === 'function' ? this.hud.utcOffset() : null, d = new Date(Date.parse(lr.at) + (typeof off === 'number' ? off * 60000 : 0)), p2 = (n) => (n < 10 ? '0' : '') + n;
+            const hms = isNaN(d.getTime()) ? lr.at : (typeof off === 'number' ? [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()] : [d.getHours(), d.getMinutes(), d.getSeconds()]).map(p2).join(':');
+            cv.text(fit(cv, 'Last run ended at ' + hms + ': ' + lr.how, 16, w, M), x, y + 16, 16, C.accSoft, F);
+            y += LH;
+        }
         const rows = Math.max(3, Math.floor((bottom - y - 14) / LH)), all = this.logRead.lines;
         const pages = Math.max(1, Math.ceil(all.length / rows)), page = (this.logPage || 0) % pages;
         all.slice(page * rows, page * rows + rows).forEach((l, i) => {
-            const m = /^\d{4}-\d\d-\d\dT(\d\d:\d\d:\d\d)\.\d+Z (\S+) (.*)$/.exec(l), t = m ? m[1] + ' ' + m[3] : l, bad = m && /WARN|ERROR/.test(m[2]);
+            // (0.90.10, the user: an hour behind) the line's UTC time as the clock shows it (its time zone)
+            const m = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z) (\S+) (.*)$/.exec(l), bad = m && /WARN|ERROR/.test(m[2]);
+            let t = l;
+            if (m) {
+                const off = this.hud && typeof this.hud.utcOffset === 'function' ? this.hud.utcOffset() : null;
+                const d = new Date(Date.parse(m[1]) + (typeof off === 'number' ? off * 60000 : 0)), p2 = (n) => (n < 10 ? '0' : '') + n;
+                const hms = typeof off === 'number' ? [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()] : [d.getHours(), d.getMinutes(), d.getSeconds()];
+                t = hms.map(p2).join(':') + ' ' + m[3];
+            }
             cv.text(fit(cv, t, 16, w, M), x, y + 16 + i * LH, 16, bad ? C.accSoft : C.text, F);
         });
         cv.text('page ' + (page + 1) + ' of ' + pages + ' · newest first · tap for older', x + w, bottom - 2, 15, C.dim, Object.assign({ align: 'right' }, F));
@@ -795,7 +840,9 @@ class Page {
         cv.roundRect(gx - 2, gy - 2, pw + 4, ph + 4, 18, '#000000');
         if (prev) {
             const k = pw / prev.base.w;
-            const nt = prev.alt ? prev.alt.sets[this.draft[prev.alt.key]] || null : null;
+            // (0.84.0) alt.key a list (Apex: style and colour): the set "<value>.<value>", else the first key's value's
+            const ak = prev.alt ? [].concat(prev.alt.key) : [];
+            const nt = prev.alt ? prev.alt.get(ak.map((k) => this.draft[k]).join('.')) || prev.alt.get(this.draft[ak[0]]) : null;
             cv.image((nt || prev).base.id, gx, gy, pw, ph);
             Object.keys(prev.keys).forEach((key) => {
                 const r = (nt && nt.keys[key]) || prev.keys[key], x = gx + Math.round(r.x * k), y = gy + Math.round(r.y * k), w = Math.round(r.w * k), h = Math.round(r.h * k);

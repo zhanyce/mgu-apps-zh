@@ -75,18 +75,47 @@ you picked goes again when it is on. On a car with a controlled flap its positio
 
 From the car's broadcasts: engine speed, speed (Exhaust counts the km it sees),
 gear, drive mode (on M cars also M Drive's engine setting, whichever changed last), coolant and outside
-temperature. From the engine unit, only while Exhaust's screen is shown:
+temperature. Every one of these is optional: a car that has none of them still installs and runs. A value the car
+marks as having none (65535, or 255 for the outside temperature) or never sends shows empty, never 0; a standing
+car's 0 km/h is a real value. The speed is read again every second, with the screen closed too: the km count and the
+flap rules need it there. The engine speed's number moves at most every 200 ms so it does not flicker; its chart and
+the gas on the drawing follow every value. A fault in one of Exhaust's timers or handlers is logged and never ends
+the app. From the engine unit while Exhaust's screen is shown (with it closed and the engine running, only the
+filter's soot, load and temperature and the exhaust temperature, every 5 s):
 soot, ash and the load of the particulate filter, its temperature, the exhaust temperature after the catalyst (the
 engine unit's model), the exhaust camshaft and the engine load; and the flap's state. A diesel's engine unit has
 identifiers of its own: there Exhaust asks for the soot, ash, load and temperature of the filter, the regeneration's
-status and its km counters, and the standard engine load.
+status and its km counters, the standard engine load, and the pressure across the filter where the car does not
+answer the standard OBD request for it (read on one G05 40d only). The soot the unit kept from the start and the end of
+its last regeneration goes with the car's own Last one on the Filter page, and the filter life left that the unit counts
+takes the place of the app's own estimate on the ash card (both read on the same car only). The litres in the AdBlue
+tank, asked from the SCR unit and not the engine unit, go on the AdBlue card's line (not read on a car of ours yet).
+On a diesel whose engine unit answers, an Engine page shows the rail pressure, the boost, the EGR valve and the air mass
+a stroke, each with what the unit asks for, the injectors' quantity corrections (the largest and its cylinder, in firing
+order), the fuel since the last regeneration and the km since it on a bar with the car's average and the longest the app
+saw, with how many of the last regenerations were cut short. The EGR valve and the injectors are asked only on a DDE 7 or
+DDE 8.3 (DDE 9 read like 8.3), found by the unit's index; a value the unit refuses is left off, never shown as 0. These
+are read every 30 s, and every round while the page shows; none of them was tried on a diesel of ours yet.
 
 ## Limits
 
 - On a petrol car a regeneration is seen from the outside (the filter hot and the soot falling): the car reports no
-  status Exhaust could find, and only regenerations while the app is open are seen. On a diesel Exhaust asks for the
+  status Exhaust could find. The filter is watched with the app closed too, every 5 s while the engine runs, so one on
+  the road is seen; one while the head unit is off or before Exhaust found the engine (opened once) is not. A petrol
+  filter burns by itself in stretches: Exhaust counts a fall of 0.15 g within 15 minutes with the filter at 550 °C or
+  more at some moment of it, joins stretches less than 15 minutes apart, and says "part of the soot burnt off" when more
+  than half of the load is left. These figures are first guesses, not checked against a drive yet. Where the car refuses
+  the filter's temperature, the exhaust's after the catalyst stands in. Such a regeneration ends when the
+  filter stays under its end temperature for 30 s, so a short dip does not split it in two. Send a report carries what
+  the filter did on the last three drives (soot, its largest fall, the highest temperature). On a diesel Exhaust asks for the
   engine unit's own status, the km since the last regeneration and the car's average between two, so one that
   finished with the app closed is listed too, without its figures. These diesel values were not tried on a car yet.
+- Where a diesel gives no average between two, the next regeneration is estimated from its soot: the soot its last one
+  started at, less the soot now, over the soot gained a km since (after 10 km and 0.5 g, rounded to 10 km).
+- A diesel's filter messages come up for 20 s over the page while Exhaust is shown (tap to put one away): "A regeneration
+  is near" once a drive within about 150 km of the next one, and "Regeneration started" once a regeneration, with how
+  long this car's usually take. Advice only; the 150 km mark is a first guess until a diesel's log sets it. The notice over
+  the cluster's map is not built yet.
 - The regeneration mark (about 80 %), the point where a filter counts as full of ash (45 g) and the catalyst's
   working temperature (300 °C) are estimates; the car does not report them.
 - The km are the ones Exhaust counted from the speed, not the odometer.
@@ -95,7 +124,7 @@ status and its km counters, and the standard engine load.
   in km/h and °C inside; in Imperial the editor steps in whole mph and °F. The info texts still use km/h and °C.
 - Every rule works with the app closed. Rules on load and exhaust temperature then ask the engine unit about once a
   second (only while a flap is in AUTO and such a rule is on), so they react a little slower than with the app open.
-  The cold start warm-up curve is still recorded only while the app is open.
+  The cold start warm-up curve is recorded with the app closed too, once the app knows the engine.
 - The sound percentages illustrate each part; they are not a measurement. The app records your setup and never
   advises removing a catalyst or a filter.
 - Which engine unit drives the left flap on a car with two is not known yet: there is a setting for it.
@@ -121,8 +150,10 @@ The Display block (the same in every Paget96 Garage app): Renderer, Frame rate (
 Theme, Follow ambient lighting, Colour and Units (shared by every Garage app), Demo data (Off or On, Off by default; while it is on the header says DEMO, tap it to turn it off), and while the demo runs Demo car (B48, B58, S58, S63 V8, B57 diesel, PHEV or EV). Then Exhaust's own:
 Hold OPEN and CLOSE (sent again every 15 s), Through an MHD map (Off by default: on a car with an MHD map the flap
 is set through MHD's own control, which holds while driving; a car without MHD refuses it once and goes the car's own
-way, as before), Keep CLOSED up to (3 000, 4 000, 5 000 rpm or never), and on a car with two flaps, Left flap is
-(bank 1 or 2).
+way, as before. Its last command hands the flap back to the tune (2F 02 00); one MHD user's flap stopped opening in Sport
+after that, not proven: if yours does, switch the setting off), Keep CLOSED up to (3 000, 4 000, 5 000 rpm or never), on a car with two flaps, Left flap is
+(bank 1 or 2), and on a diesel, Regeneration ends near (3, 6, 9 or 12 g of soot, 6 by default: a regeneration's
+progress and time left are counted down to it).
 
 **Send a report** sits in Settings, About, and How to use explains it: a QR code that your phone opens as
 a filled-in GitHub issue, after a screen that shows every line it carries ([Send a report](../../README.md#send-a-report)).
@@ -142,7 +173,7 @@ The same steps and moving pictures are in the app: tap **?** (How to use).
 <table>
 <tr>
 <td width="400"><img src="../../docs/media/p96_exhaust/howto/home-and-the-menu.gif" width="400" alt="Home and the menu"></td>
-<td><b>1. Home and the menu</b><br><br>The app opens on Home: the flap with AUTO, OPEN and CLOSE, the car with its pipes, the exhaust temperature, the filter and the engine, then your rules and the flap's last change. All rules opens every rule, the flap log every change.<br><br>The menu on the left has every other page: the filter, Care, Cold start, Sound, Better sound, the exhaust path, History and Setup. Tap any value for what it shows. The exhaust values are read only while the app is open.</td>
+<td><b>1. Home and the menu</b><br><br>The app opens on Home: the flap with AUTO, OPEN and CLOSE, the car with its pipes, the exhaust temperature, the filter and the engine, then your rules and the flap's last change. All rules opens every rule, the flap log every change.<br><br>The menu on the left has every other page: the filter, Care, Cold start, Sound, Better sound, the exhaust path, History and Setup. Tap any value for what it shows. With the app closed only the filter is watched, and what your flap rules need.</td>
 </tr>
 <tr>
 <td width="400"><img src="../../docs/media/p96_exhaust/howto/a-favourite-button-for-the-flap.gif" width="400" alt="A favourite button for the flap"></td>
@@ -174,7 +205,7 @@ The same steps and moving pictures are in the app: tap **?** (How to use).
 </tr>
 <tr>
 <td width="400"><img src="../../docs/media/p96_exhaust/howto/what-the-car-must-report.gif" width="400" alt="What the car must report"></td>
-<td><b>9. What the car must report</b><br><br>Engine speed, speed, gear, coolant, the drive mode and the outside temperature come from the car's own broadcasts. Soot, ash, filter load and temperature, the exhaust temperature, the exhaust camshaft and the load come from the engine unit, only while the app is open.<br><br>A page or rule appears only when your car reports what it needs. The Flap page needs an electric flap the engine unit answers for; the app asks it when it first opens.</td>
+<td><b>9. What the car must report</b><br><br>Engine speed, speed, gear, coolant, the drive mode and the outside temperature come from the car's own broadcasts. Soot, ash, filter load and temperature, the exhaust temperature, the exhaust camshaft and the load come from the engine unit while the app is open. With it closed and the engine running, only the filter, the exhaust temperature and what your flap rules need are read.<br><br>A page or rule appears only when your car reports what it needs. The Flap page needs an electric flap the engine unit answers for; the app asks it when it first opens.</td>
 </tr>
 <tr>
 <td width="400"><img src="../../docs/media/howto/demo-data.gif" width="400" alt="Demo data"></td>

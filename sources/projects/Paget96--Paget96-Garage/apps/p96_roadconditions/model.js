@@ -128,6 +128,24 @@ function nightOf(v) {
     return n === 2 ? true : n === 1 ? false : null;
 }
 
+/*
+ * The car's fields as this app maps them, each tested against a known value (F230): a no value code is never a number
+ * and a field never sent is null, so the page shows it empty, never 0.
+ */
+/** EnvironmentalInformation.ExteriorTemperature temperatureExterior: raw x 0.5 - 40 °C, 255 no value. */
+function outsideOf(v) {
+    const r = v && typeof v === 'object' ? v.temperatureExterior : undefined;
+    return isNum(r) && r >= 0 && r < 255 ? r * 0.5 - 40 : null;
+}
+/** Vehicle2.statusCarSpeed2 speedVehicleCentreOfGravity: raw x 0.015625 km/h, 65535 (1024 km/h) and anything over
+ * 400 km/h no value; a negative (a car that signs reverse) counts by its size. */
+function speedOf(v) {
+    const k = v && typeof v === 'object' ? v.speedVehicleCentreOfGravity : undefined;
+    if (!isNum(k)) return null;
+    const s = Math.abs(k) * 0.015625;
+    return s > 400 ? null : s;
+}
+
 /* ---------- demo data (Settings, Demo data On only) ---------- */
 
 const wob = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
@@ -149,4 +167,4 @@ const Demo = {
     },
 };
 
-module.exports = { isNum, wob, KEEP, RECENT, TEMP_MS, WIN, FAST, STEER, LAT, sd, point, Tracker, trend, limits, level, valOf, wind, windStats, runs, nightOf, Demo };
+module.exports = { isNum, wob, KEEP, RECENT, TEMP_MS, WIN, FAST, STEER, LAT, sd, point, Tracker, trend, limits, level, valOf, wind, windStats, runs, nightOf, outsideOf, speedOf, Demo };

@@ -18,9 +18,13 @@
  * With no car attached (the VM, or the unit on the bench) demo data can drive
  * the gauges; a DEMO badge is drawn whenever it does.
  */
+// first: a throw in any timer (QM's or the kit's) is logged and QM goes on, never ended by it (qm_safe.js)
+const QMSafe = require('./qm_safe');
+QMSafe.install();
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
+const QMSave = require('./qm_save');      // files kept whole through a power cut
 const QM = require('./qm_dash');
 const QMCluster = require('./qm_cluster');
 const QMStrip = require('./qm_strip');
@@ -53,6 +57,8 @@ const QMAmbient = require('./qm_ambient');
 const QMEx = require('./qm_exhaust');
 const QMLive = require('./qm_live');
 const QMSide = require('./qm_side');
+const QMGlass = require('./qm_mglass');      // M Sport glass panels / page frame
+const QMMotion = require('./qm_motion');    // page transitions, fades, press pulses, the welcome sweep
 const QMLog = require('./qm_logger');
 const QMSet = require('./qm_settings');
 const QMPull = require('./qm_pull');
@@ -66,9 +72,13 @@ const { Controller: FlapController, REFRESH_KEYS: FLAP_KEYS } = require('./contr
 const { TuneControl } = require('./tune');
 const { AutoFlap } = require('./auto');
 QM.registerTheme(require('./kit/themes'));
+require('./qm_fontswap').install();      // QM's type in the M-cluster style (Michroma + Inter), this app only
 const { Program } = require('./program');
 const { withAlpha } = require('./kit/canvas');
 const G = require('./kit/gauges');
+const QMStyle = require('./qm_mstyle');
+QMStyle.install(G);                       // the M Sport look (Style setting): colours swapped as drawn
+const QMFont = require('./qm_fontswap');
 const { t: translate } = require('./kit/i18n');
 const Demo = require('./demo');
 const Engine = require('./kit/engine');
@@ -162,6 +172,7 @@ function modeOf(o) {
 mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
+        QMSafe.setLog(log);
         const S = (ctx.spec.config && ctx.spec.config.scaling) || {};
         const sc = (k, raw) => {
             const c = S[k];
@@ -240,7 +251,7 @@ mgu.run({
         const markAwd = () => {
             if (awdSeen) return;
             awdSeen = true; log.info('all-wheel drive detected');
-            try { fs.writeFileSync(AWD_FILE, JSON.stringify({ seen: true })); } catch (e) { log.warn('awd save: ' + e); }
+            try { QMSave.write(AWD_FILE, JSON.stringify({ seen: true })); } catch (e) { log.warn('awd save: ' + e); }
         };
         // the misfire counter's reset: the counts per cylinder when Reset was pressed, kept until the engine unit
         // starts a new driving cycle (a count lower than its base) - nothing is cleared in the car
@@ -249,7 +260,7 @@ mgu.run({
         try { misBase = JSON.parse(fs.readFileSync(MIS_FILE, 'utf8')) || null; } catch (e) { /* none */ }
         const saveMisBase = (b) => {
             misBase = b;
-            try { if (b) fs.writeFileSync(MIS_FILE, JSON.stringify(b)); else fs.unlinkSync(MIS_FILE); } catch (e) { /* none to remove */ }
+            try { if (b) QMSave.write(MIS_FILE, JSON.stringify(b)); else fs.unlinkSync(MIS_FILE); } catch (e) { /* none to remove */ }
         };
         /** The counts since Reset ({ counts, since } or { counts } this drive), from the engine unit's counts. */
         const misShown = (counts) => {
@@ -276,7 +287,7 @@ mgu.run({
             if (!add.length) return;
             add.forEach((x) => { seen[x] = true; });
             log.info('real data from the car: ' + add.join(', '));
-            try { fs.writeFileSync(SEEN_FILE, JSON.stringify(seen)); } catch (e) { log.warn('seen save: ' + e); }
+            try { QMSave.write(SEEN_FILE, JSON.stringify(seen)); } catch (e) { log.warn('seen save: ' + e); }
         };
         const bad = {}, first = {}, moved = {};
         /** A MOVE value counts once it changed this session or the car is known to send it. */
@@ -839,9 +850,15 @@ mgu.run({
         const V = (k) => (k == null ? null : settings.get('speedUnit') === 'mph' ? k * 0.621371 : k);
 
         /* ---------- drawing ---------- */
-        // the app's look is QM Gold, always (the theme setting is hidden; a theme picked before is set back)
-        if (settings.get('theme') !== 'qm_gold') settings.set('theme', 'qm_gold');
-        settings.onChange((k) => { if (k === 'theme' && settings.get('theme') !== 'qm_gold') settings.set('theme', 'qm_gold'); });
+        // the app's one look: M Sport (the BMW M cluster's style: M blue / red / white on navy glass, Michroma numbers and Inter text,
+        // the plain-white QM badge). The kit theme setting stays hidden and is held on QM M Sport (a theme picked
+        // before, QM Gold included, is set back).
+        const applyStyle = () => {
+            QMStyle.enable(true); QMFont.enable(true);
+            if (settings.get('theme') !== 'qm_msport') settings.set('theme', 'qm_msport');
+        };
+        applyStyle();
+        settings.onChange((k) => { if (k === 'theme') applyStyle(); });
         // (the Engine page made way for Live view: a page saved as engine opens Live view)
         const pageIdx = (v) => Math.max(0, PAGES.indexOf(v === 'engine' ? 'live' : v));
         let page = pageIdx(settings.get('page'));
@@ -875,6 +892,7 @@ mgu.run({
             QMSide.drawSide(cv, G, { w: side.w, top: G.TOP, bottom: side.bottom, items: SIDE_ITEMS(), sel: showSet ? pageCount() : page, logoTap: xmasTap, focus: (function () { const m = /^tgt:side\.(\d+)$/.exec(ctx.display && ctx.display.focusKey || ''); return m ? +m[1] : -1; })(),   // the icon the controller is on (the kit's display keeps it)
                 offX: -side.mL, glow: settings.get('logoSweep') !== false, chip: QMShare.state().shared ? 'OBD SHARED' : '',
                 pick: (i) => {
+                    QMMotion.pulse('rail.' + i);     // the press answers on the icon (qm_side.js)
                     if (i >= pageCount()) { showSet = true; return render(); }   // SETTINGS: the QM settings page
                     showSet = false; page = i; return render();
                 } });
@@ -955,6 +973,8 @@ mgu.run({
 
         function drawQmPage(cv, t, d) {
             qmSeen = Date.now();
+            // keep the transfer-case (front-axle torque) read alive while the Dash's xDrive card is showing
+            if (QM.rightIsXdrive()) chassisSeen = Date.now();
             if (!usingDemo()) d = Object.assign({}, d, { brakeOn: Date.now() - brakeAt < 2000 ? live.brakeOn : null });
             kickFuel();
             const pk = usingDemo() ? demoPeak : peak;
@@ -963,8 +983,9 @@ mgu.run({
             QM.drawQm(cv, t, d, {
                 G, P, pU: pU(), pDec: pressU()[2], T, tU: tU(), V, vU: settings.get('speedUnit') === 'mph' ? 'mph' : 'km/h',
                 red: engine.redline(), max: engine.scaleMax(), boostMax: pu === 'psi' ? bm[1] : pu === 'kpa' ? bm[2] : bm[0],
-                gearText, peakBoost: settings.get('peaks') ? pk.boost : null,
-                full: settings.get('dashFull') !== false, left: side ? side.w : 0,
+                gearText, peakBoost: settings.get('peaks') ? pk.boost : null, xd: xdriveSplit(d), demo: usingDemo(),
+                torque: TQ(d.torque), torqueU: tqU(), power: PW(power(d).kw), powerU: pwU(),
+                full: settings.get('dashFull') !== false, left: side ? side.w : 0, dy: QMMotion.dy(),
             });
         }
 
@@ -986,9 +1007,38 @@ mgu.run({
         };
         /*
          * Steering-wheel shortcut (qm_wheel.js, Off unless turned on in Settings): hold the cruise Cancel key and QM
-         * switches the exhaust flap or the MHD map. Only while the car's live data is there (ignition on), never
+         * switches the exhaust flap or the MHD map, Sport on / back (experimental), starts / stops (or marks) a log, Max
+         * Cooling, the cabin light, the boost light, the cluster widget or the HUD. Only while the car's live data is there (ignition on), never
          * while Stop all is on; the flap and the map go through the same presses as the screen's buttons.
          */
+        /*
+         * Sport on / back (wheel action 'sport', experimental): the car's own driving-mode switch, as its button does
+         * (FES fesVehicleDynamicSwitchHMI, the setter the MGU App Kit's eDrive uses for a plug-in hybrid's modes). The
+         * mode asked for is written in the form the car reports its modes in (a number, a PHEV_ name or a name), and
+         * the way back is the mode the car was in before, exactly as it reported it.
+         */
+        let fesSub = null, sportBack = null;
+        const isSport = (m) => { const n = Number(m); return m != null && (String(m).trim() !== '' && !isNaN(n) ? (n >= 1 && n <= 3) || n === 15 || n === 16 || n === 23 || n === 28 : /SPORT|BOOST/i.test(String(m))); };
+        const sportValue = (m) => { const n = Number(m); return m != null && String(m).trim() !== '' && !isNaN(n) ? (n >= 15 ? 15 : 1) : /^PHEV_/.test(String(m)) ? 'PHEV_SPORT_STANDARD' : 'SPORT_DYNAMIC'; };
+        async function sportToggle() {
+            if (!fesSub || !fesSub.proxy || typeof ctx.signals.set !== 'function') return 'drive mode: not reachable on this car';
+            if (driveNow == null) return 'drive mode: the car has not reported one yet';
+            // the way back: the mode before; after a restart in Sport (not known), Comfort when the car reports numbers
+            const n = Number(driveNow), plain = String(driveNow).trim() !== '' && !isNaN(n) && n >= 1 && n <= 3;
+            const on = isSport(driveNow), target = on ? (sportBack != null && !isSport(sportBack) ? sportBack : plain ? 4 : null) : sportValue(driveNow);
+            if (target == null) return 'already in Sport (changed by hand: use the car\'s button)';
+            if (!on) sportBack = driveNow;
+            const before = driveNow;
+            await ctx.signals.set(fesSub.proxy, 'fesVehicleDynamicSwitchHMI', {
+                operationTargetModeDrivingExperience: target,
+                operationSetupStartUpModusDrivingExperience: 'SIGNAL_UNBEFUELLT',
+                operationUpdateTargetModusDrivingExperience: 3,
+            }, 4000);
+            log.info('wheel: drive mode ' + driveNow + ' -> ' + target);
+            await new Promise((r) => setTimeout(r, 2500));
+            if (isSport(driveNow) !== on) { if (on) sportBack = null; return on ? 'Sport off' : 'Sport on'; }
+            return driveNow !== before ? 'the car went to another mode' : 'the car did not change mode';
+        }
         const FLAP_NEXT = { flap: { OPEN: 'OEM' }, flapClose: { CLOSED: 'OEM' }, flapCycle: { OEM: 'OPEN', OPEN: 'CLOSED', CLOSED: 'OEM' } };
         const wheel = new (require('./qm_wheel').Wheel)(ctx, {
             stopped: () => stopAllOn,
@@ -1000,6 +1050,35 @@ mgu.run({
                     const a = +settings.get('wheelMapA') || 1, b = +settings.get('wheelMapB') || 2, n = tune.map === a ? b : a;
                     await tune.setMap(n);
                     return 'map ' + n;
+                }
+                // the rest: the datalogger, Max Cooling and switches from Settings (each held press flips it)
+                if (action === 'log') {
+                    if (!logger) return null;
+                    if (logger.rec) { logger.stop(); return 'log saved'; }
+                    logger.start(); return logger.rec ? 'recording' : 'log could not start';
+                }
+                if (action === 'logMark') {
+                    if (!logger) return null;
+                    if (!logger.rec) { logger.start(); return logger.rec ? 'recording' : 'log could not start'; }
+                    logger.mark(); return 'marked';
+                }
+                if (action === 'cooling') {
+                    if (!tune.armed) return 'MHD is off in Settings';
+                    const on = tune.cooling !== 'ON';
+                    await tune.setCooling(on);
+                    return 'Max Cooling ' + (on ? 'on' : 'off');
+                }
+                if (action === 'sport') return sportToggle();
+                const FLIP = { boostLight: ['ambientBoost', false, true], clusterWidget: ['clusterWidget', 'off', 'on'], hud: ['hud', 'off', 'on'] };
+                if (FLIP[action]) {
+                    const [k, off, on] = FLIP[action], now = settings.get(k), next = now === on ? off : on;
+                    settings.set(k, next, 'user');
+                    return k + ' ' + (next === on ? 'on' : 'off');
+                }
+                if (action === 'cabin') {     // the cabin light off, or back to the mode it had (one colour the first time)
+                    const m = settings.get('cabinMode');
+                    if (m && m !== 'off') { settings.set('wheelCabinLast', m, 'app'); settings.set('cabinMode', 'off', 'user'); return 'cabin light off'; }
+                    settings.set('cabinMode', settings.get('wheelCabinLast') || 'solid', 'user'); return 'cabin light on';
                 }
                 const T = FLAP_NEXT[action] || FLAP_NEXT.flap, cur = autoFlap.desired || 'OEM';
                 const next = T[cur] || (action === 'flapCycle' ? 'OPEN' : action === 'flapClose' ? 'CLOSED' : 'OPEN');
@@ -1027,7 +1106,7 @@ mgu.run({
         }, 50);
         function drawSettingsPage(cv, t) {
             const ui = { settings, state: setState, logger, ambient, cabin: cabin ? { status: () => cabin.status(), lookAgain: () => cabin.lookAgain() } : null, cluster: () => (clusterOut && clusterOut.health ? clusterOut.health() : null), wheel: () => (wheelView ? wheelView() : null), running: () => require('./qm_running').scan(), obd: () => (QMShare.state().shared ? 'OBD tool on the port: QM reads gently' : ''), stopAll: () => (ctx.panic && ctx.panic.on ? 'ON (from ' + (ctx.panic.by === ctx.spec.id ? 'QM' : ctx.panic.by) + '): press again to resume' : ''), openKit: () => { if (ctx.display && ctx.display.openSettings) ctx.display.openSettings(); } };
-            cv.xf(side.s, side.w * side.s, side.oy);
+            { cv.xf(side.s, side.w * side.s, side.oy + QMMotion.dy() * side.s); QMGlass.frame(cv, Math.max(1600, side.W - side.w), G.TOP, side.bottom); }
             QMSet.drawSettings(cv, t, G, ui, { W: Math.max(1600, side.W - side.w), bottom: side.bottom, offX: side.w - side.mL });
             cv.xf();
         }
@@ -1036,7 +1115,7 @@ mgu.run({
         const faultState = { page: 0 };
         function drawFaultsPage(cv, t) {
             if (side) {
-                cv.xf(side.s, side.w * side.s, side.oy);
+                { cv.xf(side.s, side.w * side.s, side.oy + QMMotion.dy() * side.s); QMGlass.frame(cv, Math.max(1600, side.W - side.w), G.TOP, side.bottom); }
                 QMFaults.drawFaults(cv, t, G, faults, { W: Math.max(1600, side.W - side.w), bottom: side.bottom, offX: side.w - side.mL }, faultState);
                 cv.xf();
             } else QMFaults.drawFaults(cv, t, G, faults, null, faultState);
@@ -1049,7 +1128,7 @@ mgu.run({
             if (list.length && tuneState.id !== list[0].report.id) { tuneState.id = list[0].report.id; tuneState.sel = 0; }    // a new pull: show it
             const ui = { pulls: list, state: tuneState, active: !!(pulls && pulls.active()), P, pU: pU(), T, tU: tU(), oil: data().oil };
             if (side) {
-                cv.xf(side.s, side.w * side.s, side.oy);
+                { cv.xf(side.s, side.w * side.s, side.oy + QMMotion.dy() * side.s); QMGlass.frame(cv, Math.max(1600, side.W - side.w), G.TOP, side.bottom); }
                 QMTune.drawTune(cv, t, G, ui, { W: Math.max(1600, side.W - side.w), bottom: side.bottom, offX: side.w - side.mL });
                 cv.xf();
             } else QMTune.drawTune(cv, t, G, ui);
@@ -1057,7 +1136,7 @@ mgu.run({
         function drawLoggerPage(cv, t) {
             loggerSeen = Date.now();
             if (side) {
-                cv.xf(side.s, side.w * side.s, side.oy);
+                { cv.xf(side.s, side.w * side.s, side.oy + QMMotion.dy() * side.s); QMGlass.frame(cv, Math.max(1600, side.W - side.w), G.TOP, side.bottom); }
                 QMLog.drawLogger(cv, t, logger, G, { W: Math.max(1600, side.W - side.w), bottom: side.bottom, offX: side.w - side.mL });
                 cv.xf();
             } else QMLog.drawLogger(cv, t, logger, G);
@@ -1076,7 +1155,7 @@ mgu.run({
                 const on = exTab.tab === it[1], y = top + 14, h = 32;
                 cv.quad([[x + 8, y], [x + bw[i] + 8, y], [x + bw[i], y + h], [x, y + h]], on ? '#f5b814' : '#24272c');
                 cv.text(it[0], x + bw[i] / 2 + 4, y + 22, 14, on ? '#111111' : '#f4f0e6', { align: 'center', font: 'bold', spacing: 0.2 });
-                if (typeof cv.target === 'function') cv.target(x + (side ? side.w - side.mL : 0), y, bw[i] + 8, h, () => { exTab.tab = it[1]; if (it[1] !== 'exhaust') lights.ensure(); }, 'ex.tab.' + it[1], 6, 8);
+                if (typeof cv.target === 'function') cv.target(x + (side ? side.w - side.mL : 0), y, bw[i] + 8, h, () => { exTab.tab = it[1]; if (it[1] !== 'exhaust') lights.ensure(); }, 'ex.tab.' + it[1], 6, 8, null, on);
                 x += bw[i] + 12;
             });
         }
@@ -1084,7 +1163,7 @@ mgu.run({
             if (exTab.tab !== 'exhaust') {
                 if (lights.enabled() && !(lights.lamps && lights.lamps.kind) && !lights.finding) lights.ensure();
                 const W = side ? Math.max(1600, side.W - side.w) : 1600, lay = side ? { W, bottom: side.bottom, offX: side.w - side.mL } : null;
-                if (side) cv.xf(side.s, side.w * side.s, side.oy);
+                if (side) { cv.xf(side.s, side.w * side.s, side.oy + QMMotion.dy() * side.s); QMGlass.frame(cv, Math.max(1600, side.W - side.w), G.TOP, side.bottom); }
                 if (exTab.tab === 'music') QMMusic.drawMusic(cv, t, G, music, lay); else QMLights.drawLights(cv, t, G, lights, lay);
                 exTabs(cv, W, G.TOP + 18);
                 if (side) cv.xf();
@@ -1095,7 +1174,7 @@ mgu.run({
             v.angle = flapAngle; v.requested = autoFlap.desired; v.selected = autoFlap.selected(); v.note = autoFlap.note();
             const ex = { flap: v, tune: tune.view(), armed: settings.get('arm') === 'on' };
             if (side) {     // full screen, right of the rail
-                cv.xf(side.s, side.w * side.s, side.oy);
+                { cv.xf(side.s, side.w * side.s, side.oy + QMMotion.dy() * side.s); QMGlass.frame(cv, Math.max(1600, side.W - side.w), G.TOP, side.bottom); }
                 QMEx.drawExhaust(cv, t, ex, exActs, G, { W: Math.max(1600, side.W - side.w), bottom: side.bottom, offX: side.w - side.mL });
                 exTabs(cv, Math.max(1600, side.W - side.w), G.TOP + 18);
                 cv.xf();
@@ -1111,7 +1190,7 @@ mgu.run({
         })().catch((e) => log.warn('exhaust start: ' + (e && e.stack || e)));
         ctx.signals.watch('de.bmw.infotainment.drivingexcitement.FES', '1', {
             statusFESVehicleDynamicSwitchHMI: (s) => { driveNow = s ? s.actualValueModeDrivingExperience : null; const p = autoFlap.driveMode(s && s.actualValueModeDrivingExperience); if (p && p.catch) p.catch(() => {}); },
-        }, log).catch(() => {});
+        }, log).then((sub) => { fesSub = sub; }).catch(() => {});
         setInterval(() => { autoFlap.tick().catch((e) => log.warn('flap rpm: ' + e)); }, 250);
         settings.onChange((key) => Promise.resolve(FLAP_KEYS.indexOf(key) >= 0 && flap.refresh())
             .then(() => key === 'tuner' && tune.refresh()).then(() => autoFlap.settingsChanged(key))
@@ -1151,7 +1230,7 @@ mgu.run({
             const o = { P, pU: pU(), pDec: pressU()[2], T, tU: tU(), baro, demo: usingDemo(), port: null, portFitted: settings.get('portInjection') === 'fitted', sensorFaults: engineCodes() };
             const now = Date.now() / 1000;
             if (side) {     // full screen, right of the rail
-                cv.xf(side.s, side.w * side.s, side.oy);
+                { cv.xf(side.s, side.w * side.s, side.oy + QMMotion.dy() * side.s); QMGlass.frame(cv, Math.max(1600, side.W - side.w), G.TOP, side.bottom); }
                 QMLive.drawLive(cv, now, v, liveSt, G, { W: Math.max(1600, side.W - side.w), bottom: side.bottom, offX: side.w - side.mL }, o);
                 cv.xf();
             } else QMLive.drawLive(cv, now, v, liveSt, G, null, o);
@@ -1326,16 +1405,19 @@ mgu.run({
          */
         function pairTile(cv, t, x, y, w, h, g) {
             const p = G.panel(cv, t, x, y, w, h, g.label), yb = p.y + p.h;          // (a bottom tile's panel goes on down)
-            const a = g.actual, tg = g.target, has = G.isNum(a), big = h > 200 ? 84 : 56;
+            const a = g.actual, tg = g.target, has = G.isNum(a), big0 = h > 200 ? 84 : 56;
             const gap = has && G.isNum(tg) ? a - tg : null, judged = G.isNum(gap) && tg > g.idle;
             const col = !has ? t.dim : !judged || Math.abs(gap) < g.tol ? t.text : gap > 0 ? t.crit : t.warn;
-            const base = y + 52 + big * 0.78;
-            const vw = cv.text(has ? G.fmt(a, g.decimals) : '--', x + 18, base, big, col, { font: 'num' });
+            // target, top right; the big value (and its unit) keeps clear of it, smaller when it would run in
+            const r = x + w - 18, ts = h > 200 ? 40 : 30, tStr = G.isNum(tg) ? G.fmt(tg, g.decimals) : '--', aStr = has ? G.fmt(a, g.decimals) : '--';
+            const tw = Math.max(cv.textWidth(tStr, ts, { font: 'num' }), cv.textWidth(g.targetLabel, 18, { font: 'bold', spacing: 0.3 }));
+            const avail = r - tw - 20 - (x + 18), need = cv.textWidth(aStr, big0, { font: 'num' }) + (has ? 8 + cv.textWidth(g.unit, 26) : 0);
+            const big = need > avail ? Math.max(28, Math.floor(big0 * avail / need)) : big0;
+            const base = y + 52 + big0 * 0.78;
+            const vw = cv.text(aStr, x + 18, base, big, col, { font: 'num' });
             if (has) cv.text(g.unit, x + 26 + vw, base, 26, t.dim);
-            // target, top right
-            const r = x + w - 18;
             cv.text(g.targetLabel, r, y + 76, 18, t.dim, { font: 'bold', spacing: 0.3, align: 'right' });
-            cv.text(G.isNum(tg) ? G.fmt(tg, g.decimals) : '--', r, y + 76 + (h > 200 ? 46 : 36), h > 200 ? 40 : 30, G.isNum(tg) ? t.text : t.dim, { font: 'num', align: 'right' });
+            cv.text(tStr, r, y + 76 + (h > 200 ? 46 : 36), ts, G.isNum(tg) ? t.text : t.dim, { font: 'num', align: 'right' });
             if (h > 200) {
                 // both over the last 5 minutes, on one scale
                 const ha = g.histA || [], ht = g.histT || [], all = ha.concat(ht).filter(G.isNum);
@@ -1386,7 +1468,7 @@ mgu.run({
                     unit: pu, decimals: pd[2], tol: P(0.15), idle: P(0.2), why: fuelWhy('boostCtl'),
                     histA: hist.boostActual.map(P), histT: hist.boostTarget.map(P) }) },
                 shown('load') && { draw: (c, th, x, y, w, h) => pairTile(c, th, x, y, w, h, {
-                    label: 'Air charge: requested vs actual', targetLabel: 'Requested', actual: val('loadActual'), target: val('loadTarget'),
+                    label: 'Air charge vs request', targetLabel: 'Requested', actual: val('loadActual'), target: val('loadTarget'),
                     unit: '%', decimals: 0, tol: 10, idle: 40, why: fuelWhy('load'),
                     histA: hist.loadActual, histT: hist.loadTarget }) },
                 shown('misfire') && { draw: (c, th, x, y, w, h) => misfireTile(c, th, x, y, w, h, usingDemo() ? d.misfire : fuelT.misfire && Date.now() - fuelT.misfire < 30000 ? live.misfire : null) },
@@ -1460,10 +1542,10 @@ mgu.run({
             if (showAwd) {
                 const ax = 1220, aw = 356;
                 G.panel(cv, t, ax, G.TOP, aw, G.BOTTOM - G.TOP, 'xDrive');
-                const AWD = { _4WD_STANDARD: '4WD', _4WD_ALTERNATIV: '4WD Sport', _2WD: '2WD', AWDSAND: 'Sand' };
+                const AWD = { _4WD_STANDARD: '4WD', _4WD_ALTERNATIV: '4WD SPORT', _2WD: '2WD', AWDSAND: 'SAND' };      // (as the cluster writes it)
                 const mode = AWD[d.awd] || '--';
                 const hot = d.awdQual === 'FUNKTION_NICHT_VERFUEGBAR_FEHLER';
-                cv.text(mode, ax + 24, 160, 52, hot ? t.crit : t.text, { font: 'bold' });
+                cv.text(mode, ax + 24, 160, Math.min(52, Math.floor(52 * (aw - 48) / Math.max(1, cv.textWidth(mode, 52, { font: 'mslant' })))), hot ? t.crit : t.text, { font: 'mslant' });
                 if (hot) cv.text('Derated / off', ax + 24, 196, 22, t.crit, { font: 'bold', spacing: 0.3 });
                 const sp = xdriveSplit(d), rear = sp.rear;
                 G.bar(cv, t, ax + 24, 262 + Math.round(dx / 2), aw - 48, 80, { label: 'Front', value: G.isNum(rear) ? 100 - rear : null, unit: '%', ramp: 'hot' });
@@ -1517,11 +1599,16 @@ mgu.run({
             // the rail replaces the kit's header row (tabs, Settings), so the page moves up and grows into it
             if (ctx.display && ctx.display.setHeader) ctx.display.setHeader(!side);
             if (showSet && !side) showSet = false;     // (no page menu: the kit's Settings tab)
-            if (showSet) drawSettingsPage(cv, t);
-            else {
-                [drawQmPage, drawExhaustPage, drawLivePage, drawThermal, drawFuel, drawLoggerPage, drawTunePage, drawFaultsPage, drawMix][page](cv, t, d);
-                if (page > 2 && page < 5) drawRailsPage(cv, t, d);
-            }     // QM side panels in the room beside the M Vitals pages
+            // a new page eases in (qm_motion.js): a short slide from the menu's side and a fade, on its colours
+            const tr = QMMotion.pageIn(showSet ? 'set' : page + (page === 1 ? ':' + exTab.tab : ''), showSet ? pageCount() : page);
+            QMMotion.fade(tr.a, cv);
+            try {
+                if (showSet) drawSettingsPage(cv, t);
+                else {
+                    [drawQmPage, drawExhaustPage, drawLivePage, drawThermal, drawFuel, drawLoggerPage, drawTunePage, drawFaultsPage, drawMix][page](cv, t, d);
+                    if (page > 2 && page < 5) drawRailsPage(cv, t, d);
+                }     // QM side panels in the room beside the M Vitals pages
+            } finally { QMMotion.fade(); }
             drawSidePage(cv);
             header(cv, t);
             // the egg's wallpaper made ahead: one strip a frame recorded and sent (blitted where nothing shows)
@@ -1565,6 +1652,8 @@ mgu.run({
         ui.onClick('BTN_PAGE', () => { page = (page + 1) % pageCount(); return render(); });
         ui.onClick('BTN_PREV', () => { page = (page + pageCount() - 1) % pageCount(); return render(); });
         ctx.onTab((i) => { showSet = false; page = i; return render(); });
+        // Dash: tap the right panel to slide between G-force and xDrive
+        ctx.onTap((x, y) => { if (page === 0 && !showSet && QM.hitRight(x, y)) { QM.toggleRight(); return render(); } });
         // every screen refresh (60 fps) with the GPU renderer; 10 fps in software (PNG frames)
         ctx.loop('MAIN', 10, render, { gpuFps: 30 });     // (30 fps on the GPU renderer: smooth, half the work of 60)
         settings.onChange((k) => {

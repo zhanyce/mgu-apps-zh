@@ -1,12 +1,12 @@
 {
   "repo": "sas46/idrive7_dpf_app",
-  "commit": "07312c3f080895bb05f6f358a47ca669e36276a3",
-  "files": 175,
-  "size": 3504701,
-  "sha256": "1ff027577eb8a8f1de05cf2a080fb1c228dd0781bd77419dd45db4c7e785917d",
+  "commit": "3eef1799686fda7e9b4ced50d7d0e9e19e478d1b",
+  "files": 194,
+  "size": 8263274,
+  "sha256": "f9b750468784b7b35e7bec28cc545384ab13b823a6759b4b4b8207f4af713747",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/idrive7_dpf_app"
   ],
-  "upstreamVersion": "0.1.19"
+  "upstreamVersion": "0.2.0"
 }

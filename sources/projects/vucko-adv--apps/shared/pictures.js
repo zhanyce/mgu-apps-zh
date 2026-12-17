@@ -22,7 +22,8 @@ const cache = new Map();
 function get(name) {
     if (cache.has(name)) return cache.get(name);
     let out = null;
-    try { data = data || require('./hud_data'); out = parse(data.json('pictures/' + name + '.json') || {}); } catch (e) { out = null; }
+    // (0.88.0) read once, not kept in the pack's cache too (48 parts: their base64 held tens of MB); the parsed picture is kept here
+    try { data = data || require('./hud_data'); out = parse(data.json('pictures/' + name + '.json', true) || {}); } catch (e) { out = null; }
     cache.set(name, out);
     return out;
 }
@@ -103,4 +104,10 @@ function keepOnly(names) {
     Array.from(cache.keys()).forEach((k) => { if (!keep[k]) cache.delete(k); });
 }
 
-module.exports = { get, rgbaOf, keepOnly, decodeJson };
+/** (Zeiger 0.85.0) A compressed picture's RGBA decoded, not kept (a GPU zone bar's tables are made from it once). */
+function decodedOnce(name) {
+    const p = get(name);
+    return p && p.etc ? unpatch(p) : p ? p.rgba : null;
+}
+
+module.exports = { get, rgbaOf, keepOnly, decodeJson, decodedOnce };

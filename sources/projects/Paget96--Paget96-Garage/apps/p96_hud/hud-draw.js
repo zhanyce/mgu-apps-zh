@@ -15,7 +15,6 @@
  *   track  the shift lights as a segment bar, the gear, lap time and delta on glass tiles, the revs
  *   turn   the next turn's card (arrow, distance, street) with the gear and the rev bar under it
  *   minimal  only the gear, the speed and a thin tick scale of the revs (owner's picture h-09)
- *   map    our own map of the roads round the car (hudmap.js), the speed, the limit sign and the next turn
  *
  * The rev bar follows Redline's drawBar (MIT, cauliflowermossgrape, apps/redline/hud-draw.js): 500 rpm slanted
  * segments, the red zone always tinted, a mark at the shift point and one at the redline, the segments in the
@@ -24,10 +23,17 @@
  *
  * f = { layout, gear, rpm, shift, redline, max, peak, readouts: [{ label, value, unit, tone }],
  *       lap: { name, time, delta }, cue: { from, at, shift, limiter }, blink, turn: { dir, dist, unit, road, eta },
+ *       (turn.plates: null | [{ num, kind: 'europe' | 'road', color?: 'blue' | 'red' | 'green' | 'yellow' }] and turn.name: the road's numbers as plates, nav.js, T438)
  *       mode, cold: null | { rpm, by, word, redline } (cold.js: redline is then the safe limit, cold.redline the engine's;
  *       word: why the shift point is lowered, from lib/warmup.js shift, I54),
  *       limit: null | { limit (km/h or the driver's unit, 255 none), inferred, over } (limit.js: the road's speed limit),
- *       map: null | { roads: [{ pts: [[x, y] m, heading up], w m, on }], why } (hudmap.js) }
+ *       letter: null | 'D' | 'S' | 'M' (the drive letter before the gear, T397),
+ *       tyre: null | { wheels, value, unit, tone } (a tyre off its pressure, lowtyre.js, T197: Drive and Minimal),
+ *       arrows: null | the turn signal arrows (turnArrows below, indicator.js, T213),
+ *       lightStyle: 'segments' | 'stages' (the Track layout's shift lights, T433), blink4: the 4 Hz flash at the limit,
+ *       launch: null | { label, time, delta } (the launch time for 5 s, over every layout, launch.js, T118),
+ *       power: null | { pct } (less torque than earlier this drive on a full pull, power.js, T588),
+ *       warn: null | { title, value, unit, advice, flash } (a large engine warning over everything, warn.js, T87) }
  */
 const { Canvas, ScaledCanvas } = (function () { try { return require('./kit/canvas'); } catch (e) { return require('../../kit/runtime/canvas'); } })();
 
@@ -38,6 +44,8 @@ const K = IW / DW;
 // OS X: a light cyan accent, mint second lines, white values; the data colours of the dark theme
 const P = { acc: '#86e3f4', sub: '#a8f0ea', text: '#f2f8ff', low: '#86e3f4', mid: '#ffdc94', high: '#ff7a6c', good: '#92f0b8',
     off: [120, 170, 220, 46], line: [150, 210, 250, 70], tile: [40, 128, 215, 6] };
+// a road number plate's colour by the country's own signs (nav.js platesIn, T438), bright enough for the glass
+const PLATE_C = { blue: '#7fb2ff', red: P.high, green: P.good, yellow: P.mid };
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 const lit = (o) => Object.assign({ literal: true }, o || {});
 const T = (cv, s, x, y, size, c, o) => cv.text(String(s), x, y, size, c, lit(o));
@@ -123,17 +131,44 @@ function tach(cv, x, y, w, h, f) {
 /** While it warms: why the shift point and the red zone are lowered, in a word (lib/warmup.js shift, I54). */
 function coldWord(cv, x, y, f, align) {
     if (f.cold && f.cold.word) T(cv, f.cold.word, x, y, 18, P.mid, { font: 'bold', align: align || 'left' });
+    // in the same place (a pull is only judged warm): less torque than earlier this drive (power.js, T588)
+    else if (f.power && isNum(f.power.pct)) T(cv, 'LESS POWER -' + f.power.pct + ' %', x, y, 18, P.mid, { font: 'bold', align: align || 'left' });
+    // the warm-up limit just lifted: READY for a few seconds (cold.js ReadyFlash, T387)
+    else if (f.ready) T(cv, 'READY', x, y, 18, P.good, { font: 'bold', align: align || 'left' });
 }
-/** The revs as a number: big digits with "rpm" under them. */
+/** The revs as a number: big digits with "rpm" under them; f.rpmDigits is the held number (digits.js, T697). */
 function rpmText(cv, x, y, f, align) {
-    const v = isNum(f.rpm) ? Math.round(f.rpm / 10) * 10 : null;
+    const v = isNum(f.rpm) ? Math.round((isNum(f.rpmDigits) ? f.rpmDigits : f.rpm) / 10) * 10 : null;
     T(cv, v == null ? '--' : v.toLocaleString('en-US').replace(/,/g, ' '), x, y, 30, f.cue && f.cue.limiter && f.blink ? P.high : P.text, { font: 'bold', align: align || 'left' });
     T(cv, 'rpm', x, y + 20, 18, P.sub, { align: align || 'left' });
 }
+/**
+ * The shift lights in stages (T433, I376; the setting Shift lights: Stages): ten lamps always faint blue, brighter blue
+ * building left to right over the last STAGE_RPM before the shift point, all green from GREEN_RPM before it, all red at the
+ * limit (the cold guard's while the oil is cold), flashing four times a second (f.blink4).
+ */
+const STAGE_RPM = 2000, GREEN_RPM = 100;
+const STAGE_FAINT = [42, 74, 115, 255], STAGE_BLUE = [[58, 111, 176], [158, 210, 255]];
+function stagedLights(cv, x, y, w, h, f) {
+    const n = 10, gap = 10, sw = (w - gap * (n - 1)) / n, cue = f.cue || {};
+    const rpm = isNum(cue.rpm) ? cue.rpm : isNum(f.rpm) ? f.rpm : 0, at = isNum(cue.at) ? cue.at : f.shift;
+    const limit = !!cue.limiter || (isNum(f.redline) && isNum(f.rpm) && f.rpm >= f.redline);
+    const green = !limit && isNum(at) && (cue.shift || rpm >= at - GREEN_RPM);
+    const on = isNum(at) ? Math.max(0, Math.min(n, Math.ceil((rpm - (at - STAGE_RPM)) / STAGE_RPM * n))) : 0;
+    for (let i = 0; i < n; i++) {
+        let c = STAGE_FAINT;
+        if (limit) c = f.blink4 === false ? STAGE_FAINT : P.high;
+        else if (green) c = P.good;
+        else if (i < on) { const q = n > 1 ? i / (n - 1) : 0, a = STAGE_BLUE[0], b = STAGE_BLUE[1]; c = [0, 1, 2].map((j) => Math.round(a[j] + (b[j] - a[j]) * q)).concat([255]); }
+        cv.roundRect(x + i * (sw + gap), y, sw, h, 4, c);
+    }
+}
 /** The shift lights as OS X's segment bar: they count in from f.cue.from to f.cue.at, all flash at the shift. */
 function lights(cv, x, y, w, h, f) {
+    if (f.lightStyle === 'stages') { stagedLights(cv, x, y, w, h, f); return; }
     const n = 12, gap = 6, sw = (w - gap * (n - 1)) / n, cue = f.cue || {};
-    const flash = cue.shift || cue.limiter, rpm = isNum(f.rpm) ? f.rpm : 0;
+    // cue.rpm: the revs a little ahead on a fast pull (shiftcue.js, T227), else the revs as they are
+    const flash = cue.shift || cue.limiter, rpm = isNum(cue.rpm) ? cue.rpm : isNum(f.rpm) ? f.rpm : 0;
     const k = cue.at > cue.from ? Math.max(0, Math.min(1, (rpm - cue.from) / (cue.at - cue.from))) : 0;
     const on = Math.ceil(k * (n - 1));
     for (let i = 0; i < n; i++) {
@@ -154,9 +189,37 @@ function arrow(cv, x, y, dir, c) {
     cv.triangle([[cx + m * 8, y + 4], [cx + m * 24, y + 18], [cx + m * 8, y + 32]], c);
 }
 
+// the drive letter's colour (T397): D in the HUD's blue, S yellow, M red
+const LETTER = { D: P.acc, S: P.mid, M: P.high };
+/**
+ * The gear centred on x at size, with its drive letter before it where the frame has one (T397: D3); in D with no gear
+ * the letter alone. Returns the centre x of the gear number, for the glow line under it.
+ */
+function gearText(cv, x, y, size, f) {
+    const L = f.letter && LETTER[f.letter] ? f.letter : null;
+    if (!L) { T(cv, f.gear == null ? '-' : f.gear, x, y, size, gearCol(f), { font: 'bold', align: 'center' }); return x; }
+    if (f.gear == null) { T(cv, L, x, y, size, LETTER[L], { font: 'bold', align: 'center' }); return x; }
+    T(cv, L, x - size * 0.4, y, size * 0.58, LETTER[L], { font: 'bold', align: 'center' });
+    T(cv, f.gear, x + size * 0.25, y, size, gearCol(f), { font: 'bold', align: 'center' });
+    return x + size * 0.25;
+}
 function gear(cv, x, y, f) {
-    T(cv, f.gear == null ? '-' : f.gear, x, y, 120, gearCol(f), { font: 'bold', align: 'center' });
-    glowLine(cv, x - 34, y + 16, 68);
+    const gx = gearText(cv, x, y, 120, f);
+    glowLine(cv, gx - 34, y + 16, 68);
+}
+/**
+ * A tyre off its pressure (T197, lowtyre.js): the car from above in a box about 64 x 90 around (x, y) at its top, the
+ * tyres lit red or orange, the worst one's pressure under it. t: { wheels: { FL: 'high' | 'mid' | null }, value, unit, tone }.
+ */
+function tyrePic(cv, x, y, t) {
+    const body = [150, 210, 250, 110];
+    cv.strokeRoundRect(x - 18, y, 36, 62, 10, 2, body);
+    const at = { FL: [x - 27, y + 6], FR: [x + 17, y + 6], RL: [x - 27, y + 36], RR: [x + 17, y + 36] };
+    Object.keys(at).forEach((w) => {
+        const c = t.wheels[w] === 'high' ? P.high : t.wheels[w] === 'mid' ? P.mid : [150, 210, 250, 120];
+        cv.roundRect(at[w][0], at[w][1], 10, 20, 3, c);
+    });
+    if (t.value != null) T(cv, t.value + (t.unit ? ' ' + t.unit : ''), x, y + 88, 22, t.tone === 'high' ? P.high : P.mid, { font: 'bold', align: 'center' });
 }
 /**
  * The speed limit sign (limit.js), light on the glass like everything else: a ring and the number. A mapped limit has
@@ -176,11 +239,16 @@ const hasSign = (f) => !!(f.limit && f.limit.limit);
 function drive(cv, f) {
     const cx = 400;
     gear(cv, cx, 160, f);
-    // the sign takes the fourth readout's place
-    const rs = (f.readouts || []).slice(0, hasSign(f) ? 3 : 4), at = [cx - 330, cx - 170, cx + 170, cx + 330];
-    if (hasSign(f)) sign(cv, at[3], 122, 44, f.limit);
+    // the sign takes the fourth readout's place, a low tyre (T197) the one before it
+    const ty = f.tyre ? 1 : 0, sg = hasSign(f) ? 1 : 0;
+    const rs = (f.readouts || []).slice(0, 4 - sg - ty), at = [cx - 330, cx - 170, cx + 170, cx + 330];
+    if (sg) sign(cv, at[3], 122, 44, f.limit);
+    if (ty) tyrePic(cv, at[3 - sg], 72, f.tyre);
     rs.forEach((r, i) => readout(cv, at[i], 82, r));
-    [cx - 250, cx - 90, cx + 90, cx + 250].forEach((x, i) => { if (rs.length + (hasSign(f) ? 1 : 0) > (i < 2 ? i + 1 : i)) cv.fillRect(x, 76, 1.5, 84, P.line); });
+    // a thin line between two filled places, and beside the gear when both sides have something
+    const occ = at.map((x, i) => i < rs.length || (sg && i === 3) || (ty && i === 3 - sg));
+    const both = (occ[0] || occ[1]) && (occ[2] || occ[3]);
+    [occ[0] && occ[1], both, both, occ[2] && occ[3]].forEach((on, i) => { if (on) cv.fillRect([cx - 250, cx - 90, cx + 90, cx + 250][i], 76, 1.5, 84, P.line); });
     tach(cv, cx - 320, 234, 560, 16, f);
     coldWord(cv, cx - 320, 274, f);
     rpmText(cv, cx + 262, 252, f);
@@ -188,8 +256,8 @@ function drive(cv, f) {
 function track(cv, f) {
     const cx = 400, lap = f.lap || {};
     lights(cv, cx - 330, 36, 660, 22, f);
-    T(cv, f.gear == null ? '-' : f.gear, cx, 186, 128, gearCol(f), { font: 'bold', align: 'center' });
-    glowLine(cv, cx - 34, 202, 68);
+    const gx = gearText(cv, cx, 186, 128, f);
+    glowLine(cv, gx - 34, 202, 68);
     T(cv, lap.name || 'Lap', cx - 306, 120, 22, P.sub);
     T(cv, lap.time || '--', cx - 306, 174, 48, P.text, { font: 'bold' });
     T(cv, 'Delta', cx + 124, 120, 22, P.sub);
@@ -203,13 +271,41 @@ function turn(cv, f) {
     const cx = 400, t = f.turn || {};
     arrow(cv, cx - 200, 94, t.dir, P.acc);
     T(cv, (t.dist == null ? '--' : t.dist) + (t.unit ? ' ' + t.unit : ''), cx - 130, 124, 44, P.text, { font: 'bold' });
-    if (t.road && drawable(t.road, 24)) T(cv, t.road, cx - 130, 160, 24, P.sub);
+    // the road's numbers as plates (T438), E-roads green, then the rest of the name
+    let rx = cx - 130;
+    (t.plates || []).forEach((p) => {
+        const c = p.kind === 'europe' ? P.good : PLATE_C[p.color] || P.text, w = cv.textWidth(p.num, 22, lit({ font: 'bold' })) + 16;
+        cv.strokeRoundRect(rx, 138, w, 30, 6, 2, c);
+        T(cv, p.num, rx + w / 2, 160, 22, c, { font: 'bold', align: 'center' });
+        rx += w + 8;
+    });
+    const name = t.plates && t.plates.length ? t.name : t.road;
+    if (name && drawable(name, 24)) T(cv, name, rx, 160, 24, P.sub);
     if (t.eta) T(cv, t.eta, cx + 210, 124, 20, P.sub, { align: 'right' });
     if (hasSign(f)) sign(cv, cx + 300, 126, 40, f.limit);
-    T(cv, f.gear == null ? '-' : f.gear, cx - 270, 266, 64, gearCol(f), { font: 'bold', align: 'center' });
+    gearText(cv, cx - 270, 266, 64, f);
     tach(cv, cx - 220, 252, 470, 14, f);
     coldWord(cv, cx - 220, 290, f);
     rpmText(cv, cx + 262, 264, f);
+}
+
+/**
+ * The turn signal arrows (T213, T440), pointing out at both sides of the picture. a: { left, right: 'lit' | 'dim' | null,
+ * color: [r, g, b], dim: [r, g, b] | null, bright: 0.3..1, dy (px up), gap (px wider), size (percent) }.
+ */
+const ARROW_Y = 176, ARROW_TIP = 70;
+function turnArrows(cv, a) {
+    const h = 36 * (Number(a.size) || 100) / 100, cy = ARROW_Y - (Number(a.dy) || 0), g = Number(a.gap) || 0;
+    const k = Math.max(0.3, Math.min(1, Number(a.bright) || 1));
+    const col = (c) => [Math.round(c[0] * k), Math.round(c[1] * k), Math.round(c[2] * k), 255];
+    [['left', ARROW_TIP - g, 1], ['right', DW - ARROW_TIP + g, -1]].forEach((s) => {
+        const st = a[s[0]], c = st === 'lit' ? a.color : st === 'dim' ? a.dim : null;
+        if (!c) return;
+        const tip = s[1], m = s[2], cc = col(c);
+        cv.triangle([[tip, cy], [tip + m * h, cy - h / 2], [tip + m * h, cy + h / 2]], cc);
+        const x0 = m > 0 ? tip + h - 1 : tip - h - h * 0.8 + 1;
+        cv.fillRect(x0, cy - h * 0.2, h * 0.8, h * 0.4, cc);
+    });
 }
 
 /** The rim fade: every pixel's light times an ellipse that is 1 in the middle and 0 at the picture's edge. */
@@ -250,8 +346,10 @@ function ticks(cv, x, y, w, f) {
 }
 function minimal(cv, f) {
     const cx = 400;
-    T(cv, f.gear == null ? '-' : f.gear, cx - 130, 170, 110, gearCol(f), { font: 'bold', align: 'center' });
-    glowLine(cv, cx - 160, 186, 60);
+    const gx = gearText(cv, cx - 130, 170, 110, f);
+    glowLine(cv, gx - 30, 186, 60);
+    // above where the left turn arrow comes
+    if (f.tyre) tyrePic(cv, cx - 300, 66, f.tyre);
     T(cv, isNum(f.speed) ? Math.round(f.speed) : '--', cx + 150, 170, 110, P.text, { font: 'bold', align: 'right' });
     T(cv, f.speedUnit || 'km/h', cx + 162, 170, 24, P.sub);
     if (hasSign(f)) sign(cv, cx + 300, 132, 44, f.limit);
@@ -259,67 +357,26 @@ function minimal(cv, f) {
     coldWord(cv, cx, 300, f, 'center');
 }
 
-/**
- * Our own map (owner 2026-12-10, hudmap.js): the roads round the car from the OpenStreetMap pack, heading up, on the left;
- * the road the car is on in the accent, the others dim, the car a chevron where it is. On the right the speed, the limit
- * sign when it is on and the next turn while a route runs. Without a map in the car yet, a line says why.
- */
-const MAP = { cx: 250, cy: 262, s: 0.86, x0: 34, y0: 14, x1: 468, y1: 334 };
-/** A segment clipped to the map's box (Liang-Barsky), or null when it is outside. */
-function clip(a, b) {
-    let t0 = 0, t1 = 1;
-    const dx = b[0] - a[0], dy = b[1] - a[1];
-    const ps = [-dx, dx, -dy, dy], qs = [a[0] - MAP.x0, MAP.x1 - a[0], a[1] - MAP.y0, MAP.y1 - a[1]];
-    for (let i = 0; i < 4; i++) {
-        if (ps[i] === 0) { if (qs[i] < 0) return null; continue; }
-        const r = qs[i] / ps[i];
-        if (ps[i] < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
-    }
-    return [[a[0] + t0 * dx, a[1] + t0 * dy], [a[0] + t1 * dx, a[1] + t1 * dy]];
-}
-function mapRoads(cv, roads) {
-    const at = (q) => [MAP.cx + q[0] * MAP.s, MAP.cy - q[1] * MAP.s];
-    roads.forEach((r) => {
-        const w = Math.max(2, r.w * MAP.s * (r.on ? 1.25 : 0.95)), c = r.on ? P.acc : [150, 210, 250, 92];
-        let run = [];
-        const flush = () => { if (run.length > 1) cv.polyline(run, w, c); run = []; };
-        for (let i = 1; i < r.pts.length; i++) {
-            const seg = clip(at(r.pts[i - 1]), at(r.pts[i]));
-            if (!seg) { flush(); continue; }
-            if (!run.length) run.push(seg[0]);
-            else { const l = run[run.length - 1]; if (Math.abs(l[0] - seg[0][0]) > 0.5 || Math.abs(l[1] - seg[0][1]) > 0.5) { flush(); run.push(seg[0]); } }
-            run.push(seg[1]);
-        }
-        flush();
-    });
-}
-function map(cv, f) {
-    const m = f.map;
-    if (m && m.roads && m.roads.length) mapRoads(cv, m.roads);
-    else {
-        T(cv, 'Map', MAP.cx, 150, 30, P.sub, { align: 'center', font: 'bold' });
-        T(cv, m && m.why ? m.why : 'Roads show once the map', MAP.cx, 190, 22, P.sub, { align: 'center' });
-        if (!(m && m.why)) T(cv, 'of your region is in the car', MAP.cx, 218, 22, P.sub, { align: 'center' });
-    }
-    // the car: a chevron pointing up, with a soft glow under it
-    const x = MAP.cx, y = MAP.cy;
-    cv.circle(x, y, 20, [134, 227, 244, 30]);
-    cv.convex([[x, y - 18], [x + 13, y + 13], [x, y + 6]], P.text);
-    cv.convex([[x, y - 18], [x, y + 6], [x - 13, y + 13]], P.text);
-    // right: the speed, the sign, the turn
-    const rx = 640;
-    T(cv, isNum(f.speed) ? Math.round(f.speed) : '--', rx, 130, 96, P.text, { font: 'bold', align: 'center' });
-    T(cv, f.speedUnit || 'km/h', rx, 162, 22, P.sub, { align: 'center' });
-    const t = f.turn || {};
-    if (t.dir) {
-        arrow(cv, rx - 104, 210, t.dir, P.acc);
-        T(cv, (t.dist == null ? '--' : t.dist) + (t.unit ? ' ' + t.unit : ''), rx - 44, 246, 34, P.text, { font: 'bold' });
-        if (t.road && drawable(t.road, 20)) T(cv, t.road, rx - 44, 276, 20, P.sub);
-        if (hasSign(f)) sign(cv, rx - 128, 104, 34, f.limit);
-    } else if (hasSign(f)) sign(cv, rx, 250, 42, f.limit);
+/** The launch time (launch.js, T118) for its 5 s, over the layout: f.launch { label, time (s), delta (s) | null }. */
+function launchCard(cv, f) {
+    const l = f.launch, cx = 400;
+    T(cv, l.label, cx, 118, 30, P.sub, { align: 'center' });
+    T(cv, l.time.toFixed(2) + ' s', cx, 200, 80, P.text, { font: 'bold', align: 'center' });
+    if (isNum(l.delta)) T(cv, (l.delta > 0 ? '+' : '') + l.delta.toFixed(2) + ' to your best', cx, 250, 28, l.delta <= 0 ? P.good : P.high, { font: 'bold', align: 'center' });
+    else T(cv, 'Your first this drive', cx, 250, 24, P.sub, { align: 'center' });
 }
 
-const LAYOUTS = { drive, track, turn, minimal, map };
+/** A large engine warning (warn.js, T87) over every layout: the title flashing, the value, what to do. */
+function warnCard(cv, f) {
+    const w = f.warn, cx = 400;
+    T(cv, w.title, cx, 120, 52, w.flash ? P.high : P.mid, { font: 'bold', align: 'center' });
+    if (isNum(w.value)) T(cv, Math.round(w.value) + ' ' + (w.unit || ''), cx, 210, 80, P.text, { font: 'bold', align: 'center' });
+    T(cv, w.advice, cx, 262, 26, P.sub, { align: 'center' });
+}
+
+const LAYOUTS = { drive, track, turn, minimal };
+/** The layout to draw for a saved choice: one this app no longer has (Map, until 0.1.147) shows as Minimal. */
+const layoutOf = (chosen) => (LAYOUTS[chosen] ? chosen : 'minimal');
 // what never moves and is the dearest to draw, under everything else: the glass tiles, drawn once a layout (a tile is
 // 12 soft shades over each other, most of a picture's time when it was drawn 30 times a second)
 const STILL = {
@@ -344,10 +401,24 @@ function start(canvas, layout) {
     canvas.d.set(s.d);
 }
 function draw(canvas, f) {
+    if (f.warn && f.warn.title) {
+        canvas.clear(BLACK);
+        warnCard(scaled(canvas), f);
+        fade(canvas);
+        return canvas;
+    }
+    if (f.launch && isNum(f.launch.time)) {
+        canvas.clear(BLACK);
+        launchCard(scaled(canvas), f);
+        fade(canvas);
+        return canvas;
+    }
     start(canvas, f.layout);
     (LAYOUTS[f.layout] || drive)(scaled(canvas), f);
+    // the turn arrows over every layout but Track (its lap tiles sit where they would)
+    if (f.arrows && f.layout !== 'track') turnArrows(scaled(canvas), f.arrows);
     fade(canvas);
     return canvas;
 }
 
-module.exports = { draw, IW, IH, DW, DH, LAYOUTS: Object.keys(LAYOUTS), segCol, bandOf, drawable, P };
+module.exports = { draw, IW, IH, DW, DH, LAYOUTS: Object.keys(LAYOUTS), layoutOf, segCol, bandOf, drawable, arrow, P, LETTER, STAGE_RPM, GREEN_RPM };

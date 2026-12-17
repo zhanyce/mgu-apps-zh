@@ -81,70 +81,74 @@ describe('every bundled theme on the car path', () => {
 
   for (const file of themeFiles) {
     const name = file.slice(root.length + 1).replace(/\\/g, '/');
-    it(name, () => {
-      const doc = JSON.parse(readFileSync(file, 'utf8')) as unknown;
-      const parsed = parseTheme(doc);
-      const images = parsed.ok ? imagesFor(parsed.theme, dirname(file)) : {};
-      const result = compileTheme(doc, { fonts, images });
-      expect(result.report.errors).toEqual([]);
-      const compiled = result.compiled!;
-      for (const p of compiled.pieces) expect(SHADERS[p.shader], p.shader).toBeTypeOf('string');
+    it(
+      name,
+      () => {
+        const doc = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+        const parsed = parseTheme(doc);
+        const images = parsed.ok ? imagesFor(parsed.theme, dirname(file)) : {};
+        const result = compileTheme(doc, { fonts, images });
+        expect(result.report.errors).toEqual([]);
+        const compiled = result.compiled!;
+        for (const p of compiled.pieces) expect(SHADERS[p.shader], p.shader).toBeTypeOf('string');
 
-      // As a USB package, checked by the car app.
-      const pkg = buildThemePackage(result, { now: () => new Date('2026-11-09T00:00:00Z') });
-      const read = readPackage(gzipSync(Buffer.from(encodeThemePackage(pkg))), {
-        // the app's own version: a theme with a map window asks for 0.2.21
-        appVersion: (require('./app.json') as { version: string }).version,
-        shaders: SHADERS,
-        fonts: ['sans'],
-      });
-      expect(read.theme.pieces).toHaveLength(compiled.pieces.length);
+        // As a USB package, checked by the car app.
+        const pkg = buildThemePackage(result, { now: () => new Date('2026-11-09T00:00:00Z') });
+        const read = readPackage(gzipSync(Buffer.from(encodeThemePackage(pkg))), {
+          // the app's own version: a theme with a map window asks for 0.2.21
+          appVersion: (require('./app.json') as { version: string }).version,
+          shaders: SHADERS,
+          fonts: ['sans'],
+        });
+        expect(read.theme.pieces).toHaveLength(compiled.pieces.length);
 
-      // Built by the car's engine: every layer made, none refused, and all dropped when it stops.
-      const client = new CountingClient();
-      const engine = new ClusterEngine({
-        client,
-        log: { info: () => undefined, warn: () => undefined },
-        theme: compiled,
-        fonts: { sans: { metrics: baked.metrics, pixels: Buffer.from(baked.pixels) } },
-        signals: { get: () => undefined },
-        sweep: () => false,
-        now: () => 1_000_000,
-      });
-      engine.tick();
-      expect(engine.status().failed).toBe(false);
-      expect(engine.shown).toBe(true);
-      expect(engine.status().layers).toBe(compiled.pieces.length + compiled.images.length);
-      (engine as unknown as { setShown(v: boolean): void }).setShown(false);
-      expect(client.live.size).toBe(0);
-
-      // the same theme in the driver's other units: as it came through a package, as many
-      // layers, every one a shader the app has
-      expect(read.theme.units).toEqual(
-        compiled.units ? JSON.parse(JSON.stringify(compiled.units)) : undefined,
-      );
-      for (const groups of Object.values(SYSTEMS)) {
-        const shown = applyUnits(read.theme, groups) as unknown as typeof compiled;
-        expect(shown.pieces).toHaveLength(compiled.pieces.length);
-        expect(shown.pieces.map((p) => p.key)).toEqual(compiled.pieces.map((p) => p.key));
-        for (const p of shown.pieces) expect(SHADERS[p.shader], p.shader).toBeTypeOf('string');
-        const c2 = new CountingClient();
-        const e2 = new ClusterEngine({
-          client: c2,
+        // Built by the car's engine: every layer made, none refused, and all dropped when it stops.
+        const client = new CountingClient();
+        const engine = new ClusterEngine({
+          client,
           log: { info: () => undefined, warn: () => undefined },
-          theme: shown,
+          theme: compiled,
           fonts: { sans: { metrics: baked.metrics, pixels: Buffer.from(baked.pixels) } },
-          signals: {
-            get: (id: string) => ({ value: id.includes('temp') ? 90 : 100, t: 1_000_000 }),
-          },
+          signals: { get: () => undefined },
           sweep: () => false,
           now: () => 1_000_000,
         });
-        e2.tick();
-        e2.tick();
-        expect(e2.status().failed, groups.join('+')).toBe(false);
-        expect(e2.status().layers).toBe(compiled.pieces.length + compiled.images.length);
-      }
-    });
+        engine.tick();
+        expect(engine.status().failed).toBe(false);
+        expect(engine.shown).toBe(true);
+        expect(engine.status().layers).toBe(compiled.pieces.length + compiled.images.length);
+        (engine as unknown as { setShown(v: boolean): void }).setShown(false);
+        expect(client.live.size).toBe(0);
+
+        // the same theme in the driver's other units: as it came through a package, as many
+        // layers, every one a shader the app has
+        expect(read.theme.units).toEqual(
+          compiled.units ? JSON.parse(JSON.stringify(compiled.units)) : undefined,
+        );
+        for (const groups of Object.values(SYSTEMS)) {
+          const shown = applyUnits(read.theme, groups) as unknown as typeof compiled;
+          expect(shown.pieces).toHaveLength(compiled.pieces.length);
+          expect(shown.pieces.map((p) => p.key)).toEqual(compiled.pieces.map((p) => p.key));
+          for (const p of shown.pieces) expect(SHADERS[p.shader], p.shader).toBeTypeOf('string');
+          const c2 = new CountingClient();
+          const e2 = new ClusterEngine({
+            client: c2,
+            log: { info: () => undefined, warn: () => undefined },
+            theme: shown,
+            fonts: { sans: { metrics: baked.metrics, pixels: Buffer.from(baked.pixels) } },
+            signals: {
+              get: (id: string) => ({ value: id.includes('temp') ? 90 : 100, t: 1_000_000 }),
+            },
+            sweep: () => false,
+            now: () => 1_000_000,
+          });
+          e2.tick();
+          e2.tick();
+          expect(e2.status().failed, groups.join('+')).toBe(false);
+          expect(e2.status().layers).toBe(compiled.pieces.length + compiled.images.length);
+        }
+      },
+      90_000,
+    ); // a theme made of pictures takes a while to encode
   }
 });

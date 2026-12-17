@@ -42,6 +42,13 @@ const AGAIN = [8000, 15000, 30000, 60000], BACK_MS = 1000, SETTLED_MS = 30000;
 const NOSLOT = /accepted,? not mapped|slot locked/i, NOSLOT_MS = 60000;
 // the cluster's display service (Dcsm2) gone (F381): it stays gone until the car sleeps, whatever is restarted
 const LOST = /display service gone|dcsm2? not available/i;
+// F409: cluster-render never says hello (head unit software from 2019 has vsomeip 2, the renderer needs 3 and stays idle):
+// said on the page once it has lasted SILENT_MS from the first try, so a slow start is not taken for it
+const SILENT_MS = 180000;
+// the Test pattern (T424, I370): "shown" only once the renderer says so after this test's own layer was made (a "shown" left
+// from the picture before it does not count), and if that has not come TEST_WAIT_MS after the test started, the page says
+// why with the renderer's own word for the HUD (or that it never answered)
+const TEST_WAIT_MS = 10000;
 
 /** The HUD's size in cluster-render's list of targets ("panel:1920x720 hud:480x240"), or the usual 800 x 480. */
 function sceneOf(targets) {
@@ -106,7 +113,7 @@ function roomOf(place, scene) {
     return { x: Math.min(r.x, sc.w - r.w - r.x), y: Math.min(r.y, sc.h - r.h - r.y) };
 }
 
-/** The test pattern: the whole scene with frames every 40 px and the picture's rectangle, so it can be placed. */
+/** The test pattern: the whole scene with frames every 40 px, the picture's rectangle with its alignment grid, so it can be placed. */
 function testPattern(r, scene) {
     const sc = scene || SCENE, cv = new Canvas(sc.w, sc.h);
     cv.clear([0, 0, 0, 255]);
@@ -114,6 +121,14 @@ function testPattern(r, scene) {
         const c = i === 3 ? [255, 220, 120, 255] : [134, 227, 244, 120];
         cv.strokeRoundRect(i * 40 + 1, i * 40 + 1, sc.w - i * 80 - 2, sc.h - i * 80 - 2, 2, 2, c);
     }
+    // the alignment grid (T387, I340): straight lines across the picture, 8 columns by 4 rows, and a centre cross,
+    // so a picture the glass shows tilted or bent is seen at once against the car's own frame
+    const g = [146, 240, 184, 110];
+    for (let i = 1; i < 8; i++) cv.fillRect(Math.round(r.x + r.w * i / 8), r.y, 1, r.h, g);
+    for (let i = 1; i < 4; i++) cv.fillRect(r.x, Math.round(r.y + r.h * i / 4), r.w, 1, g);
+    const cx = Math.round(r.x + r.w / 2), cy = Math.round(r.y + r.h / 2), arm = Math.round(Math.min(r.w, r.h) / 4);
+    cv.fillRect(cx - arm, cy - 1, 2 * arm, 3, [255, 220, 120, 255]);
+    cv.fillRect(cx - 1, cy - arm, 3, 2 * arm, [255, 220, 120, 255]);
     cv.strokeRoundRect(r.x, r.y, r.w, r.h, 8, 3, [146, 240, 184, 255]);
     cv.text('HUD', r.x + r.w / 2, r.y + r.h / 2 + 12, Math.min(40, Math.round(r.h / 3)), [242, 248, 255, 255], { align: 'center', font: 'bold', literal: true });
     return cv;
@@ -128,19 +143,24 @@ class Glass {
         this.ready = new Ready(); this.may = ''; this.now = 0; this.why = '';
         this.parkedAt = null; this.shownAt = null; this.backAt = null; this.tries = 0;
         this.dcsm = false; this.noSlotAt = null; this.noSlotSaid = false;
+        this.openAt = null; this.heard = false; this.silentSaid = false;
+        this.testAt = null; this.own = false; this.testSaid = false;
         this.cv = new Canvas(H.IW, H.IH); this.prev = new Canvas(H.IW, H.IH); this.whole = true;
     }
     _client() { return new ClusterRender('p96_hud'); }
     _connect() {
         if (this.cr) return;
         this.cr = this._client();
+        this.cr.onFail = (where, e) => this.log.warn('hud: cluster-render ' + where + ' failed: ' + (e && e.message || e));   // F205
+        if (this.openAt === null) this.openAt = this.now;
         // the client makes its old layer again by itself at a reconnect: it is dropped for a new one of the HUD's size now,
         // else the last picture before a restart stays on the glass under the new one
-        this.cr.on('ready', () => { this.why = ''; this._drop(); this.ready.reset(this.now); this.scene = sceneOf(this.cr.targets); this.log.info('hud: connected to cluster-render (' + this.cr.targets + ')'); });
+        this.cr.on('ready', () => { this.heard = true; this.why = ''; this._drop(); this.ready.reset(this.now); this.scene = sceneOf(this.cr.targets); this.log.info('hud: connected to cluster-render (' + this.cr.targets + ')'); });
         this.cr.on('disconnected', () => { this.log.warn('hud: cluster-render went away, reconnecting'); });
         this.cr.on('target', (name, state, holder, reason) => {
             if (name !== 'hud') return;
             this._seen(String(state));
+            if (String(state) === 'shown' && this.layer && this.mode === 'test') this.own = true;
             const s = state + (holder ? ' behind ' + holder : '') + (reason ? ' (' + reason + ')' : '');
             if (s !== this.state) { this.state = s; this.log.info('hud: ' + s); }
             this._why(String(state), s);
@@ -160,6 +180,7 @@ class Glass {
         });
         this.cr.on('layer', (ref, state, reason) => {
             if (!ref || ref !== this.layer) return;
+            if (state === 'shown' && this.mode === 'test') this.own = true;
             if (state === 'error') { this.why = String(reason || 'layer error'); this.log.warn('hud: layer error: ' + this.why); } else this.why = '';
         });
         // the service's own cap on picture bytes a second (a busy cluster); pictures over it wait for the next frame
@@ -169,7 +190,7 @@ class Glass {
         });
         this.cr.connect();
     }
-    _drop() { if (this.cr && this.cr.ready) this.why = ''; if (this.cr && this.layer) this.cr.drop(this.layer); this.layer = 0; this.sentKey = ''; this.whole = true; this.backAt = null; this.parkedAt = null; }
+    _drop() { if (this.cr && this.cr.ready) this.why = ''; if (this.cr && this.layer) this.cr.drop(this.layer); this.layer = 0; this.sentKey = ''; this.whole = true; this.backAt = null; this.parkedAt = null; this.own = false; }
     _seen(state) {
         if (state === 'shown') { if (this.shownAt === null) this.shownAt = this.now; } else {
             // it stayed for a while: the next time it goes is a new story
@@ -196,12 +217,46 @@ class Glass {
             this.cr.set(this.layer, { visible: false });
         }
     }
-    close() { this._drop(); if (this.cr) { this.cr.removeAllListeners(); this.cr.close(); this.cr = null; } this.state = 'off'; this.may = ''; this.why = ''; this.dcsm = false; this.noSlotAt = null; this.noSlotSaid = false; }
+    close() { this._drop(); if (this.cr) { this.cr.removeAllListeners(); this.cr.close(); this.cr = null; } this.state = 'off'; this.may = ''; this.why = ''; this.dcsm = false; this.noSlotAt = null; this.noSlotSaid = false; this.openAt = null; this.heard = false; this.silentSaid = false; this.testAt = null; this.testSaid = false; }
+    /** Whether cluster-render has never said hello in SILENT_MS since the first try (F409). */
+    silent() { return !this.heard && this.openAt !== null && this.now - this.openAt >= SILENT_MS; }
     /** Whether the target has said it has no HUD place for apps for NOSLOT_MS. */
     noSlot() { return this.noSlotAt !== null && this.now - this.noSlotAt >= NOSLOT_MS; }
     /** What the page says: the renderer's word for the HUD, or why nothing is put there ('refused: <its reason>', 'dcsm':
-     * the cluster's display service is gone, 'noslot': this cluster gives apps no HUD place). */
-    says() { return this.may === 'wait' || this.may === 'blocked' ? this.may : this.why ? 'refused: ' + this.why : this.dcsm ? 'dcsm' : this.noSlot() ? 'noslot' : this.state; }
+     * the cluster's display service is gone, 'noslot': this cluster gives apps no HUD place,
+     * 'silent': cluster-render never answered, F409). */
+    says() {
+        const s = this.may === 'wait' || this.may === 'blocked' ? this.may : this.why ? 'refused: ' + this.why : this.dcsm ? 'dcsm' : this.noSlot() ? 'noslot' : this.silent() ? 'silent' : this.state;
+        return this.mode === 'test' ? this._testSays(s) : s;
+    }
+    /** The Test pattern's own line (T424): 'test: sent' until the renderer confirms this test's layer, 'test: no answer' or
+     * 'test: not shown: <the renderer's word>' once that has not come in TEST_WAIT_MS; a named reason above wins. */
+    _testSays(s) {
+        if (this.own || (s !== 'off' && !/^(shown|waiting|idle|parked|yield)/.test(s))) return s;
+        const late = this.testAt !== null && this.now - this.testAt >= TEST_WAIT_MS;
+        if (!late) return /^shown/.test(s) ? 'test: sent' : s;
+        return !this.cr || !this.cr.ready ? 'test: no answer' : 'test: not shown: ' + (!this.layer ? 'no layer made' : /^shown/.test(s) ? 'no word for this frame' : s);
+    }
+
+    /**
+     * The Test pattern's seven lines for the page (T424, I370): what the renderer, the HUD and the test frame say now, so
+     * one photo of the screen tells what went wrong. No position, no VIN. speed: the car's km/h, or null when not known.
+     */
+    diag(speed) {
+        const cr = this.cr, s = (ms) => Math.round(ms / 1000) + ' s';
+        const r = this.rect ? this.rect.split(',').map(Number) : null, sc = this.scene;
+        const may = this.may === 'ok' ? 'ready' : this.may === 'wait' ? 'waiting for it to be up' : this.may === 'blocked' ? 'the renderer turned the HUD off' : 'not known yet';
+        const sp = typeof speed === 'number' && isFinite(speed) ? speed : null;
+        return [
+            'Cluster renderer: ' + (cr && cr.ready ? 'connected' + (cr.backend ? ' (' + cr.backend + ')' : '') : this.openAt === null ? 'not asked' : this.heard ? 'reconnecting' : 'no answer for ' + s(this.now - this.openAt)),
+            'HUD scene: ' + sc.w + ' x ' + sc.h,
+            'The HUD says: ' + this.state,
+            'Car\'s display: ' + may,
+            'Test frame: ' + (!r ? 'not made' : r[2] + ' x ' + r[3] + ' at ' + r[0] + ', ' + r[1] + (this.own ? ', confirmed' : this.testAt !== null ? ', no word for ' + s(this.now - this.testAt) : '')),
+            'Last refusal: ' + (this.why || 'none'),
+            'Car: ' + (sp === null ? 'speed not known' : sp <= 1 ? 'standing' : 'moving, ' + Math.round(sp) + ' km/h: the Test ends'),
+        ];
+    }
 
     /** Each frame: mode, where it sits, and the frame f to draw (hud-draw.js). Sends only what changed, at most FPS.
      * now: only for the tests, else the clock that is never set. */
@@ -214,7 +269,11 @@ class Glass {
         if (mode === 'away') { if (this.layer) this._drop(); this.mode = mode; return; }
         const r = rectOf(place, this.scene), rk = r.x + ',' + r.y + ',' + r.w + ',' + r.h;
         if (mode !== this.mode || (this.rect && this.rect !== rk && mode === 'test')) this._drop();
+        if (mode === 'test' && this.mode !== 'test') { this.testAt = now; this.testSaid = false; }
+        if (mode !== 'test') this.testAt = null;
         this.mode = mode;
+        if (mode === 'test' && !this.testSaid && /^test: (no answer|not shown)/.test(this.says())) { this.testSaid = true; this.log.warn('hud: Test pattern ' + this.says().slice(6) + ' after ' + TEST_WAIT_MS / 1000 + ' s'); }
+        if (!this.silentSaid && this.silent()) { this.silentSaid = true; this.log.warn('hud: cluster-render has not answered for ' + SILENT_MS / 1000 + ' s (installed? head unit software too old for it?)'); }
         if (!this.cr || !this.cr.ready) { this.may = ''; return; }
         if (!this.noSlotSaid && this.noSlot()) { this.noSlotSaid = true; this.log.warn('hud: no HUD place for apps on this cluster: ' + this.state + ' for ' + NOSLOT_MS / 1000 + ' s'); }
         if (this.ready.due(now)) this.cr.status();
@@ -231,7 +290,8 @@ class Glass {
             if (this.layer) return;
             this.layer = this.cr.image({ target: 'hud', klass: 'overlay', x: 0, y: 0, w: this.scene.w, h: this.scene.h, fps: 1 });
             if (this.layer) this.cr.pixels(this.layer, null, asBuffer(testPattern(r, this.scene).d));
-            this.rect = rk;
+            // a new frame (made again after a move) gets its own TEST_WAIT_MS to be confirmed
+            this.rect = rk; this.testAt = now; this.testSaid = false;
             return;
         }
         if (!this.layer) {

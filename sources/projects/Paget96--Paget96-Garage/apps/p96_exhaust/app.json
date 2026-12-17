@@ -3,7 +3,7 @@
   "title": "车机排气状态（简中）",
   "name": "Exhaust",
   "description": "Paget96 Garage: the exhaust from the engine to the tail pipe. The exhaust flap with your own rules, the particulate filter and its regenerations, short drives and ash, the catalyst warm-up, how the sound is made and a better sound without changing anything",
-  "version": "1.2.125",
+  "version": "1.2.175",
   "vendor": "Paget96",
   "author": "Danijel Markov (Paget96)",
   "loggingId": "PGE1",
@@ -14,7 +14,7 @@
     "ID8"
   ],
   "requires": {
-    "p96-renderd": "0.3.7",
+    "p96-renderd": "0.3.9",
     "idrive7-renderd": "2.1.18"
   },
   "signals": {
@@ -42,6 +42,10 @@
     "de.bmw.powertrain.Powertrain": {
       "_optional": "the gear the cluster shows (a manual has no other)",
       "dataDisplayGearboxSecure": "s"
+    },
+    "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+      "_optional": "the gear the cluster shows on a manual G8x, when the value above has none",
+      "functionalLibraryData": "rs"
     },
     "de.bmw.infrastructure.VehicleInformation": {
       "_optional": "the gear, for the gear rules",

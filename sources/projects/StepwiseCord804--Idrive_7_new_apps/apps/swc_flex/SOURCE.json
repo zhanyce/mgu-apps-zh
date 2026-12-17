@@ -1,12 +1,12 @@
 {
   "repo": "StepwiseCord804/Idrive_7_new_apps",
-  "commit": "04024f316c05f9dfd0638b7a92220b6005fbe8fa",
-  "files": 12,
-  "size": 13518876,
-  "sha256": "f6407a30d846a22604f47546c4eec5e988a9a2f7eb012c6af728a616365e3e48",
+  "commit": "9f5982a048b50af8da82f96d058d20530592a227",
+  "files": 460,
+  "size": 13871037,
+  "sha256": "08cd99ed4192c49369e78a9647baade4e4f4e00d9d28c53b6e098c90c1fcc662",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/swc_flex"
   ],
-  "upstreamVersion": "0.11.2"
+  "upstreamVersion": "0.15.0"
 }

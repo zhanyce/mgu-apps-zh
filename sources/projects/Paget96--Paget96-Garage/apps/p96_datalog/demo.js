@@ -232,6 +232,14 @@ class Demo {
             knock: this.diesel ? null : throttle ? r(Math.max(0, (this.charge - 38) * 0.2) + 0.2 * this.rand(), 10) : 0,
             lambda: throttle ? 0.84 + 0.01 * Math.sin(t / 400) : 1 + 0.01 * Math.sin(t / 900),
             rail: throttle ? this.railTop - 0.02 * this.railTop * clampN((rpm - 4500) / 2000, 0, 1) : this.railTop * 0.25,
+        });
+        // a petrol engine's cooling (T102): the target drops under load, the map thermostat opens towards it, the fan
+        // follows the charge air's heat
+        if (!this.diesel) {
+            const aim = throttle ? 90 : 105, fan = clampN((this.charge - 32) * 2.5, 0, 100);
+            Object.assign(out, { coolantTarget: aim, thermostat: r(clampN((this.coolant - aim + 8) * 8, 0, 100), 10), fan: r(fan, 10), fanRpm: Math.round(fan * 1.5) * 20 });
+        }
+        Object.assign(out, {
             tyres: {
                 p: { FL: r(this.tyreP.FL, 100), FR: r(this.tyreP.FR, 100), RL: r(this.tyreP.RL, 100), RR: r(this.tyreP.RR, 100) },
                 t: { FL: Math.round(this.tyreT.FL), FR: Math.round(this.tyreT.FR), RL: Math.round(this.tyreT.RL), RR: Math.round(this.tyreT.RR) },

@@ -23,9 +23,10 @@
  */
 const fs = require('fs');
 const path = require('path');
-/** Writes text to file through a temporary file and a rename (Redline's files.js). */
+const durable = (function () { try { return require('./kit/durable'); } catch (e) { return require('../../kit/runtime/durable'); } })();
+/** Writes text to file through a flushed temporary file and a rename, so a power cut keeps the old or the new file (T580). */
 function writeAtomic(file, text, log, what) {
-    try { fs.writeFileSync(file + '.tmp', text); fs.renameSync(file + '.tmp', file); } catch (e) { if (log) log.warn((what || 'save ' + path.basename(file)) + ': ' + e); }
+    try { durable.writeWhole(file, text, { fs }); } catch (e) { if (log) log.warn((what || 'save ' + path.basename(file)) + ': ' + e); }
 }
 
 // the plateau is judged on the last HOLD_MS only, so the end of the run up to it doesn't count

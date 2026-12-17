@@ -1,15 +1,135 @@
 {
   "id": "cluster_light_keeper",
-  "title": "Cluster Light Keeper",
-  "description": "Plays MINI_POC when the light turns green and preserves your camera colour profile",
-  "version": "0.1.3",
+  "title": "Cockpit Tools",
+  "description": "G12 rear climate, seats, massage, shades and screens, plus the green-light gong, cluster settings, battery monitor and parked shutdown.",
+  "version": "0.6.7",
   "vendor": "alexp50",
   "loggingId": "OACL",
-  "requires": {"mgu-cluster-light-keeper": "0.1.3"},
+  "requires": {"mgu-cluster-light-keeper": "0.6.7"},
   "signals": {
+    "de.bmw.infotainment.climate.Climate": {
+      "_instances": "1",
+      "climateFond": "w",
+      "acFond": "w",
+      "acSpecialFunction": "w",
+      "seatHeatingLamination": "w",
+      "statusClimateFond": "rs",
+      "statusACFond2": "rs",
+      "statusACFront": "rs",
+      "statusSeatHeatingDR": "r",
+      "statusSeatHeatingPS": "r",
+      "statusSeatHeatingDRR": "rs",
+      "statusSeatHeatingPSR": "rs",
+      "statusSeatClimateDRR": "rs",
+      "statusSeatClimatePSR": "rs",
+      "_optional": "Rear control: Climate"
+    },
+    "de.bmw.infotainment.climate.Climate2": {
+      "_instances": "1",
+      "_optional": "Battery monitor: cabin status",
+      "statusAirConditionParkFunctions": "r"
+    },
+    "de.bmw.infotainment.misc.ComfortFunctionIuK": {
+      "_instances": "1",
+      "seatAdjustmentPS": "w",
+      "seatAdjustmentDRR": "w",
+      "seatAdjustmentPSR": "w",
+      "seatMassageRL": "w",
+      "seatMassageRR": "w",
+      "adjustmentLumbarRL": "w",
+      "adjustmentLumbarRR": "w",
+      "statusSeatMassageRL": "rs",
+      "statusSeatMassageRR": "rs",
+      "_optional": "Rear control: ComfortFunctionIuK"
+    },
+    "de.bmw.infotainment.misc.ComfortFunction2": {
+      "_instances": "1",
+      "statusRequestMMIDisplay": "rs",
+      "_optional": "Lounge: confirm passenger memory and rear reset"
+    },
+    "de.bmw.infotainment.misc.SeatFunction": {
+      "_instances": "1",
+      "statusRequestMMIDisplay": "rs",
+      "_optional": "Lounge: alternate BMW seat confirmation service"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "_instances": "1",
+      "statusSeatOccupancy": "rs",
+      "_optional": "Lounge: confirm the front passenger seat is empty"
+    },
+    "de.bmw.infotainment.vehicle.A4A": {
+      "_instances": "1",
+      "sunblind": "w",
+      "statusSunblind": "rs",
+      "_optional": "Rear control: A4A"
+    },
+    "com.harman.infotainment.systeminfrastructure.seatcommandproxy.seatcommandproxy.SeatCommandProxyCtrl": {
+      "_instances": "Inst1",
+      "_methods": [
+        "startSeatOperation",
+        "aliveSeatOperation",
+        "stopSeatOperation"
+      ],
+      "_optional": "Rear control: SeatCommandProxyCtrl"
+    },
+    "de.bmw.infotainment.lifecycle.lifecycle.Lifecycle": {
+      "_instances": "Front",
+      "_methods": [
+        "requestRSE",
+        "requestRSEEntertainmentMode"
+      ],
+      "rseHmiMenu": "w",
+      "rseLock": "w",
+      "powerStateDetailed": "rs"
+    },
+    "de.bmw.infotainment.lifecycle.lifecyclerse.LifecycleRSE": {
+      "_instances": "Rear",
+      "_methods": [
+        "leaveEntertainmentModeLeft",
+        "leaveEntertainmentModeRight"
+      ],
+      "focusIndicatorHMI": "rws",
+      "powerStateDetailedLeft": "rs",
+      "powerStateDetailedRight": "rs",
+      "_optional": "Rear control: LifecycleRSE"
+    },
+    "de.bmw.infotainment.rsedisplaycontrol.RSEDisplayControl": {
+      "_instances": "3",
+      "displayBrightness": "rws",
+      "displayState": "rws",
+      "normalModeReady": "rs",
+      "_optional": "Rear control: RSEDisplayControl"
+    },
+    "de.bmw.infotainment.rseremoteinput.RSERemoteInput": {
+      "_instances": "3",
+      "_methods": [
+        "sendCommandKey",
+        "sendDirectionKey"
+      ],
+      "remoteControlEnabled": "rs",
+      "_optional": "Rear control: RSERemoteInput"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "Confirm Park before testing the gong",
+      "DataPowerTrain2": "s",
+      "statusGearboxDrive": "s"
+    },
+    "de.bmw.infotainment.gp.gongplayer.IGPCommand": {
+      "_optional": "Use the BMW POC gong without opening a media overlay",
+      "_methods": ["requestGong"],
+      "_broadcasts": ["gongStatusChangeAndConfirmation", "reportGongAvailability"]
+    },
     "de.bmw.infotainment.vehicle.Vehicle2": {
-      "_optional": "Verify zero speed for the parked sound preview",
+      "_instances": "1",
+      "_optional": "Confirm zero speed for Lounge memory, gong tests and parked shutdown",
+      "statusControlParkConsumer": "r",
       "statusCarSpeed2": "rs"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_optional": "Battery monitor, vehicle check and parked shutdown",
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": ["sendTasuRequest"],
+      "_broadcasts": ["sendTasuResponse"]
     },
     "org.genivi.am.commandinterface.CommandControl": {
       "_optional": "Allocate and release a one-shot overlay audio route",
@@ -17,17 +137,39 @@
     },
     "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
       "_instances": ["OapGenericOverlay"],
-      "_optional": "Play MINI_POC on the BMW overlay player",
+      "_optional": "Play POC on the BMW overlay player",
       "_methods": ["playFile", "sendButtonEvent"]
     }
   },
   "screens": [
-    {"name": "MAIN", "kind": "canvas", "title": "Cluster Light Keeper", "settingsTab": false}
+    {
+      "name": "MAIN", "kind": "canvas", "title": "Cockpit Tools", "settingsTab": false,
+      "fullCanvas": true, "nativeBarRows": true, "preferKitRenderer": true, "accent": "#ff733c",
+      "buttons": [
+        ["BTN_VIEW", "Display settings"],
+        ["BTN_REAR", "Rear control"],
+        ["BTN_POWER", "Vehicle power"],
+        ["BTN_GONG", "Gong level"],
+        ["BTN_TEST", "Test gong"],
+        ["BTN_PREV", "Previous"],
+        ["BTN_NEXT", "Next"],
+        ["BTN_CHANGE", "Change"],
+        ["BTN_CABIN", "Rear menu"],
+        ["BTN_STOP", "Stop seats"],
+        ["BTN_BATTERIES", "Battery monitor"],
+        ["BTN_CHECK", "Prepare shutdown"],
+        ["BTN_CANCEL", "Cancel"],
+        ["BTN_POWER_DOWN", "Confirm shutdown"]
+      ]
+    }
   ],
   "settings": [
     {"key": "layout", "label": "Screen layout", "type": "choice", "default": "full", "options": [["full", "Full screen"]]},
     {"key": "renderer", "label": "Renderer", "type": "choice", "default": "auto", "options": [["auto", "Automatic"]]}
   ],
-  "config": {"fullScreenRequired": true},
+  "config": {
+    "fullScreenRequired": true,
+    "vehicleVerifier": "a3e566440851bf27c2435d9d25e51616:9305672bfabebbe9ca5aef3e715b116fd53d595ceb6ed369eda186801f7f1193"
+  },
   "bundleOapSdk": false
 }

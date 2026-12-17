@@ -44,20 +44,26 @@ function check(target, sid, data) {
 const PRIVATE = new WeakMap();      // XdLink -> { diag, ro, ready }
 
 class XdLink {
-    constructor(signals, log) {
+    /** ro: Datalog's one read link (main.js, F481), already started; without it the link makes its own. */
+    constructor(signals, log, ro) {
         this.log = log;
         const { Diag } = kit('diag');
-        const { ReadOnlyDiag } = kit('readonly-diag');
         const diag = new Diag(signals, log);
         diag.quiet = true;
-        PRIVATE.set(this, { diag: diag, ro: new ReadOnlyDiag(signals, log), ready: null });
+        // reads: a busy link is asked again after 50, 100, 150, 200 ms, counted, not logged one by one (F224)
+        const own = !ro;
+        if (own) { const { ReadOnlyDiag } = kit('readonly-diag'); ro = new ReadOnlyDiag(signals, log, { busyMs: 50 }); }
+        PRIVATE.set(this, { diag: diag, ro: ro, own: own, ready: null });
     }
     init() {
         const p = PRIVATE.get(this);
-        if (!p.ready) p.ready = Promise.all([p.diag.init(), p.ro.init()]).then(() => this);
+        if (!p.ready) p.ready = Promise.all([p.diag.init(), p.own ? p.ro.init() : null]).then(() => this);
         return p.ready;
     }
     get available() { const p = PRIVATE.get(this); return !!(p.ro.available && p.diag.available); }
+
+    /** The engine speed: an engine start probes the units held as silent at once (kit readonly-diag.js, T419). */
+    engine(rpm) { PRIVATE.get(this).ro.engine(rpm); }
 
     /** One read (22 <did>): the reply bytes, or null. */
     read(target, did, timeoutMs) { return PRIVATE.get(this).ro.read(target, did, timeoutMs || 2500); }
@@ -68,13 +74,13 @@ class XdLink {
         check(DSC, 0x2E, data);
         this.log.info('xdrive -> DSC: 2E ' + data.map(hex2).join(' '));
         return PRIVATE.get(this).diag.physical(DSC, 0x2E, data, 3000,
-            (u) => (u[0] === 0x6E && u[1] === LMV_DID[0] && u[2] === LMV_DID[1]) || (u[0] === 0x7F && u[1] === 0x2E));
+            (u) => (u[0] === 0x6E && u[1] === LMV_DID[0] && u[2] === LMV_DID[1]) || (u[0] === 0x7F && u[1] === 0x2E), { urgent: true });
     }
     /** The DSC's extended session (10 03), only to try a write it refused as not in this session. Resolves 50 03 .. / 7F 10 nn or null. */
     session() {
         check(DSC, 0x10, [0x03]);
         this.log.info('xdrive -> DSC: 10 03');
-        return PRIVATE.get(this).diag.physical(DSC, 0x10, [0x03], 3000, (u) => (u[0] === 0x50 && u[1] === 0x03) || (u[0] === 0x7F && u[1] === 0x10));
+        return PRIVATE.get(this).diag.physical(DSC, 0x10, [0x03], 3000, (u) => (u[0] === 0x50 && u[1] === 0x03) || (u[0] === 0x7F && u[1] === 0x10), { urgent: true });
     }
 }
 

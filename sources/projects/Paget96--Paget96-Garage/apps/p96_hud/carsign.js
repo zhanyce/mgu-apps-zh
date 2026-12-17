@@ -7,11 +7,14 @@
  * (with ldmSym and statusLimiter); TrafficSignRecognition sends presentClassLimitSpeed (5 km/h steps on a G20, 10 = 50),
  * nextClassLimitSpeed and recognitionNoPassing. Each is logged as it came, when it changes, so one drive can be compared
  * with the signs; nothing is shown from them until a drive confirms what they mean.
+ * activeCruiseControl is logged too: another HUD app drops its layer while it says the cluster shows the cruise readout,
+ * because a picture on the HUD scene moves the cluster to its speech layout and the readout disappears (F278). One drive
+ * with cruise on tells whether ours must do the same and which value means shown; until then nothing changes.
  *
  *   const s = new CarSign(log);
  *   s.feed(src, value)    src: 'display' (a functionalLibraryData value) or a TrafficSignRecognition member's name
  */
-const MEMBERS = ['xSpeedLimitAssist', 'vSLISpeedValue', 'countryCode', 'cruiseCtrlSpeedHUD', 'ldmSym', 'statusLimiter'];
+const MEMBERS = ['xSpeedLimitAssist', 'vSLISpeedValue', 'countryCode', 'cruiseCtrlSpeedHUD', 'ldmSym', 'statusLimiter', 'activeCruiseControl'];
 const MAX_LINES = 300;          // a run logs at most this many, so a member that changes all the time cannot fill the log
 const MAX_CHARS = 300;
 

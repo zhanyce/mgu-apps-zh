@@ -13,6 +13,8 @@ class DemoDpf {
     constructor(threshold) {
         this.thr = threshold || 24;
         this.t = Date.now();
+        this.speed = 1;
+        this.elapsed = 0;
         this.soot = this.thr * 0.62;
         this.km = 168;                // since the last regeneration
         this.fuel = 9.4;              // l since the last regeneration
@@ -23,6 +25,15 @@ class DemoDpf {
         this.hist = [this.odo - this.km, this.odo - this.km - 402, this.odo - this.km - 811, this.odo - this.km - 1168, this.odo - this.km - 1603];
     }
 
+    restartCycle() {
+        this.t = Date.now();
+        this.regen = 0;
+        this.soot = this.thr * .96;
+        this.tExh = 290;
+        this.requestKm = null;
+        this.requestRegeneration();
+    }
+
     requestRegeneration() {
         if (this.regen || this.requestKm !== null) return false;
         this.requestKm = this.km;
@@ -31,8 +42,9 @@ class DemoDpf {
 
     /** Advance to now and return the values as the engine unit would (in real units). */
     sample() {
-        const now = Date.now(), dt = Math.min(2, (now - this.t) / 1000);
+        const now = Date.now(), dt = Math.min(2, Math.max(0, (now - this.t) / 1000)) * this.speed;
         this.t = now;
+        this.elapsed += dt;
         const dkm = SPEED_KMS * dt;
         this.km += dkm; this.odo += dkm; this.fuel += dkm * 0.055;
         // Demo drive only: leave a visible pending phase before the simulated start.
@@ -56,7 +68,7 @@ class DemoDpf {
             this.soot += dkm * SOOT_PER_KM * (0.8 + 0.4 * Math.random());
         }
         this.tExh += (target - this.tExh) * Math.min(1, dt * 0.12);
-        const noise = (a) => (Math.random() - 0.5) * a;
+        const noise = a => .5 * a * Math.sin(this.elapsed * .8 + a);
         return {
             coolant: 88 + noise(2),
             soot: this.soot,

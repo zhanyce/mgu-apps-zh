@@ -1,7 +1,7 @@
 {
  "author": "vucko-adv",
  "copyright": "Copyright (c) 2026 vucko-adv. Zeiger theme artwork.",
- "_about": "VFD: the tube strikes, everything lights, the windows come on left to right, SYSTEM CHECK, OK, then the car's values",
+ "_about": "VFD: the tube strikes, everything lights, the windows come on left to right, SYSTEM CHECK, OK, then the car's values (the plain cruise control's speedo held off in the self-test: it sits where ACC's car is, both lit looked like a car with a gauge over it)",
  "ms": 2400,
  "test": 1300,
  "fade": {
@@ -336,6 +336,26 @@
    ],
    [
     2300,
+    "live"
+   ]
+  ],
+  "ccOn": [
+   [
+    0,
+    0
+   ],
+   [
+    1300,
+    "live"
+   ]
+  ],
+  "ccRdy": [
+   [
+    0,
+    0
+   ],
+   [
+    1300,
     "live"
    ]
   ]

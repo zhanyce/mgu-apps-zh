@@ -19,6 +19,9 @@
  *   battery the 48 V battery and converter. Nothing while the car is locked and left, or parked for 3 minutes with
  *   the app unused for 10, so the car can sleep.
  * For other apps: /tmp/p96-electric.json (lib/engine.js ELECTRIC_SHARE) with the charge, the range and charging.
+ * The battery's unit is asked by one of our apps at a time (lib/battshare.js, T711, I217): a charge or a pack voltage and
+ * current another of our apps read in the last 3 s is taken instead of asking, the car is asked only when no other app
+ * of ours is asking it, and what Electric read is put there for the others (model.js hvShared, hvReadings).
  *
  * Node 8: no optional chaining, no object spread, no class fields.
  */
@@ -35,6 +38,8 @@ const { DriveMode } = require('./garage_drivemode');
 const M = require('./model');
 const Modes = require('./modes');
 const P = require('./pages');
+const G = (function () { try { return require('./garage_guard'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; return require('../../lib/guard'); } })();
+const BS = (function () { try { return require('./garage_battshare'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; return require('../../lib/battshare'); } })();
 
 const KW_HIST = 120;
 const SOH_EVERY = 7 * 86400000;
@@ -42,17 +47,17 @@ const SOH_EVERY = 7 * 86400000;
 mgu.run({
     async start(ctx) {
         const { ui, settings, log } = ctx;
-        // a timer that throws is logged, once per message, and keeps running: uncaught, the kit ends the app (F229)
-        const warned = {};
-        const safe = (name, fn) => () => {
-            const bad = (e) => { const t = name + ': ' + (e && e.message ? e.message : e); if (warned[name] !== t) { warned[name] = t; log.warn(t); } };
-            try { const r = fn(); if (r && typeof r.catch === 'function') r.catch(bad); } catch (e) { bad(e); }
-        };
+        // a timer or callback of the app's own that throws or rejects is logged (once a minute per name, with the count) and
+        // keeps running: uncaught, the app ends, and on the head unit a crash wipes its data folder (F229, F286, T659)
+        const guard = new G.Guard(log, { tag: 'electric' });
+        const safe = (name, fn) => guard.wrap(name, fn);
         UI.attach(ctx);
         const cfg = ctx.spec.config || {}, SC = cfg.scaling || {};
-        const sc = (k, raw) => { const c = SC[k]; if (!c || typeof raw !== 'number' || raw === c.invalid) return null; return raw * c.factor + (c.offset || 0); };
+        const sc = (k, raw) => M.Car.scaled(SC[k], raw);
         const val = (k) => { const v = settings.get(k); return v !== undefined && v !== null ? v : P.DEFAULTS[k]; };
         const now = () => Date.now();
+        // the read pacing and the parked rule run on a steady clock: the head unit's own clock can be set back by years (F401)
+        const mono = () => { const h = process.hrtime(); return h[0] * 1000 + h[1] / 1e6; };
         UI.T.source(() => val('timeZone'));
         const usingDemo = () => UI.demoOn(val('demo'));
 
@@ -61,16 +66,18 @@ mgu.run({
         let saved = {};
         try { saved = JSON.parse(fs.readFileSync(FILE, 'utf8')) || {}; } catch (e) { /* first start */ }
         const st = { range: saved.range || {}, charges: saved.charges || {}, drives: saved.drives || {}, starts: saved.starts || [],
-            tank: saved.tank || {}, soh: saved.soh, sohT: saved.sohT || 0, sohHist: saved.sohHist || [], cap: saved.cap, pick: saved.pick || {} };
+            tank: saved.tank || {}, soh: saved.soh, sohT: saved.sohT || 0, sohHist: saved.sohHist || [], cap: saved.cap, pick: saved.pick || {}, sign: saved.sign || {} };
         const detect = new M.Detect({ get: () => saved.facts || null, set: () => { dirty = true; } });
         const model = new M.RangeModel(st.range), charges = new M.Charges(st.charges), drives = new M.Drives(st.drives), tank = new M.Tank(st.tank);
+        // the power's sign: app.json's until the charge level has shown which way this car counts the current (F427)
+        const signer = new M.PowerSign(st.sign, cfg.powerSign);
         let dirty = false, savedAt = 0;
         function save() {
             if (!dirty) return;
-            dirty = false; savedAt = now();
+            dirty = false; savedAt = mono();
             try {
                 fs.writeFileSync(FILE + '.tmp', JSON.stringify({ v: 1, facts: detect.facts, range: st.range, charges: st.charges, drives: st.drives, tank: st.tank, starts: st.starts,
-                    soh: st.soh, sohT: st.sohT, sohHist: st.sohHist, cap: st.cap, pick: st.pick }));
+                    soh: st.soh, sohT: st.sohT, sohHist: st.sohHist, cap: st.cap, pick: st.pick, sign: st.sign }));
                 fs.renameSync(FILE + '.tmp', FILE);
             } catch (e) { log.warn('save: ' + e); }
         }
@@ -108,7 +115,7 @@ mgu.run({
             ['de.bmw.infrastructure.EnvironmentalInformation', { ExteriorTemperature: (v) => { const a = sc('ambient', v && v.temperatureExterior); if (a !== null) live.outside = a; } }],
             ['de.bmw.infotainment.vehicle.Vehicle2', { statusCarSpeed2: (v) => {
                 const k = v && v.speedVehicleCentreOfGravity, t = now();
-                live.speed = typeof k !== 'number' || k * 0.015625 > 400 ? null : k * 0.015625;
+                live.speed = M.Car.speedKmh(k);
                 if (!M.isNum(live.speed)) return;
                 lastCar = t; live.speedT = t;
                 const engineOn = M.isNum(live.rpm) && live.rpm > 400 && t - live.rpmT < 5000;
@@ -117,7 +124,7 @@ mgu.run({
                     seg.km += live.speed * dt / 3600000;
                     if (live.speed > 3 && !engineOn) live.pace = live.pace === null ? live.speed : live.pace + (live.speed - live.pace) * (dt / 1000) / (dt / 1000 + 300);
                 }
-                if (live.speed > 3) live.lastMove = t;
+                if (live.speed > 3) live.lastMove = mono();
                 lastSpeedT = t;
                 drives.feed(t, { speed: live.speed, rpm: kind() === 'bev' ? null : live.rpm, kw: M.isNum(live.kw) && t - live.kwT < 10000 ? live.kw : null, bev: kind() === 'bev',
                     oil: live.oil, coolant: live.coolant12, fuelL: live.fuelL });
@@ -144,10 +151,10 @@ mgu.run({
                 statusClimateSystemOn: (v) => { const on = anyOn(v, 'airConditioningOn'); if (on !== null) { live.climate = on; climateSet(); } },
                 statusAirCondAC: (v) => { const on = anyOn(v, 'acButton'); if (on !== null) { live.ac = on; climateSet(); } },
             }],
-            ['de.bmw.infotainment.climate.Climate2', { statusAirConditionDRStatus: (v) => { const b = one(v, 'statusBlowerSettingDR'); if (typeof b === 'number' && b < 255) live.blower = b; } }],
+            ['de.bmw.infotainment.climate.Climate2', { statusAirConditionDRStatus: (v) => { const b = M.Car.blower(one(v, 'statusBlowerSettingDR')); if (b !== null) live.blower = b; } }],
             ['de.bmw.infotainment.climate.Climate', {
-                statusSeatHeatingDR: (v) => { const l = one(v, 'statusSeatHeaterDR'); if (typeof l === 'number' && l >= 0 && l < 15) live.seats.DR = Math.min(3, l); },
-                statusSeatHeatingPS: (v) => { const l = one(v, 'statusSeatHeaterPS'); if (typeof l === 'number' && l >= 0 && l < 15) live.seats.PS = Math.min(3, l); },
+                statusSeatHeatingDR: (v) => { const l = M.Car.seat(one(v, 'statusSeatHeaterDR')); if (l !== null) live.seats.DR = l; },
+                statusSeatHeatingPS: (v) => { const l = M.Car.seat(one(v, 'statusSeatHeaterPS')); if (l !== null) live.seats.PS = l; },
             }],
             ['de.bmw.body.steeringwheelcomfort.SteeringWheelClimate', { heatingState: (v) => { const h = one(v, 'heating'); if (typeof h === 'boolean') live.wheel = h; } }],
             ['de.bmw.infotainment.drivingexcitement.Efficiencytainment2', { statusBatteryTemperature: (v) => {
@@ -163,8 +170,9 @@ mgu.run({
             // an M car's own engine setting: the usual mode above can stay at Comfort there (F121)
             ['de.bmw.infotainment.misc.MDrive', { controlDisplayMSystems: (v) => { if (driveMode.fromM(v)) live.mode = M.driveModeOf(driveMode.now()); } }],
             ['de.bmw.infotainment.KombiIF', { statusRangeTankStatus: (v) => {
-                if (!v || typeof v.fluidLevelFuelTank !== 'number' || !(v.fluidLevelFuelTank > 0 && v.fluidLevelFuelTank < 255) || kind() === 'bev') return;
-                live.fuelL = v.fluidLevelFuelTank;
+                const l = M.Car.fuelL(v && v.fluidLevelFuelTank);
+                if (l === null || kind() === 'bev') return;
+                live.fuelL = l;
                 if (tank.reading(live.fuelL, now(), UI.T.carTime)) dirty = true;
             }, statusBordcomputerAverage: (v) => {
                 if (!v || !{ 1: true, VERBRAUCH_IN_L_S_100KM: true }[v.statusUnitOfMeasurementConsumptionBC]) return;
@@ -177,18 +185,23 @@ mgu.run({
         ];
         // Vehicle2: the car sends its speed only when it changes, so at a steady speed the km went uncounted (F315)
         const POLL = { Vehicle2: 1000, Climate: 15000, SteeringWheelClimate: 15000, ClimateMaster: 10000, Climate2: 10000, KombiIF: 15000, Efficiencytainment2: 30000 };
+        // re-read only while Electric is shown (T706, kit signals.js hiddenPoll): the blower, which nothing learns from.
+        // Every field a drive's consumption, the range learning, the charge log, the tank, the mode switch or the car's
+        // clock uses keeps its re-read while hidden; a change the car sends still comes in either way.
+        const SHOWN_ONLY = { Climate2: true };
         const subs = [];
         watches.forEach((w) => {
             const short = w[0].split('.').pop();
-            ctx.signals.watch(w[0], '1', w[1], log, POLL[short] ? { pollMs: POLL[short] } : undefined)
+            const opts = POLL[short] ? (SHOWN_ONLY[short] ? { pollMs: POLL[short], hiddenPoll: false } : { pollMs: POLL[short] }) : undefined;
+            ctx.signals.watch(w[0], '1', w[1], log, opts)
                 .then((s) => { subs.push(s); log.info('signal ' + short + (s.error ? ' error: ' + s.error : ' subscribed')); })
                 .catch((e) => log.warn('signal ' + short + ': ' + (e && e.message || e)));
         });
 
         /* ---------- the screen state ---------- */
         const V = { page: 'main', tab: 0, topic: 0 };
-        let shown = false, lastUser = now();
-        const touch = () => { lastUser = now(); };
+        let shown = false, lastUser = mono();
+        const touch = () => { lastUser = mono(); };
         const tabName = () => { const t = P.tabsFor({ kind: kind(), settings: { readings: val('readings') } }); return t[Math.min(V.tab, t.length - 1)]; };
 
         /* ---------- reading the car ---------- */
@@ -196,7 +209,7 @@ mgu.run({
         const raws = {};
         const back = new M.Backoff();
         const due = {};
-        const every = (k, ms) => { const t = now(); if (due[k] && t - due[k] < ms) return false; due[k] = t; return true; };
+        const every = (k, ms) => { const t = mono(); if (due[k] && t - due[k] < ms) return false; due[k] = t; return true; };
         async function getLink() {
             if (link || linkFailed) return link;
             const l = new ReadOnlyDiag(ctx.signals, log);
@@ -221,7 +234,7 @@ mgu.run({
             for (let k = 0; k < list.length; k++) {
                 if (live.left) break;           // locked and left during a round: the rest of it is not asked
                 const i = (start + k) % list.length, c = list[i];
-                if (!back.due(name + i, now())) continue;
+                if (!back.due(name + i, mono())) continue;
                 const r = await ask(name, c), o = M.outcomeOf(r);
                 if (o !== 'none') outcome = outcome === 'value' ? outcome : o;
                 let v = null;
@@ -230,8 +243,8 @@ mgu.run({
                     else if (c.fields) v = M.decodeFields(r, c);
                     else { const x = M.decodeFields(r, { did: c.did, fields: { v: c } }); v = x ? x.v : null; }
                 }
-                back.note(name + i, v !== null, now());
-                if (v !== null) { if (st.pick[name] !== i) { st.pick[name] = i; dirty = true; } return { value: v, outcome: 'value' }; }
+                back.note(name + i, v !== null, mono(), r);
+                if (v !== null) { raws[name].value = v; if (st.pick[name] !== i) { st.pick[name] = i; dirty = true; } return { value: v, outcome: 'value' }; }
                 if (shape === 'first' && o === 'value') return { value: null, outcome: o };
             }
             return { value: null, outcome: outcome };
@@ -254,11 +267,26 @@ mgu.run({
             if (charges.reading(soc, t, { moving: M.isNum(live.speed) && live.speed > 3, engine: engine, kwhPerPct: kppNow(), kw: M.isNum(live.kw) && t - live.kwT < 10000 ? live.kw : null,
                 battT: live.batt ? live.batt.avg : null })) dirty = true;
             live.soc = soc; live.socT = t; modes.charge(soc, t);
-            if (dirty && t - savedAt > 120000) save();
+            const signWas = signer.sign;
+            if (signer.soc(soc)) {
+                dirty = true;
+                if (signer.sign !== signWas) log.info('power sign learned from the charge level: ' + signer.sign + ' (app.json ' + signer.start + ')');
+            }
+            if (dirty && mono() - savedAt > 120000) save();
         }
+        /* ---------- one reader of the battery's unit among our apps (lib/battshare.js, T711, I217) ---------- */
+        const ME = 'p96_electric', share = new BS.BattShare({ app: ME }), mine = {};
+        /** A group (model.js HV_GROUPS) another of our apps read in the last 3 s, or null. */
+        const others = (group) => { try { return M.hvShared(share.list('', BS.FRESH_MS), group, now(), ME); } catch (e) { return null; } };
+        const putMine = () => { try { const r = M.hvReadings(mine, now()); if (Object.keys(r).length) share.put(r); } catch (e) { /* the others read for themselves */ } };
+        // this round's claim: null not asked yet, true Electric may ask the car, false another of our apps is asking it
+        let claim = null;
+        const mayAsk = () => { if (claim === null) { try { claim = share.claim(); } catch (e) { claim = true; } } return claim; };
+        // a value due while another app asks: due again at the next tick, never a whole interval later
+        const turn = (k) => { if (mayAsk()) return true; due[k] = 0; return false; };
         async function poll() {
             if (busy || usingDemo() || linkFailed) return;
-            const t = now(), allowed = M.readsAllowed({ left: live.left, now: t, lastMove: live.lastMove, lastUser: shown ? t : lastUser });
+            const m = mono(), allowed = M.readsAllowed({ left: live.left, now: m, lastMove: live.lastMove, lastUser: shown ? m : lastUser });
             if (!allowed) return;
             busy = true;
             try {
@@ -266,24 +294,36 @@ mgu.run({
                 const k = kind(), name = shown ? tabName() : null;
                 if (k === 'unknown' || M.hasHv(k)) {
                     if (every('soc', shown ? 5000 : 15000)) {
-                        const r = await read('soc', cfg.soc, 'first');
-                        detect.hv(r.outcome, false);
-                        if (M.isNum(r.value)) onSoc(r.value, now());
+                        const o = others('soc');
+                        // (another of our apps read the high voltage battery's charge: this car has one)
+                        if (o) { detect.hv('value', false); onSoc(o.values.hvSoc, now()); }
+                        else if (turn('soc')) {
+                            const r = await read('soc', cfg.soc, 'first');
+                            detect.hv(r.outcome, false);
+                            if (M.isNum(r.value)) { onSoc(r.value, now()); mine.hvSoc = r.value; mine.hvSocT = now(); putMine(); }
+                        }
                     }
                     if (M.hasHv(kind())) {
-                        if ((kind() === 'bev' || detect.facts.hybrid) && every('energy', 60000)) {
+                        if ((kind() === 'bev' || detect.facts.hybrid) && every('energy', 60000) && turn('energy')) {
                             const r = await read('energy', cfg.energy);
                             if (r.value) { live.usable = r.value.cap; live.stored = r.value.stored; detect.energy(r.value.cap); if (M.isNum(r.value.cap)) st.cap = r.value.cap; }
                         }
                         const wantPower = shown && (name === 'Energy' || name === 'Range') ? 1000 : M.isNum(live.speed) && live.speed > 3 ? 5000 : 15000;
-                        if (every('power', wantPower)) {
-                            const vr = await read('hvV', cfg.hvV), ir = await read('hvI', cfg.hvI);
-                            const v = vr.value && vr.value.v, a = ir.value && ir.value.a;
+                        const o = every('power', wantPower) ? others('power') : undefined;
+                        if (o !== undefined && (o || turn('power'))) {
+                            let v = null, a = null;
+                            if (o) { v = o.values.hvV; a = o.values.hvA; }
+                            else {
+                                const vr = await read('hvV', cfg.hvV), ir = await read('hvI', cfg.hvI);
+                                v = vr.value && vr.value.v; a = ir.value && ir.value.a;
+                                if (M.isNum(v) && M.isNum(a)) { mine.hvV = v; mine.hvA = a; mine.hvPowT = now(); putMine(); }
+                            }
                             if (M.isNum(v)) live.packV = v;
-                            const kw = M.clampKw(M.powerKw(v, a, cfg.powerSign), live.limits);  // F90: never past the pack's limits
+                            signer.power(now(), M.powerKw(v, a, 1));
+                            const kw = M.clampKw(M.powerKw(v, a, signer.sign), live.limits);  // F90: never past the pack's limits
                             if (M.isNum(kw)) { live.kw = kw; live.kwT = now(); if (charges.power(live.kwT, kw, live.batt ? live.batt.avg : null)) dirty = true; }
                         }
-                        if (shown && name === 'Battery' && every('slow', 5000)) {
+                        if (shown && name === 'Battery' && every('slow', 5000) && turn('slow')) {
                             const cv = await read('cellV', cfg.cellV);
                             live.cellsAsked = true;
                             if (Array.isArray(cv.value)) live.cells = cv.value;
@@ -292,7 +332,13 @@ mgu.run({
                             const li = await read('limits', cfg.limits);
                             if (li.value && M.isNum(live.packV)) live.limits = { chargeKw: li.value.chargeA * live.packV / 1000, dischargeKw: li.value.dischargeA * live.packV / 1000 };
                         }
-                        if (kind() === 'phev' && now() - st.sohT > SOH_EVERY && every('soh', 3600000)) {
+                        // the drive motor, its inverter and the charger (T591): their identifiers are not yet confirmed on a car,
+                        // so they are asked only while the Readings page is shown, and shown there decoded beside their bytes
+                        if (shown && name === 'Readings' && every('drive', 5000) && turn('drive')) {
+                            await read('motorT', cfg.motorT); await read('inverterT', cfg.inverterT); await read('charger', cfg.charger);
+                        }
+                        // a health saved under a date still to come (the clock was wrong then, or is now) counts as old
+                        if (kind() === 'phev' && (st.sohT > now() || now() - st.sohT > SOH_EVERY) && every('soh', 3600000) && turn('soh')) {
                             const r = await read('soh', cfg.soh);
                             if (M.isNum(r.value)) { st.soh = r.value; st.sohT = now(); st.sohHist = M.sohMonth(st.sohHist, now(), r.value, UI.T.carTime); dirty = true; }
                         }
@@ -302,14 +348,18 @@ mgu.run({
                         }
                     }
                 }
-                if ((kind() === 'mhev' || (detect.facts.noHybrid && !detect.facts.no48)) && every('b48', shown ? 5000 : 30000)) {
+                if ((kind() === 'mhev' || (detect.facts.noHybrid && !detect.facts.no48)) && every('b48', shown ? 5000 : 30000) && turn('b48')) {
                     const r = await read('b48', cfg.b48, 'first');
                     detect.b48(r.outcome, false);
                     if (r.value) live.b48 = r.value;
                     if (kind() === 'mhev') { const d = await read('dc48', cfg.dc48); if (d.value) { live.dc = d.value; live.v12 = d.value.v12; } }
                 }
             } catch (e) { log.warn('read: ' + e); }
-            finally { busy = false; }
+            finally {
+                busy = false;
+                if (claim) { try { share.release(); } catch (e) { /* old after 2.5 s anyway */ } }
+                claim = null;
+            }
         }
 
         /* ---------- this drive's energy, the power trace, the shared file ---------- */
@@ -357,7 +407,7 @@ mgu.run({
             v.modeBy = modes.did;
             const soh = M.sohOf(k, st.soh, live.usable, val('newKwhEv')), kpp = M.kwhPerPct(k, newKwh, soh, live.usable);
             const reserve = M.reserveOf(k, val('reserve'), val('evReserve'), st.starts);
-            const pace = live.lastMove && t - live.lastMove < 15 * 60000 ? live.pace : null;
+            const pace = live.lastMove && mono() - live.lastMove < 15 * 60000 ? live.pace : null;
             const est = M.hasHv(k) ? M.estimate(model, { kind: k, soc: live.soc, tC: live.outside, climate: v.climate, pace: pace, comfortKw: comfortNow(),
                 reserve: reserve, kwhPerPct: kpp, range20: val('range20'), usable: live.usable }) : null;
             const moving = M.isNum(live.speed) && live.speed > 3;
@@ -416,7 +466,7 @@ mgu.run({
             await ui.image('MAIN_GFX', cv);
         }
         ctx.loop('MAIN', 60, render);
-        process.on('exit', () => { drives.finish(); dirty = true; save(); });
+        process.on('exit', safe('save at exit', () => { drives.finish(); dirty = true; save(); }));
         log.info('Electric started, system: ' + kind());
     },
 });

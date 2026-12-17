@@ -77,6 +77,9 @@ const LAYOUTS = ['full', 'standard'];
 
 // the HMI's page animation when a screen opens (the picture shows after it)
 const SHOW_DELAY_MS = 350;
+// the app was just started (a tap): while the renderer connects, the HMI's own image stays plain this
+// long at most, so the page never shows small in the HMI's frame before the full screen covers it
+const GPU_WAIT_MS = 4000;
 
 class Display {
     constructor(ui, log, spec, settings, themeFn) {
@@ -162,6 +165,7 @@ class Display {
         // mgu-render/1 for every app that draws no pixel images (Doom: "chrome": false)
         const native = this.screen.chrome !== false && process.env.MGU_RENDERD_PROTO !== 'upstream';
         const gpu = this.gpu = new RenderClient(this.spec.id, this.log, Object.assign({ native }, file ? { file } : {}));
+        this.gpuWaitT = Date.now();
         gpu.on('ready', () => { if (this.gpu !== gpu) return; this._place(); this._syncVisible(); this._grab(); });
         gpu.on('tick', () => { if (this.gpu === gpu) { this.tickT = Date.now(); this.tickHandlers.forEach((fn) => fn()); } });
         gpu.on('close', () => { if (this.gpu === gpu) { clearTimeout(this.frontTimer); this.blocked = false; this._lost(); } });
@@ -704,6 +708,15 @@ class Display {
         }
         this.app = null;
         this._keep(name, r, softImage);
+        // the renderer is still connecting (first seconds after start): the HMI's image stays plain, else the
+        // page shows there small (1600 x 520 in the HMI's frame) until the renderer's full screen covers it
+        if (this.gpu && !this.gpu.ready && !this.blocked && this.layout() === 'full' && Date.now() - (this.gpuWaitT || 0) < GPU_WAIT_MS) {
+            const t = this.theme();
+            if (this.bgShown === t.bg) return Promise.resolve();
+            this.bgShown = t.bg;
+            return softImage(name, new Canvas(r.w, r.h).clear(t.bg));
+        }
+        this.bgShown = null;                // the page goes into the HMI's image: plain again once the renderer comes
         // an HMI popup covers the screen the kit runs: the HMI's image stays plain (_lost) meanwhile
         if (this.ownable() && !this.blocked && this.gpu.visible === false && this.ui.isVisible(this.screen.name)) return Promise.resolve();
         const cv = new Canvas(r.w, r.h);
@@ -788,7 +801,7 @@ class Display {
         if (now - this.statT >= 10000) {
             const g = this.gpuStats;
             this.log.info('display: ' + Math.round(this.frames * 1000 / (now - this.statT)) + ' fps sent' +
-                (g ? ', renderer ' + g.fps + ' fps, ' + (g.avgUs / 1000).toFixed(2) + ' ms per frame (max ' + (g.maxUs / 1000).toFixed(1) + ')' : ''));
+                (g ? ', renderer ' + g.fps + ' fps, ' + (g.avgUs / 1000).toFixed(2) + ' ms per frame (max ' + (g.maxUs / 1000).toFixed(1) + ')' : '') + ', memory ' + Math.round(process.memoryUsage().rss / 1048576) + ' MB');
             this.frames = 0; this.statT = now;
         }
     }

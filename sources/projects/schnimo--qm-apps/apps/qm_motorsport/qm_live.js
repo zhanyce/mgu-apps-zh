@@ -30,11 +30,14 @@ const ORDER = [1, 5, 3, 6, 2, 4];
 
 let OFFX = 0;
 const isNum = (v) => typeof v === 'number' && isFinite(v);
+// bars glide to a new value instead of jumping (the kit's spring, quick)
+const SM = (k, v) => require('./kit/gauges').smooth(k, v, 12);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = (v, d) => (isNum(v) ? v.toFixed(d) : '--');
 
 function panel(cv, x, y, w, h) {
     const k = 22;
+    if (require('./qm_mglass').glass(cv, x, y, w, h, k)) return;     // M Sport: deep-blue glass
     cv.fill([[x, y], [x + w - k, y], [x + w, y + k], [x + w, y + h], [x + k, y + h], [x, y + h - k]], PANEL);
     cv.fillRect(x, y, 96, 3, GOLD);
 }
@@ -75,10 +78,10 @@ function card(cv, x, y, w, h, o) {
         const bx = x + 20, bw = w - 40, bh = h < 125 ? 5 : 6;
         cv.fillRect(bx, by, bw, bh, TRACK);
         if (o.center != null) {     // centred bar: -1..1 from the middle
-            const m = bx + bw / 2, e = clamp(o.center, -1, 1) * bw / 2;
+            const m = bx + bw / 2, e = SM('live.c.' + o.label, clamp(o.center, -1, 1)) * bw / 2;
             cv.fillRect(Math.min(m, m + e), by, Math.max(2, Math.abs(e)), bh, o.barColor || GOLD);
             cv.fillRect(m - 1, by - 4, 2, bh + 8, CREAM);
-        } else if (isNum(o.bar)) cv.fillRect(bx, by, Math.max(2, clamp(o.bar, 0, 1) * bw), bh, o.barColor || GOLD);
+        } else if (isNum(o.bar)) cv.fillRect(bx, by, Math.max(2, SM('live.b.' + o.label, clamp(o.bar, 0, 1)) * bw), bh, o.barColor || GOLD);
     }
 }
 
@@ -118,29 +121,43 @@ function tabs(cv, st, x, y) {
         const on = st.tab === it[1], xx = x + i * (bw + 12);
         cv.quad([[xx + 8, y], [xx + bw + 8, y], [xx + bw, y + h], [xx, y + h]], on ? GOLD : TRACK);
         cv.text(it[0], xx + bw / 2 + 4, y + 22, 15, on ? '#111111' : CREAM, { align: 'center', font: 'bold', spacing: 0.25 });
-        if (typeof cv.target === 'function') cv.target(xx + OFFX, y, bw + 8, h, () => { st.tab = it[1]; }, 'live.tab.' + it[1], 6, 8);
+        if (typeof cv.target === 'function') cv.target(xx + OFFX, y, bw + 8, h, () => { st.tab = it[1]; }, 'live.tab.' + it[1], 6, 8, null, on);
     });
 }
 /** A leader: a small QM tag (the cards' cut corner and coloured strip) placed near its point on the picture,
  * (dx, dy) from it, kept inside the box, with a line from the tag's nearest side to the point. */
 function leader(cv, ax, ay, dx, dy, lab, val, c, box, bend) {
-    const w = Math.max(cv.textWidth(lab, 12, { font: 'bold', spacing: 0.2 }), cv.textWidth(val, 22, { font: 'num' })) + 26, h = 50, k = 10;
+    const w = Math.max(cv.textWidth(lab, 12, { font: 'bold', spacing: 0.2 }) + 14, cv.textWidth(val, 22, { font: 'num' })) + 28, h = 50, k = 10;
     const x = clamp(ax + dx, box.x + 2, box.x + box.w - w - 2), y = clamp(ay + dy, box.y + 2, box.y + box.h - h - 2);
     // the line leaves from the side facing the point
     const ex = ax < x ? x : ax > x + w ? x + w : clamp(ax, x + 12, x + w - 12);
     let ey = ay < y ? y : ay > y + h ? y + h : clamp(ay, y + 10, y + h - 10);
     if (bend && (ex === x || ex === x + w)) ey = y + h / 2;     // the elbow leaves from the side's middle
     // bend: level out of the tag, then a 45° drop onto the point (a callout's elbow); else one straight line
-    const lc = [c[0], c[1], c[2], 190], run = Math.abs(ay - ey), kx = ax - Math.sign(ax - ex) * run;
+    const lc = [c[0], c[1], c[2], 235], halo = [2, 6, 14, 170], run = Math.abs(ay - ey), kx = ax - Math.sign(ax - ex) * run;
     if (bend && (ex === x || ex === x + w) && run > 4 && (kx - ex) * (ax - ex) > 0 && Math.abs(kx - ex) > 12) {
-        cv.polyline([[ex, ey], [kx, ey], [ax, ay]], 1.6, lc);
-    } else cv.line(ex, ey, ax, ay, 1.6, lc);
-    cv.circle(ax, ay, 5.5, [10, 11, 13, 220]);
+        cv.polyline([[ex, ey], [kx, ey], [ax, ay]], 4.6, halo);
+        cv.polyline([[ex, ey], [kx, ey], [ax, ay]], 2, lc);
+    } else { cv.line(ex, ey, ax, ay, 4.6, halo); cv.line(ex, ey, ax, ay, 2, lc); }
+    // the point: a dark ring, a white rim, the colour in the middle (reads on chrome and copper alike)
+    cv.circle(ax, ay, 7, [4, 8, 16, 230]);
+    cv.circle(ax, ay, 5.2, [255, 255, 255, 235]);
     cv.circle(ax, ay, 3.6, c);
-    cv.fill([[x, y], [x + w - k, y], [x + w, y + k], [x + w, y + h], [x + k, y + h], [x, y + h - k]], [27, 30, 35, 235]);
-    cv.fillRect(x, y, Math.min(44, w - k), 3, c);
-    cv.text(lab, x + 12, y + 20, 12, DIM, { font: 'bold', spacing: 0.2 });
-    cv.text(val, x + 12, y + 43, 22, CREAM, { font: 'num' });
+    // the tag as a card lifted off the picture: a soft shadow under it, deep-blue glass, an outline in its colour,
+    // the M stripe along the top
+    const shape = (o, g) => [[x + o - g, y + o - g], [x + w - k + o + g, y + o - g], [x + w + o + g, y + k + o - g], [x + w + o + g, y + h + o + g], [x + k + o - g, y + h + o + g], [x + o - g, y + h - k + o + g]];
+    cv.fill(shape(6, 3), [0, 0, 0, 70]);
+    cv.fill(shape(4, 0), [0, 0, 0, 130]);
+    const pts = shape(0, 0);
+    cv.fill(pts, [10, 17, 36, 248]);
+    cv.fill([[x, y], [x + w - k, y], [x + w, y + k], [x + w, y + h * 0.48], [x, y + h * 0.48]], [24, 42, 82, 150]);
+    cv.stroke(pts.concat([pts[0]]), 1.5, [255, 43, 61, 220]);     // every card's outline in M red
+    const seg = (x0, len, col) => cv.quad([[x0 + 2, y], [x0 + len + 2, y], [x0 + len, y + 3], [x0, y + 3]], col);
+    seg(x + 8, Math.min(30, w - k - 34), [47, 116, 255, 255]); seg(x + Math.min(30, w - k - 34) + 12, 7, [122, 72, 214, 255]); seg(x + Math.min(30, w - k - 34) + 21, 10, [255, 43, 61, 255]);
+    // the label with a dot in the line's colour (which point it is), the value under it
+    cv.circle(x + 17, y + 15.5, 4, c);
+    cv.text(lab, x + 27, y + 20, 12, '#c3cee0', { font: 'bold', spacing: 0.2 });
+    cv.text(val, x + 13, y + 43, 22, '#ffffff', { font: 'num' });
 }
 
 /* ---------------- TURBO ---------------- */
@@ -162,13 +179,100 @@ function phaseOf(d) {
     if (isNum(tg) && tg - b > 0.15) return ['SPOOLING', ORANGE];
     return ['ON BOOST', GOLD];
 }
+/* the hot side's glow: the same recolour qm_live_art's heat steps were made with, for the wastegate arm's pictures
+ * (drawn over the heat, so they must glow alike): copper-coloured metal takes a blackbody colour by its brightness */
+const armHot = {};
+function heatPx(src, lv, ramp) {
+    const s = lv[0], kb = lv[1], d = new Uint8Array(src.length);
+    for (let o = 0; o < src.length; o += 4) {
+        const R = src[o], G = src[o + 1], B = src[o + 2], lum = 0.3 * R + 0.59 * G + 0.11 * B;
+        const m = clamp(((R - B) - 5) / 16, 0, 1) * clamp((lum - 35) / 30, 0, 1), w = s * m;
+        d[o + 3] = 255;
+        if (w <= 0) { d[o] = R; d[o + 1] = G; d[o + 2] = B; continue; }
+        const tt = clamp(lum / 255 * kb, 0, 1);
+        let j = 1; while (j < ramp.length - 1 && ramp[j][0] < tt) j++;
+        const A = ramp[j - 1], Z = ramp[j], f = clamp((tt - A[0]) / ((Z[0] - A[0]) || 1), 0, 1);
+        for (let c = 0; c < 3; c++) d[o + c] = Math.round(src[o + c] * (1 - w) + (A[c + 1] + (Z[c + 1] - A[c + 1]) * f) * w);
+    }
+    return d;
+}
+/** The exhaust side's heat, 0..4 (worked out: no exhaust temperature from the car): load (boost, revs) heats it over
+ * seconds and it cools slower, as the metal does; idling warm it just shows. */
+function heatOf(d, st, dt) {
+    const run = d.rpm > 400, b = isNum(d.boost) ? Math.max(0, d.boost) : 0;
+    const want = !run ? 0 : clamp(0.6 + (d.rpm / 7000) * 1.2 + b * 2.2, 0, 4);
+    const h = isNum(st.heat) ? st.heat : want;
+    st.heat = h + (want - h) * Math.min(1, dt * (want > h ? 0.35 : 0.08));
+    return st.heat;
+}
+/* the flow: dots running along a path (base px), faded in and out at its ends */
+function along(path, f) {
+    let L = 0; const seg = [];
+    for (let i = 1; i < path.length; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); seg.push(l); L += l; }
+    let r = f * L;
+    for (let i = 0; i < seg.length; i++) {
+        if (r <= seg[i] || i === seg.length - 1) { const q = seg[i] ? Math.min(1, r / seg[i]) : 0, A = path[i], B = path[i + 1]; return [A[0] + (B[0] - A[0]) * q, A[1] + (B[1] - A[1]) * q, B[0] - A[0], B[1] - A[1]]; }
+        r -= seg[i];
+    }
+    return [path[0][0], path[0][1], 1, 0];
+}
+function stream(cv, F, path, n, ph, rgb, size, a, tail) {
+    for (let i = 0; i < n; i++) {
+        const f = (ph + i / n) % 1, p = along(path, f), fade = Math.sin(Math.PI * f) * a;
+        if (fade < 0.04) continue;
+        const x = F.x + p[0] * F.k, y = F.y + p[1] * F.k, dl = Math.hypot(p[2], p[3]) || 1, ux = p[2] / dl, uy = p[3] / dl, r = size * F.k;
+        cv.circle(x, y, r * 2.8, rgb.concat(Math.round(55 * fade)));
+        if (tail) {
+            cv.line(x - ux * r * tail * 2, y - uy * r * tail * 2, x - ux * r * tail, y - uy * r * tail, r * 0.9, rgb.concat(Math.round(70 * fade)));
+            cv.line(x - ux * r * tail, y - uy * r * tail, x, y, r * 1.5, rgb.concat(Math.round(160 * fade)));
+        }
+        cv.circle(x, y, r, rgb.concat(Math.round(255 * fade)));
+        cv.circle(x, y, r * 0.5, [255, 255, 240, Math.round(200 * fade)]);
+    }
+}
+function drawFlow(cv, F, fl, d, st, wg, heat) {
+    if (!fl || !(d.rpm > 400)) return;
+    const b = isNum(d.boost) ? Math.max(0, d.boost) : 0, ph = st.flow;
+    // air in: drawn into the compressor's eye, turning with the wheel as it goes
+    const I = fl.intake, cx = I[0][0], cy = I[0][1], an = I[3] * Math.PI / 180, ca = Math.cos(an), sa = Math.sin(an);
+    const P = (f, th) => {      // a point on its way in: from round the inlet, in front of it, to the eye
+        const rr = 1.55 - 1.4 * f, u = Math.cos(th) * rr, v = Math.sin(th) * rr;
+        return [F.x + (cx + (ca * I[1] * u - sa * I[2] * v) - 45 * (1 - f) * (1 - f)) * F.k, F.y + (cy + (sa * I[1] * u + ca * I[2] * v) + 18 * (1 - f) * (1 - f)) * F.k];
+    };
+    for (let i = 0; i < 10; i++) {
+        const f = (ph * 0.9 + i / 10) % 1, th = i * 2.399 + f * 1.8, f0 = Math.max(0, f - 0.12);
+        const al = Math.min(1, f * 4) * Math.min(1, (1 - f) * 3);
+        const a = P(f0, i * 2.399 + f0 * 1.8), q = P(f, th);
+        cv.line(a[0], a[1], q[0], q[1], 4 * F.k, [170, 215, 255, Math.round(130 * al)]);
+        cv.circle(q[0], q[1], 4 * F.k, [215, 238, 255, Math.round(240 * al)]);
+    }
+    // charge air on to the intercooler: cyan, warmer (gold) the hotter it comes out
+    const hot = isNum(d.iat) ? clamp((d.iat - 30) / 40, 0, 1) : 0;
+    const cc = [Math.round(34 + (245 - 34) * hot), Math.round(211 + (184 - 211) * hot), Math.round(238 + (20 - 238) * hot)];
+    stream(cv, F, fl.charge, 8, ph * 1.3, cc, 4.6, 0.6 + Math.min(0.4, b), 3);
+    // exhaust in from the manifold's runners, out through the turbine; what the wastegate lets by goes round it
+    const ec = heat > 2.5 ? [255, 236, 160] : [255, 196, 90];       // hot gas: brighter than the metal it runs in
+    fl.ex.forEach((p, k) => stream(cv, F, p, 5, ph * 1.1 + k * 0.29, ec, 4.4, 1, 3));
+    const open = isNum(wg) ? wg / 100 : 0.3;
+    stream(cv, F, fl.out, 5, ph * 1.2, [255, 214, 130], 5 * (1 - open * 0.4), 0.9 * (1 - open * 0.5), 3);
+    if (open > 0.05) stream(cv, F, fl.bypass, 5, ph * 1.25 + 0.5, [255, 170, 80], 4.2, Math.min(1, open * 1.8), 3);
+}
 function drawTurbo(cv, t, d, st, o, box, cols) {
     const art = artOf(), now = t;
     const dt = clamp(now - (st.tT || now), 0, 0.2); st.tT = now;
     const pr = pressureRatio(d.boost, o.baro), N = turboSpeed(pr, d.ambient, d.rpm);
-    // the wheel turns with the worked-out shaft speed (a picture of it: real turbos turn far faster than a screen shows)
-    const rate = isNum(N) ? 0.3 + N / 40000 : 0;      // turns a second, drawn
-    st.wheel = ((st.wheel || 0) + rate * dt) % 1;
+    // the wheel: how fast it turns on screen (blades a second, eased like a turbo spooling); a turbo is far too fast to
+    // show, so running it is a blur that drifts round, harder with boost; stopped (or slowing to a stop) the blades show
+    const want = isNum(N) ? 4 + N / 9000 : 0;
+    st.vr = isNum(st.vr) ? st.vr + (want - st.vr) * Math.min(1, dt * (want > st.vr ? 2.5 : 0.7)) : want;
+    if (st.vr < 0.05 && want === 0) st.vr = 0;
+    const set = st.vr < 1.2 ? 0 : st.vr < 19 ? 1 : 2;
+    // st.wheel in turns; the wheel's pictures are one blade's turn (9 alike blades): at most 0.3 (blurred) / 0.2 (sharp)
+    // of a blade's spacing per frame, under half, or it would seem to run backwards
+    st.wheel = ((st.wheel || 0) + Math.min(st.vr * dt, set ? 0.3 : 0.2) / 9) % 1;
+    // the flow's clock: faster with revs and boost
+    st.flow = ((st.flow || 0) + dt * (d.rpm > 400 ? 0.18 + d.rpm / 9000 + (isNum(d.boost) ? Math.max(0, d.boost) : 0) * 0.5 : 0)) % 1;
+    const heat = heatOf(d, st, dt), hl = Math.round(heat);
     const wgT = wgEstimate(d);
     st.wg = isNum(wgT) ? (isNum(st.wg) ? st.wg + (wgT - st.wg) * Math.min(1, dt * 5) : wgT) : null;
     let F = null;
@@ -177,10 +281,22 @@ function drawTurbo(cv, t, d, st, o, box, cols) {
         F = fit(base.w, base.h, box.x + 110, box.y, box.w - 220, box.h);
         const k = F.k;
         if (pic(cv, 0, 'tb', base, F.x, F.y, base.w * k, base.h * k)) {
-            const W = T.wheel, fast = rate > 1.3, n = fast ? W.blur.length : W.frames.length, i = Math.floor(st.wheel * n) % n;
-            pic(cv, (fast ? 0x20 : 0x10) + i, (fast ? 'twb' : 'tw') + i, (fast ? W.blur : W.frames)[i], F.x + W.x * k, F.y + W.y * k, W.w * k, W.h * k);
+            const H = T.heat;
+            if (H && hl > 0) pic(cv, 0x50 + hl - 1, 'th' + hl, H.levels[hl - 1], F.x + H.x * k, F.y + H.y * k, H.w * k, H.h * k);
+            const W = T.wheel, list = set === 2 ? (W.blur2 || W.blur) : set === 1 ? W.blur : W.frames, n = list.length,
+                i = Math.floor(((st.wheel * 9) % 1) * n) % n;     // each set: one blade's turn (the 9 blades are alike)
+            pic(cv, (set === 2 ? 0x40 : set === 1 ? 0x20 : 0x60) + i, (set === 2 ? 'twc' : set === 1 ? 'twb' : 'tw') + i, list[i], F.x + W.x * k, F.y + W.y * k, W.w * k, W.h * k);
             const A = T.arm, ai = Math.round(clamp(isNum(st.wg) ? st.wg : 0, 0, 100) / 10);
-            pic(cv, 0x30 + ai, 'ta' + ai, A.frames[ai], F.x + A.x * k, F.y + A.y * k, A.w * k, A.h * k);
+            if (H && hl > 0 && (typeof cv.image === 'function' || typeof cv.drawImage === 'function')) {
+                // the arm glowing like the housing under it: worked out once per position and step, sent as one picture
+                const key = ai + ':' + hl, art2 = require('./qm_live_art');
+                if (!armHot[key]) { const p = art2.pic('ta' + ai, A.frames[ai]); if (p) armHot[key] = heatPx(p.d, H.lv[hl - 1], H.ramp); }
+                if (armHot[key] && typeof cv.image === 'function') {
+                    if (st.armKey !== key) { require('./kit/record').setImage(ID + 0x3f, A.w, A.h, armHot[key]); st.armKey = key; }
+                    cv.image(ID + 0x3f, F.x + A.x * k, F.y + A.y * k, A.w * k, A.h * k);
+                } else if (armHot[key]) cv.drawImage(armHot[key], A.w, A.h, F.x + A.x * k, F.y + A.y * k, A.w * k, A.h * k);
+            } else pic(cv, 0x30 + ai, 'ta' + ai, A.frames[ai], F.x + A.x * k, F.y + A.y * k, A.w * k, A.h * k);
+            drawFlow(cv, F, T.flow, d, st, st.wg, heat);
         } else F = null;
     }
     // leaders, each to where it is on the turbo: boost on the compressor's outlet pipe, charge air at its end (on to
@@ -190,10 +306,10 @@ function drawTurbo(cv, t, d, st, o, box, cols) {
         const P = (k) => [F.x + art.turbo.at[k][0] * F.k, F.y + art.turbo.at[k][1] * F.k];
         // each tag in the free room next to its point (picture units: the base drawing is 860 x 604), not all at the edge
         const u = F.k / 0.6;
-        const L = (key, dx, dy, lab, val, c) => { const p = P(key); leader(cv, p[0], p[1], dx * u, dy * u, lab, val, c, box); };
+        const L = (key, dx, dy, lab, val, c) => { const p = P(key); leader(cv, p[0], p[1], dx * u, dy * u, lab, val, c, box, true); };
         L('boost', -150, -78, 'BOOST', fmt(o.P(d.boost), o.pDec) + ' ' + o.pU, [245, 184, 20]);
-        L('mouth', -160, 46, 'CHARGE AIR · IAT', fmt(o.T(d.iat), 0) + o.tU, [34, 211, 238]);
-        L('inlet', -230, 62, 'AIR IN', fmt(o.T(d.ambient), 0) + o.tU + (isNum(pr) ? '  ·  ' + pr.toFixed(2) + ' : 1' : ''), [147, 197, 253]);
+        L('mouth', -200, -24, 'CHARGE AIR · IAT', fmt(o.T(d.iat), 0) + o.tU, [34, 211, 238]);
+        L('inlet', -300, 40, 'AIR IN', fmt(o.T(d.ambient), 0) + o.tU + (isNum(pr) ? '  ·  ' + pr.toFixed(2) + ' : 1' : ''), [147, 197, 253]);
         L('wg', 34, -40, 'WASTEGATE · EST', isNum(st.wg) ? Math.round(st.wg) + ' % open' : '--', [255, 122, 26]);
         L('exhaust', 285, 52, 'EXHAUST · LAMBDA', fmt(d.lambda, 2), [229, 23, 47]);
         L('shaft', 190, 96, 'SHAFT · CALC', isNum(N) ? Math.round(N / 1000) + 'k rpm' : '--', [238, 232, 220]);
@@ -208,14 +324,14 @@ function drawTurbo(cv, t, d, st, o, box, cols) {
     const oilCold = isNum(d.oil) && d.oil < 70;
     card(cv, c1.x, Y(3), c1.w, ch, { label: 'TURBO OIL', value: fmt(o.T(d.oil), 0), unit: o.tU, color: oilCold ? CYAN : isNum(d.oil) && d.oil > 125 ? RED : CREAM, sub: oilCold ? 'cold: go easy' : 'engine oil feed', bar: isNum(d.oil) ? d.oil / 150 : null, barColor: oilCold ? CYAN : GOLD });
     // right: the turbo and the exhaust side (shaft speed worked out, wastegate estimated, boost against target, lambda)
-    card(cv, c2.x, Y(0), c2.w, ch, { label: 'TURBO SPEED', tag: 'CALC', tagColor: CYAN, value: isNum(N) ? String(Math.round(N / 1000)) : '--', unit: 'k rpm', bar: isNum(N) ? N / 250000 : null, barColor: CYAN, sub: 'from pressure ratio' });
-    card(cv, c2.x, Y(1), c2.w, ch, { label: 'WASTEGATE', tag: 'EST', tagColor: ORANGE, value: isNum(st.wg) ? String(Math.round(st.wg)) : '--', unit: '% open', bar: isNum(st.wg) ? st.wg / 100 : null, barColor: ORANGE, sub: 'from boost vs target' });
+    card(cv, c2.x, Y(0), c2.w, ch, { label: 'TURBO SPEED', tag: 'CALC', tagColor: CYAN, value: isNum(N) ? String(Math.round(N / 1000)) : '--', unit: 'k rpm', bar: isNum(N) ? N / 250000 : null, barColor: CYAN, sub: 'from boost' });
+    card(cv, c2.x, Y(1), c2.w, ch, { label: 'WASTEGATE', tag: 'EST', tagColor: ORANGE, value: isNum(st.wg) ? String(Math.round(st.wg)) : '--', unit: '% open', bar: isNum(st.wg) ? st.wg / 100 : null, barColor: ORANGE, sub: 'vs target' });
     const onT = isNum(diff) && Math.abs(diff) <= 0.1;
     card(cv, c2.x, Y(2), c2.w, ch, { label: 'BOOST VS TARGET', value: isNum(diff) ? (diff >= 0 ? '+' : '-') + fmt(Math.abs(o.P(diff)), o.pDec) : '--', unit: isNum(diff) ? o.pU : '',
         color: isNum(diff) && !onT ? ORANGE : CREAM, center: isNum(diff) ? diff / 0.5 : null, barColor: onT ? GREEN : ORANGE,
         sub: !isNum(diff) ? (isNum(d.boost) ? 'no target from this engine unit' : '') : onT ? 'on target' : diff > 0 ? 'over target' : 'under target' });
     const lam = d.lambda, lean = isNum(lam) && lam > 0.92 && isNum(d.boost) && d.boost > 0.6;
-    card(cv, c2.x, Y(3), c2.w, ch, { label: 'LAMBDA', value: fmt(lam, 2), color: lean ? RED : CREAM, bar: isNum(lam) ? (1.2 - lam) / 0.5 : null, barColor: lean ? RED : GREEN, sub: !isNum(lam) ? '' : lean ? 'lean under boost' : lam < 0.95 ? 'rich: power fuelling' : 'stoich' });
+    card(cv, c2.x, Y(3), c2.w, ch, { label: 'LAMBDA', value: fmt(lam, 2), color: lean ? RED : CREAM, bar: isNum(lam) ? (1.2 - lam) / 0.5 : null, barColor: lean ? RED : GREEN, sub: !isNum(lam) ? '' : lean ? 'lean under boost' : lam < 0.95 ? 'rich · full power' : 'stoich' });
 }
 
 /* ---------------- PORT ---------------- */
@@ -366,7 +482,7 @@ function drawPort(cv, t, d, st, o, box, cols) {
         panel(cv, c2.x, c2.y, c2.w, hk);
         label(cv, 'PORT INJECTION', c2.x + 20, c2.y + 32);
         cv.text('NOT FITTED', c2.x + 20, c2.y + 76, 30, '#6b6f76', { font: 'bold', spacing: 0.1 });
-        const lines = ['This car runs on direct injection', 'only: the DI rail is on the left.', 'Got a port injection kit (ReFlex', 'through MHD)? Settings > Live view.'];
+        const lines = ['Direct injection only:', 'the DI rail is on the left.', 'Port kit (ReFlex via MHD)?', 'Settings > Live view.'];
         lines.forEach((l, i) => cv.text(l, c2.x + 20, c2.y + 104 + i * 19, 14, i < 2 ? CREAM : DIM));
         const lam = d.lambda;
         card(cv, c2.x, c2.y + hk + gap, c2.w, rh, { label: 'LAMBDA', value: fmt(lam, 2), bar: isNum(lam) ? (1.2 - lam) / 0.5 : null, barColor: GREEN });

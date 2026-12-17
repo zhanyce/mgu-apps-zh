@@ -1,12 +1,12 @@
 {
   "repo": "jmwhelan/Fitviewer",
-  "commit": "5145dc1441525fde8722826fd0c1a7863c412c29",
-  "files": 29,
-  "size": 21776134,
-  "sha256": "879e762756c1a47ea1c7567ee3297a10b746f2d4b5bfd834a4f7cefe7c042bd1",
+  "commit": "199bb59dad8a34e52433a73cf85f4c21537de600",
+  "files": 314,
+  "size": 21810179,
+  "sha256": "58f5d53d4fe21bd606a1a1277546c24d546842bd3b206c9e16ed3f562f5cfa9f",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/fitviewer_dashcam"
   ],
-  "upstreamVersion": "0.4.17"
+  "upstreamVersion": "0.4.25"
 }

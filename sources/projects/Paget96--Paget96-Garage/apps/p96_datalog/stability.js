@@ -33,6 +33,14 @@ const NOTHING = Object.freeze({
 const MODES = { DSC_EIN: 'on', DSC_AUS: 'off', ANFAHRHILFE_AKTIV: 'dtc', TRAKTIONSMODUS_EIN: 'dtc', 0: 'on', 1: 'off', 2: 'dtc', 4: 'dtc' };
 const FRESH_MS = 1500, STILL_KMH = 0.5, ARM_MS = 5000, ANSWER_MS = 4000, SAY_MS = 7000;
 const NAME = { on: 'DSC on', dtc: 'DTC', off: 'DSC off' };
+/**
+ * The result classes of a write in the log (T270), one word each, so a pasted log reads at a glance:
+ * blocked (not sent: a rule held it), taken (the link accepted it), refused (the link or the car said no),
+ * no-link (nothing to send it on), followed (the car now says the mode asked for), no-answer (it did not, in time).
+ */
+const RESULTS = ['blocked', 'taken', 'refused', 'no-link', 'followed', 'no-answer'];
+/** One pasteable log line: "dsc #<attempt> <result class>: <detail>" (#0 for a press that sent nothing). */
+function line(n, result, detail) { return 'dsc #' + n + ' ' + result + (detail ? ': ' + detail : ''); }
 
 function modeOf(raw) {
     let v = raw && typeof raw === 'object' ? raw.displayStatusDSC2 : raw;
@@ -53,7 +61,7 @@ function check(r) {
 }
 
 class Stability {
-    constructor(o) { this.o = o; this.real = null; this.shown = 'on'; this.ask = null; this.arm = 0; this.msg = null; }
+    constructor(o) { this.o = o; this.real = null; this.shown = 'on'; this.ask = null; this.arm = 0; this.msg = null; this.n = 0; }
     get mode() { return this.o.demo() ? this.shown : this.real; }
     _say(text, bad, now) { this.msg = { text: text, bad: !!bad, until: now + SAY_MS }; this._changed(); }
     _changed() { if (this.o.onChange) this.o.onChange(); }
@@ -62,7 +70,7 @@ class Stability {
         this.real = m;
         if (m === was) return;
         this.o.log.info('dsc: the car says ' + (m || 'nothing known'));
-        if (this.ask && m === this.ask.to) { this.ask = null; this.msg = null; }
+        if (this.ask && m === this.ask.to) { this.o.log.info(line(this.ask.n, 'followed', NAME[m])); this.ask = null; this.msg = null; }
         this.arm = 0;
         this._changed();
     }
@@ -81,32 +89,31 @@ class Stability {
     press(to, now) {
         if (!ASK[to]) return;
         const why = this.why(to, now);
-        if (why) { this.arm = 0; this._say(why, true, now); return; }
+        if (why) { this.arm = 0; this.o.log.info(line(0, 'blocked', NAME[to] + ', ' + why)); this._say(why, true, now); return; }
         // DSC on is sent whatever was asked before; the others wait for the answer
         if (this.mode === to && !this.ask) { this.arm = 0; this._changed(); return; }
         if (this.ask && to !== 'on') return;
         if (to === 'off' && !(this.arm && now - this.arm < ARM_MS)) { this.arm = now; this.msg = null; this._changed(); return; }
         this.arm = 0; this.msg = null;
         if (this.o.demo()) { this.shown = to; this._changed(); return; }
-        const ask = this.ask = { to: to, at: now };
-        this.o.log.info('dsc: asking for ' + ASK[to] + ', it was ' + (this.real || 'unknown'));
+        const n = ++this.n, ask = this.ask = { to: to, at: now, n: n };
+        this.o.log.info(line(n, 'asked', ASK[to] + ', it was ' + (this.real || 'unknown')));
         this._changed();
-        const failed = (e) => {
-            this.o.log.warn('dsc: ' + (e && e.message ? e.message : e));
+        const failed = (result, e) => {
+            this.o.log.warn(line(n, result, e && e.message ? e.message : String(e)));
             if (this.ask === ask) { this.ask = null; this._say(NAME[to] + ': this car does not take it from an app. Use the DSC button.', true, Date.now()); }
         };
-        try {
-            const p = this.o.write(request(to));
-            if (!p) throw new Error('no link to the car');
-            p.then(() => this.o.log.info('dsc: the request was taken'), failed);
-        } catch (e) { failed(e); }
+        let p;
+        try { p = this.o.write(request(to)); } catch (e) { failed('refused', e); return; }
+        if (!p) { failed('no-link', 'no link to the car'); return; }
+        p.then(() => this.o.log.info(line(n, 'taken')), (e) => failed('refused', e));
     }
     /** Once or more a second: an answer that did not come, texts and the second press that ran out. */
     tick(now) {
         if (this.ask && now - this.ask.at >= ANSWER_MS) {
-            const to = this.ask.to;
+            const to = this.ask.to, n = this.ask.n;
             this.ask = null;
-            this.o.log.warn('dsc: the car did not follow ' + to);
+            this.o.log.warn(line(n, 'no-answer', 'the car did not say ' + NAME[to] + ' within ' + ANSWER_MS / 1000 + ' s'));
             if (this.real !== to) this._say(NAME[to] + ': the car did not follow. Use the DSC button.', true, now); else this._changed();
         }
         if (this.arm && now - this.arm >= ARM_MS) { this.arm = 0; this._changed(); }
@@ -120,4 +127,4 @@ class Stability {
     }
 }
 
-module.exports = { Stability, SETTING, request, check, modeOf };
+module.exports = { Stability, SETTING, request, check, modeOf, line, RESULTS };

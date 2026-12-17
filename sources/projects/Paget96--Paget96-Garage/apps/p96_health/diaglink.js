@@ -34,7 +34,9 @@ function kit(n) {
 const ALL = 0xDF, ENGINE = 0x12, KOMBI = 0x60;
 const READ_19 = [0x02, 0x17, 0x03, 0x04, 0x06];
 const GRANT_MS = 15000;
-const BUSY_WAIT_MS = 350;           // a clear the unit answered busy (NRC 21) is sent once more after this (F333)
+const SNAP_MAX = 8;                 // snapshot records asked per fault (I414)
+const SNAP_MS = 3000;               // the wait for each of them
+const BUSY_WAIT_MS = 350;          // a clear the unit answered busy (NRC 21) is sent once more after this (F333)
 const byte = (b) => Number.isInteger(b) && b >= 0 && b <= 0xFF;
 
 /**
@@ -113,7 +115,7 @@ class HealthLink {
         if (kind !== 'read') this._use(grant, kind);
         const diag = PRIVATE.get(this).diag;
         const accept = (u) => (u[0] === sid + 0x40 && (sid !== 0x19 || u[1] === data[0])) || (u[0] === 0x7F && u[1] === sid);
-        return functional ? diag.functional(sid, data, opts) : diag.physical(target, sid, data, (opts && opts.timeoutMs) || 4000, accept);
+        return functional ? diag.functional(sid, data, opts) : diag.physical(target, sid, data, (opts && opts.timeoutMs) || 4000, accept, kind === 'read' ? undefined : { urgent: true });
     }
 
     /* ---------- reads ---------- */
@@ -135,6 +137,13 @@ class HealthLink {
         if (pid !== 0x01 && pid !== 0x41) throw new Error('health: readiness is PID 01 or 41');
         return PRIVATE.get(this).ro.physical(ENGINE, 0x01, [pid], 1500, (u) => (u[0] === 0x41 && u[1] === pid) || (u[0] === 0x7F && u[1] === 0x01));
     }
+    /** The cluster's own odometer, read only: 22 D122, 4 bytes of km (I313, T380). The reply bytes or null. */
+    clusterOdometer() { return this.read(KOMBI, 0xD122); }
+    /** The car's odometer from the engine unit, read only: OBD 01 A6 (T269). The reply or null. */
+    readOdometer() {
+        this._gate();
+        return PRIVATE.get(this).ro.physical(ENGINE, 0x01, [0xA6], 1500, (u) => (u[0] === 0x41 && u[1] === 0xA6) || (u[0] === 0x7F && u[1] === 0x01));
+    }
     /**
      * The read-only link for the engine's facts and the Engine page (lib/engine.js Detector: 22 F1 50, 22 F6 A0, OBD
      * 01 51; OBD 01 23 the rail pressure): ReadOnlyDiag, so reads only.
@@ -146,15 +155,26 @@ class HealthLink {
     }
     /** OBD permanent faults (0A) from the engine unit: the reply or null. */
     readPermanent() { return this._send('read', ENGINE, 0x0A, []); }
-    /** What one unit kept about one fault: its snapshot ids, the first snapshot (freeze frame), the extended data. */
+    /**
+     * What one unit kept about one fault: its snapshot ids, every snapshot record (I414, at most SNAP_MAX, 3 s each),
+     * the first one with values (freeze frame), the extended data. records: [{ record, did, data }] for a record with
+     * values ({ did: null, data: [] } for an empty one), { record, refused: NRC } for a refusal, { record, silent: true }
+     * for no answer; after a silence the unit is not asked for the rest. Reads only (19 03, 19 04, 19 06).
+     */
     async readContext(addr, code) {
         const n = parseInt(code, 16), cb = [(n >> 16) & 0xFF, (n >> 8) & 0xFF, n & 0xFF];
-        const out = { ids: [], snapshot: null, extended: null };
+        const out = { ids: [], records: [], snapshot: null, extended: null };
         const r3 = await this._send('read', addr, 0x19, [0x03]);
         if (r3 && r3[0] === 0x59) for (let i = 2; i + 4 <= r3.length; i += 4) if (r3[i] === cb[0] && r3[i + 1] === cb[1] && r3[i + 2] === cb[2]) out.ids.push(r3[i + 3]);
-        if (out.ids.length) {
-            const r4 = await this._send('read', addr, 0x19, [0x04].concat(cb, [out.ids[0]]));
-            if (r4 && r4[0] === 0x59 && r4.length >= 10) out.snapshot = { record: r4[6], did: (r4[8] << 8) | r4[9], data: r4.slice(10) };
+        for (const id of out.ids.slice(0, SNAP_MAX)) {
+            const r4 = await this._send('read', addr, 0x19, [0x04].concat(cb, [id]), { timeoutMs: SNAP_MS });
+            if (r4 && r4[0] === 0x59 && r4.length >= 10) {
+                const s = { record: r4[6], did: (r4[8] << 8) | r4[9], data: r4.slice(10) };
+                out.records.push(s);
+                if (!out.snapshot) out.snapshot = s;
+            } else if (r4 && r4[0] === 0x59) out.records.push({ record: r4.length > 6 ? r4[6] : id, did: null, data: [] });
+            else if (r4 && r4[0] === 0x7F) out.records.push({ record: id, refused: r4[2] });
+            else { out.records.push({ record: id, silent: true }); break; }
         }
         const r6 = await this._send('read', addr, 0x19, [0x06].concat(cb, [0xFF]));
         if (r6 && r6[0] === 0x59 && r6.length >= 6) out.extended = r6.slice(6);

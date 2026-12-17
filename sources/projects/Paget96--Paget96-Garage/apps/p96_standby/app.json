@@ -1,8 +1,8 @@
 {
   "id": "p96_standby",
   "title": "车机待机面板（简中）",
-  "description": "A calm clock for waiting and night drives: digits that never move, outside with an ice warning, 12 V battery, range, doors, seat and wheel heating, climate, this drive and today, and a trip book: every drive, the months and since the last refuelling",
-  "version": "1.1.123",
+  "description": "A calm clock for waiting and night drives: digits that never move, outside with an ice warning, 12 V battery, range, doors, seat and wheel heating, climate, this drive and today, and a trip book: every drive, the months and since the last refuelling, and a valet log behind a PIN",
+  "version": "1.1.179",
   "vendor": "custom",
   "autostart": true,
   "loggingId": "PGS1",
@@ -12,7 +12,7 @@
     "ID8"
   ],
   "requires": {
-    "p96-renderd": "0.3.7",
+    "p96-renderd": "0.3.9",
     "idrive7-renderd": "2.1.18",
     "mgu-inputgate": "1.1.0"
   },
@@ -30,8 +30,9 @@
       "ExteriorTemperature": "s"
     },
     "de.bmw.infotainment.vehicle.CDS": {
-      "_optional": "the 12 V battery's charge in % as the car sends it",
-      "statusBattery2": "rs"
+      "_optional": "the 12 V battery's charge in % as the car sends it, and the engine speed for the valet log",
+      "statusBattery2": "rs",
+      "statusEngineSpeed2": "rs"
     },
     "de.bmw.infotainment.KombiIF": {
       "_optional": "range, fuel in the tank and the odometer (Trips), the trip computer's average consumption, and the time the cluster shows (Time zone, Auto)",
@@ -64,9 +65,10 @@
       ]
     },
     "de.bmw.infotainment.climate.climatemaster.ClimateMaster": {
-      "_optional": "climate control and A/C on or off, and the wheel heating level; requestSteeringWheelHeating only on a press of a favourite button with When Standby opens set (off by default)",
+      "_optional": "climate control and A/C on or off, the set temperature, and the wheel heating level; requestSteeringWheelHeating only on a press of a favourite button with When Standby opens set (off by default)",
       "statusClimateSystemOn": "rs",
       "statusAirCondAC": "rs",
+      "statusTemperature": "rs",
       "statusSteeringWheelHeating": "rs",
       "statusAvailableSteeringWheelHeating": "rs",
       "_methods": [
@@ -74,11 +76,19 @@
       ]
     },
     "de.bmw.infotainment.climate.Climate2": {
-      "_optional": "the blower level",
-      "statusAirConditionDRStatus": "rs"
+      "_optional": "the blower level and the cabin temperature",
+      "statusAirConditionDRStatus": "rs",
+      "statusTemperatureInside": "rs"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "the song the car plays, for the Now playing page: title, artist, album, the cover file the player names, time and play state, read only; nothing is sent to the player",
+      "_instances": "*",
+      "currentItemMetadata": "rs",
+      "currentItemTime": "rs",
+      "playerState": "rs"
     },
     "de.bmw.infrastructure.VehicleCondition": {
-      "_optional": "the car locked and left: no request to any unit, so it can sleep",
+      "_optional": "the car locked and left: no request to any unit, so it can sleep; the ignition off after a drive: the parking note card",
       "VehicleCondition": "s",
       "vehicleConditionNoCrc": "s"
     },
@@ -554,6 +564,128 @@
       "label": "Trip book",
       "type": "bool",
       "default": true
+    },
+    {
+      "key": "parkNote",
+      "label": "Parking note",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "valetSpeed",
+      "label": "Valet log: speed",
+      "type": "choice",
+      "default": 45,
+      "options": [
+        [
+          20,
+          "20 km/h"
+        ],
+        [
+          30,
+          "30 km/h"
+        ],
+        [
+          45,
+          "45 km/h"
+        ],
+        [
+          60,
+          "60 km/h"
+        ],
+        [
+          80,
+          "80 km/h"
+        ],
+        [
+          100,
+          "100 km/h"
+        ],
+        [
+          120,
+          "120 km/h"
+        ],
+        [
+          140,
+          "140 km/h"
+        ]
+      ]
+    },
+    {
+      "key": "valetRpm",
+      "label": "Valet log: engine speed",
+      "type": "choice",
+      "default": 3500,
+      "options": [
+        [
+          2000,
+          "2000 rpm"
+        ],
+        [
+          2500,
+          "2500 rpm"
+        ],
+        [
+          3000,
+          "3000 rpm"
+        ],
+        [
+          3500,
+          "3500 rpm"
+        ],
+        [
+          4000,
+          "4000 rpm"
+        ],
+        [
+          5000,
+          "5000 rpm"
+        ],
+        [
+          6000,
+          "6000 rpm"
+        ],
+        [
+          7000,
+          "7000 rpm"
+        ]
+      ]
+    },
+    {
+      "key": "valetDist",
+      "label": "Valet log: distance",
+      "type": "choice",
+      "default": 500,
+      "options": [
+        [
+          100,
+          "100 m"
+        ],
+        [
+          250,
+          "250 m"
+        ],
+        [
+          500,
+          "500 m"
+        ],
+        [
+          1000,
+          "1 km"
+        ],
+        [
+          2000,
+          "2 km"
+        ],
+        [
+          5000,
+          "5 km"
+        ],
+        [
+          10000,
+          "10 km"
+        ]
+      ]
     },
     {
       "key": "openWheel",

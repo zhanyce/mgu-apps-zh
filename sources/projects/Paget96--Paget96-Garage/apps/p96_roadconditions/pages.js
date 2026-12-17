@@ -193,7 +193,9 @@ function trendText(tr) {
     return (tr.d > 0.2 ? 'rising, ' : tr.d < -0.2 ? 'falling, ' : 'steady, ') + change(tr);
 }
 function lines(cv, s, x, y, size, col, w, lh, max) {
-    UI.wrap(cv, s, size, w).slice(0, max || 9).forEach((ln, i) => cv.text(ln, x, y + i * lh, size, col, lit));
+    const ls = UI.wrap(cv, s, size, w).slice(0, max || 9);
+    ls.forEach((ln, i) => cv.text(ln, x, y + i * lh, size, col, lit));
+    return ls.length;
 }
 /** An axis' top without steps of 2.5: their labels are rounded (2.5 reads 3), beside the ice line that would be wrong. */
 function axisTop(lo, hi) {
@@ -261,8 +263,8 @@ function pageIce(cv, v, st, e) {
     let y = T + 250;
     ['Bridges and overpasses freeze first.', 'Shade and forest roads stay icy longer.', 'On clear, still nights the road can be colder than the air.'].forEach((s) => {
         cv.circle(L + 28, y - 6, 4, C.amber);
-        lines(cv, s, L + 42, y, 16, C.text, lw - 70, 22, 2);
-        y += 40;
+        // the next point goes under every line of this one (a longer language wraps where English did not)
+        y += 18 + 22 * lines(cv, s, L + 42, y, 16, C.text, lw - 70, 22, 3);
     });
     // the chart, with the ice band and the freezing band over it
     const cs = (v.temps || []).map((x) => x.c);

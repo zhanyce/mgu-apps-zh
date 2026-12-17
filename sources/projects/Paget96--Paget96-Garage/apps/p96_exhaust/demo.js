@@ -21,7 +21,10 @@ function values(t, car) {
     if (car && car.engine === false) return { speed: 92 + 6 * w, mode: 1, outside: 4 };
     if (car && car.diesel) return { rpm: 2100 + 180 * w, speed: 92 + 6 * w, gear: 6, mode: 1, coolant: 88, outside: 4, soot: 22.4, ash: 31, load: 46,
         pfTemp: 360 + 10 * w2, egt: 390 + 12 * w, engLoad: 58 + 6 * w2, adblue: 62, dp1: 34 + 3 * w2, catT1: 410 + 10 * w, regenState: 0, sinceKm: 380, gapKm: 870,
-        adblueKm: 6200, noxIn: 310 + 40 * w2, noxOut: 14 + 4 * w, scrClean: 95 };
+        adblueKm: 6200, noxIn: 310 + 40 * w2, noxOut: 14 + 4 * w, scrClean: 95,
+        // the engine page (T103): rail bar, boost and ambient hPa absolute, EGR %, air mg a stroke, injectors mg in firing order
+        rail: 1240 + 30 * w, railAsk: 1250 + 30 * w, boost: 2440 + 40 * w2, boostAsk: 2470 + 40 * w2, ambient: 1015, egr: 18 + 2 * w2, egrAsk: 20,
+        airMass: 412 + 12 * w, airAsk: 420 + 12 * w, fuelSince: 38.6, inj: [0.1, -0.2, 0.4, 0.2, -0.1, 0.3], sinceLongest: 1040 };
     const v8 = car && car.banks === 2;
     return { rpm: 3400 + 260 * w, speed: 92 + 6 * w, gear: 3, mode: 1, coolant: 91, outside: 4, soot: v8 ? 11.8 : 9.1, ash: v8 ? 19 : 14, load: 38,
         pfTemp: 560 + 12 * w2, egt: (v8 ? 680 : 640) + 14 * w, exVanos: 12.5 + w, engLoad: 72 + 6 * w2,
@@ -114,7 +117,16 @@ function state(now, car) {
     };
 }
 
-/** The regeneration screen in demo: one under way for 6 minutes. */
-function regenNow() { return { mins: 6, burnt: 2.5, temp: 640, from: 9.1, to: 6.6 }; }
+/**
+ * The regeneration screen in demo: one under way for 6 minutes. target: a diesel's end soot (progress and time left
+ * as model.js Regen.now gives them, at 0.55 g a minute and 70 km/h), null on a petrol car (the burn rate only).
+ */
+function regenNow(target) {
+    const r = { mins: 6, burnt: 2.5, temp: 640, from: 9.1, to: 6.6, rate: 0.42, calibrating: false, target: null, progress: null, minsLeft: null, kmLeft: null };
+    if (target == null) return r;
+    const left = Math.max(0, (10.9 - target) / 0.55);
+    return Object.assign(r, { burnt: 3.3, from: 14.2, to: 10.9, rate: 0.55, target: target, progress: Math.max(0, Math.min(1, 3.3 / Math.max(0.1, 14.2 - target))),
+        minsLeft: left, kmLeft: 70 * left / 60 });
+}
 
 module.exports = { state, values, setupFor, regenNow, rules: R.defaults };

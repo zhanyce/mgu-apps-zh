@@ -40,6 +40,11 @@ const TILES = [
     { key: 'wheels', name: 'Wheel speeds', icon: 'car', span: [1, 2] },
     { key: 'slip', name: 'Slip angle', icon: 'share', span: [1, 1] },
     { key: 'rail', name: 'Fuel pressure', icon: 'chart', span: [1, 1] },
+    // the fuel use from the engine's fuel rate (OBD PID 5E, T107, T225), only on a car whose engine unit lists it
+    { key: 'fuelRate', name: 'Fuel use', icon: 'fuelmix', span: [1, 1] },
+    // two standard OBD values (T119), only on a car whose engine unit lists them: the low side fuel pressure, the timing
+    { key: 'fuelLow', name: 'Low fuel pressure', icon: 'filter', span: [1, 1] },
+    { key: 'timing', name: 'Ignition timing', icon: 'bolt', span: [1, 1] },
 ];
 const BY = {};
 TILES.forEach((t) => { BY[t.key] = t; });
@@ -139,4 +144,22 @@ class Sets {
     }
 }
 
-module.exports = { TILES, BY, READY, COLS, ROWS, MAX_SETS, NAME_MAX, layout, fits, Sets };
+/**
+ * The peak of a Cockpit bar (T544, I452): the highest value of the last hold ms (3 s), then it follows the live value
+ * down. On a steady clock, so a head unit clock set back never holds a peak until it catches up.
+ *   new Peak(hold, now)   .feed(key, value) -> the peak now, or null while the value is unknown
+ */
+const mono = () => { const h = process.hrtime(); return h[0] * 1000 + h[1] / 1e6; };
+class Peak {
+    constructor(hold, now) { this.hold = hold || 3000; this.now = now || mono; this.at = {}; }
+    feed(key, v) {
+        if (typeof v !== 'number' || !isFinite(v)) { delete this.at[key]; return null; }
+        const t = this.now(), p = this.at[key];
+        if (!p || v >= p.v) this.at[key] = { v: v, t: t };
+        // past the hold the peak is the live value on its way down; the next rise holds again from there
+        else if (t - p.t > this.hold) p.v = v;
+        return this.at[key].v;
+    }
+}
+
+module.exports = { TILES, BY, READY, COLS, ROWS, MAX_SETS, NAME_MAX, layout, fits, Sets, Peak };

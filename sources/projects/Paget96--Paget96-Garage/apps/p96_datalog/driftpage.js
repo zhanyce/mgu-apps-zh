@@ -100,16 +100,18 @@ function powerTile(cv, m, x, y, w, h, max) {
 /* ---------- start lights ---------- */
 
 // the lamps' own colours, not the theme's softer red and green
-const RED = '#e8322c', GREEN = '#25c765';
+const RED = '#e8322c', GREEN = '#25c765', AMBER = '#f2a51a';
 const LIGHT_WORDS = { count: 'Wait for green', hold: 'Wait for green', go: 'GO', early: 'Too early', missed: 'The lights went out' };
 function lightsCard(cv, m, x, y, w, h, o) {
     const l = m.lights, now = Date.now();
     if (l.phase === 'go') l.drawn(now);
     UI.card(cv, x, y, w, h, 'Start lights', { info: o.info });
     const r = Math.min(48, w / 14, h * 0.13), step = r * 2.6, cx = x + w / 2, ly = y + 64 + r;
-    for (let i = 0; i < SL.N; i++) {
-        const lx = cx + (i - (SL.N - 1) / 2) * step, red = (l.phase === 'count' || l.phase === 'hold') && i < l.lit, green = l.phase === 'go' || l.phase === 'done';
-        const col = red || l.phase === 'early' ? RED : green ? GREEN : null;
+    // five reds, or a tree's three ambers (T478); a start before the green shows red on every light either way
+    const n = l.n || SL.N, on = l.kind === 'sport' || l.kind === 'pro' ? AMBER : RED;
+    for (let i = 0; i < n; i++) {
+        const lx = cx + (i - (n - 1) / 2) * step, red = (l.phase === 'count' || l.phase === 'hold') && i < l.lit, green = l.phase === 'go' || l.phase === 'done';
+        const col = l.phase === 'early' ? RED : red ? on : green ? GREEN : null;
         if (col) for (let k = 3; k >= 1; k--) cv.circle(lx, ly, r + k * 5, UI.withAlpha(col, 0.07));
         cv.circle(lx, ly, r, col || UI.withAlpha(C.text, 0.07));
         cv.arc(lx, ly, r - 1.5, r + 1.5, 0, 360, col ? UI.mix(col, '#ffffff', 0.4) : C.line);
@@ -117,15 +119,16 @@ function lightsCard(cv, m, x, y, w, h, o) {
     const ty = ly + r + 74, res = l.result, mid = (t, yy, s, c, f) => cv.text(t, cx, yy, s, c, { font: f || 'label', align: 'center', literal: true });
     if (l.phase === 'done' && res) {
         mid(Math.round(res.total * 1000) + ' ms', ty, 58, C.text, 'num');
-        mid(res.you === null ? 'from green until the car moved' : 'you ' + Math.round(res.you * 1000) + ' ms, the car ' + Math.round(res.car * 1000) + ' ms', ty + 34, 18, C.soft);
+        mid((res.you === null ? (res.foot ? 'from green to the first foot' : 'from green until the car moved') : 'you ' + Math.round(res.you * 1000) + ' ms, the car ' + Math.round(res.car * 1000) + ' ms') +
+            (res.foot && res.you !== null ? ', to the first foot' : ''), ty + 34, 18, C.soft);
     } else {
         mid(LIGHT_WORDS[l.phase] || '', ty, l.phase === 'go' ? 58 : 34, l.phase === 'go' ? C.green : l.phase === 'early' ? C.red : C.text, 'bold');
         if (l.phase === 'early' && res) mid(Math.round(res.early * 1000) + ' ms before green', ty + 34, 18, C.soft);
-        else if (l.phase === 'missed') mid('No start within 8 s.', ty + 34, 18, C.soft);
+        else if (l.phase === 'missed') mid('No start within ' + Math.round(SL.WAIT_MS / 1000) + ' s.', ty + 34, 18, C.soft);
     }
     const by = y + h - 60, ready = m.log().state === 'ready';
     if (l.busy) { UI.button(cv, x + 20, by, 'Cancel', () => l.cancel(), { key: 'dllcancel' }); return; }
-    const bw = UI.button(cv, x + 20, by, 'Again', () => l.arm(Date.now()), { key: 'dllagain', filled: true, disabled: !ready });
+    const bw = UI.button(cv, x + 20, by, 'Again', () => l.arm(Date.now(), m.setting('lightsKind')), { key: 'dllagain', filled: true, disabled: !ready || (!m.isDemo() && !!SL.armWhy(m.v)) });
     UI.button(cv, x + 34 + bw, by, 'Close', () => l.cancel(), { key: 'dllclose' });
 }
 

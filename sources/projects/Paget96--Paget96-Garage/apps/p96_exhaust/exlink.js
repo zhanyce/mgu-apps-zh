@@ -8,8 +8,9 @@
  *
  * Reads (22 <DID>, up to 8 in one request through lib/reads.js, the kit's readonly-diag.js, untouched):
  *   the exhaust values (soot, ash, filter load and temperature, exhaust temperature after the catalyst, exhaust VANOS,
- *   engine load), while Exhaust's screen is shown; with the screen closed only the values a switched-on flap rule
- *   needs (load, exhaust temperature), about once a second, while a flap is in AUTO (setBackground, D25, F34);
+ *   engine load), while Exhaust's screen is shown; with the screen closed and the engine running only the filter's (every
+ *   5 s, for the regenerations) and the values a switched-on flap rule needs (load, exhaust temperature), about once a
+ *   second, while a flap is in AUTO (setBackground, D25, F34);
  *   the flap probe (22 F1 50, 62 FD, 64 FD, 63 1E) and the flap read-back (22 62 FD; the controlled flap's own position 22 65 1E), when the screen is shown or
  *   the flap control is armed.
  *
@@ -70,7 +71,7 @@ class ExLink {
     constructor(signals, log) {
         this.log = log;
         this.shown = false;
-        this.background = false;    // the rules' values read with the screen closed (main.js bgTick)
+        this.background = false;    // the filter's and the rules' values read with the screen closed (main.js bgTick)
         this.units = null;          // the flap probe: [{ addr, el, ger }]
         const { Diag } = kit('diag');
         const { ReadOnlyDiag } = kit('readonly-diag');
@@ -93,7 +94,7 @@ class ExLink {
         if (!on) PRIVATE.get(this).ro.cancel();
     }
 
-    /** The flap rules need engine unit values with the screen closed (true) or not; main.js asks only for those then. */
+    /** The filter or the flap rules need engine unit values with the screen closed (true) or not; main.js asks only for those then. */
     setBackground(on) { this.background = !!on; }
 
     /** One exhaust value (22 <did>) from the engine unit: the reply bytes, or null. While the screen shows or background. */
@@ -106,7 +107,7 @@ class ExLink {
         if (!this.shown && !this.background) return Promise.resolve(null);
         return PRIVATE.get(this).ro.readMany(addr || DME, dids);
     }
-    /** May values be read now (the screen shown, or the rules' values in the background)? */
+    /** May values be read now (the screen shown, or the filter's and the rules' values in the background)? */
     get reading() { return this.shown || this.background; }
     /** A unit the kit skips after missed reads is tried again (lib/reads.js wakes it before its next try). */
     wake(addr) { PRIVATE.get(this).ro.wake(addr); }
@@ -183,7 +184,7 @@ class ExLink {
             check(unit.addr, 0x2F, data);
             this.log.info('flap -> ' + hex2(unit.addr) + ': 2F ' + data.map(hex2).join(' '));
             const echo = data.slice(0, 3);
-            const u = await diag.physical(unit.addr, 0x2F, data, 3000, (x) => (x[0] === 0x6F && echo.every((b, i) => x[i + 1] === b)) || (x[0] === 0x7F && x[1] === 0x2F));
+            const u = await diag.physical(unit.addr, 0x2F, data, 3000, (x) => (x[0] === 0x6F && echo.every((b, i) => x[i + 1] === b)) || (x[0] === 0x7F && x[1] === 0x2F), { urgent: true });
             if (!u) return { ok: false, detail: 'no answer' };
             if (u[0] === 0x7F) return { ok: false, detail: NRC[u[2]] || 'refused (' + hex2(u[2]) + ')', notNow: u[2] === 0x22 };
             return { ok: true, detail: 'accepted' };

@@ -105,7 +105,7 @@ function drawFace(cv, kind, o) {
         cv.line(c + Math.sin(t) * r0, c - Math.cos(t) * r0, c + Math.sin(t) * r1, c - Math.cos(t) * r1, major ? 5 : 2.5, hot ? RED : major ? CREAM : [200, 204, 210, 170]);
         if (major) {
             const rn = R - 66, lbl = String(Math.round(v));
-            cv.text(lbl, c + Math.sin(t) * rn, c - Math.cos(t) * rn + 14, 38, hot ? RED : CREAM, { align: 'center', font: 'num' });
+            cv.text(lbl, c + Math.sin(t) * rn, c - Math.cos(t) * rn + 14, lbl.length > 2 ? 31 : 38, hot ? RED : CREAM, { align: 'center', font: 'num' });     // (three digits a touch smaller: no two meet)
         }
     }
     // the unit under the scale's gap
@@ -242,7 +242,7 @@ void main() {
     float gap = smoothstep(0.12, 0.2, fr) * (1.0 - smoothstep(0.8, 0.88, fr));
     float tt = (idx + 0.5) / ${f(g.n)};
     float lit = max(step(tt, u_val), u_flash);
-    vec3 gold = vec3(0.96, 0.72, 0.08), amber = vec3(1.0, 0.45, 0.06), red = vec3(1.0, 0.1, 0.14);
+    vec3 gold = vec3(0.17, 0.55, 1.0), amber = vec3(0.63, 0.29, 0.85), red = vec3(1.0, 0.1, 0.14);     // the M look: blue, violet, red
     vec3 c = tt < u_red - 0.14 ? gold : (tt < u_red ? amber : red);
     c = u_flash > 0.5 ? red : c;
     c *= mix(0.78, 1.18, rf);
@@ -251,7 +251,7 @@ void main() {
     vec3 col = mix(track, c, lit);
     float a = band * gap * inT;
     gl_FragColor = vec4(col * a + c * halo * (1.0 - a), max(a, halo));` : `float lit = step(t, u_val);
-    vec3 c0 = ${kind === 'boost' ? 'vec3(0.96, 0.72, 0.08)' : 'vec3(0.93, 0.91, 0.86)'}, c1 = ${kind === 'boost' ? 'vec3(1.0, 0.12, 0.14)' : 'vec3(0.96, 0.72, 0.08)'};
+    vec3 c0 = ${kind === 'boost' ? 'vec3(0.17, 0.55, 1.0)' : 'vec3(0.93, 0.95, 1.0)'}, c1 = ${kind === 'boost' ? 'vec3(1.0, 0.12, 0.14)' : 'vec3(0.17, 0.55, 1.0)'};
     vec3 c = mix(c0, c1, smoothstep(0.55, 1.0, t)) * mix(0.85, 1.15, rf);
     vec3 col = mix(vec3(0.10, 0.105, 0.12), c, lit);
     float a = band * inT;
