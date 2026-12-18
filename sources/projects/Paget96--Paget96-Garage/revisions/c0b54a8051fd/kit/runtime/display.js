@@ -208,7 +208,7 @@ class Display {
         this.log.info('display: no mgu-renderd socket - software rendering until it appears');
         this.poll = setInterval(() => {
             if (RenderClient.available()) { clearInterval(this.poll); this.poll = null; this._startGpu(); }
-        }, 5000);
+        }, 500);            // (a look at one file; 5 s left an app opened right after the head unit's start without its page)
     }
 
     _startGpu(file) {
@@ -219,7 +219,13 @@ class Display {
         const full = !!(this.spec.screens || []).some((s) => s.embed === 'full');
         const gpu = this.gpu = new RenderClient(this.spec.id, this.log, Object.assign({ native, embed, full }, file ? { file } : {}));
         gpu.on('ready', () => { if (this.gpu !== gpu) return; this.freshT = Date.now(); this._place(); this._syncVisible(); this._grab(); this._reclaim(); this._frontCcuWanted(); });
-        gpu.on('tick', () => { if (this.gpu === gpu) { this.tickT = Date.now(); this._ticks(); } });
+        gpu.on('tick', () => {
+            if (this.gpu !== gpu) return;
+            this.tickT = Date.now();
+            // the renderer took the first frame since the screen showed: the app's picture is there (starts.js)
+            if (this.shownT && this.pictureT !== this.shownT && gpu.visible) { this.pictureT = this.shownT; if (this.onPicture) this.onPicture(); }
+            this._ticks();
+        });
         gpu.on('close', () => { if (this.gpu === gpu) { clearTimeout(this.frontTimer); this.blocked = false; this._lost(); } });
         gpu.on('stats', (s) => { this.gpuStats = s; });
         // mgu-render/1: the renderer shows the app only while its foreground gate has it in front. A screen

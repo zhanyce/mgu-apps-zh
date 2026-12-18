@@ -26,6 +26,8 @@
  *     intake, charge, outside, kPa, cf, da, grade (the road, + uphill, null unknown), boostPeak, boostTarget, trace: [[t, v, boost, manifold, ambient,
  *     intake, charge, outside, wastegate]] } (wastegate % open, null when the car does not report it; older runs lack it)
  * the air (intake, charge, outside in °C, kPa) as it was at the launch; trace every 0.2 s of the run.
+ * raw: [[s from the launch, km/h]] every speed the car sent during the run (T247, I182), so a run can be read again at
+ * the speed signal's own rate; only the newest RAW_KEEP runs keep it (the older ones keep their trace), at most RAW_MAX.
  * A run whose speed stops coming for 3 s ends there (the link went quiet): what it reached by then is kept (T423).
  */
 const fs = require('fs');
@@ -42,6 +44,8 @@ const TRACE_S = 0.2;         // trace step
 const TRAP_M = 20.1168;      // the trap: the last 66 ft before a line (T423)
 const SILENCE_MS = 3000;     // no new speed this long ends a run
 const SHORT_G = 9.80665;     // a first speed faster than 1 g could reach in the gap before it: the signal starts late
+const RAW_KEEP = 20;         // the newest runs that keep every speed sample (T247)
+const RAW_MAX = 3000;        // speed samples kept with one run (2.5 min at 20 Hz)
 const TRACE = ['t', 'v', 'boost', 'manifold', 'ambient', 'intake', 'charge', 'outside', 'wastegate', 'boost2'];
 
 class RunLog {
@@ -114,6 +118,7 @@ class RunLog {
             this.path = [[this.timer.tLaunch, 0]];
         }
         if (this.timer.state === 'run' && this.path) { this.fedT = t; this.path.push([t, this.timer.dist]); }
+        if (this.timer.state === 'run' && this.raw && this.timer.t0 !== null) this._raw((t - this.timer.t0) / 1000, d.speed, known);
         if (this.timer.state === 'run' && this.trace && this.timer.t0 !== null) {
             const rt = (t - this.timer.t0) / 1000, tr = this.trace;
             if (!tr.length || rt - tr[tr.length - 1][0] >= TRACE_S - 1e-6) tr.push(this._row(rt, d.speed));
@@ -153,6 +158,17 @@ class RunLog {
         return out;
     }
 
+    /**
+     * One speed sample of the run (T247): a time not after the last one is left out, and without the time the speed itself
+     * came, a speed equal to the last one too (an rpm sample carrying the old speed would put a crossing late).
+     */
+    _raw(rt, v, known) {
+        if (typeof v !== 'number' || !isFinite(v) || this.raw.length >= RAW_MAX) return;
+        const row = [Math.round(rt * 1000) / 1000, Math.round(v * 10) / 10], last = this.raw[this.raw.length - 1];
+        if (last && (row[0] <= last[0] || (!known && row[1] === last[1]))) return;
+        this.raw.push(row);
+    }
+
     _row(rt, v) {
         const a = this.o.air ? this.o.air() || {} : {};
         const r = (x, k) => (typeof x === 'number' && isFinite(x) ? Math.round(x * k) / k : null);
@@ -166,6 +182,7 @@ class RunLog {
         this.resp = this.o.onLaunch ? this.o.onLaunch(this.timer.tLaunch) : null;
         this.react = this.reaction.launch(this.tLast != null ? this.tLast : Date.now());
         this.trace = [this._row(0, 0)];
+        this.raw = [[0, 0]];
         this.shifts = new M.Shifts();
         this.spin.start(this.tLast != null ? this.tLast : Date.now(), this.vLast);
         this.slope = new M.SlopeMeter();
@@ -196,6 +213,7 @@ class RunLog {
             // the driver's own window this run was timed with (its result is result.own), null: none
             window: this.win,
         };
+        if (this.raw && this.raw.length > 2) run.raw = this.raw;
         run.climb = run.grade === null ? null : Math.round(run.grade * this.timer.dist * 10) / 10;
         // each speed window on a flat road with the grade as it changed along the run (T283); null: the mean grade stands
         const flat = {};
@@ -208,7 +226,7 @@ class RunLog {
         }
         run.flat = Object.keys(flat).length ? flat : null;
         if (run.da !== null) run.da = Math.round(run.da);
-        this.trace = null; this.atLaunch = null; this.slope = null; this.shifts = null; this.spin = new M.SpinMeter(); this.path = null; this.fedT = null;
+        this.trace = null; this.atLaunch = null; this.slope = null; this.shifts = null; this.spin = new M.SpinMeter(); this.path = null; this.fedT = null; this.raw = null;
         // a run that never reached the first distance is not kept (a launch that was given up)
         if (typeof r.result.d201 !== 'number') return;
         this.add(run);
@@ -218,6 +236,8 @@ class RunLog {
     add(run) {
         this.runs.push(run);
         if (this.runs.length > KEEP) this.runs.splice(0, this.runs.length - KEEP);
+        // every speed sample only with the newest runs, so the file stays small (T247)
+        for (let i = 0; i < this.runs.length - RAW_KEEP; i++) if (this.runs[i].raw) delete this.runs[i].raw;
         this.save();
     }
 
@@ -228,7 +248,7 @@ class RunLog {
     }
 
     /** Throw the run going on away (a reset), wait for the next standstill. */
-    reset() { this.timer.reset(); this.trace = null; this.slope = null; this.path = null; this.fedT = null; this.reaction.reset(); }
+    reset() { this.timer.reset(); this.trace = null; this.slope = null; this.path = null; this.fedT = null; this.raw = null; this.reaction.reset(); }
 }
 
 /** A column of a run's trace by name ('t', 'boost', 'charge' ...): its values in order. */
@@ -237,4 +257,4 @@ function column(run, name) {
     return run && run.trace && i >= 0 ? run.trace.map((row) => row[i]) : [];
 }
 
-module.exports = { RunLog, column, TRACE, KEEP, TRAP_M, SILENCE_MS };
+module.exports = { RunLog, column, TRACE, KEEP, TRAP_M, SILENCE_MS, RAW_KEEP, RAW_MAX };

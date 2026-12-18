@@ -245,4 +245,31 @@ function driveArt(cv, x, y, w, h, t) {
     cv.text('from the moment the car moves until it stood for 3 minutes', x + w / 2, y + h - 26, 15, C.dim, lit);
 }
 
-module.exports = { carState, slotsArt, nightArt, brightArt, colonArt, menuArt, iceArt, batteryArt, rangeArt, doorsArt, heatArt, climateArt, dayArt, driveArt };
+/** The valet log: a speed trace running along, the part over the limit line in orange, the top speed and the count. */
+function valetArt(cv, x, y, w, h, t) {
+    const p = (t / 6) % 1, N = 40, lim = 45, x0 = x + 110, x1 = x + w - 60, base = y + h - 70, top = y + 110;
+    const sp = (k) => 30 + 26 * Math.sin(k / 4.2) + 8 * Math.sin(k / 1.7);
+    const yOf = (v) => base - (v / 80) * (base - top);
+    const pts = [];
+    for (let k = 0; k <= N; k++) pts.push([x0 + k * (x1 - x0) / N, yOf(sp(k))]);
+    const x0l = x + 110;
+    cv.line(x0l, yOf(lim), x1, yOf(lim), 2, K.GREY);
+    cv.text(String(lim), x0l - 10, yOf(lim) + 5, 15, C.dim, { align: 'right', literal: true });
+    UI.curve(cv, pts, 4, K.DARK);
+    const n = Math.max(2, Math.round(p * N) + 1);
+    let peak = 0, over = 0, was = false;
+    for (let k = 0; k < n; k++) {
+        const v = sp(k), on = v > lim;
+        peak = Math.max(peak, v);
+        if (on && !was) over++;
+        was = on;
+        if (k) cv.line(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1], 5, on || sp(k - 1) > lim ? C.orange : C.text);
+    }
+    const q = pts[n - 1];
+    cv.circle(q[0], q[1], 9, C.text);
+    cv.text('top ' + Math.round(peak) + ' km/h', x + w / 2 - 110, y + 58, 28, C.text, { font: 'num', align: 'center', literal: true });
+    cv.text('over the limit: ' + over, x + w / 2 + 120, y + 58, 28, over ? C.orange : C.text, { font: 'num', align: 'center', literal: true });
+    cv.text('noted while the valet log is on, shown after your PIN', x + w / 2, y + h - 26, 15, C.dim, lit);
+}
+
+module.exports = { carState, slotsArt, nightArt, brightArt, colonArt, menuArt, iceArt, batteryArt, rangeArt, doorsArt, heatArt, climateArt, dayArt, driveArt, valetArt };

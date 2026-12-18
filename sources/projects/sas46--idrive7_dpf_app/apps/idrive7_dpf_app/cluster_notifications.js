@@ -5,17 +5,27 @@ const { Canvas } = require('./kit/canvas');
 const { ClusterRender, DEFAULT_PATH } = require('./cluster_render_client');
 const colors = { requested:'#ffbc42', running:'#FC9D03', completed:'#57ce82' };
 const labels = { requested:'Regeneration requested', running:'Regeneration running', completed:'Regeneration completed' };
+const messages={
+ ACTIVE_REQUESTED:['OPF regeneration requested','requested'],
+ ACTIVE_RUNNING:['OPF active regeneration started','running'],
+ ACTIVE_COMPLETED:['OPF active regeneration completed','completed'],
+ ACTIVE_INTERRUPTED:['OPF regeneration interrupted','interrupted'],
+ HIGH_LOAD:['OPF high particulate load','load'],
+ FAULT:['OPF diagnostic fault','fault']
+};
+Object.assign(colors,{interrupted:'#ff9540',load:'#ffae31',fault:'#ff4242'});
 const Z = 1000; // high requested priority, renderer/car arbitration still applies
 const MAP_BOTTOM = 476; // 4 px above the bottom of the 1088x480 map target
-function frame(state, compact, test) {
+function frame(state, compact, test, title) {
+    const label=title||labels[state];
     const w = compact ? 80 : 460, h = compact ? 80 : 104;
     const cv = new Canvas(w,h).clear();
     cv.roundRect(0,0,w,h,12,[0,0,0,220]);
     const c = colors[state], y = compact ? 25 : 21;
     const opts = {}; let size=26;
     const iconWidth = state === 'requested' ? 55 : 52, gap = 12;
-    while(cv.textWidth(labels[state],size,opts)>w-40-iconWidth-gap && size>12 && !compact) size--;
-    const textWidth = cv.textWidth(labels[state],size,opts);
+    while(cv.textWidth(label,size,opts)>w-40-iconWidth-gap && size>12 && !compact) size--;
+    const textWidth = cv.textWidth(label,size,opts);
     const x = compact ? 15 : Math.round((w-iconWidth-gap-textWidth)/2)+1;
     const textX = x+iconWidth+gap-1;
     const pts = [[0,8],[8,8],[8,0],[42,0],[42,8],[50,8],[50,25],[42,25],[42,33],[8,33],[8,25],[0,25],[0,8]];
@@ -27,7 +37,7 @@ function frame(state, compact, test) {
         cv.polyline([[x+43,y+23],[x+43,y+30],[x+48,y+33]],2,c);
     } else if(state === 'running') for(const a of [15,25,35]) cv.polyline([[x+a,y-4],[x+a-3,y-8],[x+a,y-13]],2,c);
     if(!compact) {
-        cv.text(labels[state],textX,45,size,c,opts);
+        cv.text(label,textX,45,size,c,opts);
         if(test) cv.text('TEST',textX+textWidth/2,85,18,'#ffffff',{align:'center'});
     }
     return Buffer.from(cv.d);
@@ -53,7 +63,7 @@ class Notifications {
         if(!cr || !cr.ready || !d || d.key===this.key || d.key===this.failedKey) return;
         try {
             const w=d.compact?80:460,h=d.compact?80:104;
-            const rgba=frame(d.show,d.compact,d.test);
+            const rgba=frame(d.show,d.compact,d.test,d.title);
             if(this.ref) cr.drop(this.ref);
             this.ref=0; this.layerStatus='Creating overlay';
             this.ref=cr.image({target:'map',klass:'overlay',z:Z,exclusive:false,contend:true,x:(1088-w)/2,y:MAP_BOTTOM-h,w,h,iw:w,ih:h,visible:true});
@@ -65,10 +75,40 @@ class Notifications {
     duration() { return (Number(this.s.get('clusterDuration'))||20)*1000; }
     complete() { if(this.s.get('clusterEnabled') && this.s.get('clusterCompleted')) this.doneUntil=this.now()+this.duration(); }
     test(enabled) { this.testActive=!!enabled; }
-    update(raw, fresh, stationary, preDpfC, active) {
+    updatePetrol(status,stamp) {
+        const now=this.now();
+        if(!this.s.get('clusterEnabled')||this.testActive)return this.update(null,false,false);
+        const event=messages[status];
+        if(!Number.isFinite(stamp)||status==='UNKNOWN'||status==='ENGINE_OFF'){
+            this.pending=null;this.close();return;
+        }
+        // Confirm on separate samples. A display refresh cannot confirm an event.
+        if(this.pending!==status){
+            this.pending=status;this.first=now;this.stamp=stamp;this.close();return;
+        }
+        if(now-this.first<800||stamp<=this.stamp)return;
+        if(!event){this.confirmed=null;this.close();return;}
+        const [title,show]=event;
+        if(this.confirmed!==status){
+            this.confirmed=status;this.since=now;
+            this.end=now+this.duration();
+        }
+        const active=status.startsWith('ACTIVE_');
+        const once=show==='completed'||show==='interrupted';
+        const expired=now>=this.end,mode=this.s.get('clusterMode');
+        if((active&&this.s.get('activeOPF')===false)||
+            (['requested','running','completed'].includes(show)&&!this.s.get('cluster'+show[0].toUpperCase()+show.slice(1)))||
+            (expired&&(once||mode==='temporary'))){this.close();return;}
+        const compact=expired&&mode==='icon';
+        this.desired={key:status+':'+compact,show,title,compact,test:false};
+        if(!this.cr)this.open();
+        this.flush();
+    }
+    update(raw, fresh, stationary, preDpfC, active, petrolState) {
+        this.pending=this.confirmed=null;
         const now=this.now();
         if(!this.s.get('clusterEnabled')) { this.close(); this.state=null; this.doneUntil=0; return; }
-        const decoded = fresh ? regenerationState(raw, preDpfC, active) : null;
+        const decoded = petrolState !== undefined ? petrolState : fresh ? regenerationState(raw, preDpfC, active) : null;
         const state = decoded === 'idle' ? null : decoded;
         if(state!==this.state) { this.state=state; this.since=now; }
         if(!fresh || state) this.doneUntil=0;

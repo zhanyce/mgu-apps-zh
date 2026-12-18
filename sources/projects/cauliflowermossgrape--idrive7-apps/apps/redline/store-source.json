@@ -1,7 +1,7 @@
 {
   "id": "redline",
-  "version": "2.1.26",
-  "upstreamVersion": "2.1.26",
+  "version": "2.1.27",
+  "upstreamVersion": "2.1.27",
   "title": "换挡提示",
   "description": "显示当前转速和挡位，在设定转速提示换挡。",
   "translations": {
@@ -132,12 +132,20 @@
     "Position left / right": "左右位置",
     "Size": "大小",
     "Auto Hold": "自动驻车",
-    "Comfort / Eco Pro": "舒适 / ECO PRO"
+    "Comfort / Eco Pro": "舒适 / ECO PRO",
+    "Indicators: blink earlier by (to match the cluster)": "转向灯提前闪烁时间（与仪表同步）",
+    "As the car": "跟随车辆",
+    "as the car": "跟随车辆",
+    "Later": "延后",
+    "Earlier": "提前"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d",
   "displayTemplates": {
     "Avg {0} rpm vs shift point": "相对换挡转速平均偏差 {0} rpm",
-    "TYRE {0}": "轮胎 {0}"
+    "TYRE {0}": "轮胎 {0}",
+    "{0} ms early": "提前 {0} 毫秒",
+    "{0} ms late": "延后 {0} 毫秒",
+    "A sample: the left turn signal and {0}  ·  your car blinks every {1} ms": "示例为左转向灯和{0}，车辆每 {1} 毫秒闪烁一次"
   },
   "sharedKit": [
     "063575fea48c62abbe5d",
@@ -178,7 +186,6 @@
     "b32804cfb9237bbbb661",
     "c02e247e50901d14eb3c",
     "c19cfdcb1a636fc24748",
-    "c1f045491c5f915f188c",
     "c54d151be7223d86c7b8",
     "d01c0ae7ac6707505478",
     "d0703af761b52ce01a4a",
@@ -191,6 +198,7 @@
     "e9d4c4a9da62bbdf599f",
     "ee29607e1778c2cc3ae8",
     "ee4aaa3a90bce03d9302",
+    "efb31825cb8d37bb7f8c",
     "f4450ce60feeaf5fed72",
     "f75906da1910dfe5989b",
     "f7a5318e10edb1749a28",

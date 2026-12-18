@@ -14,6 +14,11 @@
  *   s.fix(lat, lon, heading, kmh)  each position the navigation sends; false when it jumped and was left out
  *   s.step(speedKmh)               every 500 ms while the setting is on
  *   s.view(speedKmh, margin)       { limit, inferred, over, variable, attribution } or null
+ *   s.marked()                     the road now: true when the driver marked its limit wrong, false, null with no road
+ *   s.toggle()                     the driver's correction of one road (T364, I286): its sign hidden, or shown again
+ *
+ * The corrections (o.fixFile, JSON) hold only the map's region and the road's OSM way id, at most MAX_FIXES, the oldest
+ * dropped first; no position and no time. A new map of the region keeps them: a road keeps its way id.
  *
  * Node 8: no optional chaining, no object spread.
  */
@@ -22,6 +27,7 @@ const path = require('path');
 const S = (function () { try { return require('./garage_speedlimit'); } catch (e) { return require('../../lib/speedlimit'); } })();
 
 const STEP_MS = 500;           // twice a second at most
+const MAX_FIXES = 500;
 const MOVING_KMH = 1;          // under this the car stands: nothing is matched
 const RESCAN_MS = 60000;       // off every pack's area: look again a minute later, not on every position
 const STALE_MS = 15000;        // the hold of a road without a position (the matcher's own, longer in a tunnel)
@@ -63,6 +69,12 @@ class Limit {
         this.last = 0;            // when the matcher last ran
         this.missT = null;        // when the position was last off every pack's area
         this.shown = null;
+        this.fixFile = o.fixFile || null;
+        this.fixes = [];          // 'region|way' the driver marked wrong, oldest first
+        if (this.fixFile) {
+            try { const a = JSON.parse(fs.readFileSync(this.fixFile, 'utf8')); if (Array.isArray(a)) this.fixes = a.filter((k) => typeof k === 'string').slice(-MAX_FIXES); }
+            catch (e) { if (e && e.code !== 'ENOENT') this.log.warn('speed limit: corrections not read: ' + (e.message || e)); }
+        }
         this.jumps = 0;           // positions left out because they jumped (logged once)
     }
     /** Every pack's header, read once. */
@@ -134,9 +146,28 @@ class Limit {
     /** What the sign shows, or null when there is nothing to show. */
     view(speed, margin) {
         const v = this.shown;
-        if (!v || !v.limit) return null;
+        if (!v || !v.limit || this.marked()) return null;
         return { limit: v.limit, inferred: !!v.inferred, variable: !!v.variable, over: !v.variable && S.over(speed, v.limit, margin),
             attribution: (this.matcher && this.matcher.pack.meta.attribution) || '(c) OpenStreetMap contributors, ODbL' };
+    }
+    /** The key of the road matched now, or null. */
+    _road() {
+        const v = this.shown, m = this.map();
+        if (!v || !m || typeof v.way !== 'number' || !(v.way > 0)) return null;
+        return String(m.region || m.country || '') + '|' + v.way;
+    }
+    marked() { const k = this._road(); return k === null ? null : this.fixes.indexOf(k) >= 0; }
+    /** The driver says this road's limit is wrong (or right again). Returns marked() after it, null with no road. */
+    toggle() {
+        const k = this._road();
+        if (k === null) return null;
+        const i = this.fixes.indexOf(k);
+        if (i >= 0) this.fixes.splice(i, 1); else { this.fixes.push(k); if (this.fixes.length > MAX_FIXES) this.fixes.shift(); }
+        if (this.fixFile) {
+            try { const tmp = this.fixFile + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(this.fixes)); fs.renameSync(tmp, this.fixFile); }
+            catch (e) { this.log.warn('speed limit: correction not saved: ' + (e.message || e)); }
+        }
+        return i < 0;
     }
     /** A new pack arrived: the folders are read again on the next step. */
     rescan() { this.packs = null; this.missT = null; }
@@ -146,4 +177,4 @@ class Limit {
     reset() { this.matcher = null; this.packFile = null; this.shown = null; this.missT = null; this.pos = null; }
 }
 
-module.exports = { Limit, header, STEP_MS };
+module.exports = { Limit, header, STEP_MS, MAX_FIXES };

@@ -31,6 +31,7 @@ function registerTheme(themes) { themes.THEMES.qm_gold = QM_GOLD; themes.THEMES.
 
 const QMStyle = require('./qm_mstyle');
 const QMMotion = require('./qm_motion');     // fades, the welcome sweep, press pulses
+const hold = require('./qm_hold').txt;      // steady numbers: digits change at most every 200 ms (bars stay live)
 const MS = () => QMStyle.on();
 const MRED = '#c8102e', MSTRIPE = ['#1f6fe0', '#5a3aa0', '#e4002b'];   // M Sport: the tach side, the M stripes
 const GOLD = '#f5b814', CREAM = '#f4f0e6', RED = '#e5172f', ORANGE = '#ff7a1a', DIM = '#9ea2a9', TRACK = '#24272c', GREEN = '#3ddc84';
@@ -105,8 +106,23 @@ function spark(cv, G, vals, x, y, w, h, c) {
     cv.polyline(pts, 2.5, c);
 }
 
+/** The upshift call's colours (qm_pull.js shiftWord). */
+const TONE = { green: '#3ddc84', blue: '#5aa9ff', amber: '#f5b814', red: '#ff3b4e' };
+/**
+ * The caption under the gear: GEAR, or for 3 s after a full-throttle upshift its call (SPOT ON, EARLY, LATE,
+ * LIMITER, COLD REV) in its colour with a short bar of it under the word.
+ */
+function shiftCaption(cv, call, cx, y, size, maxW, dim) {
+    if (!call) { cv.text('GEAR', cx, y, size, dim, { align: 'center', font: 'bold', spacing: 0.3 }); return; }
+    const c = TONE[call.tone] || '#ffffff', tw = cv.textWidth(call.word, size + 2, { font: 'bold', spacing: 0.2 });
+    const z = tw > maxW ? Math.max(11, Math.floor((size + 2) * maxW / tw)) : size + 2, w = Math.min(tw, maxW);
+    cv.text(call.word, cx, y, z, c, { align: 'center', font: 'bold', spacing: 0.2 });
+    cv.fillRect(Math.round(cx - w / 2), y + 7, Math.round(w), 3, c);
+}
+
 /** Tile: label, status dot + word, big value + unit, sparkline under it. */
 function tile(cv, G, x, y, w, h, o) {
+    o = Object.assign({}, o, { value: hold('tile.' + o.label + '.' + Math.round(x) + '.' + Math.round(y), o.value) });
     panel(cv, G, x, y, w, h, 0, o.acc);
     if (w < 150) {     // narrow (beside the page menu): smaller type, the state as a dot
         // the label shrinks to clear the state dot (wider fonts such as Michroma)
@@ -156,7 +172,7 @@ function drawGforceCard(cv, G, t, d, o, x, y, w, h) {
     if (G.isNum(d.gLat)) { cv.line(mx, my, px, py, 2, [245, 184, 20, 120]); cv.circle(px, py, 18, [245, 184, 20, 50]); cv.circle(px, py, 11, GOLD); gPeak = Math.max(gPeak, gm); }
     const gtx = mx + mr + 32;
     label(cv, 'G-FORCE', gtx, my - 48);
-    cv.text(G.isNum(d.gLat) ? G.fmt(gm, 2) : '--', gtx - 2, my + 30, 72, CREAM, { font: 'num' });
+    cv.text(hold('d.g', G.isNum(d.gLat) ? G.fmt(gm, 2) : '--'), gtx - 2, my + 30, 72, CREAM, { font: 'num' });
     if (gPeak > 0) cv.text('PEAK ' + G.fmt(gPeak, 2), gtx, my + 66, 16, DIM, { font: 'bold', spacing: 0.2 });
 }
 
@@ -175,7 +191,7 @@ function drawXdriveCard(cv, G, t, d, o, x, y, w, h) {
     if (clutch) cv.text('CLUTCH ' + clutch, x + w - 22, y + 52, 13, clutch === 'LOCKED' ? GREEN : '#5aa9ff', { align: 'right', font: 'bold', spacing: 0.2 });
     // one row of big numbers, side by side: front-axle torque | gearbox temp | engine torque | power
     const m = 20, cw = (w - 2 * m) / 4, NF = Math.min(40, Math.floor(cw * 0.42)), ny = y + 120, sy = y + 142;
-    const cell = (i, val, sub, col) => { const vx = x + m + i * cw, fs = Math.min(NF, Math.floor(NF * (cw - 16) / Math.max(1, cv.textWidth(val, NF, { font: 'num' })))); cv.text(val, vx, ny, fs, col, { font: 'num' }); cv.text(sub, vx + 1, sy, 13, col === RED ? RED : DIM, { font: 'bold', spacing: 0.1 }); };
+    const cell = (i, val0, sub, col) => { const val = hold('d.xd.' + i, val0), vx = x + m + i * cw, fs = Math.min(NF, Math.floor(NF * (cw - 16) / Math.max(1, cv.textWidth(val, NF, { font: 'num' })))); cv.text(val, vx, ny, fs, col, { font: 'num' }); cv.text(sub, vx + 1, sy, 13, col === RED ? RED : DIM, { font: 'bold', spacing: 0.1 }); };
     cell(0, nm == null ? '--' : G.fmt(nm, 0), 'Nm front', nm == null ? DIM : CREAM);
     cell(1, G.isNum(gb) ? G.fmt(o.T(gb), 0) : '--', (o.tU || '') + ' gearbox', !G.isNum(gb) ? DIM : gbHot ? RED : CREAM);
     cell(2, G.isNum(o.torque) ? G.fmt(G.smooth('qm.xd.tq', o.torque, 10), 0) : '--', (o.torqueU || 'Nm') + ' torque', G.isNum(o.torque) ? CREAM : DIM);
@@ -233,7 +249,7 @@ function drawQm(cv, t, d, o) {
     panel(cv, G, lx, top, lw, topH);
     label(cv, 'BOOST', lx + 22, top + 34);
     const hot = bs != null && bs >= bmax * 0.85, ny = top + 140 + Math.round(ext * 0.25);
-    cv.text(bs == null ? '--' : G.fmt(bs, o.pDec), lx + 20, ny, 100, hot ? RED : GOLD, { font: 'num' });
+    cv.text(hold('d.boost', bs == null ? '--' : G.fmt(bs, o.pDec)), lx + 20, ny, 100, hot ? RED : GOLD, { font: 'num' });
     const pk = G.isNum(o.peakBoost) ? '  ·  PEAK ' + G.fmt(o.P(o.peakBoost), o.pDec) : '';
     cv.text(o.pU.toUpperCase() + pk, lx + 22, ny + 32, 18, DIM, { font: 'bold', spacing: 0.2 });
     const tg = o.P(d.boostTarget);
@@ -283,9 +299,9 @@ function drawQm(cv, t, d, o) {
     const gr = o.gearText(d), gs = gr ? (gr.num || gr.letter) : '-';
     cv.text(gs, cx + 3, cy + 54, 156, ms ? [44, 141, 255, 70] : [245, 184, 20, 60], { align: 'center', font: 'gear' });
     cv.text(gs, cx, cy + 50, 150, ms ? '#ffffff' : GOLD, { align: 'center', font: 'gear' });
-    cv.text('GEAR', cx, cy + 84, 16, DIM, { align: 'center', font: 'bold', spacing: 0.4 });
+    shiftCaption(cv, o.shiftCall, cx, cy + 84, 16, 170, DIM);
     // the rpm number inside the dial, in the open part at the bottom (between 0 and the top of the scale)
-    cv.text(rpm == null ? '--' : G.fmt(Math.round(rpm / 10) * 10, 0), cx, cy + R - 30, 46, CREAM, { align: 'center', font: 'num' });
+    cv.text(hold('d.rpm', rpm == null ? '--' : G.fmt(Math.round(rpm / 10) * 10, 0)), cx, cy + R - 30, 46, CREAM, { align: 'center', font: 'num' });
     cv.text('RPM', cx, cy + R - 8, 14, DIM, { align: 'center', font: 'bold', spacing: 0.4 });
 
     /* ---- right: speed, g-force, temperatures ---- */
@@ -293,7 +309,7 @@ function drawQm(cv, t, d, o) {
     panel(cv, G, rx, top, spW, topH, 0, RACC);
     label(cv, 'SPEED', rx + 22, top + 34);
     const spd = o.V(d.speed);
-    cv.text(spd == null ? '--' : G.fmt(spd, 0), rx + 20, top + 172 + Math.round(ext * 0.3), 112, CREAM, { font: 'num' });
+    cv.text(hold('d.spd', spd == null ? '--' : G.fmt(spd, 0)), rx + 20, top + 172 + Math.round(ext * 0.3), 112, CREAM, { font: 'num' });
     cv.text(o.vU.toUpperCase(), rx + 22, top + topH - 26, 18, DIM, { font: 'bold', spacing: 0.3 });
 
     const gx = rx + spW + 16, gw = rx + rw - gx;
@@ -329,7 +345,7 @@ function drawQm(cv, t, d, o) {
         label(cv, lbl, x, fy + 14);
         const bx = x + 108, bw = w - 108 - 70, n = 30, g = 4, sw2 = (bw - g * (n - 1)) / n;
         for (let i = 0; i < n; i++) seg(cv, bx + i * (sw2 + g), fy, sw2, 14, f != null && i < Math.round(f * n) ? c : TRACK);
-        cv.text(txt, x + w, fy + 16, 26, CREAM, { align: 'right', font: 'num' });
+        cv.text(hold('d.bar.' + lbl, txt), x + w, fy + 16, 26, CREAM, { align: 'right', font: 'num' });
     };
     const half = Math.round(W / 2);
     const thr = G.isNum(d.throttle) ? G.clamp(G.smooth('qm.thr', d.throttle) / 100, 0, 1) : null;
@@ -540,7 +556,7 @@ function ladder(cv, G, x, y0, y1, w, o) {
         cv.fill([[xb + 4, yy - 8], [xb + 20, yy - 8], [xb + 12, yy + 6]], MZ.red);
     }
     cv.text(o.name, x + w / 2, y1 + 50, 30, MZ.white, { align: 'center', font: 'bold', spacing: 0.15 });
-    cv.text(G.isNum(o.v) ? G.fmt(o.v, o.dec || 0) : '--', at(y0) + w / 2, y0 - 16, 34, MZ.white, { align: 'center', font: 'num' });
+    cv.text(hold('d.g1.' + o.name, G.isNum(o.v) ? G.fmt(o.v, o.dec || 0) : '--'), at(y0) + w / 2, y0 - 16, 34, MZ.white, { align: 'center', font: 'num' });
 }
 
 /**
@@ -580,7 +596,7 @@ function tileM(cv, G, b, o) {
     }
     put(cv, b, o.label, b.y + 32, 19, MZ.dim, { spacing: 0.2, pad, maxX });
     const vb = b.b - 34, unitW = o.unit ? cv.textWidth(o.unit, 20, { font: 'bold' }) + 8 : 0;
-    const v = put(cv, b, o.value, vb, TILE_NUM, o.colour || MZ.white, { font: 'num', pad, maxX: b.R(vb) - pad - unitW });
+    const v = put(cv, b, hold('tm.' + o.label + '.' + Math.round(b.L(vb)), o.value), vb, TILE_NUM, o.colour || MZ.white, { font: 'num', pad, maxX: b.R(vb) - pad - unitW });
     if (o.unit) cv.text(o.unit, v[2] + v[0] + 6, vb, 20, MZ.dim, { font: 'bold' });
     // level bar, the same in every tile
     const by = b.b - 15, bx0 = b.L(by) + pad, bx1 = b.R(by) - pad;
@@ -606,6 +622,7 @@ function bandGauge(cv, G, x, y0, y1, w, o) {
     // a strip of the band between heights ya (lower) and yb (upper), from dx0 to dx1 across it (0 = left edge, w = right)
     const strip = (ya, yb, dx0, dx1, c) => cv.quad([[at(yb) + dx0, yb], [at(yb) + dx1, yb], [at(ya) + dx1, ya], [at(ya) + dx0, ya]], c);
     const hbar = (yy, xa, xb, t, c) => cv.quad([[xa, yy - t / 2], [xb, yy - t / 2], [xb, yy + t / 2], [xa, yy + t / 2]], c);
+    strip(y1, y0, 0, w, [9, 17, 36, 51]);                                 // the track's frosted base: the glass lines behind a fifth fainter
     strip(y1, y0, 0, w, hex(26));                                         // track
     if (f > 0.004) {
         strip(y1, yv, 0, w, hex(235));                                    // fill
@@ -643,7 +660,7 @@ function bandGauge(cv, G, x, y0, y1, w, o) {
         cv.fill([[at(yy) - 17, yy - 6], [at(yy) - 6, yy], [at(yy) - 17, yy + 6]], [255, 255, 255, 210]);
     }
     // the value + unit above the cap; the name under the foot
-    const vs = G.isNum(o.v) ? G.fmt(o.v, o.dec || 0) : '--', cx = at(y0) + w / 2 - 10;
+    const vs = hold('d.bg.' + o.name, G.isNum(o.v) ? G.fmt(o.v, o.dec || 0) : '--'), cx = at(y0) + w / 2 - 10;
     const vw = cv.textWidth(vs, 36, { font: 'num' }), uw = cv.textWidth(o.unit, 16, { font: 'bold' }), vx = cx - (vw + 6 + uw) / 2;
     cv.text(vs, vx, y0 - 16, 36, MZ.white, { font: 'num' });
     cv.text(o.unit, vx + vw + 6, y0 - 16, 16, MZ.dim, { font: 'bold' });
@@ -687,15 +704,15 @@ function drawQmM(cv, t, d, o) {
     const spd0 = o.V(d.speed), spd = G.isNum(spd0) ? G.smooth('qm.m.spd', spd0, 12) : spd0, gr = o.gearText(d), gs = gr ? String(gr.num || gr.letter) : '-';
     const thrY = yM - 64;                                             // the throttle strip's top
     const gearX = sp.R(thrY) - 74;                                    // gear: right part of the panel
-    const sv = put(cv, sp, spd == null ? '--' : G.fmt(spd, 0), thrY - 34, Math.min(124, Math.round(h1 * 0.46)), MZ.white, { font: 'num', maxX: gearX - 70 });
+    const sv = put(cv, sp, hold('d.spd', spd == null ? '--' : G.fmt(spd, 0)), thrY - 34, Math.min(124, Math.round(h1 * 0.46)), MZ.white, { font: 'num', maxX: gearX - 70 });
     cv.text(o.vU.toUpperCase(), sv[2] + 4, thrY - 6, 19, MZ.dim, { font: 'bold', spacing: 0.25 });
     cv.text(gs, gearX, thrY - 34, Math.min(96, Math.round(h1 * 0.36)), MZ.white, { align: 'center', font: 'gear' });
-    cv.text('GEAR', gearX, thrY - 6, 16, MZ.dim, { align: 'center', font: 'bold', spacing: 0.3 });
+    shiftCaption(cv, o.shiftCall, gearX, thrY - 6, 16, 150, MZ.dim);     // GEAR, or for 3 s after an upshift its call
     cv.stroke([[gearX - 64, top + 56], [gearX - 64 - (thrY - 20 - top - 56) * MSL, thrY - 20]], 1.5, [255, 255, 255, 22]);
     cv.stroke([[sp.L(thrY) + 20, thrY + 2], [sp.R(thrY + 2) - 20, thrY + 2]], 1, [255, 255, 255, 18]);
     {
         const thr = G.isNum(d.throttle) ? G.clamp(G.smooth('qm.thr', d.throttle) / 100, 0, 1) : null;
-        const ty = thrY + 28, tp = put(cv, sp, thr == null ? '--' : G.fmt(thr * 100, 0) + '%', ty, 24, MZ.white, { font: 'num', align: 'right' });
+        const ty = thrY + 28, tp = put(cv, sp, hold('d.thr', thr == null ? '--' : G.fmt(thr * 100, 0) + '%'), ty, 24, MZ.white, { font: 'num', align: 'right' });
         put(cv, sp, 'THROTTLE', ty, 17, MZ.dim, { spacing: 0.25, maxX: tp[2] - tp[0] - 14 });
         const n = 14, sy1 = yM - 12, shh = 14, sx0 = sp.L(sy1) + 22, sx1 = sp.R(sy1) - 22 - shh * MSL, sg = 6, segw = (sx1 - sx0 - sg * (n - 1)) / n;
         for (let i = 0; i < n; i++) {
@@ -802,7 +819,7 @@ function gCardM(cv, G, d, b) {
     const maxX = mx - r - 22;
     put(cv, b, 'G-FORCE', b.y + 46, 24, MZ.dim, { spacing: 0.25, pad: 24, maxX });
     const gW = cv.textWidth('G', 32, { font: 'bold' }) + 10;
-    const v = put(cv, b, G.isNum(d.gLat) ? G.fmt(gm, 2) : '--', b.y + 130, 80, MZ.white, { font: 'num', pad: 24, maxX: maxX - gW });
+    const v = put(cv, b, hold('d.g', G.isNum(d.gLat) ? G.fmt(gm, 2) : '--'), b.y + 130, 80, MZ.white, { font: 'num', pad: 24, maxX: maxX - gW });
     cv.text('G', v[2] + v[0] + 8, b.y + 130, 32, MZ.white, { font: 'bold' });
     if (gPeak > 0) put(cv, b, 'PEAK ' + G.fmt(gPeak, 2), b.y + 172, 22, MZ.dim, { spacing: 0.2, pad: 24, maxX });
     cv.arc(mx, my, r - 3, r, 0, 360, MZ.red);

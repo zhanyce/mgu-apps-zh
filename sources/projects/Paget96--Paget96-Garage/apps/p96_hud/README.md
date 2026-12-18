@@ -22,7 +22,7 @@ A head-up display in the OS X look. It draws only our own picture on the HUD: th
 
 ## Pages
 
-- **HUD:** the picture on the glass, and four layouts: Drive (gear, your values, revs), Track (shift lights, lap), Turn (the next turn) and Minimal (gear and speed). Show on the HUD: Off (only shown in the app), On, or Test (a test pattern on the glass, with a grid and a centre cross over the picture: lines that are not straight show a tilted picture).
+- **HUD:** the picture on the glass, and four layouts: Drive (gear, your values, revs), Track (shift lights, lap), Turn (the next turn) and Minimal (gear and speed). Show on the HUD: Off (only shown in the app), On, or Test (a test pattern on the glass, with a grid and a centre cross over the picture: lines that are not straight show a tilted picture). Show an example puts a sample turn card and values on the glass for 10 s while the car stands.
 - **Position:** where the picture sits on the glass and how big it is; set Show on the HUD to Test to see the frame while you move it.
 - **Setup:** the on and off settings the other Garage apps offer here, in one list. A switch changes that app's own setting, as its Settings would, within about two seconds; an app shows once it has been opened since the car started. Nothing is sent to the car.
 
@@ -34,7 +34,9 @@ stays off until Cluster renderer is updated in the Store. Not tried on a car yet
 For testers: a file named `DISABLE` in the app's data folder keeps everything off the HUD and the cluster for as long as
 it is there, whatever the settings say; the first line the app logs names that path. The HUD page then says so. An error
 inside any of the app's timers, or in what it does with an answer from the cluster renderer, is written to the log and
-the app keeps running; it never ends the app.
+the app keeps running; it never ends the app. The HUD keeps its own states of the last minute in memory (the renderer's answers, the
+display, the frames sent; no value of the car) and writes them to the log when the display is lost, the renderer refuses
+or turns the HUD off, or a new picture has not gone out for 3 s, so Send a report carries what came before.
 
 On iDrive 8 the car gives apps one part of the HUD, 353 x 203 pixels over the right end of its own speed bar, so the picture
 is not in the middle of the whole HUD and cannot be moved there. It fills that part. The car also picks by itself what it shows
@@ -43,6 +45,8 @@ in it: when it does not bring the picture back after a call or a turn card, HUD 
 
 Units (Metric, Metric with psi, Mph with °C, Imperial) are one setting shared with the other Garage apps (`lib/units.js`): the speed,
 the temperatures and the boost on the screen and on the glass follow it. The next turn's distance is the car's own.
+Pressure (bar, psi, kPa or Match units) and Torque (Nm, lb-ft or Match units) sit beside it, shared the same way: the boost
+and the tyres follow Pressure, the cluster's torque tile follows Torque. What the HUD keeps stays in bar and Nm.
 
 Demo data ends by itself once the car drives (over 5 km/h for 2 seconds), so the glass never shows the demo drive's
 numbers while you drive; the car's own values come back at once.
@@ -89,6 +93,21 @@ ends the run without a time. A rolling start or a run that slows on the way does
 flash stays on through a wobble and ends at the shift (the revs 12 % under their peak, 18 % on an 8-speed) or after the
 revs fell 0.3 s; it comes again only after the revs went under the shift point.
 
+A shift point per gear: on full pedal pulls with a warm engine the HUD keeps the torque the car reports at each revs
+and each gear's revs per km/h. Where the next gear would pull harder than this one before your shift point (a torque
+that falls off near the top), the cue, the yellow band and the lights for that gear come at those revs instead, at
+most 1000 rpm earlier, never later. Until a drive has pulled through both gears and the revs the comparison needs,
+your shift point stands. Kept in memory for the drive only.
+
+Shifting by hand (M held, or the paddles; from the car's gearbox programme and paddle signals, so on a car that sends
+neither nothing here happens): the HUD learns your own reaction to the shift flash, the time from the flash to the
+shift, and from your third hand shift on the flash comes that much earlier on a fast pull (the median of your last
+seven, at most 0.6 s; a shift more than 1 s after the flash is not counted). While you brake 6 km/h a second or harder,
+green arrows beside the gear show the gears you can shift down to and stay 300 rpm under their shift point, the next one
+down at the top, at most three; a gear the drive has not been in yet shows none. On the Drive and Track layouts the
+drive letter steps aside while the arrows show; the Turn layout's small gear has none. Never in D or S, never in the
+demo, kept in memory for the drive only. Not tried on a car yet.
+
 Shift lights (settings): the Track layout's twelve segments (the default), or Stages: ten lamps always faint blue,
 brighter blue building left to right over the last 2000 rpm before the shift point, all green from 100 rpm before it, all
 red at the limit (the cold oil's limit while it warms), flashing four times a second.
@@ -112,6 +131,8 @@ Cold engine mark (setting, off by default): with BMW's own cluster, a small blue
 
 Turn on cluster (setting, off by default): with BMW's own cluster, the next turn on a dark card low in the cluster's middle, over the map, while a route runs: the arrow, the distance, the road with its number plates and the arrival time, from the same guidance as the HUD's Turn card (BMW navigation, CarPlay, Android Auto); a phone that hands no turns gives the flag and the distance left. BMW's own turn box near a turn takes the top of the map, so the card stays at the bottom, clear of the gear, the Check Control messages, the lamps and the cold mark. One small picture layer, sent again only when the turn changes, nothing until the car's display has been up two minutes, and the HUD comes first as for the cold mark. Not shown with our own cluster picture. Not tried on a car yet.
 
+Filter cleaning on cluster (setting, off by default): on a diesel with a particulate filter and Exhaust running, a dark card at the lower left of BMW's cluster middle, over the map: orange "Filter cleaning" with the minutes left and a bar of its progress while the filter cleans itself, amber "Filter cleaning due" while the engine unit asks for one, and "next in about N km" (or mi) when Exhaust's estimate puts the next one 150 km or nearer. The HUD only shows what Exhaust shares (it reads the filter, this app never asks the car about it); a share older than 15 s shows nothing, and Exhaust's demo shares nothing. One small picture layer, sent again only when the card changes, nothing until the car's display has been up two minutes, and the HUD comes first as for the cold mark. Not shown with our own cluster picture. Not tried on a car yet.
+
 Cluster Centre (setting: off, two or four values): with BMW's own cluster, the oil, coolant, gearbox oil and outside temperature, the ones the car sends and in that order, as large numbers in the cluster's middle, each with a line of its last two minutes under it and red when too hot; set the cluster's middle to Map view to see it whole. An unknown value is left out. One small picture layer above the turn card, sent again only when a number or a line changes, nothing until the car's display has been up two minutes, and the HUD comes first as for the cold mark. Not shown with our own cluster picture. Not tried on a car yet.
 
 Speed limit (settings, off by default): a round sign with the limit of the road you are on, in Drive, Turn and Minimal. It
@@ -126,7 +147,9 @@ extracts by `.github/workflows/speedmaps.yml`, regions in `maps/regions.json`): 
 car is sent, and the file is checked before it is used. At most two regions are kept (a driver who crosses a border every
 day keeps both) in at most 78 MiB: a third deletes the one used least lately first, two that do not fit together keep only the new
 one, and the app's disk limit (96 MiB) holds them. Map limits can be wrong or out of date: the signs on the road come
-first. Not tried on a car yet. Map data (c) OpenStreetMap contributors, ODbL. Default limits: OpenStreetMap wiki, CC BY-SA 2.0.
+first. Where the map is wrong for a road, press Wrong limit: hide it on this road on the HUD page while you are on it:
+that road shows no sign from then on, also after a new map; a second press there shows it again. Only the map's region and
+the road's OpenStreetMap number are kept, at most 500 roads. Not tried on a car yet. Map data (c) OpenStreetMap contributors, ODbL. Default limits: OpenStreetMap wiki, CC BY-SA 2.0.
 
 <!-- howto -->
 ## How to use
@@ -136,7 +159,7 @@ The same steps and moving pictures are in the app: tap **?** (How to use).
 <table>
 <tr>
 <td width="400"><img src="../../docs/media/p96_hud/howto/put-it-on-the-glass.gif" width="400" alt="Put it on the glass"></td>
-<td><b>1. Put it on the glass</b><br><br>On the HUD page, Show on the HUD: Off shows the picture in the app only. Test puts a frame on the glass, so you can set its place. On puts your picture there. Test ends by itself once the car drives or after 90 s, and the HUD goes to On.<br><br>While Test is on, the page shows the frame the HUD gets and seven lines on how it went: a photo of them helps a report, and Save these lines keeps them as a file in the app's data folder (diag, the newest 10; no position, no VIN).<br><br>Everything is light: black is clear glass, and the picture fades out towards the edge of the HUD's window.<br><br><b>New, seen on one car so far: start with Test.</b></td>
+<td><b>1. Put it on the glass</b><br><br>On the HUD page, Show on the HUD: Off shows the picture in the app only. Test puts a frame on the glass, so you can set its place. On puts your picture there. Test ends by itself once the car drives or after 90 s, and the HUD goes to On.<br><br>Show an example, under the picture on the HUD page, puts a sample turn card and values on the glass for 10 s, so you can set the place against a real looking picture. It is a sample, never your car's values: it ends at once when the car moves, and a second tap ends it.<br><br>While Test is on, the page shows the frame the HUD gets and seven lines on how it went: a photo of them helps a report, and Save these lines keeps them as a file in the app's data folder (diag, the newest 10; no position, no VIN).<br><br>Everything is light: black is clear glass, and the picture fades out towards the edge of the HUD's window.<br><br><b>New, seen on one car so far: start with Test.</b></td>
 </tr>
 <tr>
 <td width="400"><img src="../../docs/media/p96_hud/howto/drive.gif" width="400" alt="Drive"></td>

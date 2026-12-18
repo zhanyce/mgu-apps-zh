@@ -2,7 +2,7 @@
   "id": "p96_datalog",
   "title": "车机数据记录（简中）",
   "description": "Paget96 Garage: 402 m runs with splits and weather corrected times, lap timer that learns any track, dyno sheet, boost and wastegate, air, tyres, temperatures, fuel mix and E85 blend, run log and compare",
-  "version": "1.3.216",
+  "version": "1.3.221",
   "vendor": "Paget96",
   "author": "Danijel Markov (Paget96)",
   "loggingId": "P96D",

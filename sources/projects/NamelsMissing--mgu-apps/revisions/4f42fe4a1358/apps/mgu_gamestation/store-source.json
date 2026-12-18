@@ -1,7 +1,7 @@
 {
   "id": "mgu_gamestation",
-  "version": "0.16.1",
-  "upstreamVersion": "0.16.1",
+  "version": "0.16.3",
+  "upstreamVersion": "0.16.3",
   "title": "MGU 驻车游戏机",
   "description": "在驻车时浏览复古游戏，并连接支持的控制器。",
   "license": "GPL-3.0",
@@ -127,7 +127,12 @@
     "Next": "下一页",
     "Arrange": "排序",
     "Refresh": "刷新",
-    "No Speed Signal": "无车速信号"
+    "No Speed Signal": "无车速信号",
+    "Not running (Store tool mgu-gamestation-audio 0.3.1)": "音频服务未运行（商店组件 mgu-gamestation-audio 0.3.1）",
+    "Invalid console picture format": "主机图片格式不正确",
+    "Truncated console picture": "主机图片不完整",
+    "Invalid console picture size": "主机图片尺寸无效",
+    "Invalid console picture filter": "主机图片滤镜无效"
   },
   "kit": "sources/projects/NamelsMissing--mgu-apps/revisions/e2e9104c952e",
   "preserveCredits": true,

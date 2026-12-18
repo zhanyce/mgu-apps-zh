@@ -1,7 +1,7 @@
 {
   "id": "p96_lights",
-  "version": "0.6.18701",
-  "upstreamVersion": "0.6.187",
+  "version": "0.6.19001",
+  "upstreamVersion": "0.6.190",
   "title": "车机灯光面板（简中）",
   "description": "查看并管理兼容车型的灯光设置。",
   "license": "GPL-3.0-only",
@@ -125,7 +125,8 @@
     "Kept, not sent: writing needs this car's coding read first, then each change gets a backup, a read back and an undo.": "已保存，尚未发送。写入前需先读取本车编码，每次修改都会备份、回读并提供撤销操作。",
     "By drive mode": "按驾驶模式",
     "Left right": "左右",
-    "Kept, not sent yet: writing needs this car's coding read first, then each change gets a backup, a read back and an undo.": "已保存，尚未发送。写入前需读取本车编码，每次修改都会备份、回读并支持撤销。"
+    "Kept, not sent yet: writing needs this car's coding read first, then each change gets a backup, a read back and an undo.": "已保存，尚未发送。写入前需读取本车编码，每次修改都会备份、回读并支持撤销。",
+    "not now, the car's conditions are not right (NRC 22)": "当前车辆状态不允许操作（NRC 22）"
   },
   "kit": "sources/projects/Paget96--Paget96-Garage/revisions/c0b54a8051fd",
   "buildScript": "tools/build.py",

@@ -49,6 +49,8 @@ const SILENT_MS = 180000;
 // from the picture before it does not count), and if that has not come TEST_WAIT_MS after the test started, the page says
 // why with the renderer's own word for the HUD (or that it never answered)
 const TEST_WAIT_MS = 10000;
+// a changed picture not sent for this long is a stalled frame (T587): said once, the last minute dumped into the log
+const STALL_MS = 3000;
 
 /** The HUD's size in cluster-render's list of targets ("panel:1920x720 hud:480x240"), or the usual 800 x 480. */
 function sceneOf(targets) {
@@ -135,8 +137,20 @@ function testPattern(r, scene) {
 }
 
 class Glass {
-    constructor(log) {
+    /**
+     * log: the app's log. lm: lib/lastminute.js (optional, T587): every line the glass logs is kept there too, and a lost
+     * display, a refused renderer, a layer error, a quarantine, a silent renderer or a stalled frame dumps the last minute.
+     */
+    constructor(log, lm) {
+        this.lm = lm || null;
         this.log = log;
+        if (this.lm) {
+            const w = Object.create(log);
+            w.info = (t) => { this.lm.note(t); log.info(t); };
+            w.warn = (t) => { this.lm.note(t); log.warn(t); };
+            this.log = w;
+        }
+        this.pendAt = null; this.stallSaid = false;
         this.cr = null; this.layer = 0; this.mode = 'off'; this.rect = null; this.sentKey = ''; this.lastAt = 0; this.capKb = null; this.sentLog = [];
         this.scene = SCENE;            // cluster-render says it at every connect
         this.state = 'off';            // what the target says: shown, waiting, yielded (giving way), ...
@@ -170,6 +184,7 @@ class Glass {
         // never says hello, and a layer can end in error; the page shows that reason, not "waiting for cluster-render"
         this.cr.on('refused', (op, ref, reason) => {
             this.log.warn('hud: refused ' + op + ': ' + reason);
+            this._dump('renderer refused ' + op);
             if (op === 'hello' || !this.cr.ready || (ref && ref === this.layer)) this.why = String(reason || op || 'no reason given');
         });
         // held off until the next ignition (F194: our layers made the cluster restart twice in 10 min): the client sends
@@ -177,11 +192,12 @@ class Glass {
         this.cr.on('quarantine', (reason) => {
             this.why = 'held off until the next drive (' + String(reason || 'cluster restarts') + ')';
             this.log.warn('hud: quarantined by cluster-render: ' + reason);
+            this._dump('quarantined');
         });
         this.cr.on('layer', (ref, state, reason) => {
             if (!ref || ref !== this.layer) return;
             if (state === 'shown' && this.mode === 'test') this.own = true;
-            if (state === 'error') { this.why = String(reason || 'layer error'); this.log.warn('hud: layer error: ' + this.why); } else this.why = '';
+            if (state === 'error') { this.why = String(reason || 'layer error'); this.log.warn('hud: layer error: ' + this.why); this._dump('layer error'); } else this.why = '';
         });
         // the service's own cap on picture bytes a second (a busy cluster); pictures over it wait for the next frame
         this.cr.on('budget', (capKb, maxKb, reason) => {
@@ -190,7 +206,9 @@ class Glass {
         });
         this.cr.connect();
     }
-    _drop() { if (this.cr && this.cr.ready) this.why = ''; if (this.cr && this.layer) this.cr.drop(this.layer); this.layer = 0; this.sentKey = ''; this.whole = true; this.backAt = null; this.parkedAt = null; this.own = false; }
+    /** The last minute into the log (lib/lastminute.js, T587), at most once a minute per reason. */
+    _dump(reason) { if (this.lm) this.lm.dump(reason); }
+    _drop() { this.pendAt = null; if (this.cr && this.cr.ready) this.why = ''; if (this.cr && this.layer) this.cr.drop(this.layer); this.layer = 0; this.sentKey = ''; this.whole = true; this.backAt = null; this.parkedAt = null; this.own = false; }
     _seen(state) {
         if (state === 'shown') { if (this.shownAt === null) this.shownAt = this.now; } else {
             // it stayed for a while: the next time it goes is a new story
@@ -202,7 +220,7 @@ class Glass {
     /** The two target states the page names (F369, F381): no HUD place for apps, and the display service gone. */
     _why(state, s) {
         if (LOST.test(s)) {
-            if (!this.dcsm) { this.dcsm = true; this.log.warn('hud: lost: the cluster\'s display service (Dcsm2) is gone, back after the car sleeps (' + s + ')'); }
+            if (!this.dcsm) { this.dcsm = true; this.log.warn('hud: lost: the cluster\'s display service (Dcsm2) is gone, back after the car sleeps (' + s + ')'); this._dump('display lost'); }
         } else if (state === 'shown') this.dcsm = false;
         if (state !== 'shown' && NOSLOT.test(s)) { if (this.noSlotAt === null) this.noSlotAt = this.now; } else { this.noSlotAt = null; this.noSlotSaid = false; }
     }
@@ -273,14 +291,14 @@ class Glass {
         if (mode !== 'test') this.testAt = null;
         this.mode = mode;
         if (mode === 'test' && !this.testSaid && /^test: (no answer|not shown)/.test(this.says())) { this.testSaid = true; this.log.warn('hud: Test pattern ' + this.says().slice(6) + ' after ' + TEST_WAIT_MS / 1000 + ' s'); }
-        if (!this.silentSaid && this.silent()) { this.silentSaid = true; this.log.warn('hud: cluster-render has not answered for ' + SILENT_MS / 1000 + ' s (installed? head unit software too old for it?)'); }
+        if (!this.silentSaid && this.silent()) { this.silentSaid = true; this.log.warn('hud: cluster-render has not answered for ' + SILENT_MS / 1000 + ' s (installed? head unit software too old for it?)'); this._dump('renderer silent'); }
         if (!this.cr || !this.cr.ready) { this.may = ''; return; }
         if (!this.noSlotSaid && this.noSlot()) { this.noSlotSaid = true; this.log.warn('hud: no HUD place for apps on this cluster: ' + this.state + ' for ' + NOSLOT_MS / 1000 + ' s'); }
         if (this.ready.due(now)) this.cr.status();
         const may = this.ready.state(now);
         if (may !== this.may) {
             this.may = may;
-            if (may === 'blocked') this.log.warn('hud: the renderer turned the HUD off after ' + this.ready.last.strikes + ' display drops');
+            if (may === 'blocked') { this.log.warn('hud: the renderer turned the HUD off after ' + this.ready.last.strikes + ' display drops'); this._dump('renderer blocked'); }
             else this.log.info('hud: ' + (may === 'ok' ? 'the display is ready' : 'waiting for the car\'s display'));
         }
         if (may !== 'ok') { if (this.layer) this._drop(); return; }
@@ -301,16 +319,29 @@ class Glass {
         if (this.layer && this.keep !== keep) { this.cr.set(this.layer, { contend: keep }); this.keep = keep; }
         if (!this.layer || now - this.lastAt < 1000 / FPS - 2) return;
         const key = JSON.stringify(f);
-        if (key === this.sentKey) return;
+        if (key === this.sentKey) { this.pendAt = null; return; }
+        if (this.pendAt === null) this.pendAt = now;
         H.draw(this.cv, f);
         let ok, bytes;
         const rs = this.whole ? null : changedBoxes(this.prev.d, this.cv.d, H.IW, H.IH);
         bytes = rs ? rs.reduce((n, q) => n + 8 + 4 * q.w * q.h, 0) : 4 * H.IW * H.IH;
         // over the service's cap (budget): this picture waits, the next frame sends what changed since the last one sent
-        if (!this._fits(bytes, now)) return;
+        if (!this._fits(bytes, now)) { this._stalled(now); return; }
         if (!rs) ok = this.cr.pixels(this.layer, null, asBuffer(this.cv.d));
         else ok = !rs.length || this.cr.pixels(this.layer, rs, packRects(this.cv.d, H.IW, rs));
-        if (ok) { this.sentKey = key; this.lastAt = now; this.whole = false; this.prev.d.set(this.cv.d); if (rs === null || rs.length) this.sentLog.push([now, bytes]); }
+        if (ok) {
+            this.sentKey = key; this.lastAt = now; this.whole = false; this.prev.d.set(this.cv.d); if (rs === null || rs.length) this.sentLog.push([now, bytes]);
+            if (this.stallSaid) this.log.info('hud: frames flow again');
+            this.pendAt = null; this.stallSaid = false;
+        } else this._stalled(now);
+    }
+
+    /** A changed picture not sent for STALL_MS (the socket full, over the budget): said once, the last minute dumped (T587). */
+    _stalled(now) {
+        if (this.stallSaid || this.pendAt === null || now - this.pendAt < STALL_MS) return;
+        this.stallSaid = true;
+        this.log.warn('hud: frame stalled: a new picture not sent for ' + Math.round((now - this.pendAt) / 1000) + ' s');
+        this._dump('frame stalled');
     }
 
     /** Whether bytes more stay within the service's budget over the last second; nothing sent in a second always goes. */
@@ -321,4 +352,4 @@ class Glass {
     }
 }
 
-module.exports = { Glass, rectOf, roomOf, sceneOf, winOf, testPattern, changedBoxes, packRects, WIN, SCENE };
+module.exports = { Glass, STALL_MS, rectOf, roomOf, sceneOf, winOf, testPattern, changedBoxes, packRects, WIN, SCENE };

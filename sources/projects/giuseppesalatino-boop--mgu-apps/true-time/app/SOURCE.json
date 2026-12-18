@@ -1,13 +1,12 @@
 {
   "repo": "giuseppesalatino-boop/mgu-apps",
-  "commit": "892b3f573de335ba85161561859d7cbc1d725f97",
-  "files": 1027,
-  "size": 16558866,
-  "sha256": "b4bd1b2c64474df2973406b6786103303b3195d55a9f374809c7165602ed580a",
+  "commit": "1099eb25939b9f995f408ce3e110c30df263cad7",
+  "files": 706,
+  "size": 11681005,
+  "sha256": "a20cec7f00c12aebc720fddbd57e553e40638ddcc48479f04a36793ab1a3dfa0",
   "excludedSDK": 0,
-  "changes": "沿用原构建工具，将上游简体中文词条并入本源构建配置。",
   "archivePaths": [
     "true-time/app"
   ],
-  "upstreamVersion": "1.2.0"
+  "upstreamVersion": "1.3.1"
 }

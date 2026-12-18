@@ -85,7 +85,7 @@ function addBacklight(base, w, h) {
 const models = new Map();
 function prepare(w) {
     const k = w / 1774, h = Math.round(590 * k);
-    const base = zlib.inflateSync(Buffer.from(require('./dpf-art')[w], 'base64'));
+    const base = zlib.inflateSync(Buffer.from(require('./kit/dpf-art')[w], 'base64'));
     if (base.length !== w * h * 4) throw Error('DPF artwork size mismatch');
     const left = Math.floor(669*k), top = Math.floor(145*k);
     const width = Math.ceil(1330*k)-left, height = Math.ceil(459*k)-top;

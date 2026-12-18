@@ -147,6 +147,8 @@ function cards(ui, groupShown) {
     const group = groupShown;
     if (group === 'Boost light' && ui.ambient && ui.ambient.state) out.unshift({ kind: 'status' });
     if (group === 'Cabin light' && ui.cabin) out.unshift({ kind: 'cabin' });
+    // the light modules found, by name and code (last: an owner can photograph it for a car QM has no names for)
+    if (group === 'Cabin light' && ui.cabin && ui.cabin.found && ui.cabin.found().length) out.push({ kind: 'cabinlist' });
     if ((group === 'Cluster' || group === 'HUD') && ui.cluster) out.unshift({ kind: 'cluster' });
     // the steering-wheel shortcut's line just before its settings, once it is on
     if (group === 'Steering wheel' && ui.wheel && ui.settings.get('wheelHold') && ui.settings.get('wheelHold') !== 'off') {
@@ -204,7 +206,7 @@ function drawSettings(cv, t, G, ui, lay) {
     const pages = [[]];
     let row = 0, col = 0;
     list.forEach((c) => {
-        const big = c.kind === 'colour' || c.kind === 'status' || c.kind === 'cluster' || c.kind === 'cabin' || c.kind === 'runhead' || c.kind === 'run' || c.kind === 'wheel', need = c.kind === 'colour' ? 2 : 1;
+        const big = c.kind === 'colour' || c.kind === 'status' || c.kind === 'cluster' || c.kind === 'cabin' || c.kind === 'cabinlist' || c.kind === 'runhead' || c.kind === 'run' || c.kind === 'wheel', need = c.kind === 'colour' ? 2 : c.kind === 'cabinlist' ? 3 : 1;
         if (big && col) { row++; col = 0; }
         if (row + need > rowsFit) { pages.push([]); row = 0; col = 0; }
         pages[pages.length - 1].push({ c, row, col, big });
@@ -218,7 +220,7 @@ function drawSettings(cv, t, G, ui, lay) {
     }
     const amb = ui.ambient && ui.ambient.state ? ui.ambient.state() : null;
     if (!S.pick) pages[S.page].forEach((p, i) => {
-        const c = p.c, x = cx0 + p.col * (cw + 14), y = cy0 + p.row * (ch + gap), w = p.big ? rw - 48 : cw, h = c.kind === 'colour' ? ch * 2 + gap : ch;
+        const c = p.c, x = cx0 + p.col * (cw + 14), y = cy0 + p.row * (ch + gap), w = p.big ? rw - 48 : cw, h = c.kind === 'colour' ? ch * 2 + gap : c.kind === 'cabinlist' ? ch * 3 + gap * 2 : ch;
         cv.fillRect(x, y, w, h, CARD);
         if (c.kind === 'status') {      // the boost light's state: does the car's light answer, do colours go through
             const st2 = amb ? amb.status : '', ok = /^Connected/.test(st2);
@@ -238,6 +240,26 @@ function drawSettings(cv, t, G, ui, lay) {
                 cv.text('LOOK AGAIN', bx + bw / 2 + 4, by + 24, 14, CREAM, { align: 'center', font: 'bold', spacing: 0.15 });
                 target(cv, bx, by, bw + 9, bh, () => ui.cabin.lookAgain(), 'set.cabin.again', 6, 9);
             }
+            return;
+        }
+        if (c.kind === 'cabinlist') {   // the light modules found: bus · code · name, the ones QM has no name for first, in light blue
+            const L = ui.cabin.found(), named = (l) => !/^Light [0-9A-F]+$/.test(String(l.name));
+            const items = L.slice().sort((a, b) => (named(a) - named(b)) || (a.bus - b.bus) || ((a.loc || 0) - (b.loc || 0)));
+            const NEW = '#4fc3f7', unk = items.filter((l) => !named(l)).length, hx = (n) => (typeof n === 'number' ? (n < 16 ? '0' : '') + n.toString(16).toUpperCase() : '--');
+            cv.fillRect(x, y, 3, h, unk ? NEW : DIM);
+            cv.text('LIGHTS FOUND · ' + L.length, x + 18, y + 22, 13, DIM, { font: 'bold', spacing: 0.25 });
+            cv.text(fit(cv, unk ? unk + ' not named yet (blue): a photo of this card helps us name them' : 'line · code · place', 13, w / 2, {}), x + w - 18, y + 22, 13, unk ? NEW : DIM, { align: 'right' });
+            // a car whose lights can't be listed (one colour per line): what the body module answered, under the list
+            const pl = L.some((l) => l.blind) && ui.cabin.probe ? ui.cabin.probe() : [];
+            pl.forEach((t, i) => cv.text(fit(cv, t, 12, w - 36, {}), x + 18, y + h - 12 - (pl.length - 1 - i) * 16, 12, DIM));
+            const cols = 4, colW = (w - 36) / cols, lh = 17, rows = Math.max(1, Math.floor((h - 40 - pl.length * 16) / lh)), max = cols * rows;
+            const show = items.length > max ? items.slice(0, max - 1) : items;
+            show.forEach((l, i) => {
+                const lx = x + 18 + Math.floor(i / rows) * colW, ly = y + 46 + (i % rows) * lh;
+                cv.text((l.bus + 1) + '·' + hx(l.loc), lx, ly, 12, DIM, { font: 'bold' });
+                cv.text(fit(cv, String(l.name), 13, colW - 56, {}), lx + 46, ly, 13, named(l) ? CREAM : NEW);
+            });
+            if (show.length < items.length) cv.text('+' + (items.length - show.length) + ' more', x + 18 + (cols - 1) * colW + 46, y + 46 + (rows - 1) * lh, 13, DIM);
             return;
         }
         if (c.kind === 'wheel') {       // the steering-wheel shortcut: what it does now

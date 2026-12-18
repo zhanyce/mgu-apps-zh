@@ -1,12 +1,12 @@
 {
   "repo": "NamelsMissing/mgu-apps",
-  "commit": "e2e9104c952e472a255ae317ec2baab37b567142",
-  "files": 613,
-  "size": 50745425,
-  "sha256": "b73aed50e902f09be9831d1bc76036d658f831cd006c588e74b5b78b135373b4",
+  "commit": "6e153b4b986e5182827397505bf20fa531dd0872",
+  "files": 619,
+  "size": 50877810,
+  "sha256": "81a2ee5ba6b9561734f9a0e8bf85507e828d5004dc8667073286aa480adc60d7",
   "excludedSDK": 0,
   "archivePaths": [
     "native/gamestation-retro"
   ],
-  "upstreamVersion": "0.5.0"
+  "upstreamVersion": "0.5.1"
 }

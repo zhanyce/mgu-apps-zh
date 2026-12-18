@@ -15,16 +15,16 @@
 | [绿灯提醒](https://github.com/alexp50/bmw-apps) | 根据前视摄像头识别的信号灯状态提示起步。 | `0.2.505` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/green_light_alert/) |
 | [M-Copilot](https://github.com/hexlay/idrive7-custom-apps) | 在行车界面查看驾驶提示与车辆状态。 | `2.0.2` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/m_copilot/) |
 | [泊车距离](https://github.com/alexp50/bmw-apps) | 显示泊车雷达距离、转向轨迹和车身姿态。 | `0.1.805` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/parking_clearance/) |
-| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.1.26` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
+| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.1.27` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
 | [行程电脑](https://github.com/alexp50/bmw-apps) | 汇总行程、油耗和燃油费用，显示海拔与续航。 | `1.0.8` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/road_trip_computer/) |
-| [加减速计时](https://github.com/giuseppesalatino-boop/mgu-apps) | 使用 DSC 加速度信号补偿坡度影响。 | `1.2.1` | [车机从源码构建](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/) |
+| [加减速计时](https://github.com/giuseppesalatino-boop/mgu-apps) | 使用 DSC 加速度信号补偿坡度影响。 | `1.3.1` | [车机从源码构建](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/) |
 | [暖机助手](https://github.com/cauliflowermossgrape/idrive7-apps) | 根据机油和冷却液温度估算暖机时间。 | `1.12.16` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/warmup/) |
 | [ACR 性能面板](https://github.com/acrgroupja/Idrive7-rel) | 在可定制仪表板上查看发动机和车辆实时数据。 | `0.13.3601` | [车机从源码构建](sources/projects/acrgroupja--Idrive7-rel/apps/acrja_performance/) |
 | [节能驾驶教练](https://github.com/NamelsMissing/mgu-apps) | 分析车速、挡位、坡度和温度与能耗的关系。 | `0.2.1` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/eco_coach/) |
 | [Advokat 发动机设置](https://github.com/mlurker/bmw-idrive7-advokat) | 查看动力数据并配置上游支持的排气阀和发动机设置。 | `10.17.101` | [车机从源码构建](sources/projects/mlurker--bmw-idrive7-advokat/apps/advokat_live_adjustments/) |
 | [乙醇含量监测](https://github.com/Alvis1337/mgu-ethanol) | 读取油箱燃料的乙醇比例，查看趋势并计算加注配比。 | `0.3.201` | [车机从源码构建](sources/projects/Alvis1337--mgu-ethanol/apps/alvis_ethanol/) |
 | [TJM XtraBoost 监控](https://github.com/tjmodsss/tjm-apps) | 查看 B48 发动机的动力、爆震及 XtraBoost 数据。 | `1.3.1` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/xtraboost_guard/) |
-| [Aref 行车总览](https://github.com/arefahmad/idrive7-apps) | 集中显示 Aref 应用的行车、维护和导航信息。 | `0.1.1703` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hub/) |
+| [Aref 行车总览](https://github.com/arefahmad/idrive7-apps) | 集中显示 Aref 应用的行车、维护和导航信息。 | `0.1.3901` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hub/) |
 | [Aref 抬头显示](https://github.com/arefahmad/idrive7-apps) | 在抬头显示查看转速、暖机状态和驾驶数据。 | `0.5.801` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hud/) |
 | [C365 驾驶仪表](https://github.com/ivanivanov23022005-pixel/mgu-drive) | 显示车速、挡位、机油和冷却液温度及本次行程数据。 | `1.9.301` | [车机从源码构建](sources/projects/ivanivanov23022005-pixel--mgu-drive/apps/c365_drive/) |
 | [Chepa 赛道仪表](https://github.com/bord-web/chepa-racing) | 查看温度、增压、乙醇比例以及发动机诊断数据。 | `0.6.1` | [车机从源码构建](sources/projects/bord-web--chepa-racing/apps/chepa_racing/) |
@@ -53,7 +53,7 @@
 | [Proven 漂移记录](https://github.com/Provenperformancesolutions/proven-apps) | 记录封闭场地的漂移角度、速度和距离。 | `1.0.101` | [车机从源码构建](sources/projects/Provenperformancesolutions--proven-apps/apps/pps_drift/) |
 | [Proven 实时仪表](https://github.com/Provenperformancesolutions/proven-apps) | 在不同仪表布局查看增压、热管理和轮胎数据。 | `1.1.201` | [车机从源码构建](sources/projects/Provenperformancesolutions--proven-apps/apps/pps_gauges/) |
 | [Proven 暖机助手](https://github.com/Provenperformancesolutions/proven-apps) | 显示机油、变速箱油和冷却液的暖机进度。 | `1.3.201` | [车机从源码构建](sources/projects/Provenperformancesolutions--proven-apps/apps/pps_warmup/) |
-| [QM Motorsport 赛道仪表](https://github.com/schnimo/qm-apps) | 在全屏仪表上查看本次驾驶和赛道数据。 | `1.1.4` | [车机从源码构建](sources/projects/schnimo--qm-apps/apps/qm_motorsport/) |
+| [QM Motorsport 赛道仪表](https://github.com/schnimo/qm-apps) | 在全屏仪表上查看本次驾驶和赛道数据。 | `1.1.10` | [车机从源码构建](sources/projects/schnimo--qm-apps/apps/qm_motorsport/) |
 | [Smiley 性能仪表](https://github.com/dmyat/smiley) | 查看发动机数据和性能计时，访问兼容的车辆配置。 | `0.4.601` | [车机从源码构建](sources/projects/dmyat--smiley/apps/smiley/) |
 | [SWC 燃料数据](https://github.com/StepwiseCord804/Idrive_7_new_apps) | 读取乙醇含量并计算达到目标比例所需的加注量。 | `0.15.0` | [车机从源码构建](sources/projects/StepwiseCord804--Idrive_7_new_apps/apps/swc_flex/) |
 | [Eco Quest 节能驾驶](https://github.com/SzymonStach19/eco-quest) | 查看行程能耗并体验上游提供的节能评分。 | `0.3.0` | [车机从源码构建](sources/projects/SzymonStach19--eco-quest/apps/szs_ecoquest/) |
@@ -63,10 +63,12 @@
 | [Woody 暖机 HUD](https://github.com/WoodyCode23/woody-apps) | 在抬头显示查看机油、变速箱及轮胎的暖机进度。 | `0.7.1` | [车机从源码构建](sources/projects/WoodyCode23--woody-apps/apps/woodr_warmhud/) |
 | [X5 驾驶与行程](https://github.com/ahmad-abuzeineh/x5-mgu-companion) | 显示 X5 xDrive45e 的驾驶数据并记录行程。 | `1.0.401` | [车机从源码构建](sources/projects/ahmad-abuzeineh--x5-mgu-companion/apps/x5_drive/) |
 | [xDrive 模式管理](https://github.com/mazzahaker/idrive8-features) | 查看兼容车辆的前轴扭矩并管理上游提供的驱动配置。 | `0.1.2601` | [车机从源码构建](sources/projects/mazzahaker--idrive8-features/apps/mazzahaker_xdrive_remover/) |
-| [车机电驱数据（简中）](https://github.com/Paget96/Paget96-Garage) | 查看电驱功率、电池和充电数据。 | `0.1.14301` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_electric/) |
-| [车机排气状态（简中）](https://github.com/Paget96/Paget96-Garage) | 查看兼容车辆的排气和发动机状态。 | `1.2.17501` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_exhaust/) |
-| [车机路况面板（简中）](https://github.com/Paget96/Paget96-Garage) | 查看车辆的道路、车轮及行驶状态。 | `1.0.8101` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_roadconditions/) |
+| [车机电驱数据（简中）](https://github.com/Paget96/Paget96-Garage) | 查看电驱功率、电池和充电数据。 | `0.1.14601` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_electric/) |
+| [车机排气状态（简中）](https://github.com/Paget96/Paget96-Garage) | 查看兼容车辆的排气和发动机状态。 | `1.2.17801` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_exhaust/) |
+| [车机路况面板（简中）](https://github.com/Paget96/Paget96-Garage) | 查看车辆的道路、车轮及行驶状态。 | `1.0.8301` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_roadconditions/) |
 | [驾驶风格教练](https://github.com/Nico1003/better-drive) | 记录行程并评估加速、制动、过弯与平顺性，提供行程统计和驾驶建议。 | `1.0.4` | [车机从源码构建](sources/projects/Nico1003--better-drive/apps/drive_coach/) |
+| [xDrive 四驱数据](https://github.com/giuseppesalatino-boop/mgu-apps) | 显示车速、挡位、发动机扭矩和 DSC 状态。当前版本仅演示模式显示前后轴扭矩分配，实车暂不读取分动器。 | `0.1.0` | [车机从源码构建](sources/projects/giuseppesalatino-boop--mgu-apps/xdrive-live-data/app/) |
+| [用车记账](https://github.com/kazdenleo/mgu-car-expenses) | 记录加油、养护和日常支出，按里程与时间提醒保养。金额沿用上游的卢布、欧元或美元。 | `0.6.1` | [车机从源码构建](sources/projects/kazdenleo--mgu-car-expenses/apps/car_expenses/) |
 
 ## 诊断
 
@@ -81,7 +83,7 @@
 | [增压仪表](https://github.com/giuseppesalatino-boop/mgu-apps) | 查看 ECU 的增压和发动机实时参数。 | `1.3.0` | [车机从源码构建](sources/projects/giuseppesalatino-boop--mgu-apps/ecu-live-data/app/) |
 | [车辆仪表](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看发动机、进气、燃油和底盘的实时读数。 | `2.28.15` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/car_vitals/) |
 | [12 V 电池](https://github.com/DimonPrograms/dimonprograms-apps) | 查看低压电池的电压、电流、温度与荷电状态。 | `1.0.5` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/apps/dimon_battery/) |
-| [DPF 仪表](https://github.com/giuseppesalatino-boop/mgu-apps) | 查看颗粒捕集器和发动机读数。实验性再生请求默认关闭，启用并确认后会写入发动机控制单元。 | `1.6.2` | [车机从源码构建](sources/projects/giuseppesalatino-boop--mgu-apps/dpf-monitoring/app/) |
+| [DPF 仪表](https://github.com/giuseppesalatino-boop/mgu-apps) | 查看颗粒捕集器和发动机读数。实验性再生请求默认关闭，启用并确认后会写入发动机控制单元。 | `1.6.3` | [车机从源码构建](sources/projects/giuseppesalatino-boop--mgu-apps/dpf-monitoring/app/) |
 | [柴油颗粒捕集器](https://github.com/alexp50/bmw-apps) | 查看颗粒捕集器的积碳、压差、温度和再生记录。 | `0.4.6` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/dpf_monitor/) |
 | [故障码](https://github.com/cauliflowermossgrape/idrive7-apps) | 读取控制单元故障记录和车辆检查信息，可执行清除操作。 | `2.15.13` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/dtc_scanner/) |
 | [eDrive 仪表](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看电驱系统、动力电池和能量流数据。 | `2.11.24` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/edrive/) |
@@ -89,7 +91,7 @@
 | [F44 交通标志诊断](https://github.com/benspa900/mon-vitals-idrive7) | 检查本车交通标志和信号灯识别接口。 | `0.1.5` | [车机从源码构建](sources/projects/benspa900--mon-vitals-idrive7/apps/f44_traffic_diag/) |
 | [发动机配置](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看和调整兼容的发动机参数。可选的 xDrive 方向盘快捷键默认关闭。 | `0.9.2701` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/live_adjustments/) |
 | [实时数据](https://github.com/cauliflowermossgrape/idrive7-apps) | 从车辆信号中选择需要观察的数据。 | `1.2.20` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/live_data/) |
-| [保养信息](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看车辆的保养项目和到期状态。 | `1.7.12` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/service/) |
+| [保养信息](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看车辆的保养项目和到期状态。 | `1.7.13` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/service/) |
 | [自动启停记录](https://github.com/alexp50/bmw-apps) | 查看自动启停受限原因与近期记录。 | `0.1.306` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/start_stop_insight/) |
 | [车辆遥测](https://github.com/alexp50/bmw-apps) | 按系统查看动力、热管理、空调和底盘数据。 | `0.2.5` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/telemetry_studio/) |
 | [胎压仪表](https://github.com/suhailpatel/id7-apps) | 对照四轮胎压、胎温和目标压力。 | `0.1.504` | [车机从源码构建](sources/projects/suhailpatel--id7-apps/apps/tyrewatch/) |
@@ -103,20 +105,21 @@
 | [Dimon 实时数据](https://github.com/DimonPrograms/dimonprograms-apps) | 只读查看车辆控制单元信号和行程数据。 | `1.0.801` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_live_data/) |
 | [Dimon 保养信息](https://github.com/DimonPrograms/dimonprograms-apps) | 查看机油、制动和车辆检查的保养周期。 | `1.5.1` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_service/) |
 | [Dimon ZF 8HP 数据](https://github.com/DimonPrograms/dimonprograms-apps) | 查看 ZF 8HP 变速箱温度、离合器自适应和换挡信息。 | `1.5.501` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_zf8hp/) |
-| [柴油颗粒捕集器监测](https://github.com/sas46/idrive7_dpf_app) | 监测柴油颗粒捕集器、废气再循环和预热塞。再生请求需二次确认，会写入发动机控制单元。 | `0.2.0` | [车机从源码构建](sources/projects/sas46--idrive7_dpf_app/apps/idrive7_dpf_app/) |
+| [柴油颗粒捕集器监测](https://github.com/sas46/idrive7_dpf_app) | 查看柴油颗粒捕集器、废气再循环和预热塞，支持只读预览汽油机数据。柴油再生请求需二次确认，会写入发动机控制单元。 | `0.2.1` | [车机从源码构建](sources/projects/sas46--idrive7_dpf_app/apps/idrive7_dpf_app/) |
 | [车辆数据总览](https://github.com/NamelsMissing/mgu-chatgpt-bridge) | 只读查看里程、胎压、保养、故障与行程数据。 | `0.2.1801` | [车机从源码构建](sources/projects/NamelsMissing--mgu-chatgpt-bridge/apps/vehicle_data/) |
 | [OBD 诊断桥接](https://github.com/arwin-cc/mgu-apps) | 为兼容设备通过车机热点提供 OBD 诊断连接。 | `1.0.1` | [车机从源码构建](sources/projects/arwin-cc--mgu-apps/apps/noahg_obdbridge/) |
 | [灯光模块诊断](https://github.com/VladislavPenchev/mgu-light-inspector) | 只读检查车身域控制器和灯光 ECU，支持保存报告。 | `0.1.101` | [车机从源码构建](sources/projects/VladislavPenchev--mgu-light-inspector/apps/vgp_light_inspector/) |
 | [Woody 只读诊断](https://github.com/WoodyCode23/woody-apps) | 读取车机支持的控制单元和车辆状态。 | `0.2.201` | [车机从源码构建](sources/projects/WoodyCode23--woody-apps/apps/woodr_diag/) |
-| [车机数据记录（简中）](https://github.com/Paget96/Paget96-Garage) | 记录车辆信号并比较行驶数据。长按取消键切换 xDrive 的功能默认关闭。 | `1.3.21601` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_datalog/) |
-| [车机健康面板（简中）](https://github.com/Paget96/Paget96-Garage) | 集中查看车辆状态和诊断信息。 | `1.5.20` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_health/) |
+| [车机数据记录（简中）](https://github.com/Paget96/Paget96-Garage) | 记录车辆信号并比较行驶数据。长按取消键切换 xDrive 的功能默认关闭。 | `1.3.22101` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_datalog/) |
+| [车机健康面板（简中）](https://github.com/Paget96/Paget96-Garage) | 集中查看车辆状态和诊断信息。 | `1.5.25` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_health/) |
+| [汽油颗粒捕集器监测](https://github.com/KalinYorgov/idrive7_opf_app) | 只读查看 B38、B48、B58 汽油机的 OPF 积碳、温度和压差，根据读数推算再生状态。上游仅用模拟数据验证，实车支持情况待确认。 | `0.1.0` | [车机从源码构建](sources/projects/KalinYorgov--idrive7_opf_app/apps/idrive7_opf_app/) |
 
 ## 座舱
 
 | 应用 | 功能 | 版本 | 发布方式 |
 | --- | --- | --- | --- |
 | [M Track 仪表](https://github.com/pinguinooo/idrive7-apps) | 在兼容仪表上显示 M Track 风格布局，默认关闭覆盖显示。 | `0.1.706` | [车机从源码构建](sources/projects/pinguinooo--idrive7-apps/apps/adam_mtrack/) |
-| [氛围灯设置](https://github.com/cauliflowermossgrape/idrive7-apps) | 按驾驶模式选择车内氛围灯颜色和效果。 | `2.8.16` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/ambient_config/) |
+| [氛围灯设置](https://github.com/cauliflowermossgrape/idrive7-apps) | 按驾驶模式选择车内氛围灯颜色和效果。 | `2.8.18` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/ambient_config/) |
 | [氛围灯工作室](https://github.com/alexp50/bmw-apps) | 在全屏界面编辑驾驶模式配色和灯光提醒。 | `0.1.506` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/ambient_studio_full/) |
 | [Cluster+ 仪表与抬头显示](https://github.com/chyiz/idrive7-cluster-plus) | 在原车仪表和 HUD 上叠加挡位、温度、能耗、媒体及导航信息。 | `0.9.22` | [车机从源码构建](sources/projects/chyiz--idrive7-cluster-plus/apps/cluster_metrics/) |
 | [仪表主题](https://github.com/bimmer-lab/apps) | 选择仪表布局、配色和换挡提示样式。 | `0.19.12` | [车机从源码构建](sources/projects/bimmer-lab--apps/apps/cluster_themes/) |
@@ -147,8 +150,8 @@
 | [TJM 仪表主题](https://github.com/tjmodsss/tjm-apps) | 选择仪表样式，并按上游设置在启动车机时恢复。 | `0.8.2501` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/zekai_cluster_themes/) |
 | [Aref 座舱氛围灯](https://github.com/arefahmad/idrive7-apps) | 管理座舱氛围灯颜色、亮度和预设。 | `0.4.4` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_ambient/) |
 | [远程启动空调设置](https://github.com/arefahmad/idrive7-apps) | 设置远程启动后的座舱温度、前排座椅和方向盘加热。 | `0.6.302` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_startclimate/) |
-| [Zeiger 仪表主题](https://github.com/vucko-adv/apps) | 提供复古液晶和照片等多种仪表主题。 | `0.92.1` | [车机从源码构建](sources/projects/vucko-adv--apps/apps/zeiger/) |
-| [座舱工具](https://github.com/alexp50/bmw-apps) | 管理仪表显示、绿灯提示、后排舒适功能和车辆电源。部分功能需兼容车型及配套组件。 | `0.6.7` | [车机从源码构建](sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9/apps/cluster_light_keeper/) |
+| [Zeiger 仪表主题](https://github.com/vucko-adv/apps) | 提供复古液晶和照片等多种仪表主题。 | `0.92.2` | [车机从源码构建](sources/projects/vucko-adv--apps/apps/zeiger/) |
+| [座舱工具](https://github.com/alexp50/bmw-apps) | 管理仪表显示、绿灯提示、后排舒适功能和车辆电源。部分功能需兼容车型及配套组件。 | `0.6.11` | [车机从源码构建](sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9/apps/cluster_light_keeper/) |
 | [Cockpit 综合面板](https://github.com/snorkmitzumi/idrive-apps) | 在多个标签页查看驾驶、发动机、性能和座舱信息。 | `3.3.101` | [车机从源码构建](sources/projects/snorkmitzumi--idrive-apps/apps/cockpit_combo/) |
 | [自定义 HUD](https://github.com/james10424/idrive7-custom) | 在抬头显示查看车速、挡位、增压与温度，并可切换风格。 | `0.1.8201` | [车机从源码构建](sources/projects/james10424--idrive7-custom/apps/custom_hud/) |
 | [EVA 抬头显示](https://github.com/PenguinDukeYDAuto/idrive7-EVAHUD) | 在 HUD 和兼容仪表上显示车速、挡位和转速。 | `0.5.301` | [车机从源码构建](sources/projects/PenguinDukeYDAuto--idrive7-EVAHUD/apps/eva_hud/) |
@@ -178,21 +181,22 @@
 | [Woody 智能家居](https://github.com/WoodyCode23/woody-apps) | 通过 Car Relay 查看 Home Assistant 设备和门铃状态。 | `0.8.201` | [车机从源码构建](sources/projects/WoodyCode23--woody-apps/apps/woodr_hass/) |
 | [Woody 抬头显示](https://github.com/WoodyCode23/woody-apps) | 用方向盘控件访问抬头显示上的应用菜单。 | `0.9.701` | [车机从源码构建](sources/projects/WoodyCode23--woody-apps/apps/woodr_hud/) |
 | [X5 驾驶仪表](https://github.com/ahmad-abuzeineh/x5-mgu-companion) | 为兼容 X5 提供多种全屏和安全区域仪表布局。 | `1.8.301` | [车机从源码构建](sources/projects/ahmad-abuzeineh--x5-mgu-companion/apps/x5_cluster_themes/) |
-| [车机抬头显示（简中）](https://github.com/Paget96/Paget96-Garage) | 在抬头显示上查看驾驶数据及相关提示。 | `0.1.20901` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_hud/) |
-| [车机灯光面板（简中）](https://github.com/Paget96/Paget96-Garage) | 查看并管理兼容车型的灯光设置。 | `0.6.18701` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_lights/) |
-| [车机待机面板（简中）](https://github.com/Paget96/Paget96-Garage) | 在车机上显示上游提供的待机界面。 | `1.1.17901` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_standby/) |
+| [车机抬头显示（简中）](https://github.com/Paget96/Paget96-Garage) | 在抬头显示上查看驾驶数据及相关提示。 | `0.1.21401` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_hud/) |
+| [车机灯光面板（简中）](https://github.com/Paget96/Paget96-Garage) | 查看并管理兼容车型的灯光设置。 | `0.6.19001` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_lights/) |
+| [车机待机面板（简中）](https://github.com/Paget96/Paget96-Garage) | 在车机上显示上游提供的待机界面。 | `1.1.18301` | [车机从源码构建](sources/projects/Paget96--Paget96-Garage/apps/p96_standby/) |
 | [OVER 9 放松场景](https://github.com/ytx9i/over9-sport) | 选择用于驻车休息的车机场景。 | `1.3.1` | [车机从源码构建](sources/projects/ytx9i--over9-sport/apps/over9_scenes/) |
 | [Fit Viewer 行车录像](https://github.com/jmwhelan/Fitviewer) | 浏览支持的行车录像和摄像头画面。 | `0.4.2501` | [车机从源码构建](sources/projects/jmwhelan--Fitviewer/apps/fitviewer_dashcam/) |
 | [仪表挡位叠加](https://github.com/openringlabs/m-apps) | 在原车仪表中央叠加可调位置、大小和样式的挡位显示。 | `1.0.4` | [车机从源码构建](sources/projects/openringlabs--m-apps/apps/gear_overlay/) |
 | [行车温度叠加](https://github.com/metil31/idrive-apps) | 在抬头显示或仪表上查看发动机机油、冷却液和变速箱油温。 | `0.1.5` | [车机从源码构建](sources/projects/metil31--idrive-apps/apps/drive_temps/) |
 | [Kluster 飞行仪表主题](https://github.com/kittu5523/id7-cluster) | 在 iDrive 7 仪表上显示霓虹、飞行座舱和指针仪表主题，可按驾驶模式切换。 | `0.4.1` | [车机从源码构建](sources/projects/kittu5523--id7-cluster/apps/kluster/) |
+| [座舱氛围灯](https://github.com/kazdenleo/mgu-car-expenses) | 按驾驶模式或转速切换氛围灯。可选灯效会写入车身控制模块，请勿与其他控制同一 LIN 总线的灯光应用同时启用。 | `0.2.2` | [车机从源码构建](sources/projects/kazdenleo--mgu-car-expenses/apps/cabin_lights/) |
 
 ## 出行
 
 | 应用 | 功能 | 版本 | 发布方式 |
 | --- | --- | --- | --- |
 | [养护记录](https://github.com/arefahmad/idrive7-apps) | 记录车辆养护项目和周期，在首页查看提醒。 | `0.2.313` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_carcare/) |
-| [预计到达时间](https://github.com/arefahmad/idrive7-apps) | 在车机组件查看 Apple Maps 的预计到达时间。 | `1.39.27` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_eta/) |
+| [预计到达时间](https://github.com/arefahmad/idrive7-apps) | 在车机组件查看 Apple Maps 的预计到达时间。 | `1.39.29` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/apps/aref_eta/) |
 | [仪表导航卡片](https://github.com/tjmodsss/tjm-apps) | 在兼容仪表上查看下一转向、车道和距离。 | `0.9.206` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/apps/cluster_nav_card/) |
 | [格鲁吉亚限速提示](https://github.com/hexlay/idrive7-custom-apps) | 使用格鲁吉亚地区的数据提示道路限速。 | `1.0.1007` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/speed_limit/) |
 | [加油记录](https://github.com/dzooky/bmrmodz) | 记录燃油与 AdBlue 加注量，可同步到 Spritmonitor。 | `0.1.4507` | [车机从源码构建](sources/projects/dzooky--bmrmodz/apps/spritmonitor/) |
@@ -210,6 +214,7 @@
 | [HiCar 车机互联](https://github.com/1031527554/id7HC) | 配置兼容的华为 HiCar 连接与车机画面。 | `0.1.202` | [车机从源码构建](sources/projects/1031527554--id7HC/apps/hicar7_app/) |
 | [JAP Waze 仪表版](https://github.com/JustAnotherPU/waze-hud) | 配置手机导航地图在仪表或 HUD 上的显示。 | `1.0.201` | [车机从源码构建](sources/projects/JustAnotherPU--waze-hud/apps/jap_waze_cluster/) |
 | [地区测速提示](https://github.com/istt1899/bmw-kaluga-cameras) | 为指定地区提供测速摄像头提示和设置。 | `0.8.1` | [车机从源码构建](sources/projects/istt1899--bmw-kaluga-cameras/apps/marku_kaluga_cameras/) |
+| [附近见闻](https://github.com/kazdenleo/mgu-car-expenses) | 供乘客查看附近的知识卡片和问答，内置俄罗斯城市示例。默认离线，联网搜索会向维基百科发送坐标，在线朗读会向 Google 发送文字。 | `0.1.3` | [车机从源码构建](sources/projects/kazdenleo--mgu-car-expenses/apps/cabin_nearby/) |
 
 ## 娱乐
 
@@ -220,14 +225,14 @@
 | [西洋双陆棋](https://github.com/mistergahan/mgu-backgammon) | 选择长局或短局，进行本地双人或人机对局。 | `0.1.104` | [车机从源码构建](sources/projects/mistergahan--mgu-backgammon/apps/dk_backgammon/) |
 | [Freedoom](https://github.com/cauliflowermossgrape/idrive7-apps) | 使用 iDrive 旋钮操控游戏，支持存档。 | `1.7.2210` | [车机从源码构建](sources/projects/cauliflowermossgrape--idrive7-apps/apps/doom/) |
 | [GIF 首页组件](https://github.com/NamelsMissing/mgu-apps) | 将自选 GIF 动画显示在首页。 | `0.4.2` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/apps/gif_home/) |
-| [RideTube](https://github.com/JustAnotherPU/ridetube) | 浏览 YouTube 频道和视频，默认在驻车时显示画面。 | `0.7.3` | [车机从源码构建](sources/projects/JustAnotherPU--ridetube/apps/jap_ridetube/) |
+| [RideTube](https://github.com/JustAnotherPU/ridetube) | 浏览 YouTube 频道和视频，默认在驻车时显示画面。 | `0.7.4` | [车机从源码构建](sources/projects/JustAnotherPU--ridetube/apps/jap_ridetube/) |
 | [Spotify Connect](https://github.com/hexlay/idrive7-custom-apps) | 与手机上的 Spotify 配对，在车机查看曲目和播放设备。 | `2.0.2` | [车机从源码构建](sources/projects/hexlay--idrive7-custom-apps/apps/spotify/) |
 | [Vizualyse 投屏](https://github.com/Vizualyse/idrive-apps) | 将手机选择的流媒体投送到兼容车载屏幕。 | `0.4.104` | [车机从源码构建](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_cast/) |
 | [Moonlight 串流](https://github.com/Vizualyse/idrive-apps) | 驻车时连接运行 Sunshine 的电脑进行串流。 | `0.3.104` | [车机从源码构建](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_moonlight/) |
 | [Steam 客户端](https://github.com/Vizualyse/idrive-apps) | 在兼容车机上启动 Steam 环境。 | `0.2.104` | [车机从源码构建](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_steam/) |
 | [音频均衡器](https://github.com/NamelsMissing/mgu-apps) | 调节均衡器的频段、增益、滤波器和预设。 | `0.5.1` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/equalizer/) |
-| [MGU 驻车游戏机](https://github.com/NamelsMissing/mgu-apps) | 在驻车时浏览复古游戏，并连接支持的控制器。 | `0.16.1` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_gamestation/) |
-| [MGU 视频中心](https://github.com/NamelsMissing/mgu-apps) | 驻车时播放本地视频和受支持的视频链接。 | `0.4.1` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_video_hub/) |
+| [MGU 驻车游戏机](https://github.com/NamelsMissing/mgu-apps) | 在驻车时浏览复古游戏，并连接支持的控制器。 | `0.16.3` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_gamestation/) |
+| [MGU 视频中心](https://github.com/NamelsMissing/mgu-apps) | 播放本地视频和受支持的视频链接。默认仅驻车时显示视频，仪表和抬头显示投屏仅限驻车。 | `0.4.5` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_video_hub/) |
 | [CarPlay HUD 歌词](https://github.com/M850i-amn/idrive7-apps) | 在抬头显示上逐行显示 CarPlay 正在播放歌曲的同步歌词。 | `0.7.201` | [车机从源码构建](sources/projects/M850i-amn--idrive7-apps/apps/amn_hudlyrics/) |
 | [驻车小游戏](https://github.com/NamelsMissing/mgu-apps-beta) | 驻车时打开 GameSnacks 和本地小游戏入口。 | `0.2.1` | [车机从源码构建](sources/projects/NamelsMissing--mgu-apps-beta/apps/mgu_gamesnacks/) |
 | [CarTube 驻车视频](https://github.com/TheoneLT83/CarTube) | 驻车时浏览 YouTube 视频、频道和订阅。 | `1.0.1001` | [车机从源码构建](sources/projects/TheoneLT83--CarTube/apps/cartube/) |
@@ -255,7 +260,7 @@
 | [车载热点](https://github.com/alexp50/bmw-apps) | 管理车机热点、华为设备 HTTPS 代理和驻车时的原厂热点诊断。 | `0.1.1001` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/hotspot_studio/) |
 | [资源监视器](https://github.com/JustAnotherPU/mgu-apps) | 查看处理器、交换空间、图形频率和应用内存用量。 | `1.0.608` | [车机从源码构建](sources/projects/JustAnotherPU--mgu-apps/apps/jap_sysmon/) |
 | [车机浏览器](https://github.com/pllanaio/mgu-browser) | 用 iDrive 浏览网页，管理书签和历史记录。 | `0.16.106` | [车机从源码构建](sources/projects/pllanaio--mgu-browser/apps/mgu_browser/) |
-| [MGU Store](https://github.com/robertnisipeanu/mgu-store) | 管理软件源，安装和更新车机应用与组件。 | `0.9.60` | [车机从源码构建](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/) |
+| [MGU Store](https://github.com/robertnisipeanu/mgu-store) | 管理软件源，安装和更新车机应用与组件。 | `0.9.61` | [车机从源码构建](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/) |
 | [车载网络](https://github.com/alexp50/bmw-apps) | 查看车机网络接口、车辆网络设备和 IPv4 配置。 | `0.1.306` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/vehicle_network/) |
 | [Vizualyse Chromium](https://github.com/Vizualyse/idrive-apps) | 在车机中使用 Chromium 浏览器。 | `0.3.104` | [车机从源码构建](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_chromium/) |
 | [系统监视器](https://github.com/hexlay/idrive7-system-monitor) | 显示 CPU、内存、温度和进程信息。 | `1.0.809` | [车机从源码构建](sources/projects/hexlay--idrive7-system-monitor/apps/sys_monitor/) |
@@ -277,4 +282,4 @@
 | [Tailscale 配对二维码](https://github.com/marilykinson-glitch/mgu-tailscale-qr) | 查看车机 Tailscale 状态并显示配对二维码。 | `1.1.201` | [车机从源码构建](sources/projects/marilykinson-glitch--mgu-tailscale-qr/apps/tailscale_qr/) |
 | [OVER 9 联系方式](https://github.com/ytx9i/over9-sport) | 查看 OVER 9 汽车服务的联系方式和社交平台二维码。 | `1.2.1` | [车机从源码构建](sources/projects/ytx9i--over9-sport/apps/over9/) |
 | [商店更新日志](https://github.com/alexp50/bmw-apps) | 查看已安装应用和组件的可用更新，以及 GitHub 发布的版本说明。 | `0.1.3` | [车机从源码构建](sources/projects/alexp50--bmw-apps/revisions/9c407b6be77b/apps/alexp50_store_update_reader/) |
-| [行车记录仪视频管理](https://github.com/chyiz/idrive7-dashcam-sender) | 浏览、播放和管理 BMW 行车记录仪视频。无线发送需另装 MGU LocalSend Service。 | `0.1.2` | [车机从源码构建](sources/projects/chyiz--idrive7-dashcam-sender/apps/dashcam_sender/) |
+| [行车记录仪视频管理](https://github.com/chyiz/idrive7-dashcam-sender) | 浏览、播放和管理 BMW 行车记录仪视频。无线发送需另装 MGU LocalSend Service。 | `0.1.3` | [车机从源码构建](sources/projects/chyiz--idrive7-dashcam-sender/apps/dashcam_sender/) |

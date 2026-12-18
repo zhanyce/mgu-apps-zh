@@ -1,0 +1,15 @@
+{
+  "repo": "KalinYorgov/idrive7_opf_app",
+  "commit": "63b992197638d3a4163c71f397497b08e4f42e70",
+  "files": 171,
+  "size": 2774415,
+  "sha256": "713618237a8bbdc3a1df5036f7570a6210ffba738afd8d3ebc6565523d59f9f2",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/idrive7_opf_app",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "kit"
+  ],
+  "upstreamVersion": "0.1.0"
+}

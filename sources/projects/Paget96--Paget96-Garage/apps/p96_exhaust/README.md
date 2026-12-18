@@ -65,11 +65,15 @@ BMW's own flap control on the engine unit (2F 60 FD: open at 10 %, close at 90 %
 step; CAR hands the flap back to the car. Opening the app sends nothing by itself; a command
 leaves only on a button press, a change of what your rules decide, or the car coming up with OPEN, CLOSE or AUTO
 kept. What was asked, whether the engine unit took it and what was read back are shown apart, and a request is
-never shown as done without the read-back. CLOSE is handed back to the car above an engine speed you set
+never shown as done without the read-back: a command the car did not take shows Car decides with the reason, one it
+took that could not be read back says sent, not read back. CLOSE is handed back to the car above an engine speed you set
 (4 000 rpm by default) and when there is no engine speed. Disarming hands every flap back first. The flap is held
 only with the engine running or the ignition on: switched off, the car gets no more commands and can sleep, and what
 you picked goes again when it is on. On a car with a controlled flap its position is read after each command
 (22 65 1E), shown in per cent as the car reads it and written to the app's log.
+Whether the car has a flap is asked when the app is shown or armed; only a "not supported" answer counts as no flap,
+a "not now" or busy answer is asked again. A car that an older version marked as having no flap after such an answer
+is asked once more after the update, so its flap pages come back without a trip to Setup.
 
 ## What it reads from the car
 
@@ -97,6 +101,12 @@ saw, with how many of the last regenerations were cut short. The EGR valve and t
 DDE 8.3 (DDE 9 read like 8.3), found by the unit's index; a value the unit refuses is left off, never shown as 0. These
 are read every 30 s, and every round while the page shows; none of them was tried on a diesel of ours yet.
 
+On a diesel filter, what the app just read about a regeneration (running, asked by the engine unit, or none; how long it
+runs, the soot, its progress and minutes left, and the estimate of km to the next one) is put in a small note other
+Garage apps can read, so the HUD and the cluster can show it (`regenshare.js`). It is written only while the filter is
+read, never from the demo, and an unknown state removes it; a note older than 15 s counts as nothing. Nothing is sent
+to the car for it.
+
 ## Limits
 
 - On a petrol car a regeneration is seen from the outside (the filter hot and the soot falling): the car reports no
@@ -122,6 +132,9 @@ are read every 30 s, and every round while the page shows; none of them was trie
 - Units (Metric, Metric with psi, Mph with °C, Imperial) are one setting shared with the other Garage apps (`lib/units.js`): the
   temperatures, the distances, the charts and the flap rules (their list and editor) follow it. Rule values stay
   in km/h and °C inside; in Imperial the editor steps in whole mph and °F. The info texts still use km/h and °C.
+- Pressure (bar, psi, kPa, or Match units) is shared with the other Garage apps too, and listed in Settings once the car
+  gives a pressure: the diesel's rail pressure and boost, the pressure across the particulate filter (mbar with bar, kPa
+  or psi otherwise). Saved data stays in bar.
 - Every rule works with the app closed. Rules on load and exhaust temperature then ask the engine unit about once a
   second (only while a flap is in AUTO and such a rule is on), so they react a little slower than with the app open.
   The cold start warm-up curve is recorded with the app closed too, once the app knows the engine.

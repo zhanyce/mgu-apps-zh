@@ -315,9 +315,18 @@ function renderHmi() {
 }
 
 /* ---------------- panel: settings, from the app's app.json ---------------- */
+// the driver profiles the panel offers ('' none known); a profile the app already has shows as itself
+const DRIVERS = [['', 'none'], ['p1', 'Driver 1'], ['p2', 'Driver 2'], ['p3', 'Driver 3'], ['guest', 'Guest']];
 function buildSettings() {
   const f = $('#settings');
   f.replaceChildren();
+  // the BMW driver profile (T751): only for an app with a "perDriver" setting; the pick goes to the app as the car's
+  // profile would (driver.js), "none" as no profile known
+  if ((S.spec.settings || []).some((s) => s.perDriver)) {
+    const c = el('select', { id: 'set-driver' }, ...DRIVERS.map((o) => el('option', { value: o[0], textContent: o[1] })));
+    c.onchange = () => send({ t: 'driver', v: c.value || null });
+    f.append(el('div', { className: 'set-row' }, el('label', { htmlFor: 'set-driver', textContent: 'Driver profile', title: 'As the car says it: the "perDriver" settings follow it' }), c));
+  }
   for (const s of S.spec.settings || []) {
     const id = 'set-' + s.key;
     let c;
@@ -347,6 +356,12 @@ function setting(key) {
   return mine && Object.prototype.hasOwnProperty.call(mine, key) ? mine[key] : all[key];
 }
 function syncSettings() {
+  const dc = $('#set-driver');
+  if (dc) {
+    const d = S.driver == null ? '' : String(S.driver);
+    if (![...dc.options].some((o) => o.value === d)) dc.append(el('option', { value: d, textContent: d }));
+    dc.value = d;
+  }
   document.querySelectorAll('#settings [data-key]').forEach((c) => {
     if (c === document.activeElement && c.tagName !== 'SELECT') return;
     const v = setting(c.dataset.key);

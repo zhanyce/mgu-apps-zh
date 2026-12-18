@@ -172,7 +172,7 @@
       "id": "jap-ridetube-d",
       "kind": "tool",
       "title": "RideTube 后台",
-      "version": "0.5.13",
+      "version": "0.5.15",
       "mguHmi": [
         "ID7"
       ],
@@ -185,10 +185,10 @@
       },
       "description": "为 RideTube 提供视频服务。",
       "artifact": {
-        "name": "jap-ridetube-d@0.5.13.tgz",
-        "size": 8916434,
-        "sha256": "0a8982fff1ba9eaca758ee3932fdd69f69057637221835f1d5fc66473ecaf1b0",
-        "url": "https://github.com/JustAnotherPU/ridetube/releases/download/catalog/jap-ridetube-d@0.5.13.tgz"
+        "name": "jap-ridetube-d@0.5.15.tgz",
+        "size": 8921453,
+        "sha256": "8f9cda09c75867e0960a786fadd5e37b2469b4553bce3443789baa1a75cb9466",
+        "url": "https://github.com/JustAnotherPU/ridetube/releases/download/catalog/jap-ridetube-d@0.5.15.tgz"
       }
     },
     {
@@ -277,7 +277,7 @@
     {
       "id": "mgu-cluster-light-keeper",
       "kind": "tool",
-      "version": "0.6.7",
+      "version": "0.6.11",
       "requires": {
         "mgu-deploy": "0.8.39"
       },
@@ -288,10 +288,10 @@
       ],
       "uninstallable": true,
       "artifact": {
-        "name": "mgu-cluster-light-keeper@0.6.7.tgz",
-        "size": 27100,
-        "sha256": "96c6264f3217743056b54ba89c481bc65793bacaf207e6444eb4cee186282c19",
-        "url": "https://github.com/alexp50/bmw-apps/releases/download/mgu-cluster-light-keeper@0.6.7/mgu-cluster-light-keeper@0.6.7.tgz"
+        "name": "mgu-cluster-light-keeper@0.6.11.tgz",
+        "size": 27230,
+        "sha256": "19bd48126aae41f172288711f6d3396da27937bb12f980eaff47b79f7808c971",
+        "url": "https://github.com/alexp50/bmw-apps/releases/download/mgu-cluster-light-keeper@0.6.11/mgu-cluster-light-keeper@0.6.11.tgz"
       }
     },
     {
@@ -351,17 +351,17 @@
       "id": "mgu-updater",
       "kind": "tool",
       "title": "更新组件",
-      "version": "0.8.84",
+      "version": "0.8.88",
       "requires": {
         "mgu-deploy": "0.8.42",
         "mgu-python": "1.0.2"
       },
       "description": "检查软件源并下载更新。",
       "artifact": {
-        "name": "mgu-updater@0.8.84.tgz",
-        "size": 4319996,
-        "sha256": "24a86b5d9ecef5da7588a73875e5c52ea5f093fbad4c01c498dd951d62c218f1",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.84/mgu-updater%400.8.84.tgz"
+        "name": "mgu-updater@0.8.88.tgz",
+        "size": 4381914,
+        "sha256": "34e060da0740fe942720d29a3d3cceab5bf864485986bf9f6d345d5f81e381de",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.88/mgu-updater%400.8.88.tgz"
       }
     },
     {

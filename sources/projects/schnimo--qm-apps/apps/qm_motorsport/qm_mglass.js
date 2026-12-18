@@ -36,6 +36,9 @@ const PATTERN = {
         [[[1180, -45], [1235, -45], [905, 527], [850, 527]], 38],                    // the narrow bright slash
     ],
 };
+// the pattern a little quieter than drawn above: lines at 3/4, the lighter faces at 4/5
+PATTERN.lines.forEach((l) => { l[2] = Math.round(l[2] * 0.75); });
+PATTERN.faces.forEach((f) => { f[1] = Math.round(f[1] * 0.8); });
 function area(P) { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
 /** Segment ab clipped to convex polygon P (Cyrus-Beck); null when outside. */
 function clipSeg(a, b, P, sgn) {

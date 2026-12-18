@@ -29,6 +29,9 @@ const DG = require('./diagnose');
 const NetIp = require('./netip');
 const E = need('./garage_engine', '../../lib/engine');
 const UNITS = need('./garage_units', '../../lib/units');
+/** The driver's units from the settings values: Units, Power, Pressure, Torque and Mixture (T719, T245). A plain Units
+ *  string (an older caller) still works. */
+const unitsOf = (v) => (v && typeof v === 'object' ? UNITS.fromSettings({ get: (k) => v[k] }) : UNITS.of(v));
 const { artFor, setEngine } = require('./art');
 const QR = need('./kit/qr', '../../kit/runtime/qr');
 const C = UI.C, TOP = UI.CONTENT_TOP, X0 = UI.MARGIN, X1 = UI.W - UI.MARGIN;
@@ -198,9 +201,9 @@ function overviewCards(S) {
         { cap: 'oilLevel', label: 'Engine oil', info: 'oil', color: oil.oilCl == null ? 'dim' : oil.oilCl < 20 ? 'bad' : 'ok', value: oil.oilCl == null ? '--' : oil.oilCl < 20 ? 'LOW' : 'OK',
             unit: 'level', frac: oil.oilCl == null ? null : Math.min(1, oil.oilCl / 100),
             sub: has('oilTemp') && oil.oilTemp == null && oil.noValue && oil.noValue.oil ? 'oil temperature: ' + noValueText(oil.noValue.oil, S).toLowerCase()
-                : has('oilTemp') && oil.oilTemp != null ? Math.round(UNITS.of((S.values || {}).units).temp(oil.oilTemp)) + ' ' + UNITS.of((S.values || {}).units).tempU + ', ' + (oil.oilTemp >= 80 ? 'warm' : 'warming up') : 'level from the engine unit' },
-        { cap: 'cbs', label: 'Service', info: 'service', color: svc ? svc.color : 'dim', value: svc ? (svc.kmLeft != null ? M.fmtThousands(UNITS.of((S.values || {}).units).dist(svc.kmLeft)) : String(svc.monthsLeft)) : '--',
-            unit: svc ? (svc.kmLeft != null ? UNITS.of((S.values || {}).units).distU : 'months') : '', frac: svc ? svc.frac : null, sub: svc ? svc.name.toLowerCase() + ' is next' : 'no service list yet' },
+                : has('oilTemp') && oil.oilTemp != null ? Math.round(unitsOf(S.values).temp(oil.oilTemp)) + ' ' + unitsOf(S.values).tempU + ', ' + (oil.oilTemp >= 80 ? 'warm' : 'warming up') : 'level from the engine unit' },
+        { cap: 'cbs', label: 'Service', info: 'service', color: svc ? svc.color : 'dim', value: svc ? (svc.kmLeft != null ? M.fmtThousands(unitsOf(S.values).dist(svc.kmLeft)) : String(svc.monthsLeft)) : '--',
+            unit: svc ? (svc.kmLeft != null ? unitsOf(S.values).distU : 'months') : '', frac: svc ? svc.frac : null, sub: svc ? svc.name.toLowerCase() + ' is next' : 'no service list yet' },
         { cap: 'tpms', label: 'Tyres', info: 'tyres', color: ty.color || 'dim', value: low || (ty.color === 'ok' ? 'OK' : '--'),
             unit: low ? (pr[low] != null && ty.lowBy ? ty.lowByText + ' low' : 'losing air') : '',
             sub: low ? 'others fine' : ty.color === 'ok' ? 'all four hold' : 'no pressures yet' },
@@ -623,7 +626,7 @@ function battery(cv, S, V, A, t) {
 const MODE_WORD = { comfort: 'Comfort', sport: 'Sport', eco: 'Eco Pro' };
 function chargingPage(cv, S, V, A, t) {
     const c = S.charging || {}, n = c.now, cp = c.caps || {}, gap = 14, hh = UI.hh();
-    const U = UNITS.of((S.values || {}).units);
+    const U = unitsOf(S.values);
     const v = n ? n.volts : null, vd = CHGV.verdict(v, n ? n.running : false);
     // the ring: the voltage now
     const w1 = 330;
@@ -781,7 +784,7 @@ function selfCheckPage(cv, S, V, A) {
 /* ---------- Gearbox: the ZF 8HP, read only (T202, zf8hp.js) ---------- */
 
 function gearboxPage(cv, S) {
-    const z = S.zf, gap = 14, hh = UI.hh(), w1 = 330, U = UNITS.of((S.values || {}).units);
+    const z = S.zf, gap = 14, hh = UI.hh(), w1 = 330, U = unitsOf(S.values);
     const tv = (c) => (c == null ? '--' : String(Math.round(U.temp(c))));
     const oilState = !z || z.oil == null ? 'dim' : z.oil > 130 ? 'bad' : z.oil > 120 ? 'warm' : 'ok';
     // the oil now, on a ring, and the unit's two chips under it
@@ -950,7 +953,7 @@ function modsBody(get, units, h, odo) {
 /* ---------- Tyres ---------- */
 
 function tyres(cv, S, V, A, t) {
-    const lw = UI.pw(700), pr = S.pressures || {}, ty = S.tyres || {}, u = UNITS.of((S.values || {}).units);
+    const lw = UI.pw(700), pr = S.pressures || {}, ty = S.tyres || {}, u = unitsOf(S.values);
     UI.card(cv, X0, TOP, lw, UI.hh(), 'Pressure and temperatures' + (S.coldNow ? ' (cold)' : '') + (S.pRead ? ', read from DSC' : ''), { info: info('pressure') });
     const cx = X0 + lw / 2, cy = TOP + Math.round(UI.hh() / 2) + 8, ck = Math.min(1.5, (UI.hh() - 60) / 310), cols = {};
     const dev = ty.dev || {}, warn = ((S.values || {}).tyreWarn) || 0.1;
@@ -1031,7 +1034,7 @@ function carTemps(cv, S, cx, cy, k, u) {
 function tyreSetsBody(get, units, h) {
     const cols = [['p', 'Pressure', 200], ['w', 'Width, mm', 150], ['a', 'Profile, %', 140], ['r', 'Rim, inch', 140]];
     return (cv, x, y, w) => {
-        const ts = M.tyreSetsOf(get()), sel = h.sel(), s = ts.sets[sel], u = UNITS.of(units()), R = x + w, right = [];
+        const ts = M.tyreSetsOf(get()), sel = h.sel(), s = ts.sets[sel], u = unitsOf(units()), R = x + w, right = [];
         let r0 = R;
         for (let i = cols.length - 1; i >= 0; i--) { right[i] = r0; r0 -= cols[i][2] + 12; }
         cv.text('Set', x, y + 28, 18, C.text, { font: 'bold', literal: true });
@@ -1083,7 +1086,7 @@ function fluids(cv, S, V, A, t) {
     const mh = md ? (warmCol ? 150 : UI.hh()) : 0;
     if (md) mdiffCard(cv, S, wx, TOP + UI.hh() - mh, X1 - wx, mh);
     if (!warmCol) return;
-    const wu = S.warm || {}, n = Math.max(2, (wu.oil || []).length), mins = wu.minutes || 10, u = UNITS.of((S.values || {}).units);
+    const wu = S.warm || {}, n = Math.max(2, (wu.oil || []).length), mins = wu.minutes || 10, u = unitsOf(S.values);
     const xl = []; for (let k = 0; k <= 5; k++) xl.push(k === 5 ? Math.round(mins) + ' min' : String(Math.round(mins * k / 5)));
     const temps = (a) => (a && a.length > 1 ? a.map(u.temp) : new Array(n).fill(null));
     // a temperature the car stopped giving says why it is not drawn on (T420), beside the legend
@@ -1100,7 +1103,7 @@ function fluids(cv, S, V, A, t) {
  * and how far the rear wheels turn apart. In Nm, as the clutch's capacity is not published (no percent).
  */
 function mdiffCard(cv, S, x, y, w, h) {
-    const d = S.mdiff, u = UNITS.of((S.values || {}).units);
+    const d = S.mdiff, u = unitsOf(S.values);
     UI.card(cv, x, y, w, h, 'Rear M differential', { info: info('mdiff') });
     if (!d) { cv.text(S.demo ? 'Not in the demo car.' : 'Reading from the rear differential...', x + 20, y + 84, 17, C.dim, { literal: true }); return; }
     const tq = (nm) => (nm == null ? '--' : String(Math.round(u.torque(nm))));
@@ -1121,7 +1124,7 @@ function mdiffCard(cv, S, x, y, w, h) {
 }
 /** Why a temperature shows "--" (T420), in the user's units. */
 function noValueText(why, S) {
-    const u = UNITS.of((S.values || {}).units);
+    const u = unitsOf(S.values);
     return M.noValueWords(why, u.temp, u.tempU);
 }
 
@@ -1145,10 +1148,12 @@ function engine(cv, S, V, A, t) {
     const right = [];
     if (M.has(cp, 'knock') && p.knock) right.push({ label: 'Knock control', value: ev.knock, decimals: 1, unit: '° crank', sub: ev.knock == null ? 'not read yet' : Math.abs(ev.knock) < 0.5 ? 'no timing pulled back' : 'timing pulled back, average', color: ev.knock == null ? 'dim' : Math.abs(ev.knock) < 2 ? 'ok' : 'warm', info: 'knock' });
     if (M.has(cp, 'vanos')) right.push({ label: 'VANOS', value: ev.vanosIn, decimals: 1, unit: '° crank', sub: ev.vanosEx == null ? 'intake camshaft' : 'intake; exhaust ' + ev.vanosEx.toFixed(1) + ' °', color: 'ok', info: 'vanos' });
-    if (M.has(cp, 'lambda')) right.push({ label: 'Lambda', value: ev.lambda, decimals: 3, unit: 'ratio', sub: ev.lambda == null ? 'not read yet' : p.diesel ? 'lean, as a diesel runs' : Math.abs(ev.lambda - 1) < 0.03 ? 'right at 1: clean burn' : ev.lambda < 1 ? 'rich: more fuel (full load, cooling)' : 'lean', color: 'ok', info: 'lambda' });
+    // lambda, or the air to fuel ratio when the Mixture setting says so (T719); the words judge lambda itself
+    const um = unitsOf(S.values), st = p.diesel ? 14.5 : UNITS.AFR_PETROL;
+    if (M.has(cp, 'lambda')) right.push({ label: um.afr ? 'Air to fuel' : 'Lambda', value: um.mix(ev.lambda, st), decimals: um.afr ? 1 : 3, unit: um.afr ? 'AFR' : 'ratio', sub: ev.lambda == null ? 'not read yet' : p.diesel ? 'lean, as a diesel runs' : Math.abs(ev.lambda - 1) < 0.03 ? (um.afr ? 'right at ' + st + ': clean burn' : 'right at 1: clean burn') : ev.lambda < 1 ? 'rich: more fuel (full load, cooling)' : 'lean', color: 'ok', info: 'lambda' });
     const railOnly = M.has(cp, 'rail') && right.length === 0;
     // the rail in the driver's Units (bar or psi, lib/units.js); every limit stays in bar
-    const u = UNITS.of((S.values || {}).units), rp = (b) => Math.round(u.press(b));
+    const u = unitsOf(S.values), rp = (b) => Math.round(u.press(b));
     if (M.has(cp, 'rail') && !railOnly) right.push({ label: 'Fuel rail pressure', value: u.press(ev.rail), decimals: 0, unit: u.pressU, sub: 'normal ' + rp(E.railRange(p, ev.rail)[0]) + ' to ' + rp(E.railRange(p, ev.rail)[1]) + ' ' + u.pressU, color: 'ok', info: 'rail' });
     const hasRight = right.length || railOnly;
     if (!views.length && !hasRight) {
@@ -1338,7 +1343,7 @@ function eventTitle(e) {
         (e.kind === 'knock' && e.at && e.at.knock != null ? ', ' + e.at.knock.toFixed(1) + ' ° back' : '');
 }
 function eventsPage(cv, S, V, A, t) {
-    const U = UNITS.of((S.values || {}).units), list = S.events || [], H = UI.hh(), lw = UI.pw(600);
+    const U = unitsOf(S.values), list = S.events || [], H = UI.hh(), lw = UI.pw(600);
     // the list, newest first: a mark in the colour of how bad it was, what, when, and the revs, load and gear of that moment
     UI.card(cv, X0, TOP, lw, H, 'What happened, newest first', { info: info('events') });
     // under the list, what the misfires of the last 90 days have in common (misfires.js), when there were any
@@ -1373,7 +1378,7 @@ function eventsPage(cv, S, V, A, t) {
     const a = e.at || {};
     // the values of that moment, each in its unit
     const cells = [['Revs', a.rpm, 0, 'rpm'], ['Load', a.load, 0, '%'], ['Gear', a.gear, 0, ''], ['Speed', a.speed == null ? null : U.speed ? U.speed(a.speed) : a.speed, 0, U.speedU || 'km/h'],
-        ['Coolant', a.coolant == null ? null : U.temp(a.coolant), 0, U.tempU], ['Knock', a.knock, 1, '° back'], ['Lambda', a.lambda, 2, ''],
+        ['Coolant', a.coolant == null ? null : U.temp(a.coolant), 0, U.tempU], ['Knock', a.knock, 1, '° back'], [U.afr ? 'Air to fuel' : 'Lambda', a.lambda == null ? null : U.mix(a.lambda), U.mixD, U.afr ? 'AFR' : ''],
         ['Fuel rail', a.rail == null ? null : U.press(a.rail), 0, U.pressU], ['Boost', a.boost == null ? null : U.press(a.boost), 1, U.pressU], ['Intake air', a.intake == null ? null : U.temp(a.intake), 0, U.tempU]]
         .filter((c) => c[1] != null);
     const cols = 5, cw = (rw - 40) / cols;
@@ -1515,6 +1520,9 @@ const APP_ROWS = [
     E.LIMIT_ROWS.railMax,
     // the one Units choice of every Garage app (lib/units.js, T52)
     UNITS.ROW,
+    // pressure (tyres, rail, boost), torque (the rear differential's lock) and the mixture (lambda) as their own
+    // choices, shared with every Garage app; stored values stay bar, Nm and lambda (lib/units.js, T719, T245)
+    UNITS.PRESS_ROW, UNITS.TORQUE_ROW, UNITS.MIX_ROW,
     { key: 'devPage', label: 'Developer page', hint: 'Compare: what a switch in the car changes, read only', type: 'choice', default: 'off', options: [['off', 'Off'], ['on', 'On']] },
     { key: 'intervals', label: 'Our intervals', hint: 'Oil, plugs, air filter, gearbox oil, coolant', type: 'choice', default: 'strict', options: [['strict', 'Strict'], ['car', 'As the car']] },
 ];
@@ -1524,15 +1532,17 @@ function appRowsFor(S) {
     const cp = S.caps;
     // Demo car only while the demo is on (D26): with the demo off the car's own engine is used
     return (S.demo ? [E.DEMO_ROW] : []).concat(APP_ROWS.filter((r) => (r.key === 'nightly' || r.key === 'batteryWarn' ? M.has(cp, 'volts') : r.key === 'tyreWarn' ? M.has(cp, 'tpms')
-        : r.key === 'intervals' ? M.has(cp, 'speed') || M.has(cp, 'oilKm') || M.has(cp, 'plugKm') : true)));
+        : r.key === 'intervals' ? M.has(cp, 'speed') || M.has(cp, 'oilKm') || M.has(cp, 'plugKm')
+        : r.key === UNITS.TORQUE_KEY ? M.has(cp, 'mdiff') : r.key === UNITS.MIX_KEY ? M.has(cp, 'lambda') : true)));
 }
 
 /* ---------- Comfort (T380, T376): read only, on a tap, comfort.js ---------- */
 
 const hexAddr = (a) => '0x' + ('0' + a.toString(16).toUpperCase()).slice(-2);
 const hexDid = (d) => ('000' + d.toString(16).toUpperCase()).slice(-4);
+const hex2 = (b) => ('0' + b.toString(16).toUpperCase()).slice(-2);
 function comfortPage(cv, S, V, A) {
-    const c = S.comfort || CF.summary(null, null, null), hh = UI.hh(), gap = 14, U = UNITS.of((S.values || {}).units);
+    const c = S.comfort || CF.summary(null, null, null), hh = UI.hh(), gap = 14, U = unitsOf(S.values);
     const tv = (t) => (t == null ? '--' : Math.round(U.temp(t)) + ' ' + U.tempU);
     // what Read asks, listed before the first request (I300), and the Read button
     const w1 = 420;
@@ -1555,14 +1565,15 @@ function comfortPage(cv, S, V, A) {
     const x2 = X0 + w1 + gap, w2 = Math.floor((X1 - x2 - gap) / 2);
     UI.card(cv, x2, TOP, w2, hh, 'Seat and wheel heating', { info: info('comfortHeat') });
     y = TOP + 70;
-    [['Left seat', c.seats.left, c.climate && c.climate.left, c.climate && c.climate.ventLeft], ['Right seat', c.seats.right, c.climate && c.climate.right, c.climate && c.climate.ventRight]].forEach((r) => {
+    const rf = c.refused || {};
+    [['Left seat', c.seats.left, c.climate && c.climate.left, c.climate && c.climate.ventLeft, rf.left], ['Right seat', c.seats.right, c.climate && c.climate.right, c.climate && c.climate.ventRight, rf.right]].forEach((r) => {
         const st = r[1], lv = st && st.level != null ? st.level : r[2];
         cv.text(r[0], x2 + 20, y, 17, C.text, { font: 'bold', literal: true });
         cv.text(lv == null ? '--' : lv === 0 ? 'Off' : 'Level ' + lv, x2 + w2 - 20, y, 17, lv ? C.amber : C.dim, { font: 'bold', align: 'right', literal: true });
         const parts = [];
         if (st) parts.push('cushion ' + tv(st.cushion) + (st.cushionPwm != null ? ' at ' + st.cushionPwm + ' %' : ''), 'backrest ' + tv(st.back) + (st.backPwm != null ? ' at ' + st.backPwm + ' %' : ''));
         if (r[3] != null) parts.push('ventilation ' + (r[3] === 0 ? 'off' : 'level ' + r[3]));
-        UI.fitText(cv, parts.length ? parts.join(', ') + (st && st.partial ? ' (a short answer: part of it)' : '') : c.asked ? 'no answer from its unit' : '--', x2 + 20, y + 22, 14, C.soft, { literal: true }, w2 - 40);
+        UI.fitText(cv, parts.length ? parts.join(', ') + (st && st.partial ? ' (a short answer: part of it)' : '') : c.asked ? (r[4] != null ? 'unknown: its unit refused (code ' + hex2(r[4]) + '), not proof it is missing' : 'no answer from its unit') : '--', x2 + 20, y + 22, 14, C.soft, { literal: true }, w2 - 40);
         y += 70;
     });
     cv.text('Steering wheel', x2 + 20, y, 17, C.text, { font: 'bold', literal: true });
@@ -1660,7 +1671,7 @@ function comparePage(cv, S, V, A) {
 const RULE_COL = { off: 'dim', 'no value': 'dim', armed: 'ok', waiting: 'warm', firing: 'bad', cooldown: 'warm' };
 const RULE_WORD = { off: 'OFF', 'no value': 'NO VALUE', armed: 'WATCHING', waiting: 'HOLDING', firing: 'FIRED', cooldown: 'RESTING' };
 function rulesPage(cv, S, V, A) {
-    const w = S.watch || WR.demo(Date.now()), hh = UI.hh(), gap = 14, U = UNITS.of((S.values || {}).units), live = !S.demo;
+    const w = S.watch || WR.demo(Date.now()), hh = UI.hh(), gap = 14, U = unitsOf(S.values), live = !S.demo;
     const w1 = Math.floor((X1 - X0 - gap) * 0.64), x2 = X0 + w1 + gap, w2 = X1 - x2;
     UI.card(cv, X0, TOP, w1, hh, 'Rules', { info: info('rules') });
     const rowH = Math.max(40, Math.floor((hh - 64) / WR.N));
@@ -1731,7 +1742,7 @@ function diagBtn(cv, x, y, label, fn, id) {
     return bw;
 }
 function diagPage(cv, S, V, A) {
-    const g = S.diag || (S.demo ? DG.demoDiag(Date.now()).view(Date.now()) : null), hh = UI.hh(), gap = 14, U = UNITS.of((S.values || {}).units), live = !S.demo;
+    const g = S.diag || (S.demo ? DG.demoDiag(Date.now()).view(Date.now()) : null), hh = UI.hh(), gap = 14, U = unitsOf(S.values), live = !S.demo;
     const w1 = Math.floor((X1 - X0 - gap) * 0.56), x2 = X0 + w1 + gap, w2 = X1 - x2;
     UI.card(cv, X0, TOP, w1, hh, 'Diagnose', { info: info('diag') });
     if (!g) { cv.text('Starts with the engine.', X0 + 20, TOP + 80, 16, C.dim, { literal: true }); return; }

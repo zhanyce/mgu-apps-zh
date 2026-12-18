@@ -1,0 +1,271 @@
+{
+  "id": "car_expenses",
+  "title": "用车记账",
+  "description": "记录加油和用车支出，设置保养周期，修改保养里程和日期",
+  "texts": {
+    "en": {
+      "title": "Expenses",
+      "description": "Car expenses: auto fuel fill detection from tank level, journal, ₽/km summary, CBS service items"
+    },
+    "ru": {
+      "title": "Расходы",
+      "description": "Расходы, автозаправка, свои интервалы ТО и журнал работ"
+    },
+    "zh-CN": {
+      "title": "用车记账",
+      "description": "记录加油、养护和日常支出，按里程与时间提醒保养。金额沿用上游的卢布、欧元或美元。"
+    }
+  },
+  "version": "0.6.1",
+  "vendor": "custom",
+  "loggingId": "OAEX",
+  "iconGlyph": "wrench",
+  "autostart": true,
+  "mguHmi": [
+    "ID7",
+    "ID8"
+  ],
+  "requires": {
+    "idrive7-renderd": "2.1.15"
+  },
+  "signals": {
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "odometer and tank for fill detection and ₽/km",
+      "statusRangeTankStatus": "rs"
+    },
+    "de.bmw.infotainment.KombiInterface_2": {
+      "_optional": "BMW Condition Based Service list",
+      "cbsDataServiceList": "rs",
+      "cbsDataSBA": "rs",
+      "_methods": [
+        "requestCBSServiceHint"
+      ]
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "speed for demo / parked heuristics",
+      "statusCarSpeed2": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "用车记账",
+      "buttons": [
+        [
+          "BTN_PAGE",
+          "页面"
+        ],
+        [
+          "BTN_SELECT",
+          "选择"
+        ],
+        [
+          "BTN_ADJ",
+          "编辑"
+        ],
+        [
+          "BTN_GO",
+          "操作"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "fuelPrice",
+      "label": "默认每升油价",
+      "type": "number",
+      "unit": "卢布",
+      "default": 60,
+      "steps": [
+        45,
+        50,
+        55,
+        58,
+        60,
+        62,
+        65,
+        70,
+        75,
+        80
+      ]
+    },
+    {
+      "key": "fillThresholdL",
+      "label": "加油识别阈值",
+      "type": "number",
+      "unit": "升",
+      "default": 3,
+      "steps": [
+        2,
+        3,
+        4,
+        5,
+        8
+      ]
+    },
+    {
+      "key": "fuelType",
+      "label": "燃料类型",
+      "type": "choice",
+      "default": "ai95",
+      "options": [
+        [
+          "ai95",
+          "95 号汽油"
+        ],
+        [
+          "ai98",
+          "98 号汽油"
+        ],
+        [
+          "ai92",
+          "92 号汽油"
+        ],
+        [
+          "diesel",
+          "柴油"
+        ],
+        [
+          "gas",
+          "液化石油气"
+        ],
+        [
+          "electric",
+          "电力"
+        ]
+      ]
+    },
+    {
+      "key": "tankCapacityL",
+      "label": "油箱容量",
+      "type": "number",
+      "unit": "升",
+      "default": 60,
+      "steps": [
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        80,
+        90
+      ]
+    },
+    {
+      "key": "currency",
+      "label": "币种",
+      "type": "choice",
+      "default": "RUB",
+      "options": [
+        [
+          "RUB",
+          "卢布"
+        ],
+        [
+          "EUR",
+          "EUR"
+        ],
+        [
+          "USD",
+          "USD"
+        ]
+      ]
+    },
+    {
+      "key": "theme",
+      "label": "Colour theme",
+      "type": "choice",
+      "default": "m_tricolour",
+      "options": [
+        [
+          "m_red",
+          "M Red"
+        ],
+        [
+          "m_tricolour",
+          "M Tricolour"
+        ],
+        [
+          "ice",
+          "Ice White"
+        ],
+        [
+          "amber",
+          "Night Amber"
+        ]
+      ]
+    },
+    {
+      "key": "layout",
+      "label": "Screen layout",
+      "type": "choice",
+      "default": "full",
+      "options": [
+        [
+          "full",
+          "Full screen"
+        ],
+        [
+          "standard",
+          "Standard"
+        ]
+      ]
+    },
+    {
+      "key": "renderer",
+      "label": "Renderer",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "GPU 60 fps (default)"
+        ],
+        [
+          "software",
+          "Software"
+        ]
+      ]
+    },
+    {
+      "key": "openOnRefuel",
+      "label": "加油时打开",
+      "type": "choice",
+      "default": "on",
+      "options": [
+        [
+          "on",
+          "是"
+        ],
+        [
+          "off",
+          "否"
+        ]
+      ]
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Always"
+        ],
+        [
+          "off",
+          "Never"
+        ]
+      ]
+    }
+  ]
+}

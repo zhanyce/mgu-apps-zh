@@ -6,10 +6,17 @@
  * read is never written over: it is moved aside as <file>.damaged-<time> once and Health goes on from the .bak.
  *
  *   load(fs, file, now) -> { data: object | null, from: 'file' | 'bak' | null, damaged: path | null }
- *   write(fs, file, text)  the new text to <file>.tmp, the file now to <file>.bak, the .tmp to the file
+ *   write(fs, file, text)  the new text to <file>.tmp through the kit's durable writeWhole (flushed to the disk, T732,
+ *                          F402), the file now to <file>.bak, the .tmp to the file
  *
  * Never throws from load; write throws what the file system throws (the caller logs it).
  */
+const durable = (function () {
+    try { return require('./kit/durable'); } catch (e) {
+        if (e.code !== 'MODULE_NOT_FOUND') throw e;
+        return require('../../kit/runtime/durable');
+    }
+})();
 
 function parse(fs, f) {
     let text;
@@ -35,7 +42,7 @@ function load(fs, file, now) {
 }
 
 function write(fs, file, text) {
-    fs.writeFileSync(file + '.tmp', text);
+    durable.writeWhole(file + '.tmp', text, { fs: fs });
     let had = false;
     try { fs.statSync(file); had = true; } catch (e) { had = false; }
     if (had) {

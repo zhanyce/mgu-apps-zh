@@ -193,7 +193,7 @@ class FlapControl {
     view(side) {
         const f = this.flaps[side] || this.flaps[this.sides()[0]];
         return { side: f.name, requested: f.requested, accepted: f.accepted, confirmed: f.confirmed, busy: f.busy, error: f.error,
-            simulated: this.simulated, holding: !!f.timer, pos: f.pos, rest: f.rest, word: WORD[f.confirmed !== 'UNKNOWN' ? f.confirmed : f.requested] };
+            simulated: this.simulated, holding: !!f.timer, pos: f.pos, rest: f.rest, word: WORD[f.confirmed !== 'UNKNOWN' ? f.confirmed : f.accepted === false && !this.simulated ? 'OEM' : f.requested] };   // not taken: the car's (T726, F272)
     }
 }
 

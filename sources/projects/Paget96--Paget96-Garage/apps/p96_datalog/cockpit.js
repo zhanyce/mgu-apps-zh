@@ -12,6 +12,7 @@
  *                   restore() save()
  */
 const fs = require('fs');
+const durable = (function () { try { return require('./kit/durable'); } catch (e) { return require('../../kit/runtime/durable'); } })();
 
 const COLS = 4, ROWS = 2;
 // every tile is drawn whole in any place of its size (pages.js cockpitTile); none is shown twice in a set, and
@@ -95,7 +96,7 @@ class Sets {
         this.list = s && Array.isArray(s.sets) && s.sets.length ? s.sets.slice(0, MAX_SETS).map(cleanSet) : clone(READY);
         this.sel = s && Number.isInteger(s.sel) ? Math.max(0, Math.min(this.list.length - 1, s.sel)) : 0;
     }
-    save() { if (!this.file) return; try { fs.writeFileSync(this.file, JSON.stringify({ sets: this.list, sel: this.sel })); } catch (e) { /* a full disk: kept for this drive */ } }
+    save() { if (!this.file) return; try { durable.writeWhole(this.file, JSON.stringify({ sets: this.list, sel: this.sel }), { fs }); } catch (e) { /* a full disk: kept for this drive */ } }
     cur() { return this.list[this.sel] || this.list[0]; }
     select(i) { if (i >= 0 && i < this.list.length) { this.sel = i; this.save(); } }
     /** A new empty set, shown; its index (-1 when there are as many as can be). */

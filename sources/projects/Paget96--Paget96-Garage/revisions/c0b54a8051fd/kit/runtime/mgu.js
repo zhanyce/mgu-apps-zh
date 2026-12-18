@@ -30,7 +30,7 @@ const { listSheet } = require('./sheet');
 const qrLogSheet = (o) => require('./qrlog').qrLogSheet(o);
 const { SafeBoot, settingNamed } = require('./safeboot');
 const { Panic } = require('./panic');
-const { entryOpener } = require('./entry');
+const { entryOpener, entryRoles, entryPress, entryStart } = require('./entry');
 const kitpages = require('./kitpages');
 const { gcPacer } = require('./gcpace');
 
@@ -748,7 +748,8 @@ class Widget {
 /* ---------------- generic settings screen ---------------- */
 // the app's own rows at the bottom of the settings where the kit draws them (ctx.settingsRow)
 const settingsRows = [];
-function wireSettings(ctx) {
+/** The settings' handlers at once, their values to the HMI after `rowsSent` (a promise; it has no rows before). */
+function wireSettings(ctx, rowsSent) {
     const { ui, settings } = ctx;
     // hidden settings (kept by the app itself, never on a screen) have no component to look up
     const schema = settings.schema.filter((s) => !s.hidden);
@@ -803,7 +804,7 @@ function wireSettings(ctx) {
             return refresh().then(() => ui.open('SETTINGS'));
         });
     }
-    return refresh();
+    return Promise.resolve(rowsSent).then(refresh);
 }
 
 // widget text cells: ASCII only, as before the Chinese text support. A widget has its own string
@@ -827,7 +828,17 @@ async function runInner(impl) {
     log.info('start: ' + (starts.mine ? starts.mine.kind : 'not recorded'));
     // a perf: line once a minute and a CPU profile on SIGUSR2 (perf.js, T434)
     try { require('./perf').start({ proc: process, dataDir: DATA_DIR, note: fileLog }); } catch (e) { log.warn('perf: ' + (e && e.message || e)); }
+    // a stall: line when the app stood 400 ms or more, at most one per 5 s (stall.js, T744)
+    try { require('./stall').start({ proc: process, note: fileLog }); } catch (e) { log.warn('stall: ' + (e && e.message || e)); }
     const app = new OnlineApp();
+    // a tap on the tile while the app still starts is kept and opened once it is ready (entry.js entryStart)
+    const taps = entryStart(6, log);
+    let mainShown = () => false;
+    app.on('entryPointExecute', (uuid, reason, name) => {
+        log.info('entry point ' + name + ' (' + reason + ')');
+        if (!mainShown()) starts.tap();
+        taps.tap(uuid, reason);
+    });
     // start-up timing (#240): ms since Node started, on the lines that say where a start spends its time
     const upMs = () => Math.round(process.uptime() * 1000);
     log.info('starting ' + SPEC.id + ' ' + SPEC.version + ' (node up ' + upMs() + ' ms)');
@@ -851,6 +862,7 @@ async function runInner(impl) {
         app.on('startWidgetInitialized', (rhmiApp) => { log.info('widget initialized'); widget.attach(rhmiApp); });
     }
     await app.start();
+    starts.mark('sdk');
     active();
     // safe boot (safeboot.js): two failed starts in a row and this one is safe mode: no background work, the
     // settings' defaults in memory only, a page saying what failed
@@ -910,6 +922,7 @@ async function runInner(impl) {
     const ui = new Ui(app);
     const display = new Display(ui, log, SPEC, settings, () => themes.theme(settings.get('theme')));
     ui.display = display;
+    display.onPicture = () => starts.picture();
     widget.gpuShown = () => display.active();
     display.frontCcu(require('./signals'));
     // shown: a screen of the app or one of its widgets is on (signals.js pauses the re-reads that asked for it, T418)
@@ -921,8 +934,9 @@ async function runInner(impl) {
     widget.onChange(tellShown);
     let initDone = null;
     const initialized = new Promise((res) => { initDone = res; });
+    const entryHandlers = {};
     const ctx = {
-        app, ui, settings, log, spec: SPEC, dataDir: DATA_DIR, display, widget, background,
+        app, ui, settings, log, spec: SPEC, dataDir: DATA_DIR, display, widget, background, starts,
         /**
          * initialized: a promise, true once app.initialized() is through (the app is registered with MainApp and its
          * start reason known), false when that call failed. Never rejects. A HUD holds its first glass and cluster
@@ -954,6 +968,11 @@ async function runInner(impl) {
         onTab(fn) { display.onTab = fn; },
         /** onTap(fn): fn(x, y) for a tap on the page (app drawing px), where the kit runs the screen. */
         onTap(fn) { display.onTap = fn; },
+        /**
+         * onEntry(name, fn): fn(reason) when the app.json entry of that name is pressed (T219). An entry with map: false
+         * gets only fn (the screen stays shut; without fn it opens the app); any other entry opens the app, then fn.
+         */
+        onEntry(name, fn) { entryHandlers[name] = fn; },
         /**
          * onTouch(fn): fn(phase, x, y) (1 down, 2 move, 3 up; app drawing px) where the kit runs the screen; true on the
          * down takes the whole gesture (its moves and its up come to fn, no tap or scroll follows), else the kit has it.
@@ -1097,9 +1116,12 @@ async function runInner(impl) {
         entryUuids = ((appDesc.application && appDesc.application.entryPoints) || []).map((e) => e.uuid);
     } catch (e) { log.warn('no rhmiData/application.json: ' + e); }
     const mainState = ui.comp(mainName);
+    mainShown = () => ui.isVisible(mainName);
+    // app.json "entries" (T219): a tile marked map: false does its job without the app's screen, so it is not mapped
+    const roles = entryRoles(entryUuids, SPEC.entries);
     // (asked now, not waited for: the screens and the app start go on meanwhile, a tap waits for its own)
     const mapped = {};
-    entryUuids.forEach((uuid) => {
+    roles.map.forEach((uuid) => {
         mapped[uuid] = ui.rhmi.mapEntryState(uuid, mainState)
             .then(() => { mapped[uuid] = true; log.info('mapped entry ' + uuid + ' -> ' + mainName + ' (' + upMs() + ' ms)'); })
             .catch((e) => { mapped[uuid] = false; log.error('map entry state', e); });
@@ -1121,10 +1143,7 @@ async function runInner(impl) {
     });
     // a tap on the home-screen widget opens the app
     widget.onTap(() => { if (entryUuids[0]) openEntry(entryUuids[0]); });
-    app.on('entryPointExecute', (uuid, reason, name) => {
-        log.info('entry point ' + name + ' (' + reason + ')');
-        openEntry(uuid);
-    });
+    const press = entryPress(roles, entryHandlers, openEntry, log);
 
     // safe mode: the kit's page in the app's place (the first canvas screen), its actions also at the settings' top
     function startSafe() {
@@ -1174,11 +1193,16 @@ async function runInner(impl) {
     // and lists render empty
     // (menu screens only: doing it on a canvas screen before its first image
     // makes every later createResourceHandles fail with INVALID_VALUE)
-    await step('screen resources', Promise.all((SPEC.screens || []).filter((s) => s.kind !== 'canvas')
+    // Nothing of this holds the app back unless its main screen is such a menu: the rows of a settings screen nobody
+    // has opened yet were waited for before the app's own start, up to 4 s and then 3 s more on a slow HMI, all of it
+    // "Loading app" for the driver.
+    const rowsSent = step('screen resources', Promise.all((SPEC.screens || []).filter((s) => s.kind !== 'canvas')
         .concat(settingsScreen ? [{ name: 'SETTINGS' }] : [])
         .map((s) => ui.comp(s.name)).filter((st) => st && st.updateResources)
         .map((st) => st.updateResources())), 4000);
-    await step('settings screen', wireSettings(ctx), 3000);
+    const wired = step('settings screen', wireSettings(ctx, rowsSent), 7000);
+    const mainSpec = (SPEC.screens || [])[0];
+    if (!mainSpec || mainSpec.kind !== 'canvas') await wired;
     // MainApp shows "Loading app" until initialized(): an app that can draw (its first ctx.loop) is ready for it then,
     // what its start still waits for (a car's units found, a first read) goes on while its page shows (#240)
     const startApp = () => {
@@ -1186,7 +1210,7 @@ async function runInner(impl) {
         if (!(impl && impl.start)) return null;
         const started = Promise.resolve().then(() => impl.start(ctx)).catch((e) => { safeBoot.fail(e); throw e; });
         const drawable = drawReady.then(() => new Promise((res) => setTimeout(res, 0)))
-            .then(() => log.info('app can draw (' + upMs() + ' ms): ready, its start goes on'));
+            .then(() => { starts.mark('draw'); log.info('app can draw (' + upMs() + ' ms): ready, its start goes on'); });
         started.then(() => log.info('app start done (' + upMs() + ' ms)'), (e) => log.error('app start', e));
         return step('app start (until it can draw)', Promise.race([started.catch(() => {}), drawable]), 5000);
     };
@@ -1194,12 +1218,11 @@ async function runInner(impl) {
     else { await startApp(); startedOk(); }
     try { await app.initialized(); } catch (e) { initDone(false); throw e; }
     initDone(true);
+    starts.mark('init');
     log.info('initialized (start reason ' + app.startReason + ', ' + upMs() + ' ms)');
-    if (starts) starts.reason(app.startReason);
-    // launched by a tile tap / bookmark: the execute event came before we
-    // listened, so open the screen ourselves (M Laptimer does the same)
-    const lastEntry = app.getLastExecutedEntryPointUuid && app.getLastExecutedEntryPointUuid();
-    if (lastEntry && ['ENTRY_POINT', 'BOOKMARK', 'LUM'].indexOf(String(app.startReason)) >= 0) openEntry(lastEntry, 6);
+    starts.reason(app.startReason);
+    // a tap kept while the app started, or the tile tap / bookmark that started it (M Laptimer opens it itself too)
+    taps.ready(press, app.getLastExecutedEntryPointUuid && app.getLastExecutedEntryPointUuid(), app.startReason);
     process.on('unhandledRejection', (e) => log.error('unhandled', e));
     return ctx;
 }

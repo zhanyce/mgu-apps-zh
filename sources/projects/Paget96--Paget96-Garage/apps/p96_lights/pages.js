@@ -735,7 +735,8 @@ function pageOutside(cv, v, st, t, act) {
     car3d().drawCar(cv, box, v.outView || { yaw: 35, pitch: 72 }, { lamps: lamps, oneRearFog: pick('rearFog', 'one') !== 'both' });
     cv.text('Turn it with a finger', L + 20, T + UI.hh() - 46, 14, C.dim, lit);
     const g = gateLine(v, 'outside');
-    if (g) cv.text(g[0], L + 20, T + UI.hh() - 20, 14, g[1], lit);
+    // (fitted: a refusal said in words, T735, is longer than the left half)
+    if (g) UI.fitText(cv, g[0], L + 20, T + UI.hh() - 20, 14, g[1], lit, UI.pw(820) - 40);
     // right: the settings as the car's popup rows (title, what the car has now in mint, the choice), then the buttons
     const x = L + UI.pw(820) + 14, w = R - x;
     UI.textTabs(cv, x, T, w, ['Settings', 'Lamps now'], v.outTab || 0, act.outTab, 'louttab');

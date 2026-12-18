@@ -240,6 +240,32 @@ function lidOf(v, keys, re) {
 const hoodOf = (v) => lidOf(v, ['statusContactBonnet'], /hood|bonnet|motorhaube|frontlid/i);
 const trunkOf = (v) => lidOf(v, ['statusContactBootLid', 'statusContactBootLid2', 'statusContactRearScreenLocal'], /trunk|tailgate|heckklappe|boot|rearlid|luggage/i);
 
+/* Doors, bonnet and boot as one message (I125, I253): DoorsWindowsRoofMirrors.CentralLockingSystemAndPanelStatus2 has
+ * the same door switches, contacts and lock as CentralLockingSystemAndPanelStatus, sent on each change within about
+ * 100 ms (seen on a G20; its second boot contact always says implausible, which says nothing). Once it has given the
+ * doors, the bonnet or the boot, the older message's are left out and only it says them; until then, or on a car that
+ * never sends it, the older one does. The windows and the sunroof come only from the older one, the lock from either.
+ * seen is the caller's { two } and is kept across calls. What to show: { doors, hood, trunk, windows, roof, locked },
+ * each only when this message says it. */
+function panelOf(v, second, seen) {
+    const out = {};
+    if (!v || typeof v !== 'object') return out;
+    const d = doorsOf(v), hd = hoodOf(v), tk = trunkOf(v), l = lockOf(v);
+    if (second && (d || hd !== null || tk !== null)) seen.two = true;
+    if (second || !seen.two) {
+        if (d) out.doors = d;
+        if (hd !== null) out.hood = hd;
+        if (tk !== null) out.trunk = tk;
+    }
+    if (!second) {
+        const w = windowsOf(v), rf = roofOf(v);
+        if (w) out.windows = w;
+        if (rf !== null) out.roof = rf;
+    }
+    if (l !== null) out.locked = l;
+    return out;
+}
+
 /** Seat heating level 0..3 from the car's number (as upstream eDrive reads it), or null. */
 const seatLevel = (v) => (typeof v === 'number' && v >= 0 && v < 15 ? Math.min(3, v) : null);
 /** The first value under key anywhere in a struct (the climate structs are lists, one entry per zone). */
@@ -557,7 +583,7 @@ module.exports = {
     isNum, sane, timeText, dateText, shortTime, digitSlots,
     isNight, nightOf, nightFigure, nightLine, mixColour,
     MENU_FADE_MS, menuAlpha, ICE_AT, iceRisk,
-    doorsOf, windowsOf, roofOf, lockOf, hoodOf, trunkOf, seatLevel, one,
+    doorsOf, windowsOf, roofOf, lockOf, hoodOf, trunkOf, panelOf, seatLevel, one,
     Drives, Seen, Demo, dayKey, FuelMean, FUEL_MEAN_MS, FUEL_STEP_L,
     cabinOf, setPointOf, cabinMode, fuelBand, tankRangeColour, RANGE_WARM_KM, RANGE_LOW_KM,
 };

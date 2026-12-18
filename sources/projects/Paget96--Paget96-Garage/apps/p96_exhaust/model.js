@@ -751,6 +751,20 @@ function found(caps, k, yes) {
     if (yes) caps[k] = true; else if (was !== true) caps[k] = false;
     return was !== caps[k];
 }
+/**
+ * T753: before T726 a "not now" or busy answer to the flap probe saved "no flap" (and Setup's found 0 flaps), and the
+ * flap pages stayed hidden until Setup. Forgotten once (capsV 3) so the car is asked again; only an out of range answer
+ * saves it again. A flap that was found stays. Returns true when anything was forgotten.
+ */
+function forgetFlapNo(P) {
+    let any = false;
+    Object.keys(P.caps || {}).forEach((car) => {
+        const c = P.caps[car] || {};
+        ['flap', 'flap2'].forEach((k) => { if (c[k] === false) { delete c[k]; any = true; } });
+    });
+    if (P.setupFound && P.setupFound.flaps === 0) { delete P.setupFound.flaps; any = true; }
+    return any;
+}
 // page 10, Home, is the page the app opens on (owner 2026-11-27 22:20: open the flap from the first screen)
 const TABS = ['Exhaust path', 'Rules', 'Flap log', 'OPF', 'Filter care', 'Cold start', 'Sound', 'Better sound', 'History', 'Setup', 'Home', 'Engine'];
 const HOME = 10, ENGINE = 11;
@@ -840,4 +854,4 @@ module.exports = {
     levelAt, migrateSetup, CT, CATALOG, CATALOG_DIESEL, CATALOG_DDE83, CATALOG_DDE7, catalogFor, isDieselCatalog, ddeFamily, INJ, FIRING, injWorst, boostBar,
     untilBySoot, typicalRegenMins, interrupted, sinceScale, dieselNotice, NOTICE_MS, NEAR_KM, ENGINE_KEYS, ENGINE, regenAsked, untilByAverage, burntText, lastBurnt, decode, Regen, regenFigures, watchKeys, WATCH_MS, filterTrace, traceLines, untilNext, averageGap, REGEN_HOT, REGEN_COOL, REGEN_TARGET, drives, BUCKETS, care, ashFuture, ASH_FULL, lightOff,
     LIGHT_OFF, CAR, COLD_COOLANT, keepDrive, coldWeek, SETUP, SETUP_DEFAULT, sound, tips, flapWeek, hm, ago, clock, fmtThousands, loadDays,
-    CAPS, ALL_CAPS, has, found, TABS, HOME, tabsFor, pagesFor, groupsFor, kindsFor, capsForCar, engineFor, DAY, WEEK, MIN, adblueLevel };
+    CAPS, ALL_CAPS, has, found, forgetFlapNo, TABS, HOME, tabsFor, pagesFor, groupsFor, kindsFor, capsForCar, engineFor, DAY, WEEK, MIN, adblueLevel };

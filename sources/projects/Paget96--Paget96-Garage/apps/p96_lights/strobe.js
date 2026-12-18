@@ -127,6 +127,13 @@ const UNITS = (function () { try { return require('./garage_units'); } catch (e)
 const statusIndex = (kind, el) => KINDS[kind].first + el - 1;   // the output's byte after 62 <did>
 
 const hex = (b) => (b || []).map((x) => (x < 16 ? '0' : '') + x.toString(16).toUpperCase()).join(' ');
+/**
+ * T735: a refusal said in words on the page, not only its code: 7F xx 22 (conditionsNotCorrect) is the car saying not in
+ * the state it is in now (which condition it does not say); any other code stays 'NRC xx'; null is no answer.
+ */
+const refusal = (r) => !r ? 'no answer' : r[0] === 0x7F && r[2] === 0x22 ? "not now, the car's conditions are not right (NRC 22)" : 'NRC ' + hex([r[2]]);
+/** A diagnostic session the unit refused with a code: that code in words after the message, else nothing. */
+const refusedWhy = (r) => r && r[0] === 0x7F ? ' (' + refusal(r) + ')' : '';
 
 class Strobe extends EventEmitter {
     constructor(o) {
@@ -299,7 +306,7 @@ class Strobe extends EventEmitter {
         const data = CHANNELS.slice();
         chans.forEach((c) => data.push(Math.min(c.cur, MAX_CUR) & 0xFF, Math.min(c.pwm, 100) & 0xFF));
         const r = await this._ask(a, 0x31, [0x01].concat(data));
-        return r && r[0] === 0x71 ? true : r ? 'NRC ' + hex([r[2]]) : 'no answer';
+        return r && r[0] === 0x71 ? true : refusal(r);
     }
 
     /** FLM02: each channel whose PWM changes since the last write (or every one at the first), for FLM2_SECS. */
@@ -309,7 +316,7 @@ class Strobe extends EventEmitter {
             const pwm = chans[i].cur > 0 ? Math.min(chans[i].pwm, 100) : 0;
             if (last[i] === pwm && pwm === 0) continue;          // dark stays dark; a lit one is renewed (its 2 s)
             const r = await this._ask(a, 0x31, [0x01, 0xA5, 0x4B, i + 1, pwm, FLM2_SECS]);
-            if (!r || r[0] !== 0x71) return r ? 'NRC ' + hex([r[2]]) : 'no answer';
+            if (!r || r[0] !== 0x71) return refusal(r);
             last[i] = pwm;
         }
         this._each[a] = last;
@@ -405,7 +412,7 @@ class Strobe extends EventEmitter {
 
     async _set(el, on, kind) {
         const r = await this._ask(BDC, 0x2F, KINDS[kind || this.kind].control.concat([STA, el, on ? 1 : 0]));
-        return r && r[0] === 0x6F ? true : r ? 'NRC ' + hex([r[2]]) : 'no answer';
+        return r && r[0] === 0x6F ? true : refusal(r);
     }
 
     /** Every output back to the car, whatever happened before. */
@@ -442,7 +449,7 @@ class Strobe extends EventEmitter {
         let step = 0, end = null;
         try {
             const r = await this._ask(BDC, 0x10, [0x03]);
-            if (!r || r[0] !== 0x50) { end = ['Fog strobe: the body controller refused the diagnostic session', 'warn']; return; }
+            if (!r || r[0] !== 0x50) { end = ['Fog strobe: the body controller refused the diagnostic session' + refusedWhy(r), 'warn']; return; }
             while (!this._stop) {
                 const stopWhy = this.allowed('fogs');
                 if (stopWhy) { end = ['Fog strobe stopped: ' + stopWhy, 'warn']; break; }
@@ -476,7 +483,7 @@ class Strobe extends EventEmitter {
     /** One light function on for ticks x 10 ms (0: off). */
     async _fn(name, ticks) {
         const r = await this._ask(BDC, 0x2E, FN.concat([0x00, F[name], (ticks >> 8) & 0xFF, ticks & 0xFF]));
-        return r && r[0] === 0x6E ? true : r ? 'NRC ' + hex([r[2]]) : 'no answer';
+        return r && r[0] === 0x6E ? true : refusal(r);
     }
 
     /** Flash the functions in seq round and round until stop, ms, a refusal or allowed() saying no. */
@@ -485,7 +492,7 @@ class Strobe extends EventEmitter {
         let step = 0, end = null;
         try {
             const r = await this._ask(BDC, 0x10, [0x03]);
-            if (!r || r[0] !== 0x50) { end = [what + ': the body controller refused the diagnostic session', 'warn']; return; }
+            if (!r || r[0] !== 0x50) { end = [what + ': the body controller refused the diagnostic session' + refusedWhy(r), 'warn']; return; }
             while (!this._stop) {
                 const stopWhy = this.allowed(this.running);
                 if (stopWhy) { end = [what + ' stopped: ' + stopWhy, 'warn']; break; }
@@ -525,7 +532,7 @@ class Strobe extends EventEmitter {
         try {
             for (const a of [BDC].concat(m.sides)) {
                 const r = await this._ask(a, 0x10, [0x03]);
-                if (!r || r[0] !== 0x50) { end = ['Strobe: ' + hex([a]) + ' refused the diagnostic session', 'warn']; return; }
+                if (!r || r[0] !== 0x50) { end = ['Strobe: ' + hex([a]) + ' refused the diagnostic session' + refusedWhy(r), 'warn']; return; }
             }
             const hot0 = await this._hottest();
             if (hot0 !== null && hot0 >= HOT_C) { end = ['Strobe not started: the headlights are hot (' + this.deg(hot0) + ')', 'warn']; return; }
@@ -660,7 +667,7 @@ class Strobe extends EventEmitter {
                 }
             } else {
                 const r = await this._ask(BDC, 0x10, [0x03]);
-                if (!r || r[0] !== 0x50) { end = ['Strobe: the body controller refused the diagnostic session', 'warn']; return; }
+                if (!r || r[0] !== 0x50) { end = ['Strobe: the body controller refused the diagnostic session' + refusedWhy(r), 'warn']; return; }
             }
             t.keep = this.now();
             const targets = head ? this.sides : [FL_L, FL_R];
@@ -777,9 +784,9 @@ class Strobe extends EventEmitter {
                 }
             } else {
                 const s = await this._ask(BDC, 0x10, [0x03]);
-                if (!s || s[0] !== 0x50) { end = ['Light show: the body controller refused the diagnostic session', 'warn']; return; }
+                if (!s || s[0] !== 0x50) { end = ['Light show: the body controller refused the diagnostic session' + refusedWhy(s), 'warn']; return; }
                 const r = await this._ask(BDC, 0x2E, DISCO.concat([100, 0, cycle, 0, (ms >> 8) & 0xFF, ms & 0xFF, 0, 0]));
-                if (!r || r[0] !== 0x6E) { end = ['Light show: the body controller refused (' + (r ? 'NRC ' + hex([r[2]]) : 'no answer') + ')', 'warn']; return; }
+                if (!r || r[0] !== 0x6E) { end = ['Light show: the body controller refused (' + refusal(r) + ')', 'warn']; return; }
                 this._say('Light show on');
                 const t0 = this.now(), t = { keep: this.now() };
                 while (!this._stop && this.now() - t0 < ms) {
@@ -870,4 +877,4 @@ function gateChecks(o) {
 }
 const gateWhy = (checks, what) => { const c = checks.find((x) => !x[1] && (!x[3] || x[3] === what)); return c ? c[0].toLowerCase() + ': no' : null; };
 
-module.exports = { gateChecks, gateWhy, Strobe, KINDS, HEAD, F, FN_PATTERNS, FLASH, POLICE_ORDERS, flashTicks, SIDES, FL_L, FL_R, NSW_L, NSW_R, HALF_MS, MAX_MS, SHOW_MS, statusIndex };
+module.exports = { refusal, refusedWhy, gateChecks, gateWhy, Strobe, KINDS, HEAD, F, FN_PATTERNS, FLASH, POLICE_ORDERS, flashTicks, SIDES, FL_L, FL_R, NSW_L, NSW_R, HALF_MS, MAX_MS, SHOW_MS, statusIndex };

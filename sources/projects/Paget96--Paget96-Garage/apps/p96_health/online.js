@@ -22,6 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const tls = require('tls');
 const https = require('https');
+const durable = (function () { try { return require('./kit/durable'); } catch (e) { return require('../../kit/runtime/durable'); } })();   // flushed saves (T732, F402)
 const Uplink = (function () { try { return require('./garage_uplink'); } catch (e) { return require('../../lib/uplink'); } })();   // the DNS lookup (F354, F340)
 
 const HOST = 'paget96.github.io';
@@ -187,7 +188,7 @@ async function fetchTexts(dataDir, units, o) {
         texts[key] = clean(body);
         got++;
     }
-    if (got) { try { fs.writeFileSync(path.join(dataDir, CACHE), JSON.stringify(texts)); } catch (e) { /* kept for now only */ } }
+    if (got) { try { durable.writeWhole(path.join(dataDir, CACHE), JSON.stringify(texts), { fs: fs }); } catch (e) { /* kept for now only */ } }
     return { got: got, missing: missing, error: error, texts: texts };
 }
 

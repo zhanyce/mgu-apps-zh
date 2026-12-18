@@ -217,8 +217,27 @@ class RenderClient extends EventEmitter {
     }
     _reset() { this.sent.atlas.clear(); this.sent.ramp.clear(); this.sent.layer.clear(); this.sent.image.clear(); this.waiting = false; }
     _write(b) {
-        if (this.fd !== null) { fs.writeSync(this.fd, b); return true; }
-        return this.sock && this.connected ? this.sock.write(b) : false;
+        if (this.fd !== null) { fs.writeSync(this.fd, b); this.bytesOut = (this.bytesOut || 0) + b.length; return true; }
+        if (!(this.sock && this.connected)) return false;
+        this.bytesOut = (this.bytesOut || 0) + b.length;
+        return this.sock.write(b);
+    }
+    /* One message from parts the kit keeps unchanged (a font atlas, a cached layer's words): its header and head in one
+     * small buffer, then each part straight from its own buffer, the socket corked so they leave as one write (T744,
+     * I391). Concat and msg() made two copies of every atlas, several MB on a page with many fonts. Never for the frame's
+     * words: the recorder draws the next frame into that same buffer while the socket may still hold it. */
+    _writeParts(type, head, parts) {
+        let len = head.length;
+        parts.forEach((p) => { len += p.length; });
+        const pad = (4 - (len & 3)) & 3, h = Buffer.allocUnsafe(8 + head.length);
+        h.writeUInt32LE(type, 0); h.writeUInt32LE(len + pad, 4); head.copy(h, 8);
+        const list = [h].concat(parts.filter((p) => p.length));
+        if (pad) list.push(Buffer.alloc(pad));
+        const sock = this.fd === null && this.sock && this.connected ? this.sock : null;
+        if (sock && sock.cork) sock.cork();
+        let ok = true;
+        try { list.forEach((b) => { ok = this._write(b); }); } finally { if (sock && sock.uncork) sock.uncork(); }
+        return ok;
     }
     /* A buffer for one IMAGE message of `size` bytes: the one kept for that size once the socket has passed
      * it on (a big picture every frame - DOOM's 1920 x 504 view - would otherwise leave two new copies of
@@ -353,7 +372,7 @@ class RenderClient extends EventEmitter {
         if (!f) return;
         const head = Buffer.alloc(12);
         head.writeUInt32LE(id, 0); head.writeUInt32LE(f.atlasW, 4); head.writeUInt32LE(f.atlasH, 8);
-        this._write(msg(M.ATLAS, Buffer.concat([head, f.alpha])));
+        this._writeParts(M.ATLAS, head, [f.alpha]);
         this.sent.atlas.add(id);
     }
     _ensureRamp(id) {
@@ -426,7 +445,7 @@ class RenderClient extends EventEmitter {
         this._ensureRes(L);
         const head = Buffer.alloc(12);
         head.writeUInt32LE(id, 0); head.writeFloatLE(L.w, 4); head.writeFloatLE(L.h, 8);
-        this._write(msg(M.LAYER, Buffer.concat([head, words(this.native ? nativeOps(L.words) : L.words)])));
+        this._writeParts(M.LAYER, head, [words(this.native ? nativeOps(L.words) : L.words)]);
         this.sent.layer.add(id);
     }
     dropLayer(id) {

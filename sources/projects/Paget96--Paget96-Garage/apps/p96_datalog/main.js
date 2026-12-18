@@ -30,6 +30,7 @@ const Live = require('./garage_live');     // values that keep coming, units tha
 const Bus = (function () { try { return require('./garage_bus'); } catch (e) { return require('../../lib/bus'); } })();   // what the car sends on its own (F109)
 const fs = require('fs');
 const path = require('path');
+const durable = (function () { try { return require('./kit/durable'); } catch (e) { return require('../../kit/runtime/durable'); } })();   // notes flushed to the disk before the swap (F402)
 const GearOil = (function () { try { return require('./garage_gearoil'); } catch (e) { return require('../../lib/gearoil'); } })().GearOil;   // the gearbox oil's two sources (F137)
 const E = require('./garage_engine');
 const CT = require('./garage_time');   // the car's time (the head unit keeps UTC)
@@ -109,6 +110,9 @@ mgu.run({
         const busBoost = (x) => { const now = Date.now(); L.busBoost = boostGate.boost(now, x); L.busBoostT = now; };
         bus.onChange(safe('bus', (id, x) => { if (id === 'steer') { L.steer = x; L.steerT = Date.now(); } else if (id === 'boost') busBoost(x); }));
         const fresh = (t) => typeof t === 'number' && Date.now() - t < 1500;
+        // the speed by its own time in the kit (car.at.speed, as xdrive.js takes it, F260): older than 1.5 s is no speed,
+        // so Capture, Incline and the brake pressure never act on a speed the car stopped sending (T758)
+        const speedNow = () => (car && car.at && fresh(car.at.speed) && typeof L.speed === 'number' && isFinite(L.speed) ? L.speed : null);
         // the kit catches a sample listener too; through the guard its error is counted and named like ours (T686)
         car.onSample(safe('sample', (d, t) => {
             if (d.demo) return;
@@ -186,7 +190,7 @@ mgu.run({
         }, log).then((s) => log.info('signal Positioning ' + (s.error ? 'error: ' + s.error : 'subscribed')));
 
         /* ---------- the engine unit: read only, only while shown ---------- */
-        let link = null, dme = null, shown = false, opening = null;
+        let link = null, dme = null, shown = false, opening = null, openSince = 0, openFail = 0;
         // one read link for every Datalog read (F481): the engine unit, xDrive, the xDrive page, brake pressure, Incline
         // and MHD all queue on it, so its 25 ms gap, its busy pause and the two lane trial (T451) cover all of them and no
         // two of our links put requests on the head unit's link at the same moment; made once, when the first one needs it
@@ -248,6 +252,7 @@ mgu.run({
             if (!shown || m.isDemo()) return;
             if (!dme) {
                 if (!opening) {
+                    openSince = Date.now();
                     opening = (async () => {
                         // a busy link is asked again after 50, 100, 150, 200 ms, counted, not logged one by one (F224);
                         // two requests at once to two different units, the kit's guarded trial that ends itself for good
@@ -256,8 +261,9 @@ mgu.run({
                         // the cooling reads (T102) only on an engine known to burn petrol (lib/engine.js)
                         dme = new DmeReader(keepQueue(ro), { log, onValues: safe('engine values', onValues), onError: (e) => appGuard.fail('engine unit loop', e), units: dmeUnits, petrol: () => { const p = m.car(); return !!(p && p.engine !== false && p.petrol); } });
                         detector = new E.Detector(link, engineStore, log);
+                        openFail = 0;
                         log.info('engine unit: read only link ready');
-                    })().catch((e) => { log.warn('engine unit: ' + (e && e.message ? e.message : e)); opening = null; });
+                    })().catch((e) => { log.warn('engine unit: ' + (e && e.message ? e.message : e)); opening = null; openFail = Date.now(); });
                 }
                 await opening;
             }
@@ -276,7 +282,8 @@ mgu.run({
         // the Engine page (T321): each value with its bytes or why none came, and the link's state; never saved
         m.engineView = () => {
             if (m.isDemo()) return { state: 'DEMO', rows: [] };
-            if (!dme) return { state: 'WAITING', rows: [] };
+            // the link that failed to open, or is still opening after OPEN_MS, says so instead of WAITING for ever (T758)
+            if (!dme) return { state: P.engineLinkState(openFail, opening ? openSince : 0, Date.now()), rows: [] };
             const rows = dme.details(), now = Date.now();
             return { state: dmeUnits.answering(DME_ECU, now) ? 'LIVE' : rows.some((r) => r.why !== 'reading') ? 'NO ANSWER' : 'WAITING', rows: rows };
         };
@@ -288,8 +295,8 @@ mgu.run({
         let capTimer = null;
         m.capture = {
             start: () => {
-                if (m.isDemo() || !cap.start(Date.now(), L.speed)) return;
-                if (!capTimer) capTimer = setInterval(safe('capture', () => { cap.tick(Date.now(), L.speed); if (cap.state !== 'running') { clearInterval(capTimer); capTimer = null; } UI.frameWake(); }), 200);
+                if (m.isDemo() || !cap.start(Date.now(), speedNow())) return;
+                if (!capTimer) capTimer = setInterval(safe('capture', () => { cap.tick(Date.now(), speedNow()); if (cap.state !== 'running') { clearInterval(capTimer); capTimer = null; } UI.frameWake(); }), 200);
             },
             stop: () => { cap.stop(); if (capTimer) { clearInterval(capTimer); capTimer = null; } },
             view: () => cap.view(Date.now()),
@@ -334,7 +341,7 @@ mgu.run({
             // what this app did to xDrive, kept across starts: { off, index }
             record: {
                 get: () => { try { return JSON.parse(fs.readFileSync(xdFile, 'utf8')); } catch (e) { return null; } },
-                set: (r) => { if (r) fs.writeFileSync(xdFile, JSON.stringify(r) + '\n'); else { try { fs.unlinkSync(xdFile); } catch (e) { /* none */ } } },
+                set: (r) => { if (r) durable.writeWhole(xdFile, JSON.stringify(r) + '\n', { fs }); else { try { fs.unlinkSync(xdFile); } catch (e) { /* none */ } } },
             },
             onFire: (r) => { m.ui.xmsg = r; UI.frameWake(); },
             onChange: () => { m.ui.xdOff = xd.view().off; UI.frameWake(); } });
@@ -356,12 +363,14 @@ mgu.run({
             link: xdOpen,
             record: {
                 get: () => { try { return JSON.parse(fs.readFileSync(xvFile, 'utf8')); } catch (e) { return null; } },
-                set: (r) => { fs.writeFileSync(xvFile, JSON.stringify(r) + '\n'); },
+                set: (r) => { durable.writeWhole(xvFile, JSON.stringify(r) + '\n', { fs }); },
             } });
         setInterval(safe('xDrive page', () => {
             if (m.isDemo()) return;
             const had = xv.view().has;
-            const d = xv.detect().then(() => { if (xv.view().has !== had) UI.frameWake(); });
+            // (the check for an xDrive unit only while Datalog shows: it runs from the head unit's start now, and nothing is
+            // asked over the diagnostic link behind another screen)
+            const d = (shown ? xv.detect() : Promise.resolve()).then(() => { if (xv.view().has !== had) UI.frameWake(); });
             const was = xv.view().state;
             // the transfer case's front torque only while the car sends no split of its own (T318)
             // and the brake unit's wheel speeds only while the car sends none of its own (T449)
@@ -376,10 +385,10 @@ mgu.run({
             link: xdOpen });
         setInterval(safe('brake pressure', () => {
             if (m.isDemo()) return;
-            const v = m.v || {};
-            // moving (so not in P) with the accelerator under 4 % or not known
+            const v = m.v || {}, kmh = speedNow();
+            // moving (so not in P) by a speed under 1.5 s old (T758), with the accelerator under 4 % or not known
             const want = shown && m.ui.view === 'main' && m.ui.page === 'Runs' && m.ui.runsView === 'brakes' &&
-                typeof v.speed === 'number' && v.speed > 3 && !(typeof v.pedal === 'number' && v.pedal >= 4);
+                kmh !== null && kmh > 3 && !(typeof v.pedal === 'number' && v.pedal >= 4);
             return bp.poll(want).then(() => { const p = bp.value(); if (p) m.realBrakes.press(p.bar); });
         }), 250);
 
@@ -390,18 +399,26 @@ mgu.run({
             link: xdOpen,
             record: {
                 get: () => { try { return JSON.parse(fs.readFileSync(inFile, 'utf8')); } catch (e) { return null; } },
-                set: (r) => { fs.writeFileSync(inFile, JSON.stringify(r) + '\n'); },
+                set: (r) => { durable.writeWhole(inFile, JSON.stringify(r) + '\n', { fs }); },
             } });
         setInterval(safe('Incline', () => {
             // nothing asked while the menu cannot offer the page (pages.js TABS)
             if (m.isDemo() || P.TABS.indexOf('Incline') < 0) return;
             const had = inc.view().has;
-            const d = inc.detect().then(() => { if (inc.view().has !== had) UI.frameWake(); });
+            const d = (shown ? inc.detect() : Promise.resolve()).then(() => { if (inc.view().has !== had) UI.frameWake(); });
             const st = car ? car.data().stage : null;
-            const p = inc.poll(shown && m.ui.view === 'main' && m.ui.page === 'Incline', { speed: L.speed, reverse: st === 'R' })
+            const p = inc.poll(shown && m.ui.view === 'main' && m.ui.page === 'Incline', { speed: speedNow(), reverse: st === 'R' })
                 .then(() => { if (m.ui.page === 'Incline') UI.frameWake(); });
             return Promise.all([d, p]);
         }), IN.POLL_MS);
+
+        /* ---------- the EPS pinion angle (epssteer.js, T745): reads only, while the Steering page is shown ---------- */
+        const EPSM = require('./epssteer');
+        const eps = m.eps = new EPSM.EpsSteer({ log, link: xdOpen });
+        setInterval(safe('EPS steering', () => {
+            if (m.isDemo() || P.TABS.indexOf('Steering') < 0) return;
+            return eps.poll(shown && m.ui.view === 'main' && m.ui.page === 'Steering');
+        }), EPSM.POLL_MS);
 
         /* ---------- the ethanol share from an MHD map (T326, mhd.js): Off by default, nothing sent while Off ---------- */
         const MHD = require('./mhd');

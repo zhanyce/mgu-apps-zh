@@ -13,6 +13,7 @@ const mgu = require('./kit/mgu');
 const fs = require('fs');
 const path = require('path');
 const Car = require('./kit/car');
+const LastMinute = (function () { try { return require('./garage_lastminute'); } catch (e) { return require('../../lib/lastminute'); } })();
 const { ReadOnlyDiag } = require('./kit/readonly-diag');
 const E = require('./garage_engine');
 const UI = require('./garage_ui');
@@ -28,6 +29,7 @@ const Limiter = require('./limiter');
 const Cold = require('./cold');
 const CM = require('./coldmark');
 const TM = require('./turnmark');
+const RM = require('./regenmark');
 const CE = require('./centre');
 const { ShownSpeed } = require('./shownspeed');
 const { CarSign } = require('./carsign');
@@ -44,11 +46,13 @@ const { DigitHold } = require('./digits');
 const Ind = require('./indicator');
 const MH = require('./modehud');
 const SNAP = require('./snapshot');
+const EX = require('./example');
 const { Launch } = require('./launch');
 const { EngineWarn } = require('./warn');
 const { PullWatch } = require('./power');
+const { ShiftPoint } = require('./shiftpoint');
+const { Downshift } = require('./downshift');
 const CarMap = require('./carmap');
-const UNITS = (function () { try { return require('./garage_units'); } catch (e) { return require('../../lib/units'); } })();
 const Bus = (function () { try { return require('./garage_bus'); } catch (e) { return require('../../lib/bus'); } })();
 const { DriveMode, modeClass } = (function () { try { return require('./garage_drivemode'); } catch (e) { return require('../../lib/drivemode'); } })();
 const { GearOil } = (function () { try { return require('./garage_gearoil'); } catch (e) { return require('../../lib/gearoil'); } })();
@@ -62,7 +66,7 @@ mgu.run({
         UI.attach(ctx);
         const val = (k) => { const v = settings.get(k); return v !== undefined && v !== null ? v : P.DEFAULTS[k]; };
         const now = () => Date.now(), t0 = now();
-        const car = new Car(ctx, ['rpm', 'speed', 'temps', 'gear', 'clusterGear', 'accel', 'torque', 'pedal']);
+        const car = new Car(ctx, ['rpm', 'speed', 'temps', 'gear', 'clusterGear', 'accel', 'torque', 'pedal', 'program', 'paddle']);
         const usingDemo = () => UI.demoOn(val('demo'));
         // the timers below, guarded (F286): an error in one would end the app, and a crash wipes its data folder
         // a file DISABLE in the data folder keeps the glass and the cluster off (F286); its path is the first log line
@@ -93,12 +97,12 @@ mgu.run({
         // the navigation's own position: only kept while the setting is on, in memory, never logged or reported
         // the region's map, fetched once over the Store's uplink when the car is where no map in the car reaches (mapget.js)
         const mapget = new MapGet({ dataDir: ctx.dataDir, log });
-        const limit = new Limit({ dirs: [path.join(__dirname, 'maps'), path.join(ctx.dataDir, 'maps')], log,
+        const limit = new Limit({ dirs: [path.join(__dirname, 'maps'), path.join(ctx.dataDir, 'maps')], log, fixFile: path.join(ctx.dataDir, 'limitfix.json'),
             onMissing: (lat, lon) => { mapget.need(lat, lon).then((f) => { if (f) limit.rescan(); }).catch((e) => guard.fail('speed limit map', e)); } });
         const mapLine = () => {
             const m = limit.map(), g = mapget.view();
             if (g.step === 'download') return [g.text + (g.pct !== null ? ', ' + g.pct + ' %' : ''), 'info'];
-            if (m) return ['Speed limits: map of ' + (m.region || m.country) + ', ' + m.built + '. ' + m.attribution, 'info'];
+            if (m) return ['Speed limits: map of ' + (m.region || m.country) + ', ' + m.built + '. ' + m.attribution, 'info', 'map'];
             if (g.step === 'offline' || g.step === 'error') return [g.text, 'warn'];
             if (g.text) return [g.text, 'info'];
             return ['Speed limits: the map of your region is fetched once when you drive there with the internet on.', 'info'];
@@ -146,15 +150,19 @@ mgu.run({
         const engineWarn = new EngineWarn();
         // a full pull with clearly less torque than earlier this drive (power.js, T588)
         const pullWatch = new PullWatch();
-        const launchTarget = () => (UNITS.of(val('units')).speedU === 'mph' ? 60 * 1.609344 : 100);
+        // a shift point per gear from the car's torque on full pulls, only ever earlier (shiftpoint.js, T118)
+        const shiftPoint = new ShiftPoint();
+        // the gears to shift down to while braking, only with hand shifting (downshift.js, T118)
+        const downshift = new Downshift();
+        const launchTarget = () => (P.unitsOf(val).speedU === 'mph' ? 60 * 1.609344 : 100);
         car.onSample((d, tMs) => {
             if (usingDemo()) return;
             shiftCue.feed(tMs, d.rpm);
             engineWarn.feed(tMs, { rpm: d.rpm, coolant: d.coolant, oil: d.oil });
-            if (val('powerMark') !== false) {
-                const g = Cold.guard(rev(), { oil: d.oil, coolant: d.coolant, gearbox: outer.gearbox, settled: warm.settled() }, 'petrol');
-                pullWatch.feed(tMs, { pedal: d.pedal, gear: d.gear, rpm: d.rpm, torque: d.torque, warm: g.cold === null });
-            }
+            const warmNow = Cold.guard(rev(), { oil: d.oil, coolant: d.coolant, gearbox: outer.gearbox, settled: warm.settled() }, 'petrol').cold === null;
+            if (val('powerMark') !== false) pullWatch.feed(tMs, { pedal: d.pedal, gear: d.gear, rpm: d.rpm, torque: d.torque, warm: warmNow });
+            shiftPoint.feed(tMs, { pedal: d.pedal, gear: d.gear, rpm: d.rpm, speed: d.speed, torque: d.torque, warm: warmNow });
+            downshift.feed(tMs, { gear: d.gear, rpm: d.rpm, speed: d.speed });
             warm.feed(tMs, { oil: d.oil, coolant: d.coolant, gearbox: outer.gearbox, rpm: d.rpm, torque: d.torque });
             if (typeof d.oil === 'number' && isFinite(d.oil)) { oilAt = Date.now(); coldOil.feed(d.oil); }
             if (typeof d.gear === 'number' && d.gear > topGear && d.gear <= 10) topGear = d.gear;     // an 8-speed's shift drops less (T265)
@@ -223,26 +231,26 @@ mgu.run({
             if (val('hudTyre') === false) return null;
             const lo = LowTyre.low(outer.tyres, Date.now());
             if (!lo) return null;
-            const U = UNITS.of(val('units')), v = U.press(lo.bar);
-            return { wheels: lo.wheels, value: typeof v === 'number' && isFinite(v) ? v.toFixed(U.pressU === 'psi' ? 0 : 1) : null, unit: U.pressU, tone: lo.tone };
+            const U = P.unitsOf(val), v = U.press(lo.bar);
+            return { wheels: lo.wheels, value: typeof v === 'number' && isFinite(v) ? v.toFixed(U.pressU === 'bar' ? 1 : 0) : null, unit: U.pressU, tone: lo.tone };
         }
         /** The launch time for its 5 s (T118), with its label in the driver's unit, or null. */
         function launchOf(t) {
             const v = val('launchTime') !== false ? launch.view(t) : null;
-            return v ? { label: UNITS.of(val('units')).speedU === 'mph' ? '0 to 60 mph' : '0 to 100 km/h', time: v.time, delta: v.delta } : null;
+            return v ? { label: P.unitsOf(val).speedU === 'mph' ? '0 to 60 mph' : '0 to 100 km/h', time: v.time, delta: v.delta } : null;
         }
         /** The car's values, or the demo drive. */
         function frameOf(t) {
             const r = rev();
             const demo = D.frameAt(t - t0, usingDemo() ? E.revScale(E.demoCar(val('demoCar'))) : r);
             // no car and no demo: one still example (the page rests, D36); the demo drives it; "until warm" starts over
-            if (!usingDemo() && !car.carPresent()) { temps.reset(); launch.reset(); pullWatch.reset(); readyFlash.reset(); return Object.assign(D.frameAt(3600, r), { example: true }); }
+            if (!usingDemo() && !car.carPresent()) { temps.reset(); launch.reset(); pullWatch.reset(); shiftPoint.reset(); downshift.reset(); readyFlash.reset(); return Object.assign(D.frameAt(3600, r), { example: true }); }
             if (usingDemo()) return demo;
             const d = car.data();
             // cold oil: the red zone and the cues start at the warm-up model's safe limit (D34, same as Datalog's Warm-up)
             const p = detector ? detector.profile() : E.profile(engineStore.get());
             const g = Cold.guard(r, { oil: d.oil, coolant: d.coolant, gearbox: outer.gearbox, settled: warm.settled() }, p && p.engine === false ? 'electric' : p && p.diesel ? 'diesel' : 'petrol');
-            const redline = g.redline, shift = g.shift;
+            const redline = g.redline, shift = shiftPoint.at(d.gear, g.shift);
             const n = (x) => (typeof x === 'number' && isFinite(x) ? x : null);
             const kmh = n(val('speedAs') === 'dash' ? dash.of(d.speed, t) : d.speed);
             const letter = letterOf(d.stage, val('gearLetter') === true), gr = gearHold.step(d.stage, d.gear, t);
@@ -253,7 +261,9 @@ mgu.run({
                 power: val('powerMark') !== false ? pullWatch.view(t) : null,
                 gearGuessed: !!d.gearGuessed,
                 rpm: n(d.rpm), rpmDigits: rpmHold.of(n(d.rpm), t), speed: kmh, shift: shift, redline: redline, max: r.max, cold: g.cold, ready: readyFlash.step(!!g.cold, t), peak: null, blink: Math.floor((t - t0) / 100) % 2 === 0,
-                cue: shiftCue.cue(n(d.rpm), shift - 1500, shift, redline, topGear),
+                // the cue earlier by the driver's own reaction, and the gears to drop to, only with hand shifting (T118)
+                cue: shiftCue.cue(n(d.rpm), shift - 1500, shift, redline, topGear, d.handShift === true),
+                down: downshift.view(Date.now(), { gear: d.gear, rpm: d.rpm, hand: d.handShift === true, shiftOf: (x) => Math.min(shiftPoint.at(x, g.shift), redline) }),
                 readouts: temps.readouts(val('hudTemps'), { oil: d.oil, coolant: d.coolant, outside: outer.outside, oilCold: !!g.cold })
                     .concat([Cold.coolReadout(warm.coolLeft(), n(d.speed))].filter(Boolean))
                     .concat([{ label: 'Speed', value: kmh == null ? null : String(Math.round(kmh)), unit: 'km/h' }]),
@@ -264,7 +274,9 @@ mgu.run({
         }
 
         /* ---------- the glass: 30 times a second whether the app's screen shows or not ---------- */
-        const glass = new Glass(log);
+        // the last minute of the glass's own states, written to the log when the display is lost, the renderer refuses or a
+        // frame stalls (lib/lastminute.js, T587): memory only, no car values; Send a report carries the log's warnings
+        const glass = new Glass(log, LastMinute.create({ log }));
         // the car's own state (F193): no picture goes up while it starts or ends, and it comes down at switch-off, so the
         // renderer never counts a display drop against the HUD; a car that never says its state is not held back
         const gate = new DriveGate();
@@ -287,25 +299,34 @@ mgu.run({
         };
         ctx.signals.watch(CALL_IFACE, '1', { aggregatedCallState: (v) => call.feed(v) }, log)
             .catch((e) => log.warn('call state: ' + (e && e.message || e)));
+        // Show an example (T177, I118): a still sample on the glass for 10 s to set the place by, standing only
+        const example = EX.exampleClock();
         setInterval(guard.wrap('glass', () => {
             const t = now(), live = car.carPresent() && !usingDemo();
+            const ex = registered && val('hudOn') !== 'test' && example.step(t, car.carPresent() ? (car.data() || {}).speed : null);
             // stopped after repeated errors (F286): off until the driver turns Show on the HUD off and on
             if (val('hudOn') === 'off') guard.reset();
             if (guard.tripped()) { if (glass.mode !== 'off') glass.show('off'); return; }
-            const wanted = !registered ? 'off' : val('hudOn') === 'test' ? 'test' : val('hudOn') === 'on' && (live || usingDemo()) ? 'on' : 'off';
+            const wanted = !registered ? 'off' : val('hudOn') === 'test' ? 'test' : ex || val('hudOn') === 'on' && (live || usingDemo()) ? 'on' : 'off';
             const mode = gate.step(wanted !== 'off') ? wanted : 'off';
             // nothing on the HUD: no frame made at all (D36)
             if (mode === 'off') { if (glass.mode !== 'off') glass.show('off'); return; }
             // hidden in this drive mode (T199): the car's own HUD content only; Test still shows its frame
             const ml = live ? modeLayout() : null;
-            modeHidden = mode === 'on' && ml === 'hidden';
+            modeHidden = mode === 'on' && !ex && ml === 'hidden';
             if (modeHidden) { if (glass.mode !== 'off') glass.show('off'); return; }
             if (mode === 'on' && call.away()) { glass.show('away'); return; }
+            if (ex) {
+                // the demo's numbers with its turn card, in the place as set now; never the car's values
+                const pl = place(), f = Object.assign(P.shown(D.frameAt(3600, rev()), P.unitsOf(val)), { layout: 'turn', example: true });
+                glass.show(mode, { size: pl.hudSize, x: pl.hudX, y: pl.hudY, keep: false }, f);
+                return;
+            }
             // while a route runs and its turn can be read, the Turn layout (setting: the next turn while a route runs)
             const nv = val('navTurn') !== false && live ? nav.view() : null;
             // the glass shows the shared Units choice (T52) like the screen
             const layout = nv ? 'turn' : H.layoutOf(ml || val('hudLayout'));
-            const f = Object.assign(P.shown(frame(t), val('units')), { layout: layout });
+            const f = Object.assign(P.shown(frame(t), P.unitsOf(val)), { layout: layout });
             const pl = place();
             glass.show(mode, { size: pl.hudSize, x: pl.hudX, y: pl.hudY, keep: val('navTurn') !== false }, f);
         }, true), 33);
@@ -367,7 +388,7 @@ mgu.run({
             ];
         }
         function panelFrame(t) {
-            const f = frame(t), d = car.data() || {}, n = (x) => (typeof x === 'number' && isFinite(x) ? x : null), U = UNITS.of(val('units'));
+            const f = frame(t), d = car.data() || {}, n = (x) => (typeof x === 'number' && isFinite(x) ? x : null), U = P.unitsOf(val);
             const mode = driveMode.now(), cls = modeClass(mode), ty = freshTyres(outer.tyres, Date.now()), tyresIn = (q) => ({ FL: U.press(q.FL), FR: U.press(q.FR), RL: U.press(q.RL), RR: U.press(q.RR) });
             const tiles = tilesOf(d, U);
             return {
@@ -394,10 +415,10 @@ mgu.run({
             panel.show(on, on ? panelFrame(now()) : null);
         }, true), 1000 / 15);
         // the cold engine mark (T215): BMW's cluster, our oil, only while the HUD is off or shown (F214: the HUD wins)
-        const coldMark = new CM.ColdMark(log), turnMark = new TM.TurnMark(log), centre = new CE.Centre(log), centreTrend = new CE.Trend();
+        const coldMark = new CM.ColdMark(log), turnMark = new TM.TurnMark(log), regenMark = new RM.RegenMark(log), centre = new CE.Centre(log), centreTrend = new CE.Trend();
         let hudShownSeen = false;
         setInterval(guard.wrap('coldmark', () => {
-            const d = car.data() || {}, U = UNITS.of(val('units'));
+            const d = car.data() || {}, U = P.unitsOf(val);
             if (!car.carPresent()) { coldMark.reset(); hudShownSeen = false; }
             const hudState = String(glass.says() || '');
             if (glass.mode === 'off') hudShownSeen = false;
@@ -415,6 +436,13 @@ mgu.run({
             const t = turnSet && registered && !guard.tripped() && !usingDemo() && car.carPresent() ? turnNow() : null;
             const tOn = !!t && TM.wanted({ setting: turnSet, panel: panelOn(), held: glass.mode !== 'off' && !/^shown/.test(hudState), turn: t });
             turnMark.show(tOn, tOn ? t : null);
+            // the diesel filter's regeneration on BMW's cluster (T400): Exhaust's shared state, the same rules
+            if (!car.carPresent()) regenMark.reset();
+            if (glass.mode !== 'off' && !/^shown/.test(hudState) && (hudShownSeen || regenMark.says() === 'shown')) regenMark.hudLost();
+            const regenSet = val('clusterRegen') === true;
+            const rv = regenSet && registered && !guard.tripped() && !usingDemo() && car.carPresent() ? RM.view(RM.take(), U) : null;
+            const rOn = !!rv && RM.wanted({ setting: regenSet, panel: panelOn(), held: glass.mode !== 'off' && !/^shown/.test(hudState), view: rv });
+            regenMark.show(rOn, rOn ? rv : null);
             // Cluster Centre (T280): two or four temperatures with their last two minutes, the same rules
             if (!car.carPresent()) { centre.reset(); centreTrend.clear(); }
             if (glass.mode !== 'off' && !/^shown/.test(hudState) && (hudShownSeen || centre.says() === 'shown')) centre.hudLost();
@@ -452,7 +480,10 @@ mgu.run({
                 settings.set('hudX', 0, 'user'); settings.set('hudY', 0, 'user'); settings.set('hudSize', 100, 'user');
             },
             demoOff: () => settings.set('demo', 'off', 'user'),
+            example: () => { example.press(now()); log.info('hud: example ' + (example.left(now()) ? 'on for ' + EX.EXAMPLE_MS / 1000 + ' s' : 'off')); },
             // the Test pattern's lines kept as a file (T387, I342): <dataDir>/diag, the newest 10
+            // the driver's correction of one road's limit (T364): its sign hidden there, or shown again; no place logged
+            limitFix: () => { const m = limit.toggle(); if (m !== null) log.info('speed limit: a road ' + (m ? 'marked wrong' : 'shown again')); },
             snapshot: () => {
                 if (!st.diag) return;
                 try { st.snapSaid = 'Saved as ' + SNAP.saveDiag(path.join(ctx.dataDir, 'diag'), st.diag, { version: (ctx.spec || {}).version, fs }); log.info('hud: diagnosis lines ' + st.snapSaid.toLowerCase()); }
@@ -499,12 +530,12 @@ mgu.run({
             const pl = place(), pg = placeGroup();
             st.settings.hudSize = pl.hudSize; st.settings.hudX = pl.hudX; st.settings.hudY = pl.hudY; st.placeMode = pg ? MH.NAMES[pg] : null;
             const d = usingDemo(), on = d || car.carPresent(), cd0 = car.data() || {};
-            st.demo = d; st.status = on ? 'LIVE' : 'WAIT'; st.statusColor = on ? 'ok' : 'dim'; st.glass = guard.killed() ? 'held: kill file' : guard.tripped() ? 'held: errors' : gate.holds() ? 'held: ' + gate.holds() : modeHidden && glass.mode === 'off' ? 'held: mode' : glass.mode === 'away' ? 'held: call' : glass.says(); st.panel = panel.says(); st.coldMark = coldMark.says(); st.turnMark = turnMark.says(); st.centre = centre.says(); st.navMute = !d && val('hudOn') !== 'off' && val('navTurn') !== false && nav.mute(); st.scene = glass.scene; st.diag = val('hudOn') === 'test' ? glass.diag(d ? null : cd0.speed) : null; if (!st.diag) st.snapSaid = null; st.mapLine = val('speedLimit') === true || val('hudLayout') === 'map' ? mapLine() : null;
+            st.demo = d; st.status = on ? 'LIVE' : 'WAIT'; st.statusColor = on ? 'ok' : 'dim'; st.glass = guard.killed() ? 'held: kill file' : guard.tripped() ? 'held: errors' : gate.holds() ? 'held: ' + gate.holds() : modeHidden && glass.mode === 'off' ? 'held: mode' : glass.mode === 'away' ? 'held: call' : glass.says(); st.panel = panel.says(); st.coldMark = coldMark.says(); st.turnMark = turnMark.says(); st.regenMark = regenMark.says(); st.centre = centre.says(); st.navMute = !d && val('hudOn') !== 'off' && val('navTurn') !== false && nav.mute(); st.scene = glass.scene; st.diag = val('hudOn') === 'test' ? glass.diag(d ? null : cd0.speed) : null; if (!st.diag) st.snapSaid = null; st.exampleLeft = val('hudOn') === 'test' ? 0 : example.left(now()); st.mapLine = val('speedLimit') === true || val('hudLayout') === 'map' ? mapLine() : null; st.limitFix = val('speedLimit') === true && !d ? limit.marked() : null;
             if (!st.tileFrame) st.tileFrame = D.frameAt(3600);
             // draw only what changed (D36): the page's state; the moving preview keeps drawing while it moves
             // rpm and speed in the signature: a new value draws on the next frame, not after the 200 ms rest (owner 2026-12-05)
             const cd = car.data() || {};
-            const sig = UI.frameSig([st.page, st.tab, st.topic, st.settings, st.status, st.demo, st.glass, st.panel, st.navMute, st.scene, st.diag, st.snapSaid, st.mapLine, st.placeMode, st.switches, st.asked, cd.rpm, cd.speed, cd.gear]);
+            const sig = UI.frameSig([st.page, st.tab, st.topic, st.settings, st.status, st.demo, st.glass, st.panel, st.navMute, st.scene, st.diag, st.snapSaid, st.exampleLeft, st.mapLine, st.limitFix, st.placeMode, st.switches, st.asked, cd.rpm, cd.speed, cd.gear]);
             if (!UI.frameDue(sig, t)) return;
             const cv = UI.zoom(ctx.canvas(UI.RW, UI.RH));
             if (cv.chrome) cv.chrome.tabs = UI.menu(P.TABS, st.tab, st.page);

@@ -239,6 +239,8 @@ class Model {
         const v = this.settings && this.settings.get(k);
         return v === undefined || v === null ? DEFAULTS[k] : v;
     }
+    /** The driver's Power choice with Units (T221): { hp, powerU, power(kw) }. */
+    powerUnits() { return U.of(this.setting('units'), this.setting(U.POWER_KEY)); }
     /** The driver's own speed window [from, to] km/h from Settings (I101), or null while it is Off. */
     ownWindow() { return M.ownWindow(this.setting('winFrom'), this.setting('winTo')); }
     /**
@@ -702,8 +704,9 @@ const APP_ROWS = [
     // what a clip keeps (T244, I179): speed, revs, pedal and gear always; a change starts with the next clip
     ...CLIP_PICK.map((c) => ({ key: clipKey(c[0]), group: 'Clip channels', label: c[1], type: 'bool', default: CLIP_ON.indexOf(c[0]) >= 0,
         hint: 'Speed, revs, pedal and gear are always kept; at most ' + CLIP_MAX + ' in a clip, the first ticked in this list. A clip being saved keeps its set' })),
-    // the one Units choice of every Garage app (lib/units.js, T52)
-    U.ROW,
+    // the one Units choice of every Garage app (lib/units.js, T52), and the set beside it (T221, T245): Power, Pressure,
+    // Torque and Mixture, shared with the other Garage apps; saved runs keep kW or Nm, bar and lambda
+    U.ROW, U.POWER_ROW, U.PRESS_ROW, U.TORQUE_ROW, U.MIX_ROW,
     // DSC on, DTC and DSC off as buttons on the Drift page (T138, stability.js): Off by default, turning it on asks first
     { key: 'dscButtons', group: 'Drift', label: 'DSC and DTC on the Drift page', type: 'bool', default: false,
         hint: 'Buttons for DSC on, DTC and DSC off. Off: nothing is sent' },

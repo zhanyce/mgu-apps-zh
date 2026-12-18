@@ -1,7 +1,7 @@
 {
   "id": "p96_electric",
-  "version": "0.1.14301",
-  "upstreamVersion": "0.1.143",
+  "version": "0.1.14601",
+  "upstreamVersion": "0.1.146",
   "title": "车机电驱数据（简中）",
   "description": "查看电驱功率、电池和充电数据。",
   "license": "GPL-3.0-only",
@@ -192,7 +192,10 @@
     "{0} charges, {1}": "充电 {0} 次，{1}",
     "Last {0} days, kWh": "近 {0} 天（千瓦时）",
     "peak {0}, average {1} kW, battery {2} to {3} °C": "峰值 {0}，平均 {1} 千瓦，电池 {2} 至 {3} °C",
-    "peak {0}, average {1} kW": "峰值 {0}，平均 {1} 千瓦"
+    "peak {0}, average {1} kW": "峰值 {0}，平均 {1} 千瓦",
+    "engine start reason": "发动机启动原因",
+    "For the prices and costs; set the prices again after a change": "用于显示单价和费用，更改后请重新设置单价",
+    "from the car, not confirmed": "来自车辆，尚未确认"
   },
   "kit": "sources/projects/Paget96--Paget96-Garage/revisions/c0b54a8051fd",
   "buildScript": "tools/build.py",
@@ -247,6 +250,8 @@
     "Thu {0}": "周四 {0}",
     "Fri {0}": "周五 {0}",
     "Sat {0}": "周六 {0}",
-    "Sun {0}": "周日 {0}"
+    "Sun {0}": "周日 {0}",
+    "{0} with charge left": "{0}，仍有剩余电量",
+    "{0} at the reserve": "{0}，已达保留电量"
   }
 }

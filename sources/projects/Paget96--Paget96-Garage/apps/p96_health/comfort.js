@@ -152,6 +152,8 @@ function summary(got, units, wheelNow) {
         asked: !!got,
         seats: { left: seat(g(got, SEAT_L, SEAT_DID)), right: seat(g(got, SEAT_R, SEAT_DID)) },
         climate: climateSeats(g(got, CLIMATE, CLIMATE_DID)),
+        // a refusal (7F, for example 25 through the gateway) is an answer, not proof the unit is missing (T729, F268)
+        refused: { left: refusedWith(g(got, SEAT_L, SEAT_DID)), right: refusedWith(g(got, SEAT_R, SEAT_DID)), climate: refusedWith(g(got, CLIMATE, CLIMATE_DID)) },
         wheel: wheelNow || null,
         dpf: dpfNow,
         dpfGaps: dpfNow ? dpfGaps(dpfNow.km) : [],

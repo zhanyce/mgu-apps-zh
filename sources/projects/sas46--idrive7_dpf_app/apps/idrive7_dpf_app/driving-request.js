@@ -29,6 +29,7 @@ function createRequest(ctx, reader, now, store, save) {
     let busy = false, channel, until = 0;
     const cooldown = 600000;
     function reason(d) {
+        if (ctx.settings && ctx.settings.get('engineProfile') === 'petrol') return 'Vehicle request unavailable';
         const why = blocked(d);
         if (why) return why;
         if (busy) return 'Checking DDE...';

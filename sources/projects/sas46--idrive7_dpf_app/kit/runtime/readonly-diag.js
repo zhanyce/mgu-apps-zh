@@ -7,6 +7,7 @@ const { Diag } = require('./diag');
 class ReadOnlyDiag {
     constructor(signals, log, options) {
         this.ecu = options && options.ecu != null ? options.ecu : 0x12;
+        this.pollOptions = options && options.pollOptions;
         this.diag = new Diag(signals, log);
         this.ready = false;
         this.error = null;
@@ -29,7 +30,7 @@ class ReadOnlyDiag {
         }
         this.stats.sent++;
         try {
-            const reply = await this.diag.physical(target, sid, data, timeoutMs, accept);
+            const reply = await this.diag.physical(target, sid, data, timeoutMs, accept, this.pollOptions);
             if (reply) this.stats.replies++;
             else this.stats.missed++;
             return reply;

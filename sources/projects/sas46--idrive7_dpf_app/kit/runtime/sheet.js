@@ -127,7 +127,7 @@ function listSheet(settings, title, opts) {
             if (!out.some((e) => e.group === s.group)) out.push({ group: s.group, items: [] });
         });
         extra().forEach(x => {
-            if (group && group === x.group) out.splice(1, 0, { extra: x });
+            if (group && group === x.group) out.splice(x.first ? 0 : 1, 0, { extra: x });
             else if (!group && !x.group) out.push({ extra: x });
         });
         return out;

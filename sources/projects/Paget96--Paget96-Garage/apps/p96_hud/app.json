@@ -2,7 +2,7 @@
   "id": "p96_hud",
   "title": "车机抬头显示（简中）",
   "description": "The head-up display in the OS X look: the gear, your values and the revs with a shift point, shift lights for the track, the next turn; shown here as the driver sees it",
-  "version": "0.1.209",
+  "version": "0.1.214",
   "vendor": "custom",
   "loggingId": "PGH1",
   "internet": true,
@@ -56,9 +56,14 @@
       "vehicleConditionNoCrc": "s"
     },
     "de.bmw.infotainment.drivingexcitement.FES": {
-      "_optional": "the drive mode (the ambient light's colour, the cluster picture only in Sport) and the engine's torque, for the cluster's six values",
+      "_optional": "the drive mode (the ambient light's colour, the cluster picture only in Sport), the engine's torque, for the cluster's six values, and a paddle pulled, for the hand shifting",
       "statusFESVehicleDynamicSwitchHMI": "rs",
-      "statusActualValueTorque2": "rs"
+      "statusActualValueTorque2": "rs",
+      "operationPaddleSwitch": "s"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "_optional": "the gearbox programme (M) and, with the paddles, whether the driver shifts by hand: only then the shift cue learns the driver's reaction and the gears to shift down to show while braking; listened to only",
+      "dataDisplayGearbox": "s"
     },
     "de.bmw.infotainment.vehicle.CDS2": {
       "_optional": "the car's g along and across, for the cluster's six values",
@@ -411,6 +416,12 @@
     {
       "key": "clusterTurn",
       "label": "Turn on cluster",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "clusterRegen",
+      "label": "Filter cleaning on cluster",
       "type": "bool",
       "default": false
     },
@@ -915,6 +926,50 @@
         [
           "imperial",
           "Imperial"
+        ]
+      ]
+    },
+    {
+      "key": "pressUnit",
+      "label": "Pressure",
+      "type": "choice",
+      "default": "match",
+      "options": [
+        [
+          "match",
+          "Match units"
+        ],
+        [
+          "bar",
+          "bar"
+        ],
+        [
+          "psi",
+          "psi"
+        ],
+        [
+          "kpa",
+          "kPa"
+        ]
+      ]
+    },
+    {
+      "key": "torqueUnit",
+      "label": "Torque",
+      "type": "choice",
+      "default": "match",
+      "options": [
+        [
+          "match",
+          "Match units"
+        ],
+        [
+          "nm",
+          "Nm"
+        ],
+        [
+          "lbft",
+          "lb-ft"
         ]
       ]
     }

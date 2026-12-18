@@ -1,7 +1,7 @@
 {
   "id": "p96_standby",
-  "version": "1.1.17901",
-  "upstreamVersion": "1.1.179",
+  "version": "1.1.18301",
+  "upstreamVersion": "1.1.183",
   "title": "车机待机面板（简中）",
   "description": "在车机上显示上游提供的待机界面。",
   "license": "GPL-3.0-only",
@@ -168,7 +168,9 @@
     "{0}, {1} September": "9月{1}日 {0}",
     "{0}, {1} October": "10月{1}日 {0}",
     "{0}, {1} November": "11月{1}日 {0}",
-    "{0}, {1} December": "12月{1}日 {0}"
+    "{0}, {1} December": "12月{1}日 {0}",
+    "noted while the valet log is on, shown after your PIN": "代客泊车记录开启时保存，输入密码后查看",
+    "Before you hand the car to a valet or a garage, open the Valet tab, tap Valet on and choose a 4 digit PIN. While it is on, Standby notes the top speed, the top engine speed, the distance driven, and every time a limit was passed: with its peak and how long it lasted.": "交车前，打开代客泊车页面，开启记录并设置 4 位密码。待机应用会记录最高车速、最高转速、行驶里程，以及每次超限的峰值和持续时间。"
   },
   "kit": "sources/projects/Paget96--Paget96-Garage/revisions/c0b54a8051fd",
   "buildScript": "tools/build.py",
@@ -218,6 +220,7 @@
     "ice possible from {0} °C down": "{0} °C 及以下可能结冰",
     "healthy, charged {0} %": "健康，电量 {0}%",
     "heating to {0} °C, fan {1}": "加热至 {0} °C，风量 {1} 挡",
-    "{0} drives, {1} km, {2} h {3} min": "{0} 次行程，{1} 公里，{2} 小时 {3} 分钟"
+    "{0} drives, {1} km, {2} h {3} min": "{0} 次行程，{1} 公里，{2} 小时 {3} 分钟",
+    "over the limit: {0}": "超出限制（{0}）"
   }
 }

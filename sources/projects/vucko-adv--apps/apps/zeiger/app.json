@@ -3,7 +3,7 @@
   "title": "Zeiger",
   "description": "Zeiger is in beta: custom themes for the BMW instrument cluster, from 80s LCD dashes to photo themes. A hobby project by an enthusiast, made to make every drive a little nicer and to give back to the community that keeps custom iDrive apps going. Not made by or connected with BMW. Improved all the time.",
   "whatsNew": "复古主题调整限速、行车电脑和车速的布局。可在单位与时间中选择欧洲或北美路牌样式。",
-  "version": "0.92.1",
+  "version": "0.92.2",
   "vendor": "custom",
   "loggingId": "OAZG",
   "maxDiskUsage": 67108864,

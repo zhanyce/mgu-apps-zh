@@ -31,6 +31,7 @@
  *       tyre: null | { wheels, value, unit, tone } (a tyre off its pressure, lowtyre.js, T197: Drive and Minimal),
  *       arrows: null | the turn signal arrows (turnArrows below, indicator.js, T213),
  *       lightStyle: 'segments' | 'stages' (the Track layout's shift lights, T433), blink4: the 4 Hz flash at the limit,
+ *       down: null | [4, 3] the gears to shift down to while braking with hand shifting (downshift.js, T118),
  *       launch: null | { label, time, delta } (the launch time for 5 s, over every layout, launch.js, T118),
  *       power: null | { pct } (less torque than earlier this drive on a full pull, power.js, T588),
  *       warn: null | { title, value, unit, advice, flash } (a large engine warning over everything, warn.js, T87) }
@@ -193,18 +194,36 @@ function arrow(cv, x, y, dir, c) {
 const LETTER = { D: P.acc, S: P.mid, M: P.high };
 /**
  * The gear centred on x at size, with its drive letter before it where the frame has one (T397: D3); in D with no gear
- * the letter alone. Returns the centre x of the gear number, for the glow line under it.
+ * the letter alone; the gears to shift down to beside it while braking with hand shifting (T118), at ds times their
+ * size (0: none). Returns the centre x of the gear number, for the glow line under it.
  */
-function gearText(cv, x, y, size, f) {
+function gearText(cv, x, y, size, f, ds) {
+    const k = ds === undefined ? 1 : ds;
     const L = f.letter && LETTER[f.letter] ? f.letter : null;
-    if (!L) { T(cv, f.gear == null ? '-' : f.gear, x, y, size, gearCol(f), { font: 'bold', align: 'center' }); return x; }
+    if (!L) { T(cv, f.gear == null ? '-' : f.gear, x, y, size, gearCol(f), { font: 'bold', align: 'center' }); if (k) downArrows(cv, x, y, size, f, k); return x; }
     if (f.gear == null) { T(cv, L, x, y, size, LETTER[L], { font: 'bold', align: 'center' }); return x; }
     T(cv, L, x - size * 0.4, y, size * 0.58, LETTER[L], { font: 'bold', align: 'center' });
     T(cv, f.gear, x + size * 0.25, y, size, gearCol(f), { font: 'bold', align: 'center' });
+    if (k) downArrows(cv, x + size * 0.25, y, size, f, k);
     return x + size * 0.25;
 }
+/**
+ * The gears to shift down to while braking (T118, downshift.js): a green arrow down with each gear's number, stacked to
+ * the right of the gear number drawn centred on x at size, the next gear down at the top; k: their size against the gear's.
+ */
+function downArrows(cv, x, y, size, f, k) {
+    if (!Array.isArray(f.down) || !f.down.length || !isNum(f.gear)) return;
+    const s = size / 120 * k, step = 40 * s, n = Math.min(3, f.down.length), top = y - size * 0.36 - (n - 1) * step / 2;
+    for (let i = 0; i < n; i++) {
+        const cy = top + i * step, ax = x + size * 0.3 + 18 * s;
+        cv.triangle([[ax, cy - 15 * s], [ax + 40 * s, cy - 15 * s], [ax + 20 * s, cy + 15 * s]], P.good);
+        T(cv, f.down[i], ax + 52 * s, cy + 11 * s, 30 * s, P.good, { font: 'bold', align: 'left' });
+    }
+}
 function gear(cv, x, y, f) {
-    const gx = gearText(cv, x, y, 120, f);
+    // the gears to shift down to (T118) take the drive letter's room: the gear centred, the arrows a little smaller
+    const down = Array.isArray(f.down) && f.down.length > 0;
+    const gx = gearText(cv, x, y, 120, down ? Object.assign({}, f, { letter: null }) : f, 0.8);
     glowLine(cv, gx - 34, y + 16, 68);
 }
 /**
@@ -256,7 +275,9 @@ function drive(cv, f) {
 function track(cv, f) {
     const cx = 400, lap = f.lap || {};
     lights(cv, cx - 330, 36, 660, 22, f);
-    const gx = gearText(cv, cx, 186, 128, f);
+    // the gears to shift down to (T118) fit between the gear and the Delta tile only small and with the gear centred
+    const down = Array.isArray(f.down) && f.down.length > 0;
+    const gx = gearText(cv, cx, 186, 128, down ? Object.assign({}, f, { letter: null }) : f, 0.72);
     glowLine(cv, gx - 34, 202, 68);
     T(cv, lap.name || 'Lap', cx - 306, 120, 22, P.sub);
     T(cv, lap.time || '--', cx - 306, 174, 48, P.text, { font: 'bold' });
@@ -283,7 +304,7 @@ function turn(cv, f) {
     if (name && drawable(name, 24)) T(cv, name, rx, 160, 24, P.sub);
     if (t.eta) T(cv, t.eta, cx + 210, 124, 20, P.sub, { align: 'right' });
     if (hasSign(f)) sign(cv, cx + 300, 126, 40, f.limit);
-    gearText(cv, cx - 270, 266, 64, f);
+    gearText(cv, cx - 270, 266, 64, f, 0);    // too small for the downshift arrows
     tach(cv, cx - 220, 252, 470, 14, f);
     coldWord(cv, cx - 220, 290, f);
     rpmText(cv, cx + 262, 264, f);

@@ -10285,10 +10285,11 @@
     3.5,
     4.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=green"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "acc_on_bar_cyan",
@@ -10348,10 +10349,11 @@
     3.5,
     4.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=cyan"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "acc_on_bar_ice",
@@ -10411,10 +10413,11 @@
     3.5,
     4.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=ice"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "acc_on_bar_white",
@@ -10474,10 +10477,11 @@
     3.5,
     4.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=white"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "acc_rdy_bar_green",
@@ -10509,10 +10513,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=green"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "acc_rdy_bar_cyan",
@@ -10544,10 +10549,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=cyan"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "acc_rdy_bar_ice",
@@ -10579,10 +10585,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=ice"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "acc_rdy_bar_white",
@@ -10614,10 +10621,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=white"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "cc_on_bar_green",
@@ -10649,10 +10657,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=green"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "cc_on_bar_cyan",
@@ -10684,10 +10693,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=cyan"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "cc_on_bar_ice",
@@ -10719,10 +10729,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=ice"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "cc_on_bar_white",
@@ -10754,10 +10765,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=white"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "cc_rdy_bar_green",
@@ -10789,10 +10801,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=green"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "cc_rdy_bar_cyan",
@@ -10824,10 +10837,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=cyan"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "cc_rdy_bar_ice",
@@ -10859,10 +10873,11 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
     "vintageColor=ice"
-   ]
+   ],
+   "conn": 2
   },
   {
    "id": "cc_rdy_bar_white",
@@ -10894,8 +10909,681 @@
     0.5,
     0.5
    ],
-   "conn": 2,
    "toggle": [
+    "!units=us",
+    "vintageColor=white"
+   ],
+   "conn": 2
+  },
+  {
+   "id": "acc_on_bar_us_green",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_green_acc_on_us",
+   "measure": "accOn",
+   "class": "content",
+   "z": 30,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ],
+    [
+     191,
+     47,
+     74,
+     14
+    ],
+    [
+     198,
+     33,
+     60,
+     14
+    ],
+    [
+     205,
+     19,
+     46,
+     14
+    ],
+    [
+     212,
+     5,
+     32,
+     14
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=green"
+   ]
+  },
+  {
+   "id": "acc_on_bar_us_cyan",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_cyan_acc_on_us",
+   "measure": "accOn",
+   "class": "content",
+   "z": 30,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ],
+    [
+     191,
+     47,
+     74,
+     14
+    ],
+    [
+     198,
+     33,
+     60,
+     14
+    ],
+    [
+     205,
+     19,
+     46,
+     14
+    ],
+    [
+     212,
+     5,
+     32,
+     14
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=cyan"
+   ]
+  },
+  {
+   "id": "acc_on_bar_us_ice",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_ice_acc_on_us",
+   "measure": "accOn",
+   "class": "content",
+   "z": 30,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ],
+    [
+     191,
+     47,
+     74,
+     14
+    ],
+    [
+     198,
+     33,
+     60,
+     14
+    ],
+    [
+     205,
+     19,
+     46,
+     14
+    ],
+    [
+     212,
+     5,
+     32,
+     14
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=ice"
+   ]
+  },
+  {
+   "id": "acc_on_bar_us_white",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_white_acc_on_us",
+   "measure": "accOn",
+   "class": "content",
+   "z": 30,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ],
+    [
+     191,
+     47,
+     74,
+     14
+    ],
+    [
+     198,
+     33,
+     60,
+     14
+    ],
+    [
+     205,
+     19,
+     46,
+     14
+    ],
+    [
+     212,
+     5,
+     32,
+     14
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=white"
+   ]
+  },
+  {
+   "id": "acc_rdy_bar_us_green",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_green_acc_rdy_us",
+   "measure": "accRdy",
+   "class": "content",
+   "z": 31,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=green"
+   ]
+  },
+  {
+   "id": "acc_rdy_bar_us_cyan",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_cyan_acc_rdy_us",
+   "measure": "accRdy",
+   "class": "content",
+   "z": 31,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=cyan"
+   ]
+  },
+  {
+   "id": "acc_rdy_bar_us_ice",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_ice_acc_rdy_us",
+   "measure": "accRdy",
+   "class": "content",
+   "z": 31,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=ice"
+   ]
+  },
+  {
+   "id": "acc_rdy_bar_us_white",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_white_acc_rdy_us",
+   "measure": "accRdy",
+   "class": "content",
+   "z": 31,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=white"
+   ]
+  },
+  {
+   "id": "cc_on_bar_us_green",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_green_cc_on_us",
+   "measure": "ccOn",
+   "class": "content",
+   "z": 32,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=green"
+   ]
+  },
+  {
+   "id": "cc_on_bar_us_cyan",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_cyan_cc_on_us",
+   "measure": "ccOn",
+   "class": "content",
+   "z": 32,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=cyan"
+   ]
+  },
+  {
+   "id": "cc_on_bar_us_ice",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_ice_cc_on_us",
+   "measure": "ccOn",
+   "class": "content",
+   "z": 32,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=ice"
+   ]
+  },
+  {
+   "id": "cc_on_bar_us_white",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_white_cc_on_us",
+   "measure": "ccOn",
+   "class": "content",
+   "z": 32,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=white"
+   ]
+  },
+  {
+   "id": "cc_rdy_bar_us_green",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_green_cc_rdy_us",
+   "measure": "ccRdy",
+   "class": "content",
+   "z": 33,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=green"
+   ]
+  },
+  {
+   "id": "cc_rdy_bar_us_cyan",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_cyan_cc_rdy_us",
+   "measure": "ccRdy",
+   "class": "content",
+   "z": 33,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=cyan"
+   ]
+  },
+  {
+   "id": "cc_rdy_bar_us_ice",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_ice_cc_rdy_us",
+   "measure": "ccRdy",
+   "class": "content",
+   "z": 33,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
+    "vintageColor=ice"
+   ]
+  },
+  {
+   "id": "cc_rdy_bar_us_white",
+   "type": "segments",
+   "own": false,
+   "picture": "vintage_white_cc_rdy_us",
+   "measure": "ccRdy",
+   "class": "content",
+   "z": 33,
+   "x": 1540,
+   "y": 400,
+   "w": 270,
+   "h": 100,
+   "segs": [
+    [
+     8,
+     8,
+     110,
+     25
+    ],
+    [
+     144,
+     74,
+     62,
+     22
+    ]
+   ],
+   "steps": [
+    0.5,
+    0.5
+   ],
+   "toggle": [
+    "units=us",
     "vintageColor=white"
    ]
   },
@@ -10921,7 +11609,7 @@
    "class": "content",
    "z": 24,
    "conn": 1,
-   "text": "{{ambientN}}°C",
+   "text": "{{ambientN}}{{u:temp}}",
    "test": "-88°C",
    "font": "v2_dm4_g60",
    "color": "fg",
@@ -11091,6 +11779,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=consAvg",
+    "!units=us",
     "vintageColor=green"
    ]
   },
@@ -11117,6 +11806,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=consAvg",
+    "!units=us",
     "vintageColor=cyan"
    ]
   },
@@ -11143,6 +11833,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=consAvg",
+    "!units=us",
     "vintageColor=ice"
    ]
   },
@@ -11169,6 +11860,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=consAvg",
+    "!units=us",
     "vintageColor=white"
    ]
   },
@@ -11187,7 +11879,138 @@
    "y": 599,
    "w": 264,
    "h": 32,
-   "toggle": "vfdBc=consAvg"
+   "toggle": [
+    "vfdBc=consAvg",
+    "!units=us"
+   ]
+  },
+  {
+   "id": "bcl_consAvg_us_green",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "AVG",
+   "test": "AVG",
+   "font": "v2_dm4",
+   "color": [
+    136,
+    165,
+    128,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 72,
+   "h": 32,
+   "toggle": [
+    "vfdBc=consAvg",
+    "units=us",
+    "vintageColor=green"
+   ]
+  },
+  {
+   "id": "bcl_consAvg_us_cyan",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "AVG",
+   "test": "AVG",
+   "font": "v2_dm4",
+   "color": [
+    48,
+    157,
+    148,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 72,
+   "h": 32,
+   "toggle": [
+    "vfdBc=consAvg",
+    "units=us",
+    "vintageColor=cyan"
+   ]
+  },
+  {
+   "id": "bcl_consAvg_us_ice",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "AVG",
+   "test": "AVG",
+   "font": "v2_dm4",
+   "color": [
+    112,
+    142,
+    161,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 72,
+   "h": 32,
+   "toggle": [
+    "vfdBc=consAvg",
+    "units=us",
+    "vintageColor=ice"
+   ]
+  },
+  {
+   "id": "bcl_consAvg_us_white",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "AVG",
+   "test": "AVG",
+   "font": "v2_dm4",
+   "color": [
+    145,
+    147,
+    142,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 72,
+   "h": 32,
+   "toggle": [
+    "vfdBc=consAvg",
+    "units=us",
+    "vintageColor=white"
+   ]
+  },
+  {
+   "id": "bc_consAvg_us",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "{{consTrip}} MPG",
+   "test": "88.8 MPG",
+   "font": "v2_dm4_g60",
+   "color": "fg",
+   "align": "right",
+   "x": 895,
+   "y": 599,
+   "w": 216,
+   "h": 32,
+   "toggle": [
+    "vfdBc=consAvg",
+    "units=us"
+   ]
   },
   {
    "id": "bcl_consNow_green",
@@ -11212,6 +12035,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=consNow",
+    "!units=us",
     "vintageColor=green"
    ]
   },
@@ -11238,6 +12062,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=consNow",
+    "!units=us",
     "vintageColor=cyan"
    ]
   },
@@ -11264,6 +12089,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=consNow",
+    "!units=us",
     "vintageColor=ice"
    ]
   },
@@ -11290,6 +12116,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=consNow",
+    "!units=us",
     "vintageColor=white"
    ]
   },
@@ -11308,7 +12135,138 @@
    "y": 599,
    "w": 264,
    "h": 32,
-   "toggle": "vfdBc=consNow"
+   "toggle": [
+    "vfdBc=consNow",
+    "!units=us"
+   ]
+  },
+  {
+   "id": "bcl_consNow_us_green",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "NOW",
+   "test": "NOW",
+   "font": "v2_dm4",
+   "color": [
+    136,
+    165,
+    128,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 72,
+   "h": 32,
+   "toggle": [
+    "vfdBc=consNow",
+    "units=us",
+    "vintageColor=green"
+   ]
+  },
+  {
+   "id": "bcl_consNow_us_cyan",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "NOW",
+   "test": "NOW",
+   "font": "v2_dm4",
+   "color": [
+    48,
+    157,
+    148,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 72,
+   "h": 32,
+   "toggle": [
+    "vfdBc=consNow",
+    "units=us",
+    "vintageColor=cyan"
+   ]
+  },
+  {
+   "id": "bcl_consNow_us_ice",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "NOW",
+   "test": "NOW",
+   "font": "v2_dm4",
+   "color": [
+    112,
+    142,
+    161,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 72,
+   "h": 32,
+   "toggle": [
+    "vfdBc=consNow",
+    "units=us",
+    "vintageColor=ice"
+   ]
+  },
+  {
+   "id": "bcl_consNow_us_white",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "NOW",
+   "test": "NOW",
+   "font": "v2_dm4",
+   "color": [
+    145,
+    147,
+    142,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 72,
+   "h": 32,
+   "toggle": [
+    "vfdBc=consNow",
+    "units=us",
+    "vintageColor=white"
+   ]
+  },
+  {
+   "id": "bc_consNow_us",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "{{consNow}} MPG",
+   "test": "88.8 MPG",
+   "font": "v2_dm4_g60",
+   "color": "fg",
+   "align": "right",
+   "x": 895,
+   "y": 599,
+   "w": 216,
+   "h": 32,
+   "toggle": [
+    "vfdBc=consNow",
+    "units=us"
+   ]
   },
   {
    "id": "bcl_avgSpeed_green",
@@ -11420,7 +12378,7 @@
    "class": "content",
    "z": 25,
    "conn": 1,
-   "text": "{{avgSpeed}} KM/H",
+   "text": "{{avgSpeed}} {{u:speed}}",
    "test": "888 KM/H",
    "font": "v2_dm4_g60",
    "color": "fg",
@@ -11541,7 +12499,7 @@
    "class": "content",
    "z": 25,
    "conn": 1,
-   "text": "{{boost}} BAR",
+   "text": "{{boost}} {{u:boost}}",
    "test": "8.88 BAR",
    "font": "v2_dm4_g60",
    "color": "fg",
@@ -11575,6 +12533,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=power",
+    "!units=us",
     "vintageColor=green"
    ]
   },
@@ -11601,6 +12560,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=power",
+    "!units=us",
     "vintageColor=cyan"
    ]
   },
@@ -11627,6 +12587,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=power",
+    "!units=us",
     "vintageColor=ice"
    ]
   },
@@ -11653,6 +12614,7 @@
    "h": 32,
    "toggle": [
     "vfdBc=power",
+    "!units=us",
     "vintageColor=white"
    ]
   },
@@ -11671,7 +12633,138 @@
    "y": 599,
    "w": 168,
    "h": 32,
-   "toggle": "vfdBc=power"
+   "toggle": [
+    "vfdBc=power",
+    "!units=us"
+   ]
+  },
+  {
+   "id": "bcl_power_us_green",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "POWER",
+   "test": "POWER",
+   "font": "v2_dm4",
+   "color": [
+    136,
+    165,
+    128,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 120,
+   "h": 32,
+   "toggle": [
+    "vfdBc=power",
+    "units=us",
+    "vintageColor=green"
+   ]
+  },
+  {
+   "id": "bcl_power_us_cyan",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "POWER",
+   "test": "POWER",
+   "font": "v2_dm4",
+   "color": [
+    48,
+    157,
+    148,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 120,
+   "h": 32,
+   "toggle": [
+    "vfdBc=power",
+    "units=us",
+    "vintageColor=cyan"
+   ]
+  },
+  {
+   "id": "bcl_power_us_ice",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "POWER",
+   "test": "POWER",
+   "font": "v2_dm4",
+   "color": [
+    112,
+    142,
+    161,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 120,
+   "h": 32,
+   "toggle": [
+    "vfdBc=power",
+    "units=us",
+    "vintageColor=ice"
+   ]
+  },
+  {
+   "id": "bcl_power_us_white",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "POWER",
+   "test": "POWER",
+   "font": "v2_dm4",
+   "color": [
+    145,
+    147,
+    142,
+    255
+   ],
+   "glow": true,
+   "align": "left",
+   "x": 823,
+   "y": 599,
+   "w": 120,
+   "h": 32,
+   "toggle": [
+    "vfdBc=power",
+    "units=us",
+    "vintageColor=white"
+   ]
+  },
+  {
+   "id": "bc_power_us",
+   "type": "text",
+   "class": "content",
+   "z": 25,
+   "conn": 1,
+   "text": "{{power}} HP",
+   "test": "888 HP",
+   "font": "v2_dm4_g60",
+   "color": "fg",
+   "align": "right",
+   "x": 943,
+   "y": 599,
+   "w": 168,
+   "h": 32,
+   "toggle": [
+    "vfdBc=power",
+    "units=us"
+   ]
   },
   {
    "id": "bc_tyres",
@@ -12153,12 +13246,28 @@
    ]
   },
   {
+   "id": "spdUnit",
+   "type": "text",
+   "class": "content",
+   "z": 24,
+   "conn": 1,
+   "text": "{{u:speed}}",
+   "test": "KM/H",
+   "font": "v2_dm3_g60",
+   "color": "fg",
+   "align": "left",
+   "x": 1096,
+   "y": 515,
+   "w": 72,
+   "h": 25
+  },
+  {
    "id": "water",
    "type": "text",
    "class": "content",
    "z": 24,
    "conn": 1,
-   "text": "{{coolant}}°C",
+   "text": "{{coolant}}{{u:temp}}",
    "test": "888°C",
    "font": "v2_dm3_g60",
    "color": "fg",
@@ -12174,7 +13283,7 @@
    "class": "content",
    "z": 24,
    "conn": 1,
-   "text": "{{oil}}°C",
+   "text": "{{oil}}{{u:temp}}",
    "test": "888°C",
    "font": "v2_dm3_g60",
    "color": "fg",

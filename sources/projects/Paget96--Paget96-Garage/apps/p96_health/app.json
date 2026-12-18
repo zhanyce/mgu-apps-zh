@@ -3,7 +3,7 @@
   "title": "车机健康面板（简中）",
   "name": "Health",
   "description": "Paget96 Garage: one look at the whole car. Faults by unit with their history, the emission readiness and a clear, the 12 V battery, the car's service items with reset, tyres, fluids, a score from 0 to 100 and a report to share as a QR code",
-  "version": "1.5.20",
+  "version": "1.5.25",
   "vendor": "Paget96",
   "author": "Danijel Markov (Paget96)",
   "loggingId": "OB48",
@@ -579,6 +579,66 @@
         [
           "imperial",
           "Imperial"
+        ]
+      ]
+    },
+    {
+      "key": "pressUnit",
+      "label": "Pressure",
+      "type": "choice",
+      "default": "match",
+      "options": [
+        [
+          "match",
+          "Match units"
+        ],
+        [
+          "bar",
+          "bar"
+        ],
+        [
+          "psi",
+          "psi"
+        ],
+        [
+          "kpa",
+          "kPa"
+        ]
+      ]
+    },
+    {
+      "key": "torqueUnit",
+      "label": "Torque",
+      "type": "choice",
+      "default": "match",
+      "options": [
+        [
+          "match",
+          "Match units"
+        ],
+        [
+          "nm",
+          "Nm"
+        ],
+        [
+          "lbft",
+          "lb-ft"
+        ]
+      ]
+    },
+    {
+      "key": "mixUnit",
+      "label": "Mixture",
+      "type": "choice",
+      "default": "lambda",
+      "options": [
+        [
+          "lambda",
+          "Lambda"
+        ],
+        [
+          "afr",
+          "AFR"
         ]
       ]
     },

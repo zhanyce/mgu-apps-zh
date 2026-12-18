@@ -9,10 +9,17 @@
  * revs DROP under their peak since the flash came (DROP_8 on a gearbox with eight gears or more), or falling for
  * FALL_MS without a rise; so a value that wobbles around the shift point does not flicker the flash, and a lift ends it.
  *
+ * The driver's own reaction (T118, I103): while the driver shifts by hand (car.data().handShift), each shift that ends
+ * a flash (the drop, not a lift) counts the time from the flash to the revs' peak; from REACT_MIN shifts on, their
+ * median (at most REACT_MAX ms) moves the flash that much earlier again, by the revs' slope, at most REACT_RPM. Learned
+ * and used only with hand shifting, memory only.
+ *
  *   const c = new ShiftCue();
  *   c.feed(tMs, rpm);                 // every car sample (only a changed rpm counts)
- *   c.cue(rpm, from, at, redline, gears)  -> { from, at, rpm, shift, limiter }   (rpm: the revs the lights count with;
- *                                            gears: the highest gear seen, for the 8-speed drop)
+ *   c.cue(rpm, from, at, redline, gears, hand)  -> { from, at, rpm, shift, limiter }   (rpm: the revs the lights count
+ *                                            with; gears: the highest gear seen, for the 8-speed drop; hand: the driver
+ *                                            shifts by hand)
+ *   c.reaction()                          the learned reaction in ms, 0 until REACT_MIN hand shifts
  */
 const WINDOW_MS = 150;      // the slope over the last 150 ms of samples
 const MIN_SPAN_MS = 40;     // two samples closer than this give no slope
@@ -21,11 +28,19 @@ const LEAD_MS = 100;        // how far ahead (the read gives 20 to 150 ms)
 const MAX_LEAD_RPM = 300;   // a jump in the samples never moves the lights more than this
 const DROP = 0.12, DROP_8 = 0.18;   // the flash ends once the revs are this far under their peak (a shift)
 const FALL_MS = 300;        // or once they fell this long without a rise (a lift)
+const REACT_MIN = 3;        // hand shifts before the reaction counts
+const REACT_MAX = 600;      // the reaction lead never more than this
+const REACT_SEEN = 1000;    // a shift later than this after the flash was no reaction to it
+const REACT_KEEP = 7;
+const REACT_RPM = 1000;     // the reaction never moves the lights more than this
 
 const num = (x) => typeof x === 'number' && isFinite(x);
 
 class ShiftCue {
-    constructor() { this.h = []; this.lit = false; this.peak = null; this.fallFrom = null; this.lastT = null; this.spent = false; }
+    constructor() {
+        this.h = []; this.lit = false; this.peak = null; this.fallFrom = null; this.lastT = null; this.spent = false;
+        this.litT = null; this.peakT = null; this.reacts = [];
+    }
     feed(tMs, rpm) {
         if (!num(tMs) || !num(rpm)) return;
         const h = this.h, last = h[h.length - 1];
@@ -44,28 +59,42 @@ class ShiftCue {
         const a = h[0], b = h[h.length - 1], span = b.t - a.t;
         return span >= MIN_SPAN_MS ? (b.rpm - a.rpm) / span * 1000 : null;
     }
-    /** The revs ahead by the lead while climbing fast, else the revs as they are. */
-    ahead(rpm) {
+    /** The driver's reaction to the flash in ms, learned from hand shifts: 0 until REACT_MIN of them. */
+    reaction() {
+        const a = this.reacts;
+        if (a.length < REACT_MIN) return 0;
+        const s = a.slice().sort((x, y) => x - y), m = s.length >> 1;
+        return Math.min(REACT_MAX, s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2);
+    }
+    /** The revs ahead by the lead while climbing fast (with hand shifting, also by the driver's reaction), else as they are. */
+    ahead(rpm, hand) {
         if (!num(rpm)) return null;
         const s = this.slope();
-        return s !== null && s > CLIMB ? rpm + Math.min(MAX_LEAD_RPM, s * LEAD_MS / 1000) : rpm;
+        if (s === null || s <= CLIMB) return rpm;
+        const react = hand === true ? Math.min(REACT_RPM, s * this.reaction() / 1000) : 0;
+        return rpm + Math.min(MAX_LEAD_RPM, s * LEAD_MS / 1000) + react;
     }
-    cue(rpm, from, at, redline, gears) {
-        const r = this.ahead(rpm);
+    cue(rpm, from, at, redline, gears, hand) {
+        const r = this.ahead(rpm, hand);
         if (r === null) { this.lit = false; this.peak = null; this.spent = false; }
         else if (!this.lit) {
             // after a flash the revs go under the shift point once before the next one (a lift just over it flashes once)
             if (r < at) this.spent = false;
             this.lit = r >= at && !this.spent;
-            if (this.lit) this.peak = rpm;
+            if (this.lit) { this.peak = rpm; this.litT = this.lastT; this.peakT = this.lastT; }
         } else {
-            this.peak = Math.max(this.peak === null ? rpm : this.peak, rpm);
+            if (this.peak === null || rpm > this.peak) { this.peak = rpm; this.peakT = this.lastT; }
             const drop = (num(gears) && gears >= 8 ? DROP_8 : DROP) * this.peak;
             const fell = this.fallFrom !== null && this.lastT !== null && this.lastT - this.fallFrom >= FALL_MS;
-            if (this.peak - rpm >= drop || fell) { this.lit = false; this.peak = null; this.spent = true; }
+            const shifted = this.peak - rpm >= drop;
+            if (shifted && !fell && hand === true && num(this.litT) && num(this.peakT)) {
+                const ms = this.peakT - this.litT;
+                if (ms >= 0 && ms <= REACT_SEEN) { this.reacts.push(ms); if (this.reacts.length > REACT_KEEP) this.reacts.shift(); }
+            }
+            if (shifted || fell) { this.lit = false; this.peak = null; this.spent = true; this.litT = null; this.peakT = null; }
         }
         return { from: from, at: at, rpm: r, shift: this.lit, limiter: num(rpm) && rpm >= redline };
     }
 }
 
-module.exports = { ShiftCue, WINDOW_MS, CLIMB, LEAD_MS, MAX_LEAD_RPM, DROP, DROP_8, FALL_MS };
+module.exports = { ShiftCue, WINDOW_MS, CLIMB, LEAD_MS, MAX_LEAD_RPM, DROP, DROP_8, FALL_MS, REACT_MIN, REACT_MAX, REACT_SEEN, REACT_RPM };

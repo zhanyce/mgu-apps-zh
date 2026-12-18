@@ -335,7 +335,6 @@
           "sources/shared/b32804cfb9237bbbb661",
           "sources/shared/c02e247e50901d14eb3c",
           "sources/shared/c19cfdcb1a636fc24748",
-          "sources/shared/c1f045491c5f915f188c",
           "sources/shared/c54d151be7223d86c7b8",
           "sources/shared/ccf5f0f43977954639d7",
           "sources/shared/d01c0ae7ac6707505478",
@@ -352,6 +351,7 @@
           "sources/shared/e9d4c4a9da62bbdf599f",
           "sources/shared/ee29607e1778c2cc3ae8",
           "sources/shared/ee4aaa3a90bce03d9302",
+          "sources/shared/efb31825cb8d37bb7f8c",
           "sources/shared/f4450ce60feeaf5fed72",
           "sources/shared/f75906da1910dfe5989b",
           "sources/shared/f7a5318e10edb1749a28",
@@ -454,6 +454,7 @@
           "sources/projects/arefahmad--idrive7-apps/LICENSE",
           "sources/shared/063575fea48c62abbe5d",
           "sources/shared/09e67351948d021a194c",
+          "sources/shared/132e27b70353ddd176a6",
           "sources/shared/1aae7b2f317ae41423b1",
           "sources/shared/36fd2c46d7eaf06a49b1",
           "sources/shared/4588347d92b84f456655",
@@ -507,6 +508,7 @@
           "sources/projects/arefahmad--idrive7-apps/LICENSE",
           "sources/shared/063575fea48c62abbe5d",
           "sources/shared/09e67351948d021a194c",
+          "sources/shared/132e27b70353ddd176a6",
           "sources/shared/1aae7b2f317ae41423b1",
           "sources/shared/36fd2c46d7eaf06a49b1",
           "sources/shared/4588347d92b84f456655",
@@ -559,6 +561,7 @@
           "sources/projects/arefahmad--idrive7-apps/LICENSE",
           "sources/shared/063575fea48c62abbe5d",
           "sources/shared/09e67351948d021a194c",
+          "sources/shared/132e27b70353ddd176a6",
           "sources/shared/1aae7b2f317ae41423b1",
           "sources/shared/36fd2c46d7eaf06a49b1",
           "sources/shared/4588347d92b84f456655",
@@ -634,6 +637,7 @@
           "sources/shared/d1919312b0adc1ebd036",
           "sources/shared/e29f375606943df67939",
           "sources/shared/e9d4c4a9da62bbdf599f",
+          "sources/shared/efb31825cb8d37bb7f8c",
           "sources/shared/f75906da1910dfe5989b"
         ],
         "sdk": "sources/projects/arefahmad--idrive7-apps/oap-sdk"
@@ -670,6 +674,7 @@
           "sources/projects/arefahmad--idrive7-apps/LICENSE",
           "sources/shared/063575fea48c62abbe5d",
           "sources/shared/09e67351948d021a194c",
+          "sources/shared/132e27b70353ddd176a6",
           "sources/shared/1aae7b2f317ae41423b1",
           "sources/shared/36fd2c46d7eaf06a49b1",
           "sources/shared/4588347d92b84f456655",
@@ -722,6 +727,7 @@
           "sources/projects/arefahmad--idrive7-apps/LICENSE",
           "sources/shared/063575fea48c62abbe5d",
           "sources/shared/09e67351948d021a194c",
+          "sources/shared/132e27b70353ddd176a6",
           "sources/shared/1aae7b2f317ae41423b1",
           "sources/shared/36fd2c46d7eaf06a49b1",
           "sources/shared/4588347d92b84f456655",
@@ -2989,7 +2995,7 @@
     },
     {
       "requires": {
-        "jap-ridetube-d": "0.5.13",
+        "jap-ridetube-d": "0.5.15",
         "mgu-render": "0.6.11",
         "mgu-inputgate": "1.0.0",
         "mgu-python": "1.0.2"
@@ -3571,7 +3577,6 @@
           "sources/shared/b32804cfb9237bbbb661",
           "sources/shared/c02e247e50901d14eb3c",
           "sources/shared/c19cfdcb1a636fc24748",
-          "sources/shared/c1f045491c5f915f188c",
           "sources/shared/c54d151be7223d86c7b8",
           "sources/shared/d01c0ae7ac6707505478",
           "sources/shared/d0703af761b52ce01a4a",
@@ -3584,6 +3589,7 @@
           "sources/shared/e9d4c4a9da62bbdf599f",
           "sources/shared/ee29607e1778c2cc3ae8",
           "sources/shared/ee4aaa3a90bce03d9302",
+          "sources/shared/efb31825cb8d37bb7f8c",
           "sources/shared/f4450ce60feeaf5fed72",
           "sources/shared/f75906da1910dfe5989b",
           "sources/shared/f7a5318e10edb1749a28",
@@ -3722,7 +3728,7 @@
     {
       "requires": {
         "mgu-deploy": "0.8.42",
-        "mgu-updater": "0.8.84",
+        "mgu-updater": "0.8.88",
         "mgu-render": "0.3.1"
       },
       "mguHmi": [
@@ -4261,6 +4267,7 @@
           "sources/shared/e29f375606943df67939",
           "sources/shared/e9d4c4a9da62bbdf599f",
           "sources/shared/ee35f2f1f240aaa43b94",
+          "sources/shared/efb31825cb8d37bb7f8c",
           "sources/shared/efcd880cff043a02c531",
           "sources/shared/fa162d2d11c09de5757a"
         ],
@@ -5737,8 +5744,8 @@
         "mgu-render": "0.6.25",
         "mgu-inputgate": "1.0.0",
         "mgu-game-net": "0.1.0",
-        "mgu-gamestation-audio": "0.3.0",
-        "mgu-gamestation-retro": "0.5.0"
+        "mgu-gamestation-audio": "0.3.1",
+        "mgu-gamestation-retro": "0.5.1"
       },
       "uninstallable": true,
       "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_gamestation",
@@ -5793,7 +5800,7 @@
       "id": "mgu_video_hub",
       "kind": "app",
       "title": "MGU 视频中心",
-      "description": "驻车时播放本地视频和受支持的视频链接。",
+      "description": "播放本地视频和受支持的视频链接。默认仅驻车时显示视频，仪表和抬头显示投屏仅限驻车。",
       "mguHmi": [
         "ID7"
       ],
@@ -5803,8 +5810,8 @@
         "mgu-equalizer-dsp": "0.2.3",
         "mgu-video-net": "0.1.0",
         "mgu-video-ffmpeg": "1.0.0",
-        "mgu-video-ytdlp": "1.1.0",
-        "mgu-gamestation-audio": "0.3.0"
+        "mgu-video-ytdlp": "1.1.1",
+        "mgu-gamestation-audio": "0.3.1"
       },
       "uninstallable": true,
       "path": "sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_video_hub",
@@ -7032,6 +7039,7 @@
           "sources/shared/68aa28c4bb195162cb5e",
           "sources/shared/8da9be6a3608cd7380e3",
           "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/b94d6e3749bd97a3f91c",
           "sources/shared/d10b7e5cf60e617e80d0",
           "sources/shared/d19141a9cd590270140c",
           "sources/shared/d1919312b0adc1ebd036",
@@ -7081,6 +7089,7 @@
           "sources/shared/68aa28c4bb195162cb5e",
           "sources/shared/8da9be6a3608cd7380e3",
           "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/b94d6e3749bd97a3f91c",
           "sources/shared/d10b7e5cf60e617e80d0",
           "sources/shared/d19141a9cd590270140c",
           "sources/shared/d1919312b0adc1ebd036",
@@ -7145,6 +7154,7 @@
           "sources/shared/d1919312b0adc1ebd036",
           "sources/shared/e29f375606943df67939",
           "sources/shared/e9d4c4a9da62bbdf599f",
+          "sources/shared/efb31825cb8d37bb7f8c",
           "sources/shared/f75906da1910dfe5989b"
         ],
         "sdk": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/oap-sdk"
@@ -7189,6 +7199,7 @@
           "sources/shared/68aa28c4bb195162cb5e",
           "sources/shared/8da9be6a3608cd7380e3",
           "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/b94d6e3749bd97a3f91c",
           "sources/shared/d10b7e5cf60e617e80d0",
           "sources/shared/d19141a9cd590270140c",
           "sources/shared/d1919312b0adc1ebd036",
@@ -7238,6 +7249,7 @@
           "sources/shared/68aa28c4bb195162cb5e",
           "sources/shared/8da9be6a3608cd7380e3",
           "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/b94d6e3749bd97a3f91c",
           "sources/shared/d10b7e5cf60e617e80d0",
           "sources/shared/d19141a9cd590270140c",
           "sources/shared/d1919312b0adc1ebd036",
@@ -7949,7 +7961,7 @@
       "requires": {
         "idrive7-renderd": "2.1.7",
         "mgu-inputgate": "1.0.0",
-        "mgu-cluster-light-keeper": "0.6.7"
+        "mgu-cluster-light-keeper": "0.6.11"
       },
       "uninstallable": true,
       "path": "sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9/apps/cluster_light_keeper",
@@ -10869,7 +10881,7 @@
       "id": "idrive7_dpf_app",
       "kind": "app",
       "title": "柴油颗粒捕集器监测",
-      "description": "监测柴油颗粒捕集器、废气再循环和预热塞。再生请求需二次确认，会写入发动机控制单元。",
+      "description": "查看柴油颗粒捕集器、废气再循环和预热塞，支持只读预览汽油机数据。柴油再生请求需二次确认，会写入发动机控制单元。",
       "mguHmi": [
         "ID7"
       ],
@@ -10918,7 +10930,6 @@
           "sources/shared/50bff985defa80851fa7",
           "sources/shared/530a0374e311bd77ab65",
           "sources/shared/55eb7e59b360935a9e18",
-          "sources/shared/572c41f435b97d963c70",
           "sources/shared/57e904b62d0dc5f93f23",
           "sources/shared/58d32721b004abb0356a",
           "sources/shared/599edcb9930a7abb45ee",
@@ -10951,6 +10962,7 @@
           "sources/shared/bdf4467703c04036f6c0",
           "sources/shared/c19cfdcb1a636fc24748",
           "sources/shared/c2c69cffb5ed1d371cb3",
+          "sources/shared/c3ab5951bcd3a7e02c4e",
           "sources/shared/c54d151be7223d86c7b8",
           "sources/shared/c6413845ed0d36161084",
           "sources/shared/cb50da42ba9c34cd46f9",
@@ -10964,9 +10976,11 @@
           "sources/shared/dafc1580e74c1be2c8ed",
           "sources/shared/de50c858b3917c0feec9",
           "sources/shared/df397a7ae4fb61796bfb",
+          "sources/shared/e181c0c49deca5f937b5",
           "sources/shared/e29f375606943df67939",
           "sources/shared/e9d4c4a9da62bbdf599f",
           "sources/shared/edd6171298fb30526b42",
+          "sources/shared/efb31825cb8d37bb7f8c",
           "sources/shared/f263236ad2a655162086",
           "sources/shared/f4e12a386b04907e2ef0",
           "sources/shared/f75906da1910dfe5989b",
@@ -16692,7 +16706,7 @@
     {
       "id": "mgu-video-ytdlp",
       "kind": "tool",
-      "path": "sources/projects/akakingj--mgu-apps/revisions/4f42fe4a1358/native/video-ytdlp",
+      "path": "sources/projects/NamelsMissing--mgu-apps/native/video-ytdlp",
       "mguHmi": [
         "ID7"
       ],
@@ -18027,6 +18041,345 @@
           "sources/projects/chyiz--idrive7-dashcam-sender/vendor/mgu-kit",
           "sources/projects/chyiz--idrive7-dashcam-sender/LICENSE"
         ]
+      }
+    },
+    {
+      "requires": {},
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "xDrive 四驱数据",
+      "description": "显示车速、挡位、发动机扭矩和 DSC 状态。当前版本仅演示模式显示前后轴扭矩分配，实车暂不读取分动器。",
+      "uninstallable": true,
+      "id": "xdrive_live_data",
+      "kind": "app",
+      "path": "sources/projects/giuseppesalatino-boop--mgu-apps/xdrive-live-data/app",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/giuseppesalatino-boop--mgu-apps/revisions/4085c54fb2b9/vendor/idrive7-apps/LICENSE",
+          "sources/projects/giuseppesalatino-boop--mgu-apps/revisions/4085c54fb2b9/vendor/idrive7-apps/kit",
+          "sources/shared/063575fea48c62abbe5d",
+          "sources/shared/09e67351948d021a194c",
+          "sources/shared/11af3d8d34cc91fbc40f",
+          "sources/shared/12f3b55e427e08d4dd16",
+          "sources/shared/14b84b9e4e46b765e8f7",
+          "sources/shared/1eb8523fb4da5244dc28",
+          "sources/shared/216fef86fc62bf6a516e",
+          "sources/shared/2225aebaf84cfec24533",
+          "sources/shared/26959ab82633336e62d6",
+          "sources/shared/26d1dfd1f282fafb9c98",
+          "sources/shared/2ac50496906b96d658ce",
+          "sources/shared/34476467d60b0033e6a6",
+          "sources/shared/36fd2c46d7eaf06a49b1",
+          "sources/shared/393e0969f933e874c539",
+          "sources/shared/4bbed315ae1d755c29d2",
+          "sources/shared/550c506a56a8baebb4bf",
+          "sources/shared/599edcb9930a7abb45ee",
+          "sources/shared/5a050c080065eb8fbc34",
+          "sources/shared/606b2e504538088efd5b",
+          "sources/shared/642bdb0447a1e805a65a",
+          "sources/shared/653987bd5473b8d446ba",
+          "sources/shared/65a65889f78ad36510a7",
+          "sources/shared/67b9f6e1e98a06a1d0af",
+          "sources/shared/77871bfcd784b67c08ef",
+          "sources/shared/806cc721eb509ec075a4",
+          "sources/shared/8da9be6a3608cd7380e3",
+          "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/92c05c4587a94d986684",
+          "sources/shared/96a2f7f7e7c82480f392",
+          "sources/shared/a04d9cb4d144f5b47f09",
+          "sources/shared/a0a1c030e130173c2c51",
+          "sources/shared/a35e38e149ff17df96d0",
+          "sources/shared/aa0b2f5a0302bc0ca2f9",
+          "sources/shared/b270951f53deba7f5358",
+          "sources/shared/b32804cfb9237bbbb661",
+          "sources/shared/b75120a5459a94e136c2",
+          "sources/shared/b829af8c3fc46f81de07",
+          "sources/shared/c02e247e50901d14eb3c",
+          "sources/shared/c19cfdcb1a636fc24748",
+          "sources/shared/c54d151be7223d86c7b8",
+          "sources/shared/ccfcb0b3d58dd8cbdb0e",
+          "sources/shared/d01c0ae7ac6707505478",
+          "sources/shared/d110294c984cc7473892",
+          "sources/shared/d111e04b26ba042fcd38",
+          "sources/shared/d19141a9cd590270140c",
+          "sources/shared/e29f375606943df67939",
+          "sources/shared/e861baf8cca23621e243",
+          "sources/shared/e9d4c4a9da62bbdf599f",
+          "sources/shared/ee29607e1778c2cc3ae8",
+          "sources/shared/ee35f2f1f240aaa43b94",
+          "sources/shared/ee4aaa3a90bce03d9302",
+          "sources/shared/efb31825cb8d37bb7f8c",
+          "sources/shared/f4450ce60feeaf5fed72",
+          "sources/shared/f7a5318e10edb1749a28"
+        ],
+        "sdk": "sources/projects/giuseppesalatino-boop--mgu-apps/revisions/4085c54fb2b9/vendor/idrive7-apps/oap-sdk"
+      }
+    },
+    {
+      "id": "idrive7_opf_app",
+      "kind": "app",
+      "title": "汽油颗粒捕集器监测",
+      "description": "只读查看 B38、B48、B58 汽油机的 OPF 积碳、温度和压差，根据读数推算再生状态。上游仅用模拟数据验证，实车支持情况待确认。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "mgu-render": "0.3.1"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/KalinYorgov--idrive7_opf_app/apps/idrive7_opf_app",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/KalinYorgov--idrive7_opf_app/LICENSE",
+          "sources/projects/KalinYorgov--idrive7_opf_app/THIRD_PARTY_NOTICES.md",
+          "sources/projects/KalinYorgov--idrive7_opf_app/kit",
+          "sources/shared/063575fea48c62abbe5d",
+          "sources/shared/11af3d8d34cc91fbc40f",
+          "sources/shared/147dbe5a220c677aa0e7",
+          "sources/shared/14b84b9e4e46b765e8f7",
+          "sources/shared/2ac50496906b96d658ce",
+          "sources/shared/3432818aa43fdfe3f81b",
+          "sources/shared/34db5b2f8ac7d879e972",
+          "sources/shared/36fd2c46d7eaf06a49b1",
+          "sources/shared/393e0969f933e874c539",
+          "sources/shared/4047253d1e14ed95124f",
+          "sources/shared/4bbed315ae1d755c29d2",
+          "sources/shared/4e03f959c008e567b526",
+          "sources/shared/4ecbc67aec0501974083",
+          "sources/shared/572c41f435b97d963c70",
+          "sources/shared/5a050c080065eb8fbc34",
+          "sources/shared/8d3f3cd18934551ab1fb",
+          "sources/shared/8da9be6a3608cd7380e3",
+          "sources/shared/92c05c4587a94d986684",
+          "sources/shared/9c791a57e3430fbf4d8c",
+          "sources/shared/b32804cfb9237bbbb661",
+          "sources/shared/c3ab5951bcd3a7e02c4e",
+          "sources/shared/c54d151be7223d86c7b8",
+          "sources/shared/cb50da42ba9c34cd46f9",
+          "sources/shared/d19141a9cd590270140c",
+          "sources/shared/e181c0c49deca5f937b5",
+          "sources/shared/e29f375606943df67939",
+          "sources/shared/f7a5318e10edb1749a28",
+          "sources/shared/fa2768930cf02048adaa"
+        ],
+        "sdk": "sources/projects/KalinYorgov--idrive7_opf_app/oap-sdk"
+      }
+    },
+    {
+      "id": "car_expenses",
+      "kind": "app",
+      "title": "用车记账",
+      "description": "记录加油、养护和日常支出，按里程与时间提醒保养。金额沿用上游的卢布、欧元或美元。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.15"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/kazdenleo--mgu-car-expenses/apps/car_expenses",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/kazdenleo--mgu-car-expenses/LICENSE",
+          "sources/projects/kazdenleo--mgu-car-expenses/LICENSE-kit.txt",
+          "sources/projects/kazdenleo--mgu-car-expenses/NOTICE",
+          "sources/projects/kazdenleo--mgu-car-expenses/kit",
+          "sources/projects/kazdenleo--mgu-car-expenses/THIRD_PARTY_NOTICES.md",
+          "sources/shared/063575fea48c62abbe5d",
+          "sources/shared/11af3d8d34cc91fbc40f",
+          "sources/shared/14b84b9e4e46b765e8f7",
+          "sources/shared/267d9d361d0b2f5092cb",
+          "sources/shared/26959ab82633336e62d6",
+          "sources/shared/2ac50496906b96d658ce",
+          "sources/shared/34db5b2f8ac7d879e972",
+          "sources/shared/36fd2c46d7eaf06a49b1",
+          "sources/shared/393e0969f933e874c539",
+          "sources/shared/4bbed315ae1d755c29d2",
+          "sources/shared/5a050c080065eb8fbc34",
+          "sources/shared/5e11be10e9f507b80ea7",
+          "sources/shared/642bdb0447a1e805a65a",
+          "sources/shared/67b9f6e1e98a06a1d0af",
+          "sources/shared/8da9be6a3608cd7380e3",
+          "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/92c05c4587a94d986684",
+          "sources/shared/a04d9cb4d144f5b47f09",
+          "sources/shared/a35e38e149ff17df96d0",
+          "sources/shared/b32804cfb9237bbbb661",
+          "sources/shared/c43d5279f2e5a82ee159",
+          "sources/shared/c54d151be7223d86c7b8",
+          "sources/shared/d0703af761b52ce01a4a",
+          "sources/shared/d111e04b26ba042fcd38",
+          "sources/shared/d19141a9cd590270140c",
+          "sources/shared/e29f375606943df67939",
+          "sources/shared/e861baf8cca23621e243",
+          "sources/shared/e9d4c4a9da62bbdf599f",
+          "sources/shared/ee29607e1778c2cc3ae8",
+          "sources/shared/ee4aaa3a90bce03d9302",
+          "sources/shared/efb31825cb8d37bb7f8c",
+          "sources/shared/f4450ce60feeaf5fed72",
+          "sources/shared/f7a5318e10edb1749a28"
+        ],
+        "sdk": "sources/projects/kazdenleo--mgu-car-expenses/oap-sdk"
+      }
+    },
+    {
+      "id": "cabin_lights",
+      "kind": "app",
+      "title": "座舱氛围灯",
+      "description": "按驾驶模式或转速切换氛围灯。可选灯效会写入车身控制模块，请勿与其他控制同一 LIN 总线的灯光应用同时启用。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.15"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/kazdenleo--mgu-car-expenses/apps/cabin_lights",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/kazdenleo--mgu-car-expenses/LICENSE",
+          "sources/projects/kazdenleo--mgu-car-expenses/LICENSE-kit.txt",
+          "sources/projects/kazdenleo--mgu-car-expenses/NOTICE",
+          "sources/projects/kazdenleo--mgu-car-expenses/kit",
+          "sources/projects/kazdenleo--mgu-car-expenses/THIRD_PARTY_NOTICES.md",
+          "sources/shared/063575fea48c62abbe5d",
+          "sources/shared/11af3d8d34cc91fbc40f",
+          "sources/shared/14b84b9e4e46b765e8f7",
+          "sources/shared/267d9d361d0b2f5092cb",
+          "sources/shared/26959ab82633336e62d6",
+          "sources/shared/2ac50496906b96d658ce",
+          "sources/shared/34db5b2f8ac7d879e972",
+          "sources/shared/36fd2c46d7eaf06a49b1",
+          "sources/shared/393e0969f933e874c539",
+          "sources/shared/4bbed315ae1d755c29d2",
+          "sources/shared/5a050c080065eb8fbc34",
+          "sources/shared/5e11be10e9f507b80ea7",
+          "sources/shared/642bdb0447a1e805a65a",
+          "sources/shared/67b9f6e1e98a06a1d0af",
+          "sources/shared/8da9be6a3608cd7380e3",
+          "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/92c05c4587a94d986684",
+          "sources/shared/a04d9cb4d144f5b47f09",
+          "sources/shared/a35e38e149ff17df96d0",
+          "sources/shared/b32804cfb9237bbbb661",
+          "sources/shared/c43d5279f2e5a82ee159",
+          "sources/shared/c54d151be7223d86c7b8",
+          "sources/shared/d0703af761b52ce01a4a",
+          "sources/shared/d111e04b26ba042fcd38",
+          "sources/shared/d19141a9cd590270140c",
+          "sources/shared/e29f375606943df67939",
+          "sources/shared/e861baf8cca23621e243",
+          "sources/shared/e9d4c4a9da62bbdf599f",
+          "sources/shared/ee29607e1778c2cc3ae8",
+          "sources/shared/ee4aaa3a90bce03d9302",
+          "sources/shared/efb31825cb8d37bb7f8c",
+          "sources/shared/f4450ce60feeaf5fed72",
+          "sources/shared/f7a5318e10edb1749a28"
+        ],
+        "sdk": "sources/projects/kazdenleo--mgu-car-expenses/oap-sdk"
+      }
+    },
+    {
+      "id": "cabin_nearby",
+      "kind": "app",
+      "title": "附近见闻",
+      "description": "供乘客查看附近的知识卡片和问答，内置俄罗斯城市示例。默认离线，联网搜索会向维基百科发送坐标，在线朗读会向 Google 发送文字。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "idrive7-renderd": "2.1.15"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/kazdenleo--mgu-car-expenses/apps/cabin_nearby",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/kazdenleo--mgu-car-expenses/LICENSE",
+          "sources/projects/kazdenleo--mgu-car-expenses/LICENSE-kit.txt",
+          "sources/projects/kazdenleo--mgu-car-expenses/NOTICE",
+          "sources/projects/kazdenleo--mgu-car-expenses/kit",
+          "sources/projects/kazdenleo--mgu-car-expenses/THIRD_PARTY_NOTICES.md",
+          "sources/shared/063575fea48c62abbe5d",
+          "sources/shared/11af3d8d34cc91fbc40f",
+          "sources/shared/14b84b9e4e46b765e8f7",
+          "sources/shared/267d9d361d0b2f5092cb",
+          "sources/shared/26959ab82633336e62d6",
+          "sources/shared/2ac50496906b96d658ce",
+          "sources/shared/34db5b2f8ac7d879e972",
+          "sources/shared/36fd2c46d7eaf06a49b1",
+          "sources/shared/393e0969f933e874c539",
+          "sources/shared/4bbed315ae1d755c29d2",
+          "sources/shared/5a050c080065eb8fbc34",
+          "sources/shared/5e11be10e9f507b80ea7",
+          "sources/shared/642bdb0447a1e805a65a",
+          "sources/shared/67b9f6e1e98a06a1d0af",
+          "sources/shared/8da9be6a3608cd7380e3",
+          "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/92c05c4587a94d986684",
+          "sources/shared/a04d9cb4d144f5b47f09",
+          "sources/shared/a35e38e149ff17df96d0",
+          "sources/shared/b32804cfb9237bbbb661",
+          "sources/shared/c3b50f6b9f1c45887a63",
+          "sources/shared/c43d5279f2e5a82ee159",
+          "sources/shared/c54d151be7223d86c7b8",
+          "sources/shared/d0703af761b52ce01a4a",
+          "sources/shared/d111e04b26ba042fcd38",
+          "sources/shared/d19141a9cd590270140c",
+          "sources/shared/e29f375606943df67939",
+          "sources/shared/e861baf8cca23621e243",
+          "sources/shared/e9d4c4a9da62bbdf599f",
+          "sources/shared/ee29607e1778c2cc3ae8",
+          "sources/shared/ee4aaa3a90bce03d9302",
+          "sources/shared/f4450ce60feeaf5fed72",
+          "sources/shared/f7a5318e10edb1749a28"
+        ],
+        "sdk": "sources/projects/kazdenleo--mgu-car-expenses/oap-sdk"
       }
     }
   ]

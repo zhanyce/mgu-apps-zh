@@ -20,7 +20,12 @@
  *   const s = Starts.begin(id, dataDir, opts)   opts: { ramDir, now(), uptime(), fs } for tests
  *   s.reason(r)                                 the SDK's start reason (ENTRY_POINT, AUTOSTART ...)
  *   s.end(why)                                  once per run: 'stopped by MainApp', 'stopped by SIGTERM', 'crash: ...'
- *   s.list()                                    newest first: { n, at, hu, kind, reason, end: { why, run } }
+ *   s.mark(step)                                how far the start is, once each: 'sdk' (the platform's part), 'draw' (the
+ *                                               app can draw), 'init' (ready for the HMI), 'pic' (the first picture)
+ *   s.tap(), s.picture()                        a tap on the tile and the first picture after it: how long an open took
+ *   s.line()                                    the start and the opens in one line, for the report
+ *   s.list()                                    newest first: { n, at, hu, kind, reason, t: { node, sdk, draw, init, pic },
+ *                                               open: { n, last, max }, end: { why, run } }; t in ms since the process began
  */
 const nodeFs = require('fs');
 const path = require('path');
@@ -57,6 +62,7 @@ class Starts {
         this.ended = false;
         this.runs = [];
         this.mine = null;
+        this.tapAt = null;
     }
 
     static begin(id, dataDir, opts) {
@@ -84,7 +90,7 @@ class Starts {
         } else kind = 'first';
         let hu = null;
         try { hu = Math.round(huUptime()); } catch (e) { /* not known */ }
-        this.mine = { n: lastN(list) + 1, at: this.now(), hu, kind: KINDS[kind] };
+        this.mine = { n: lastN(list) + 1, at: this.now(), hu, kind: KINDS[kind], t: { node: this._ms() } };
         this.runs = list.concat([this.mine]).slice(-KEEP);
         this.kind = kind;
         this._save(true);
@@ -94,6 +100,39 @@ class Starts {
         if (!this.mine || this.ended || r === undefined || r === null) return;
         this.mine.reason = String(r);
         this._save(false);
+    }
+
+    _ms() { return Math.round(this.up() * 1000); }
+
+    mark(step) {
+        if (!this.mine || this.ended || this.mine.t[step] !== undefined) return;
+        this.mine.t[step] = this._ms();
+        // the picture is the last step: kept over a switch-off too (no end is written then)
+        this._save(step === 'pic');
+    }
+
+    tap() { this.tapAt = this.up(); }
+
+    /** The first picture on the screen after it was opened. A tap over 30 s ago opened something else. */
+    picture() {
+        if (!this.mine || this.ended) return;
+        const s = this.tapAt === null ? null : this.up() - this.tapAt;
+        this.tapAt = null;
+        if (s !== null && s <= 30) {
+            const ms = Math.round(s * 1000), o = this.mine.open || (this.mine.open = { n: 0, last: 0, max: 0 });
+            o.n++; o.last = ms; o.max = Math.max(o.max, ms);
+        }
+        if (this.mine.t.pic === undefined) this.mark('pic');
+        else if (s !== null) this._save(false);
+    }
+
+    line(run) {
+        const e = run || this.mine;
+        if (!e) return null;
+        const t = e.t || {}, o = e.open, bits = [];
+        ['node', 'sdk', 'draw', 'init', 'pic'].forEach((k) => { if (t[k] !== undefined) bits.push(k + ' ' + t[k]); });
+        return (e.reason || 'start') + (Number.isFinite(e.hu) ? ' ' + e.hu + ' s after the unit' : '') +
+            (bits.length ? ', ' + bits.join(' ') + ' ms' : '') + (o ? ', ' + o.n + ' opened, last ' + o.last + ' max ' + o.max + ' ms' : '');
     }
 
     end(why) {

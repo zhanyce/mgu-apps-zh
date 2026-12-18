@@ -893,6 +893,13 @@ const ENGINE_DIDS = {
     rail: { did: 0x58EF, t: 'u16', k: 0.005, min: 1, max: 3000 },
 };
 const ENGINE_CAPS = ['misfire', 'rough', 'ignition', 'knock', 'vanos', 'lambda', 'rail'];
+/*
+ * F223: a value whose own identifier answered in the last PIN_MS is not taken from its standard OBD form when one read
+ * misses (the rail's 58EF against OBD 01 23: another step and range), so one miss never swaps the source, and the OBD
+ * read is not even sent then. pinned(at, now): at is when the identifier last gave a value, null for never.
+ */
+const PIN_MS = 35000;
+const pinned = (at, now) => at != null && now >= at && now - at < PIN_MS;
 /**
  * What the Drive check reads besides ENGINE_DIDS: load, the air, boost and its target, and the targets the camshafts,
  * mixture and fuel pressure are compared with (F199: without them those rows could never be judged on a car). The
@@ -1426,6 +1433,7 @@ function every(ms, fn) {
 }
 
 module.exports = {
+    PIN_MS, pinned,
     every, DIAG_VIEW_MS,
     noValueDrop, noValueWords, NO_VALUE_MS,
     ccListed, ccStayed, ccSays, CC_STAYS_MS, vinOf, vinPick,

@@ -1,7 +1,7 @@
 {
   "id": "ambient_config",
-  "version": "2.8.16",
-  "upstreamVersion": "2.8.16",
+  "version": "2.8.18",
+  "upstreamVersion": "2.8.18",
   "title": "氛围灯设置",
   "description": "按驾驶模式选择车内氛围灯颜色和效果。",
   "translations": {
@@ -37,7 +37,15 @@
     "Lever start: quick flashes": "拨杆启动：短拨远光灯",
     "Quick flasher pulls that start the strobe": "启动频闪所需的短拨次数",
     "How long the flasher stalk is held to stop the strobe": "停止频闪所需的拨杆保持时间",
-    "Lever: start / stop": "拨杆启动与停止"
+    "Lever: start / stop": "拨杆启动与停止",
+    "Strobe: flashes a second (Max: about 5)": "频闪次数（每秒最多约 5 次）",
+    "Police: flashes on one side before the other": "警示灯模式每侧闪烁次数",
+    "Strobe: how long each flash is lit": "频闪每次点亮时长",
+    "Sharp": "短促",
+    "Even": "均匀",
+    "Short gap": "短间隔",
+    "How long each flash is lit": "每次点亮时长",
+    "Flashes a second (Max: about 5, as fast as the car takes them)": "每秒闪烁次数（取决于车辆响应，最多约 5 次）"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps",
   "displayTemplates": {
@@ -52,7 +60,11 @@
     "Lever start: flash the high beam {0} times quickly while parked to start it. Hold the stalk on to stop it.": "驻车时快速短拨远光灯 {0} 次启动频闪，保持拨杆拉起即可停止。",
     "{0} flashes": "短拨 {0} 次",
     "Hold {0} s": "长按 {0} 秒",
-    "Lever start: flash the high beam {0} times quickly while parked to start it. Hold the stalk on {1} to stop it.": "驻车时快速短拨远光灯 {0} 次启动频闪，保持拨杆拉起 {1} 可停止。"
+    "Lever start: flash the high beam {0} times quickly while parked to start it. Hold the stalk on {1} to stop it.": "驻车时快速短拨远光灯 {0} 次启动频闪，保持拨杆拉起 {1} 可停止。",
+    "One flash of {0} ms a side, then {1} dark": "每侧亮 {0} 毫秒，再熄灭 {1}",
+    "On {0} · dark {1} · on {2} ms a side, then {3} dark": "每侧亮 {0}、灭 {1}、亮 {2} 毫秒，再熄灭 {3}",
+    "{0} flashes of {1} ms a side, {2} ms apart, then {3} dark": "每侧闪 {0} 次，每次 {1} 毫秒，间隔 {2} 毫秒，再熄灭 {3}",
+    "M Setup engine mode: {0}": "M 设置发动机模式为 {0}"
   },
   "sharedKit": [
     "063575fea48c62abbe5d",
@@ -100,7 +112,6 @@
     "b32804cfb9237bbbb661",
     "c02e247e50901d14eb3c",
     "c19cfdcb1a636fc24748",
-    "c1f045491c5f915f188c",
     "c54d151be7223d86c7b8",
     "ccf5f0f43977954639d7",
     "d01c0ae7ac6707505478",
@@ -117,6 +128,7 @@
     "e9d4c4a9da62bbdf599f",
     "ee29607e1778c2cc3ae8",
     "ee4aaa3a90bce03d9302",
+    "efb31825cb8d37bb7f8c",
     "f4450ce60feeaf5fed72",
     "f75906da1910dfe5989b",
     "f7a5318e10edb1749a28",

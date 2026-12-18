@@ -113,7 +113,22 @@ function frame(cv, S, V, A) {
 /* ---------- Now ---------- */
 function flapShown(S, i) {
     const f = S.flap || {}, v = f.views && f.views[f.sides ? f.sides[i || 0] || f.sides[0] : 'both'];
-    return v ? (v.confirmed !== 'UNKNOWN' ? v.confirmed : v.requested) : 'OEM';
+    return v ? (v.confirmed !== 'UNKNOWN' ? v.confirmed : refused(v) ? 'OEM' : v.requested) : 'OEM';
+}
+/**
+ * A command the car did not take (a refusal, no answer, no flap unit) leaves the flap to the engine unit: it is drawn
+ * as the car's, never as what was asked (T726, F272). A demo's simulated flap follows the request.
+ */
+const refused = (v) => !!v && v.accepted === false && v.confirmed === 'UNKNOWN' && !v.simulated;
+/** What the car said about the last command, after the reason line: sending, not taken, taken but not read back (T726, F272). */
+function flapSays(vw, fs) {
+    if (!vw || vw.simulated) return '';
+    if (vw.rest) return ', waits until the car is on';
+    if (vw.busy) return ', sending';
+    if (refused(vw)) return ', the car did not take it' + (vw.error ? ' (' + vw.error + ')' : '');
+    if (vw.pos && fs !== 'OEM') return ', the car reads it at ' + Math.round(vw.pos[0]) + ' %';
+    if (vw.accepted === true && vw.confirmed === 'UNKNOWN' && fs !== 'OEM') return ', sent, not read back';
+    return '';
 }
 /** An electric car: no exhaust, nothing to read (owner rule 2026-11-26 19:03: the app says so). */
 function noExhaust(cv, S, t) {
@@ -342,7 +357,7 @@ function home(cv, S, V, A, t) {
     const d = f.decided && f.decided[f.sides[0]], vw = f.views[f.sides[0]];
     const why = f.mode === 'AUTO' ? (d && d.rule ? 'by rule: ' + d.rule.name : (d && d.reason) || 'automatic') : 'set by hand';
     // what the car itself says about it: a controlled flap's position, or that the car is off and the wish waits
-    const says = !vw || vw.simulated ? '' : vw.rest ? ', waits until the car is on' : vw.pos && fs !== 'OEM' ? ', the car reads it at ' + Math.round(vw.pos[0]) + ' %' : '';
+    const says = flapSays(vw, fs);
     UI.fitText(cv, why + says + (vw && vw.simulated ? ', demo' : ''), X0, wy + ws + 34, 16, C.dim, { literal: true }, 480);
     UI.infoTarget(cv, X0, TOP, 520, wy + ws + 12 - TOP, info('flapCard'));
     // the reason line opens the rules
@@ -573,7 +588,7 @@ function opf(cv, S, V, A, t) {
     if (has(S, 'pfTemp') && v.pfTemp != null) bits.push(deg(v.pfTemp));
     cv.text(bits.join('   .   '), cx, TOP + 328, 15, C.dim, { align: 'center', literal: true });
     // the pressure across the filter (OBD 01 7A, 7B: T33), per bank on a car with two
-    if (has(S, 'dp1') && v.dp1 != null) cv.text('pressure across it ' + Math.round(v.dp1) + ' mbar' + (has(S, 'dp2') && v.dp2 != null ? ', bank 2 ' + Math.round(v.dp2) + ' mbar' : ''), cx, TOP + 300, 15, C.text, { align: 'center', literal: true });
+    if (has(S, 'dp1') && v.dp1 != null) cv.text('pressure across it ' + dpText(v.dp1) + (has(S, 'dp2') && v.dp2 != null ? ', bank 2 ' + dpText(v.dp2) : ''), cx, TOP + 300, 15, C.text, { align: 'center', literal: true });
     if (has(S, 'load')) UI.fitText(cv, 'the mark: it regenerates near ' + (S.mark || 80) + ' % (estimate)', cx, TOP + 356, 14, C.amber, { align: 'center', literal: true }, w1 - 24);
     // the regeneration
     const mx = X0 + w1 + 14;
@@ -648,6 +663,15 @@ function opf(cv, S, V, A, t) {
  * corrections, the fuel since the last regeneration and the km since it on a bar (T453). Read only; a value the unit
  * refuses is left off, never shown as 0. Not tried on a diesel of ours yet: every card says so in its (i).
  */
+/**
+ * The pressure across the filter, read in mbar, in the driver's pressure unit (T721): mbar with bar, kPa with one
+ * decimal, psi with two (a full filter's 50 to 300 mbar is 0.7 to 4.4 psi).
+ */
+function dpText(mbar) {
+    if (U.pressU === 'bar' || !U.press) return Math.round(mbar) + ' mbar';
+    const x = U.press(mbar / 1000), d = U.pressU === 'psi' ? 2 : 1;
+    return x == null ? '' : x.toFixed(d) + ' ' + U.pressU;
+}
 const asked = (x, d, u) => (x == null ? '' : 'asked ' + (d ? x.toFixed(d) : R.thousands(Math.round(x))) + (u ? ' ' + u : ''));
 function enginePage(cv, S, V, A, t) {
     const v = S.v || {}, gap = 14, hh = UI.hh(), h1 = Math.round((hh - gap) * 0.5), y2 = TOP + h1 + gap, h2 = hh - h1 - gap;
@@ -936,9 +960,12 @@ const APP_ROWS = [
     { key: 'regenEnd', group: 'Particulate filter', label: 'Regeneration ends near', hint: 'The soot a diesel\'s regeneration is taken to end at: its progress and time left', type: 'choice', default: '6',
         options: [['3', '3 g'], ['6', '6 g'], ['9', '9 g'], ['12', '12 g']] },
     UNITS.ROW,
-];
+    // bar, psi or kPa for the pressures it shows, shared with the other Garage apps; saved data stays in bar (T245, T721)
+].concat(UNITS.PRESS_ROW ? [UNITS.PRESS_ROW] : []);
+/** A pressure is shown: the diesel engine page's rail and boost, the filter page's pressure across it (T721). */
+const showsPressure = (S) => has(S, 'rail') || has(S, 'boost') || has(S, 'dp1');
 function appRowsFor(S) {
-    return (S.demo ? [E.DEMO_ROW] : []).concat(APP_ROWS.filter((r) => (r.key === 'regenEnd' ? !!(S.engine && S.engine.filter === 'dpf') : r.key === 'leftIs' ? has(S, 'flap2') : r.key === 'arm' || r.key === 'hold' || r.key === 'mhdFlap' || r.key === 'closeLimit' || r.key === 'openAction' ? has(S, 'flap') : true)));
+    return (S.demo ? [E.DEMO_ROW] : []).concat(APP_ROWS.filter((r) => (r.key === UNITS.PRESS_KEY ? showsPressure(S) : r.key === 'regenEnd' ? !!(S.engine && S.engine.filter === 'dpf') : r.key === 'leftIs' ? has(S, 'flap2') : r.key === 'arm' || r.key === 'hold' || r.key === 'mhdFlap' || r.key === 'closeLimit' || r.key === 'openAction' ? has(S, 'flap') : true)));
 }
 
 /* ---------- one frame ---------- */
@@ -947,7 +974,9 @@ const PAGES = [now, flapPage, flapLog, opf, care, cold, soundPage, better, histo
 function draw(cv, S, V, A, t) {
     ENG = S.engine || null;
     ART.setEngine(ENG);
-    U = UNITS.of((V.values || {}).units);
+    // Units with the Pressure choice beside it (lib/units.js fromSettings, T721); an older units.js: Units alone
+    const vals = V.values || {};
+    U = UNITS.fromSettings ? UNITS.fromSettings({ get: (k) => vals[k] }) : UNITS.of(vals.units);
     ART.setUnits(U);
     R.setUnits(U);
     if (V.mode === 'help') {
@@ -968,4 +997,4 @@ function draw(cv, S, V, A, t) {
 }
 
 const carBox = { box: null };
-module.exports = { carBox, draw, APP_ROWS, appRowsFor, ruleDialog, info, helpTopics, PAGES, heldDigits, DIGIT_HOLD_MS };
+module.exports = { flapShown, flapSays, carBox, draw, APP_ROWS, appRowsFor, ruleDialog, info, helpTopics, PAGES, heldDigits, DIGIT_HOLD_MS };

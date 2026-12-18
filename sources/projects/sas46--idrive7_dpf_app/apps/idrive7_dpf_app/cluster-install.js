@@ -103,7 +103,7 @@ function installRow(check = probe, store = query) {
     }
     return {
         label: 'Cluster Render',
-        group: 'Instrument cluster (requires Cluster Render)',
+        group: 'Instrument cluster notification settings',
         refresh: () => refresh(),
         value() {
             if (Date.now() - last > (status === 'Installing' ? 5000 : 30000)) refresh();

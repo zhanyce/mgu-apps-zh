@@ -227,6 +227,9 @@ function readsLine(full) {
     };
     return (full ? units : units.slice(0, 3)).map(one).join('; ') + (!full && units.length > 3 ? '; ' + (units.length - 3) + ' more' : '');
 }
+/** How long the app took to start and to open (kit/runtime/starts.js): "AUTOSTART 41 s after the unit, node 900 ... ms". */
+let starts = null;
+function startLine() { try { return starts && starts.line ? starts.line() : null; } catch (e) { return null; } }
 /**
  * Everything the report knows, for the QR log's codes (kit/runtime/qrlog.js): every sample, every unit, every kind of
  * warning and error. A photo of those codes carries what the issue link has no room for.
@@ -235,6 +238,8 @@ function diagText(logText) {
     const L = ['== diagnostics ' + new Date().toISOString().slice(0, 16) + 'Z'];
     const pl = perfLine();
     if (pl) L.push('perf ' + pl);
+    // the last runs: how long each took to start and to open, and how the one before ended
+    try { (starts && starts.line ? starts.list().slice(0, 8) : []).forEach((e) => L.push('start ' + e.kind + ', ' + starts.line(e) + (e.end ? ', ' + e.end.why : ''))); } catch (e) { /* none */ }
     perf.samples.forEach((x) => L.push('perf ' + new Date(x.t).toISOString().slice(11, 16) + ' fps ' + (x.fps == null ? '-' : x.fps) +
         ' frame ' + (x.avg == null ? '-' : x.avg.toFixed(1)) + '/' + (x.max == null ? '-' : Math.round(x.max)) + ' ms lag ' + x.lag +
         ' ms rss ' + x.rss + ' heap ' + x.heap + ' MB load ' + (x.load == null ? '-' : x.load.toFixed(1))));
@@ -271,6 +276,7 @@ function collect(o) {
         details: detailsOf(o.details),
         perf: o.perf ? clean(o.perf, 200) : null,
         reads: o.reads ? clean(o.reads, 200) : null,
+        start: o.start ? clean(o.start, 160) : null,
     };
 }
 
@@ -305,6 +311,7 @@ function bodyLines(f, opts) {
     if (opts.vin && f.vin) L.push('VIN: ' + f.vin);
     // how the app ran since it started (perf: frames, the event loop's worst wait, memory then and now) and how the car's
     // units answered (reads): what is slow, what fails (owner 2026-12-15)
+    if (f.start && !opts.noRun) L.push('Start: ' + f.start);
     if (f.perf && !opts.noRun) L.push('Perf: ' + f.perf);
     if (f.reads && !opts.noRun) L.push('Reads: ' + f.reads);
     const set = f.changed.map((c) => c[0] + '=' + c[1]).join(', ');
@@ -451,6 +458,7 @@ function forApp(ctx, extra) {
     const E = lib('engine');
     const logFiles = () => { const f = path.join(ctx.dataDir || '.', ((ctx.spec || {}).id || 'app') + '.log'); return [f + '.1', f]; };
     watch(ctx.display);
+    starts = ctx.starts || null;
     // the QR log's codes (kit/runtime/qrlog.js) end with these diagnostics: one hook a process, the app's own
     process.__p96Diag = () => { let t = ''; logFiles().forEach((f) => { try { t += fs.readFileSync(f, 'utf8'); } catch (e) { /* none yet */ } }); return diagText(t); };
     return new Flow(() => {
@@ -509,7 +517,7 @@ function forApp(ctx, extra) {
         let pf = null, rd = null;
         try { pf = perfLine(); } catch (e) { pf = null; }
         try { rd = readsLine(false); } catch (e) { rd = null; }
-        return { spec: spec, get: (k) => ctx.settings.get(k), screen: screen, firmware: firmwareOf(fs), engine: engineOf(E, facts), logText: logText, vin: vin, display: display, page: page, details: details, perf: pf, reads: rd };
+        return { spec: spec, get: (k) => ctx.settings.get(k), screen: screen, firmware: firmwareOf(fs), engine: engineOf(E, facts), logText: logText, vin: vin, display: display, page: page, details: details, perf: pf, reads: rd, start: startLine() };
     }, logFiles);
 }
 
@@ -540,4 +548,4 @@ function topCpu(fs) {
     } catch (e) { return ''; }
 }
 
-module.exports = { watch, perfLine, readsLine, diagText, kindOf, groupLine, frameOf, logEntries, NEW_ISSUE, MAX_VERSION, MAX_OWN_VERSION, idriveOf, firmwareOf, firmwareShort, engineOf, changedSettings, logSummary, clean, collect, detailsOf, bodyLines, urlFor, build, Flow, forApp };
+module.exports = { watch, startLine, perfLine, readsLine, diagText, kindOf, groupLine, frameOf, logEntries, NEW_ISSUE, MAX_VERSION, MAX_OWN_VERSION, idriveOf, firmwareOf, firmwareShort, engineOf, changedSettings, logSummary, clean, collect, detailsOf, bodyLines, urlFor, build, Flow, forApp };

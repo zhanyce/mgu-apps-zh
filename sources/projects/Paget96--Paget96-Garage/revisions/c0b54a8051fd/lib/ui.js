@@ -4016,6 +4016,10 @@ function listStepper(cv, right, cy, r, v, set) {
 }
 /** Where a row's name sits in a row of this pitch: the name and its hint centred, clear of the divider at any row count. */
 function rowLabelY(pitch) { return Math.round((pitch - 3) / 2 + 1); }
+/** A row with a measure in the units the driver picked: Units, and Pressure when it is not Match (lane D note 2026-12-17). */
+function measureRow(r, values) {
+    return r && r.measure ? unitsLib().rowIn(r, values && values.units, { press: values && values.pressUnit }) : null;
+}
 /** The control of one setting row, right aligned at `right`, centred on cy. */
 function rowControl(cv, r, right, cy, values, onChange, room) {
     let v = values && values[r.key] !== undefined ? values[r.key] : r.default;
@@ -4023,7 +4027,7 @@ function rowControl(cv, r, right, cy, values, onChange, room) {
     const set2 = (k, nv) => { if (onChange) onChange(k, nv); };
     let set = (nv) => set2(r.key, nv);
     // a row with a measure in the driver's units (T524, F367): shown and stepped in psi or gallons, stored metric
-    const mu = r.measure ? unitsLib().rowIn(r, values && values.units) : null;
+    const mu = measureRow(r, values);
     if (mu) { r = mu.row; v = mu.show(v); set = (nv) => set2(r.key, mu.store(nv)); }
     if (r.type === 'bool') toggle(cv, right, cy, !!v, set, 'set|' + r.key);
     else if (r.swatch) {
@@ -5306,7 +5310,7 @@ module.exports = { scroller, scrollTouch, sliderRow, explain, textAction, pick, 
     dialog, dialogButton, KEYS, keyPress, keyboard, LINK_KEYS, LINK_WORDS, linkPress, chevron, setMenu, menuOn, menuTabs, menuSel, menuPick, MENU_EXTRA,
     T, W, H, RW, RH, ZOOM, setZoom, groupMenu, drawIcon, setBack, zoom, layer, unzoom, pw, MARGIN, HEAD_CY, TITLE_CY, CLOCK_CY, CONTENT_TOP, C, STATUS, CREDIT, LINKS, DISPLAY_SETTINGS, DISPLAY_DEFAULTS, SHARED_KEYS, SHARED_SECTION, SHARED_NOTE, APP_HUES, sharedLook, USAGE_ROW, USAGE_NOTE, usageStatsOn,
     setLayout, standard, attach, reportPage, reportButton, logPage, REPORT_TOPIC, DATA_TOPIC, tabTouch, pressOrder,
-    demoValue, demoOn, demoSettings, setDemo, isDemoShown, demoTag, infoIcon, demoBadge, pillX, DEMO_MARK, DEMO_TOPIC,
+    measureRow, demoValue, demoOn, demoSettings, setDemo, isDemoShown, demoTag, infoIcon, demoBadge, pillX, DEMO_MARK, DEMO_TOPIC,
     parseDf, headUnitSpace, aboutSection, catalogMatches, revCandidates, dataCheckSection, REV_FIELD, volumePill, menuSwitches, publishSwitches, readSwitches, askSwitch, takeAsk, modeBadge, modeOf, MODE_WORDS,
     background, title, clock, tabs, nextTab, header, iconButton, backPill, status, glass, card, stat, cylinders, spark, curve, smoothPts, bar, ring, pill, chart, dualChart,
     setUp, iconFor, rhd, settingsSections, fitText, withAlpha, mix, ink, setTheme, sunNight, THEMES, infoTarget, thin, settingsShow, button, segmented, toggle, stepper, setFlat, edges, setSport, isSport, glowLine, watermark, sectionList, textTabs, optionField, fieldWidth, slider, squareButton, rowTile, valueBlock, values, hline, listRow, listBand, settingsPage, boxed, howToUse, infoPopup, openInfo, closeInfo, overlay,

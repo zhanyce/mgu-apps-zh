@@ -14,6 +14,8 @@ function car3d() { try { return require('./garage_car3d'); } catch (e) { return 
 const UI = lib(), C = UI.C, RAD = Math.PI / 180;
 const S = require('./slide');
 const SL = require('./startlights');
+// mechanical hp in kW, as lib/units.js
+const KW_PER_HP = 0.745699872;
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const light = () => UI.mix(C.accent, '#ffffff', 0.45);
@@ -83,7 +85,7 @@ function slipTile(cv, m, x, y, w, h) {
     cv.roundRect(bx, bb, bw, 5, 2.5, C.track);
     if (Math.abs(f) > 2) cv.roundRect(Math.min(cx, cx + f), bb, Math.abs(f), 5, 2.5, angleCol(a));
     cv.roundRect(cx - 1, bb - 4, 2, 13, 1, C.soft);
-    cv.text(!m.has('slip') ? 'slip angle, not on this car' : !s.ready ? 'slip angle, drive a few corners' : 'slip angle', cx, y + h - 10, 14, C.dim, { font: 'label', align: 'center', literal: true });
+    cv.text(!m.has('slip') ? 'slip angle, no value yet' : !s.ready ? 'slip angle, drive a few corners' : 'slip angle', cx, y + h - 10, 14, C.dim, { font: 'label', align: 'center', literal: true });
 }
 /** Power as a dial: an open ring filled to the most this engine makes (or has shown), the number in it. */
 function powerTile(cv, m, x, y, w, h, max) {
@@ -91,10 +93,12 @@ function powerTile(cv, m, x, y, w, h, max) {
     UI.tileFace(cv, x, y, w, h);
     cv.arc(cx, cy, r - 7, r, a0, a1, C.track, { round: true });
     if (isNum(p) && p > 0.5) cv.arc(cx, cy, r - 7, r, a0, a0 + (a1 - a0) * clamp(p / max, 0.01, 1), C.accent, { round: true });
-    cv.text(isNum(p) ? String(Math.round(p * 1.35962)) : '--', cx, cy + 10, Math.round(Math.min(34, r * 0.6)), C.strong, { font: 'bold', align: 'center', literal: true });
-    cv.text('hp', cx, cy + 28, 15, C.soft, { font: 'label', align: 'center', literal: true });
-    cv.text(isNum(p) ? Math.round(p) + ' kW' : '', cx, cy + r * 0.92, 16, C.strong, { font: 'bold', align: 'center', literal: true });
-    cv.text(m.has('power') ? 'power at the engine' : 'power, not on this car', cx, y + h - 10, 14, C.dim, { font: 'label', align: 'center', literal: true });
+    // kW from the car, shown in the driver's Power choice (T221) with the other unit under it
+    const u = m.powerUnits ? m.powerUnits() : { hp: true }, big = u.hp ? p / KW_PER_HP : p, small = u.hp ? Math.round(p) + ' kW' : Math.round(p / KW_PER_HP) + ' hp';
+    cv.text(isNum(p) ? String(Math.round(big)) : '--', cx, cy + 10, Math.round(Math.min(34, r * 0.6)), C.strong, { font: 'bold', align: 'center', literal: true });
+    cv.text(u.hp ? 'hp' : 'kW', cx, cy + 28, 15, C.soft, { font: 'label', align: 'center', literal: true });
+    cv.text(isNum(p) ? small : '', cx, cy + r * 0.92, 16, C.strong, { font: 'bold', align: 'center', literal: true });
+    cv.text(m.has('power') ? 'power at the engine' : 'power, no value yet', cx, y + h - 10, 14, C.dim, { font: 'label', align: 'center', literal: true });
 }
 
 /* ---------- start lights ---------- */

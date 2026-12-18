@@ -24,7 +24,7 @@ const INFO = {
             'left out of the answer, out of range or a no value code, or not on this car (asked on its own three times ' +
             'while the unit answered other reads). OBD 0B and the like: the value came from the standard OBD read instead.\n\n' +
             'The chip says the link: LIVE while the unit answers, NO ANSWER when it went quiet, WAITING before the first ' +
-            'read, DEMO in the demo (nothing is read then).',
+            'read, NO LINK when the read only link to the unit could not be opened (or took over 10 s), DEMO in the demo (nothing is read then).',
         note: 'Read only. Kept on screen only: nothing of it is saved or sent.',
     },
     capture: {
@@ -122,7 +122,8 @@ const INFO = {
     },
     runSplits: {
         label: 'Splits', title: 'Splits from the trace', draw: A.splitsArt,
-        text: 'A saved run keeps the car\'s speed every 0.2 s. From it the Log reads the time from the launch to every ' +
+        text: 'A saved run keeps every speed the car sent during it (the newest 20 runs; older ones keep the speed every ' +
+            '0.2 s). From it the Log reads the time from the launch to every ' +
             '10 mph or 10 km/h the run reached, and the longer windows the timer does not take: 60 to 130 mph, or 100 to ' +
             '200 and 200 to 300 km/h, each only when the run got there.\n\n' +
             'Each time is worked out between the two speeds round it, so it is a little less exact than the times the run ' +
@@ -252,9 +253,10 @@ const INFO = {
             'sends part of the torque forward to the front axle while xDrive is normal. Beside each wheel its speed, from the ' +
             'car\'s wheel sensors. Where the car sends its own torque split and marks it valid, the share of the torque ' +
             'at each axle shows on the axle, in %. A car that does not send it is asked its transfer case instead: the torque ' +
-            'it sends to the front axle shows in Nm (no %: the total is not known) or "clutch open" with all ' +
-            'to the rear. A car giving neither shows no numbers. Only a car whose transfer case answers has this page.',
-        note: 'The split is the car\'s own figure, not worked out by the app. It has not been checked on a car yet.',
+            'it sends to the front axle shows in Nm or "clutch open" with all to the rear; with a known gear and the ' +
+            'engine\'s torque, the rear share under it as an estimate (the 8-speed automatic\'s ratios; never on a hybrid). ' +
+            'A car giving neither shows no numbers. Only a car whose transfer case answers has this page.',
+        note: 'The % on the axles is the car\'s own figure. The estimate under the Nm is worked out by the app from the 8-speed automatic\'s ratios. Neither has been checked on a car yet.',
     },
     steerWheel: {
         label: 'Steering', title: 'The steering wheel and the front wheels', draw: HW.driftArt,

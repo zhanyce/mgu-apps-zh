@@ -1,7 +1,7 @@
 {
   "id": "p96_hud",
-  "version": "0.1.20901",
-  "upstreamVersion": "0.1.209",
+  "version": "0.1.21401",
+  "upstreamVersion": "0.1.214",
   "title": "车机抬头显示（简中）",
   "description": "在抬头显示上查看驾驶数据及相关提示。",
   "license": "GPL-3.0-only",
@@ -101,7 +101,29 @@
     "Back to the middle": "返回中央",
     "Switches of the Garage apps": "车机应用开关",
     "Next turn": "下个转弯",
-    "Gear, speed": "挡位、车速"
+    "Gear, speed": "挡位、车速",
+    "Filter cleaning on cluster": "仪表显示颗粒捕集器再生",
+    "Pressure": "压力",
+    "Match units": "统一单位",
+    "display lost": "显示连接已断开",
+    "renderer silent": "渲染器无响应",
+    "renderer blocked": "渲染器受限",
+    "frame stalled": "画面停止刷新",
+    "A diesel's particulate filter: while it cleans itself, when the car asks for it, and when the next one is near, on a card low in the middle of BMW's cluster. Needs Exhaust running. Shown while the HUD is off or on the glass": "仪表中央下方显示柴油颗粒捕集器正在再生、请求再生或即将再生的提示。需要运行排气状态应用，且抬头显示已关闭或投在挡风玻璃上。",
+    "Map limits can be wrong or out of date: the signs on the road come first": "地图限速可能有误或已过期，请以路边标志为准",
+    "Show an example": "显示示例",
+    "Filter cleaning on cluster: off for this drive, the HUD comes first": "本次行程优先显示 HUD，仪表再生提示已关闭",
+    "Filter cleaning on cluster: the renderer turned pictures off. Update Cluster renderer in the Store": "仪表渲染器已停用图片，请在商店更新仪表渲染器",
+    "Filter cleaning on cluster: waiting for the car's display (two minutes after it is up)": "正在等待车辆显示屏就绪，启动两分钟后显示再生提示",
+    "Filter cleaning on cluster: on the cluster": "仪表正在显示再生提示",
+    "Filter cleaning on cluster: shown while Exhaust sees a cleaning run, asked or near": "排气状态应用检测到正在再生、请求再生或即将再生时，仪表会显示提示",
+    "Show the limit on this road again": "重新显示本路段限速",
+    "Wrong limit: hide it on this road": "限速有误，在本路段隐藏",
+    "Filter cleaning due": "需要再生",
+    "Filter cleaning": "颗粒捕集器再生",
+    "keep driving": "请继续行驶",
+    "a steady drive helps": "平稳行驶有助于再生",
+    "filter cleaning on the cluster": "仪表再生提示"
   },
   "kit": "sources/projects/Paget96--Paget96-Garage/revisions/c0b54a8051fd",
   "buildScript": "tools/build.py",
@@ -148,6 +170,9 @@
     "{0} days ago": "{0} 天前",
     "{0} min ago": "{0} 分钟前",
     "{0} h {1} min  ({2} %)": "{0} 小时 {1} 分钟（{2}%）",
-    "Lap {0}": "第 {0} 圈"
+    "Lap {0}": "第 {0} 圈",
+    "Example on the HUD: {0} s, tap to end": "抬头显示示例剩余 {0} 秒，点按结束",
+    "{0} min left": "剩余 {0} 分钟",
+    "next in about {0}": "预计约 {0} 后再次再生"
   }
 }

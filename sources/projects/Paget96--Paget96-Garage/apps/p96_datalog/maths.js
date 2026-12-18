@@ -99,6 +99,16 @@ function speedSplits(trace, step) {
     }
     return out;
 }
+/**
+ * The speeds to read a saved run again from (T247): every speed the car sent when the run kept them (raw), else its
+ * trace every 0.2 s. { rows, raw (true: every sample), rate (samples a second, rounded; null on the trace) }.
+ */
+function runSpeeds(run) {
+    const raw = run && Array.isArray(run.raw) && run.raw.length > 2 ? run.raw : null;
+    if (!raw) return { rows: (run && run.trace) || [], raw: false, rate: null };
+    const span = raw[raw.length - 1][0] - raw[0][0];
+    return { rows: raw, raw: true, rate: span > 0 ? Math.round((raw.length - 1) / span) : null };
+}
 /** The key of the run's own distance ('d402'). */
 const finalKey = (length) => 'd' + (LENGTHS[length] ? length : 402);
 /** True for a distance split (corrected as a distance, it has a trap speed). */
@@ -656,7 +666,7 @@ BoostGate.SHUT_NM = 40; BoostGate.DROP = 0.35; BoostGate.WINDOW = 300; BoostGate
 
 module.exports = {
     BoostGate,
-    clockWatch, MILE_8, MILE_4, MILE_2, LENGTHS, LENGTH_NAME, splitsFor, ownWindow, traceCross, traceWindow, speedSplits, finalKey, isDist, Reaction,
+    clockWatch, MILE_8, MILE_4, MILE_2, LENGTHS, LENGTH_NAME, splitsFor, ownWindow, traceCross, traceWindow, speedSplits, runSpeeds, finalKey, isDist, Reaction,
     sae, densityAltitude, correctTime, correctTrap, airWords, boost, timeToTarget, parseMulti,
     WG_CLOSED, WG_OPEN, wastegateStory, wastegateWords, wastegateState,
     W, ZONES, zone, zoneWords, WHEELS, WHEEL_NAME, tyreNote, bestRun, sessions, heatSoaked,

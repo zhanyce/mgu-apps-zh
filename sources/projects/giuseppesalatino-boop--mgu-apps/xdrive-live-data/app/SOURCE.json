@@ -1,0 +1,14 @@
+{
+  "repo": "giuseppesalatino-boop/mgu-apps",
+  "commit": "1099eb25939b9f995f408ce3e110c30df263cad7",
+  "files": 706,
+  "size": 11681005,
+  "sha256": "a20cec7f00c12aebc720fddbd57e553e40638ddcc48479f04a36793ab1a3dfa0",
+  "excludedSDK": 0,
+  "upstreamVersion": "0.1.0",
+  "archivePaths": [
+    "xdrive-live-data/app",
+    "xdrive-live-data/LICENSE",
+    "xdrive-live-data/README.md"
+  ]
+}

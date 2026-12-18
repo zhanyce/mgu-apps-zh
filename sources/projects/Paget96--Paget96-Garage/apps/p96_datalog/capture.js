@@ -9,14 +9,15 @@
  * or sent (no value logging, T261).
  *
  *   const c = new Capture(() => support.list(), (fn) => support.capture(fn));
- *   c.start(now, speed)   false when the car moves (over STAND_KMH)
+ *   c.start(now, speed)   false when the car moves (over STAND_KMH), or when its speed is not known (null: none, or
+ *                         older than the car's own 1.5 s, T758): a capture starts only on a car known to stand
  *
  * With the second argument (the kit's support.capture, T682, T684) every value that comes while it runs is counted as
  * it comes, so a car with more fields than the kit's last-value list keeps (80) is captured whole, and a field sent
  * twice between two ticks counts twice. Without it, or when the kit has no room for one more capture, it reads the
  * list every tick as before.
  *   c.tick(now, speed)    every 200 ms or so while it runs; it ends itself after CAPTURE_MS, or when the car moves
- *   c.view(now)           { state: 'idle' | 'running' | 'done' | 'moved', left s, rows: [{ key, first, min, max, count, text }] }
+ *   c.view(now)           { state: 'idle' | 'running' | 'done' | 'moved' | 'nospeed', left s, rows: [{ key, first, min, max, count, text }] }
  */
 const CAPTURE_MS = 30000;
 const STAND_KMH = 3;
@@ -53,7 +54,8 @@ class Capture {
         this.lastAt = {};
     }
     start(now, speed) {
-        if (typeof speed === 'number' && speed > STAND_KMH) { this.state = 'moved'; return false; }
+        if (typeof speed !== 'number' || !isFinite(speed)) { this.release(); this.state = 'nospeed'; return false; }
+        if (speed > STAND_KMH) { this.release(); this.state = 'moved'; return false; }
         this.state = 'running'; this.t0 = now; this.rows = {}; this.lastAt = {};
         // what was there before: its value at the start, counted only once it comes again
         this.read(true);

@@ -42,6 +42,8 @@ const AGAIN_MS = 700;          // a still colour's (or a give-back's) writes onc
 const HOLD_WAIT_MS = 3000;     // hold(): the longest it waits for a write (or read-back) of ours under way
 const BUSY_TRIES = 6, BUSY_MS = 400;   // a read answered "busy": asked again up to 6 times, 0.4 s, 0.8 s, ... apart
 
+/** A reply's first bytes in hex (with how many more), or 'no answer'. */
+const hexs = (r) => (r && r.length ? r.slice(0, 6).map((x) => (x < 16 ? '0' : '') + x.toString(16).toUpperCase()).join(' ') + (r.length > 6 ? ' +' + (r.length - 6) : '') : 'no answer');
 const echo = (sid, did) => (u) => (u[0] === sid + 0x40 && u[1] === did[0] && u[2] === did[1]) || (u[0] === 0x7f && u[1] === sid);
 const same = (a, b) => !!a && !!b && Math.abs(a.bright - b.bright) < 2 && a.rgb.every((x, i) => Math.abs(x - b.rgb[i]) < 3);
 
@@ -59,6 +61,9 @@ class Lights extends EventEmitter {
         this._dim = 1;
         this._last = new Map();        // light -> { rgb, bright, at }
         this._release = [];            // [{ bus } (every light of it) | { light }] to give back to the car
+        // what the body module answered this start (for the settings page's Lights found card, so an owner's photo
+        // says why a car's lights aren't all reached: the XM took a colour on line 2 only)
+        this.probe = { read: {}, write: {}, self: null };
         this._sentNow = new Set();     // the lights written since the scene came on (sent once more)
         this._gave = [];               // the buses last given back (given back once more)
         this._checkAt = 0; this._checks = 0; this._checkOff = false;
@@ -118,10 +123,13 @@ class Lights extends EventEmitter {
                 let r = null;
                 try { r = await this.diag.physical(at, 0x2e, f, 1500, echo(0x2e, f), { retryBaseMs: 20, maxRetries: 10 }); } catch (e) { r = null; }
                 this.log.info('lights: write test at ' + at.toString(16).toUpperCase() + ' bus ' + (bus + 1) + ' (' + why + '): ' + (r ? r.map((x) => x.toString(16)).join(' ') : 'no answer'));
+                this.probe.write[at.toString(16).toUpperCase() + ' line ' + (bus + 1)] = hexs(r);
                 if (r && r[0] === 0x6e) took.push(bus);
             }
             if (took.length) { this.bdc = at; break; }
         }
+        // the body module's index (22 F150, a plain read), once: which body module this car has
+        if (took.length && this.kind === undefined) await this._kind();
         if (!took.length) return false;
         this.lights = took.map((bus) => ({ bus, nad: ALL, loc: 0, name: 'All lights, bus ' + (bus + 1), part: 'upper', x: 0.5, y: 0.35 + 0.3 * bus,
             x2: null, y2: null, rgb: [0, 0, 0], bright: 0, fault: false, blind: true }));
@@ -140,6 +148,17 @@ class Lights extends EventEmitter {
         try { r = await this.diag.physical(this.bdc, 0x22, [0xf1, 0x50], 5000, echo(0x22, [0xf1, 0x50])); } catch (e) { r = null; }
         this.kind = r && r[0] === 0x62 && r.length >= 6 ? r.slice(3, 6).map((x) => (x < 16 ? '0' : '') + x.toString(16).toUpperCase()).join('') : null;
         this.log.info('lights: body module ' + (this.kind ? this.kind + (this.kind === BDC_G11 ? ' (BDC_G11: its light names)' : '') : 'index not read'));
+    }
+
+    /** What the body module answered this start, in a few short lines (the settings page shows them). */
+    probeLines() {
+        const p = this.probe, L = [];
+        L.push('Body module at ' + (this.bdc != null ? this.bdc.toString(16).toUpperCase() : '?') + (this.kind ? ' · index ' + this.kind : ' · index not read'));
+        const rd = Object.keys(p.read);
+        if (rd.length) L.push('Light list read: ' + rd.map((k) => 'line ' + k + ' ' + p.read[k]).join(' · ') + (p.self ? ' · module ' + p.self : ''));
+        const wr = Object.keys(p.write);
+        if (wr.length) L.push('Colour test: ' + wr.map((k) => k + ' ' + p.write[k]).join(' · '));
+        return L;
     }
 
     /** Reads which lights the car has (the ones known so far stay while it reads, and when nothing answers). */
@@ -175,6 +194,7 @@ class Lights extends EventEmitter {
                 if (!(reply && reply[0] === 0x7f && reply[2] === 0x21) || tries >= BUSY_TRIES) break;
                 await this.sleep(BUSY_MS * (tries + 1));
             }
+            this.probe.read[bus + 1] = reply ? hexs(reply) : pending ? 'busy, then nothing' : 'no answer';
             if (reply && reply[0] === 0x62 && this.kind === undefined) await this._kind();
             const got = reply ? parseStatus(bus, reply, this.kind) : null;
             if (got) { found.push.apply(found, got); continue; }
@@ -193,6 +213,7 @@ class Lights extends EventEmitter {
             this._probed = true;
             let r = null, err = null;
             try { r = await this.diag.physical(BDC, 0x22, [0xf1, 0x86], 5000, echo(0x22, [0xf1, 0x86])); } catch (e) { err = String(e && e.message || e); }
+            this.probe.self = r ? hexs(r) : 'no answer';
             this.log.info('lights: the body module itself: ' + (r ? 'answers (' + r.map((x) => x.toString(16)).join(' ') + ')'
                 : 'no answer either' + (err ? ' (' + err + ')' : '')));
             // nothing at 0x40 at all: where does this car's body module answer? (#197: a G05 whose BDC shows only its

@@ -1,7 +1,7 @@
 {
   "id": "qm_motorsport",
-  "version": "1.1.4",
-  "upstreamVersion": "1.1.4",
+  "version": "1.1.10",
+  "upstreamVersion": "1.1.10",
   "title": "QM Motorsport 赛道仪表",
   "description": "在全屏仪表上查看本次驾驶和赛道数据。",
   "license": "MIT",
@@ -353,7 +353,7 @@
     "Ready": "就绪",
     "Waiting for data": "正在等待数据",
     "No logs yet: press START, or turn on auto-record": "没有日志 :按START,或者打开自动记录",
-    "CSV · opens in Datazap / Excel": "可用 Datazap 或 Excel 打开 CSV 文件",
+    "CSV · opens in Datazap / Excel": "CSV · 可用 Datazap 或 Excel 打开",
     "Hazards play left then right until the car's own is found: LIGHTS tab, FIND HAZARDS": "危险在车身找到之前一直左转右转:LIGETS标签,FIND HAZARDS",
     "BOOST LIGHT STATUS": "光线状态",
     "STEERING-WHEEL SHORTCUT": "长长的短裤",
@@ -432,7 +432,13 @@
     "AIR CHARGE VS REQUEST": "实际与目标进气量",
     "Auto-record off": "自动记录已关闭",
     "MARK EVENT": "标记事件",
-    "No log yet · press START": "尚无记录，按开始键记录"
+    "No log yet · press START": "尚无记录，按开始键记录",
+    "CAM SENSORS · IN + EX": "凸轮轴传感器 · 进排气",
+    "PORT DATA · NOT READABLE YET": "进气道数据 · 暂时无法读取",
+    "In the MHD + ReFlex tune: not readable yet": "MHD + ReFlex 标定暂不支持读取",
+    "not readable yet": "暂时无法读取",
+    "engine unit says 0 %": "发动机控制单元报告 0%",
+    "line · code · place": "线路 · 代码 · 位置"
   },
   "kit": "sources/projects/schnimo--qm-apps",
   "buildScript": "kit/tools/build.py",
@@ -514,6 +520,8 @@
   ],
   "displayTemplates": {
     "CHANNELS · {0} OF {1}": "通道 · {0}/{1}",
-    "baro {0} kPa": "大气压 {0} 千帕"
+    "baro {0} kPa": "大气压 {0} 千帕",
+    "LIGHTS FOUND · {0}": "检测到的灯光 · {0}",
+    "Colour test: {0}": "颜色测试（{0}）"
   }
 }

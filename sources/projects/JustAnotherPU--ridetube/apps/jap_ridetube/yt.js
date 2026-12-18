@@ -89,7 +89,7 @@ class Ctl {
             this.buf = this.buf.slice(i + 1);
             if (!line.trim()) continue;
             let m;
-            try { m = JSON.parse(line); } catch (e) { this.log.warn('jap-ridetube-d: bad line ' + line.slice(0, 80)); continue; }
+            try { m = JSON.parse(line); } catch (e) { this.log.warn('jap-ridetube-d: bad line ' + (line.indexOf('"captions"') >= 0 ? '(captions)' : line.slice(0, 80))); continue; }
             if (m && typeof m.ev === 'string') this._emit('msg', m);
         }
     }
@@ -133,6 +133,7 @@ class Model {
         this.pos = {};               // id -> {ms, total, done, title, channel, duration_s}: where each video was left
         this.resume = [];            // Continue watching: started, not finished, newest first
         this.extras = null;          // the playing video's {id, chapters: [[ms, title]], segments: [[ms, ms, category]]}
+        this.captions = null;        // the playing video's subtitles (cap subs): {id, lang, kind, cues: [[ms, ms, text]]} sorted
         this.toast = null;           // {text, until}: a skipped sponsor
         this.chans = null;           // the subscribed channels: {items:[{id,title,handle}], loading, error, t}
         this.chan = null;            // the channel page shown: {id, title, items, shelves, loading, error, t}
@@ -204,6 +205,7 @@ class Model {
             if (typeof m.pct === 'number') this.pct = m.pct;
             // another video than the one asked (the daemon's own, after an app restart): title and channel from a list;
             // either way the daemon's title wins unless it is only the id (said while preparing)
+            if (m.id !== undefined && this.captions && this.captions.id !== m.id) this.captions = null;
             if (m.id !== undefined && m.id !== this.id) { const r = this.item(m.id); this.id = m.id; this.title = r ? String(r.title || '') : ''; this.channel = r ? String(r.channel || '') : ''; }
             const t = m.title === undefined ? '' : String(m.title || '');
             if (t && (t !== this.id || !this.title)) this.title = t;
@@ -386,7 +388,7 @@ class Model {
     play(id, rect, fill, it, o) {
         const r = it || this.item(id);
         this.id = id; this.title = r ? String(r.title || '') : ''; this.channel = r ? String(r.channel || '') : ''; this.state = 'preparing'; this.pct = 0; this.elapsed = 0; this.total = 0; this.error = null; this.retry = 0;
-        this.resumeWait = true; this.resumed = null;
+        this.resumeWait = true; this.resumed = null; this.captions = null;
         this._changed();
         // the account's own resume point (the tile's), used by the daemon when this car never played it
         return this.send(Object.assign({ cmd: 'play', id, rect, fill: !!fill }, r && r.start_s > 0 ? { at: r.start_s * 1000 } : {}, o || {}));
@@ -725,12 +727,26 @@ class Model {
     saved(id) { return this.library.find((r) => r.id === id) || null; }
     /** the downloads on the car, ready to play */
     downloaded() { return this.library.filter((r) => r.ready); }
-    /** download id (its title and channel from the lists) at the quality setting */
-    download(id, quality) {
+    /** download id (its title and channel from the lists) at the quality setting; subs: with its subtitles (cap subs) */
+    download(id, quality, subs) {
         if (!this.can('download') || !isVid(id)) return false;
         const r = this.item(id) || (id === this.id ? { title: this.title, channel: this.channel } : {});
         const total = id === this.id && this.total > 0 ? Math.round(this.total / 1000) : null;
-        return this.send(Object.assign({ cmd: 'download', id, meta: { title: r.title || '', channel: r.channel || '', duration_s: r.duration_s || total } }, quality ? { quality } : {}));
+        return this.send(Object.assign({ cmd: 'download', id, meta: { title: r.title || '', channel: r.channel || '', duration_s: r.duration_s || total } }, quality ? { quality } : {}, subs ? { subs: true } : {}));
+    }
+    /* ---------- cap subs: the playing video's subtitles (never logged: the text is the viewer's) ---------- */
+    ev_captions(m) {
+        if (typeof m.id !== 'string' || !Array.isArray(m.cues) || (this.id && m.id !== this.id)) return;   // (a late one of the last video)
+        const cues = m.cues.filter((c) => Array.isArray(c) && typeof c[0] === 'number' && typeof c[1] === 'number' && c[1] > c[0] && typeof c[2] === 'string');
+        this.captions = { id: m.id, lang: String(m.lang || ''), kind: String(m.kind || ''), cues: cues.sort((a, b) => a[0] - b[0]) };
+    }
+    /** the subtitle line at ms (id's captions), or null: the last cue starting by then, while it lasts */
+    cueAt(id, ms) {
+        const c = this.captions;
+        if (!c || c.id !== id) return null;
+        let lo = 0, hi = c.cues.length - 1, at = -1;
+        while (lo <= hi) { const k = (lo + hi) >> 1; if (c.cues[k][0] <= ms) { at = k; lo = k + 1; } else hi = k - 1; }
+        return at >= 0 && ms < c.cues[at][1] ? c.cues[at][2] : null;
     }
     remove(id) { return this.can('download') && isVid(id) ? this.send({ cmd: 'remove', id }) : false; }
     /** the auto-download setting (0, 3, 5, 10): kept for the next connect, told now when connected */

@@ -1,12 +1,12 @@
 {
   "repo": "JustAnotherPU/ridetube",
-  "commit": "bf651a023fc8abb305d9990c482e262adc95f3d8",
-  "files": 170,
-  "size": 23523935,
-  "sha256": "5e22ca79d179bfae02aad4d7127fd7bf8e308bb1fb95da3c4b25ec86e8807087",
+  "commit": "f84f2f4ddfc35680cebf9b2ad86dba14eb54b3e6",
+  "files": 171,
+  "size": 23546299,
+  "sha256": "2cbcae655b4d5ae3ab8bb464d155deb49fb3933214119ca9813342b7cb74c172",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/jap_ridetube"
   ],
-  "upstreamVersion": "0.7.2"
+  "upstreamVersion": "0.7.4"
 }

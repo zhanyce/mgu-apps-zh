@@ -1,7 +1,7 @@
 {
   "id": "p96_exhaust",
-  "version": "1.2.17501",
-  "upstreamVersion": "1.2.175",
+  "version": "1.2.17801",
+  "upstreamVersion": "1.2.178",
   "title": "车机排气状态（简中）",
   "description": "查看兼容车辆的排气和发动机状态。",
   "license": "GPL-3.0-only",
@@ -335,6 +335,9 @@
     "next one in about {0} % more load": "负荷再增加约 {0}% 后再生",
     "soot {0} g, ash {1} g": "碳烟 {0} 克，灰分 {1} 克",
     "Above {0} rpm": "转速高于 {0} 转/分",
-    "back under {0} rpm": "降至 {0} 转/分以下时恢复"
+    "back under {0} rpm": "降至 {0} 转/分以下时恢复",
+    "{0}, sending": "{0}，正在发送",
+    "{0}, the car did not take it": "{0}，车辆未接受",
+    "{0}, sent, not read back": "{0}，已发送，未读回"
   }
 }

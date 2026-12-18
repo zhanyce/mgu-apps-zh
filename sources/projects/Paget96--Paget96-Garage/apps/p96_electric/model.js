@@ -16,6 +16,7 @@
  *   logTotals(log, now, price)        this month, all time, the last 14 days
  *   sohOf / kwh helpers               health and energy
  *   DriveEnergy                       this drive: used, regen, to the climate, peaks
+ *   FastKw                            the battery's power as fast as the cluster's eDRIVE needle (I186)
  *   cellsOf(volts)                    lowest, highest, spread
  *   readsAllowed(...)                 the car left or parked: nothing is read, so it can sleep
  *   decodeFields / decodeArray        one UDS reply, several values (app.json config)
@@ -178,6 +179,8 @@ function comfortKw(seats, wheel) {
     Object.keys(seats || {}).forEach((k) => { const l = seats[k]; if (isNum(l)) kw += SEAT_KW[clamp(Math.round(l), 0, 3)]; });
     return kw + (wheel ? WHEEL_KW : 0);
 }
+/** Whether the car reported a seat heating level or the wheel heating at all (F268: not reported is not off). */
+function comfortRead(seats, wheel) { return typeof wheel === 'boolean' || Object.keys(seats || {}).some((k) => isNum(seats[k])); }
 /** Health in %: a plug-in hybrid's from the battery unit; a fully electric car's usable kWh against new (plausible 50 to 115). */
 function sohOf(kind, sohRead, usable, newUsable) {
     if (kind === 'bev') {
@@ -213,6 +216,72 @@ function clampKw(kw, limits) {
     const down = isNum(limits.chargeKw) && limits.chargeKw > 0 ? -limits.chargeKw * 1.1 : -Infinity;
     return kw > up ? up : kw < down ? down : kw;
 }
+/**
+ * FastKw (I186, I112): the battery's power as fast as the cluster's eDRIVE needle. The pack's voltage and current come
+ * from the battery unit about once a second and late; the car sends its eDRIVE needle (Efficiencytainment2
+ * statusPowerRelativHybrid: the electric drive and the recuperation as shares of their most) by itself many times a
+ * second. kW = a x drive - b x recuperation + c, with a, b, c learned from the readings by recursive least squares that
+ * forgets (FK_FORGET a reading), each reading set against the needle FK_LAG_MS before it arrived. Learned only while
+ * driving on electricity (over 1.5 km/h, the engine under 350 rpm: the caller says), and only against a needle sent
+ * within FK_LEARN_MS. a and b never under 0.05. Read only: nothing is asked of the car for it.
+ *
+ *   needle(drive, recup, t)   reading(kw, t, learn)   now(t) -> kW | null   fit -> { a, b, c, n }
+ *
+ * now() is null (the reading is shown) until FK_MIN_FIT readings were learned, when the newest needle is FK_FRESH_MS
+ * old or more, past FK_KW_MAX, or for FK_FLICK_MS while it is FK_FLICK_KW off the last reading (a touch of the pedal
+ * flicks the needle; a real change shows in the next reading).
+ */
+const FK_START = [0.85, 0.55, 0.6], FK_FORGET = 0.97, FK_LAG_MS = 220, FK_FRESH_MS = 2000, FK_LEARN_MS = 1500, FK_KEEP_MS = 4000,
+    FK_MIN_FIT = 4, FK_KW_MAX = 400, FK_P_MAX = 50, FK_FLICK_KW = 25, FK_FLICK_MS = 1500;
+class FastKw {
+    constructor() { this.hist = []; this.reset(); this.last = null; this.farSince = null; }
+    reset() { this.theta = FK_START.slice(); this.P = [[4, 0, 0], [0, 4, 0], [0, 0, 4]]; this.n = 0; }
+    needle(drive, recup, t) {
+        // the car's no value codes (255 and up) and anything not a share are left out
+        const ok = (x) => isNum(x) && x >= 0 && x <= 254;
+        if (!ok(drive) && !ok(recup)) return;
+        this.hist.push([t, ok(drive) ? drive : 0, ok(recup) ? recup : 0]);
+        while (this.hist.length > 2 && t - this.hist[0][0] > FK_KEEP_MS) this.hist.shift();
+    }
+    _at(t) {
+        let best = null;
+        for (const h of this.hist) { if (h[0] <= t) best = h; else break; }
+        return best && t - best[0] < FK_LEARN_MS ? best : null;
+    }
+    reading(kw, t, learn) {
+        if (!isNum(kw)) return;
+        this.last = [kw, t]; this.farSince = null;
+        if (!learn) return;
+        const h = this._at(t - FK_LAG_MS);
+        if (!h) return;
+        const x = [h[1], -h[2], 1], th = this.theta, P = this.P;
+        const Px = P.map((row) => row[0] * x[0] + row[1] * x[1] + row[2] * x[2]);
+        const den = FK_FORGET + x[0] * Px[0] + x[1] * Px[1] + x[2] * Px[2];
+        const k = Px.map((v) => v / den), e = kw - (th[0] * x[0] + th[1] * x[1] + th[2] * x[2]);
+        this.theta = th.map((v, i) => v + k[i] * e);
+        this.P = P.map((row, i) => row.map((v, j) => (v - k[i] * Px[j]) / FK_FORGET));
+        // a share that never moves (no recuperation on a long cruise) keeps its uncertainty bounded
+        const big = Math.max(this.P[0][0], this.P[1][1], this.P[2][2]);
+        if (big > FK_P_MAX) this.P = this.P.map((row) => row.map((v) => v * FK_P_MAX / big));
+        if (!this.theta.every(isFinite) || !this.P.every((row) => row.every(isFinite))) { this.reset(); return; }
+        this.theta[0] = Math.max(0.05, this.theta[0]); this.theta[1] = Math.max(0.05, this.theta[1]);
+        this.n++;
+    }
+    now(t) {
+        if (this.n < FK_MIN_FIT || !this.hist.length) return null;
+        const h = this.hist[this.hist.length - 1];
+        if (!(t - h[0] < FK_FRESH_MS) || t < h[0]) return null;
+        const kw = this.theta[0] * h[1] - this.theta[1] * h[2] + this.theta[2];
+        if (!isFinite(kw) || Math.abs(kw) > FK_KW_MAX) return null;
+        if (this.last && Math.abs(kw - this.last[0]) > FK_FLICK_KW) {
+            if (this.farSince === null) this.farSince = t;
+            if (t - this.farSince < FK_FLICK_MS) return null;
+        } else this.farSince = null;
+        return kw;
+    }
+    get fit() { return { a: this.theta[0], b: this.theta[1], c: this.theta[2], n: this.n }; }
+}
+
 /**
  * The power's sign learned from the charge level (F427): a car may count the pack's current the other way round from
  * app.json's powerSign, and then regen showed as drive power and a charge's power as negative. The pack's energy
@@ -435,6 +504,19 @@ class Backoff {
         this.f[k] = { n: (this.f[k] ? this.f[k].n : 0) + 1, t: isNum(now) ? now : Date.now(), pause: notSupported(reply) ? 1800000 : 0 };
     }
 }
+// a value whose own identifier answered is not taken from another candidate for this long after (T761, F223): the
+// candidates differ in step, clip or shape (E554 every cell, E553 only the lowest and highest), so one miss never swaps
+// the source under a drive; it shows no value instead
+const PIN_MS = 35000;
+/** The candidates of a value to ask, by index: the one that answered last first, only that one while it is pinned. */
+function readOrder(n, start, pinnedAt, now) {
+    if (!n) return [];
+    const s = isNum(start) && start >= 0 ? start % n : 0;
+    if (isNum(pinnedAt) && isNum(now) && now - pinnedAt >= 0 && now - pinnedAt < PIN_MS) return [s];
+    const out = [];
+    for (let k = 0; k < n; k++) out.push((s + k) % n);
+    return out;
+}
 
 /* ---------- decoding a reply ---------- */
 
@@ -581,6 +663,9 @@ class Drives {
             // a cold start: the engine's oil or coolant under COLD_C as it starts (the temperatures at each start kept)
             const cold = (isNum(o.oil) && o.oil < COLD_C) || (isNum(o.coolant) && o.coolant < COLD_C);
             if (cold) c.cold = (c.cold || 0) + 1;
+            // the battery's charge as it started (I172): at the reserve, or with charge left (the car wanted more power,
+            // heat or a warm engine); o.left: true, false or null (no recent charge)
+            if (o.left === true) c.left = (c.left || 0) + 1; else if (o.left === false) c.atRes = (c.atRes || 0) + 1;
             if (isNum(o.oil) || isNum(o.coolant)) c.temps = (c.temps || []).concat([[isNum(o.oil) ? Math.round(o.oil) : null, isNum(o.coolant) ? Math.round(o.coolant) : null]]).slice(-6);
         }
         // pushed hard while cold: the engine over COLD_RPM with its oil still under COLD_C
@@ -605,10 +690,10 @@ class Drives {
     latest() { return this.cur || this.st.list[this.st.list.length - 1] || null; }
     /** Sums since a time: { n, km, evKm, share (%), starts, kwh, regen }. */
     since(t0) {
-        const o = { n: 0, km: 0, evKm: 0, starts: 0, cold: 0, unwarm: 0, kwh: 0, regen: 0 };
+        const o = { n: 0, km: 0, evKm: 0, starts: 0, cold: 0, unwarm: 0, left: 0, atRes: 0, kwh: 0, regen: 0 };
         this.st.list.concat(this.cur ? [this.cur] : []).forEach((d) => {
             if (d.end < t0) return;
-            o.n++; o.km += d.km; o.evKm += d.evKm; o.starts += d.starts; o.cold += d.cold || 0; o.unwarm += d.unwarm || 0; o.kwh += d.kwh; o.regen += d.regen;
+            o.n++; o.km += d.km; o.evKm += d.evKm; o.starts += d.starts; o.cold += d.cold || 0; o.unwarm += d.unwarm || 0; o.left += d.left || 0; o.atRes += d.atRes || 0; o.kwh += d.kwh; o.regen += d.regen;
         });
         o.share = o.km > 0.05 ? o.evKm / o.km * 100 : null;
         return o;
@@ -819,12 +904,30 @@ function hvReadings(mine, now) {
     return out;
 }
 
+/**
+ * The car's own charge of a plug-in hybrid's battery (Efficiencytainment2.statusChargeOfBatteryHybrid,
+ * displayChargingConditionHighVoltageStorage, 0 to 200 in half percent, 255 none; T108): a percent or null.
+ * Not confirmed on a car: shown only while our own reading (battery unit 07 DDBC) is silent, never learned from.
+ */
+function carSocPct(raw) {
+    const n = typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : raw;
+    if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 200) return null;
+    return n / 2;
+}
+const CAR_SOC_MS = 60000;      // our reading and the car's both count as fresh for a minute
+/** The charge to show: ours while it is fresh, else the car's (fresh, plug-in hybrid only), else ours as before. */
+function socShown(kind, own, ownT, car, carT, now) {
+    if (isNum(own) && now - ownT < CAR_SOC_MS) return { soc: own, car: false };
+    if (kind === 'phev' && isNum(car) && now - carT < CAR_SOC_MS) return { soc: car, car: true };
+    return { soc: own, car: false };
+}
+
 module.exports = { clampKw,
     isNum, clamp, KINDS, kindOf, hasHv, Detect, BEV_MIN_KWH, RESERVE, HOLD_TOP, reserveOf, engineStart, RANGE_CURVE, BEV_USE, curveRange, estimate,
-    SEAT_KW, WHEEL_KW, comfortKw, sohOf, kwhPerPct, holdsKwh, storedKwh, powerKw, PowerSign, SIGN_VOTES, IDLE_KW, flowOf,
+    SEAT_KW, WHEEL_KW, comfortKw, comfortRead, sohOf, kwhPerPct, holdsKwh, storedKwh, powerKw, PowerSign, SIGN_VOTES, FastKw, FK_LAG_MS, FK_FRESH_MS, FK_MIN_FIT, IDLE_KW, flowOf,
     CHARGE_MIN, ASLEEP_MS, Charges, chargeCost, LOSS, logTotals, DriveEnergy, NEW_DRIVE_MS, cellsOf, spreadLevel,
-    readsAllowed, Backoff, notSupported, Car, rawAt, dataOf, decodeFields, decodeArray, outcomeOf, DC_MODES, dcMode, Demo,
+    readsAllowed, Backoff, notSupported, PIN_MS, readOrder, Car, rawAt, dataOf, decodeFields, decodeArray, outcomeOf, DC_MODES, dcMode, Demo,
     driveModeOf, Drives, fuelOf, efficiency, effDays, Tank, FUEL_OLD_DAYS, COLD_C, shareOf, driveCost, chargeEta, regenKm, sohMonth,
-    HV_GROUPS, HV_FRESH_MS, hvShared, hvReadings,
+    HV_GROUPS, HV_FRESH_MS, hvShared, hvReadings, carSocPct, CAR_SOC_MS, socShown,
     RangeModel: R.RangeModel, SPEED_BANDS: R.SPEED_BANDS, speedBandOf: R.speedBandOf,
 };

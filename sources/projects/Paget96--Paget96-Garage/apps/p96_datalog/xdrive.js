@@ -146,7 +146,9 @@ class XDriveHold {
         try { rec = this.record.get(); } catch (e) { rec = null; }
         this.known = rec && typeof rec.index === 'string' ? rec.index : null;   // the DSC found on an earlier start
         this.ours = !!(rec && rec.off === true);   // this app switched xDrive off and has not seen it back yet
-        this.state = this.ours ? 'off' : 'normal';
+        // unknown until the DSC is read (F268, T723): never "normal" from nothing; our own saved "off" stands until read
+        this.state = this.ours ? 'off' : null;
+        this.stateAt = -Infinity;
         this.restoring = this.ours;     // switch it back on by itself, once, when the conditions hold
         this.restoreTried = false;
     }
@@ -221,6 +223,7 @@ class XDriveHold {
         if (!v) return 'This car\'s DSC' + (this.index ? ' (' + this.index + ')' : '') + ' is not supported yet. Nothing was sent.';
         if (!v.off) return 'Not supported yet on ' + v.name + ' (' + this.index + '): the way back is not verified on this DSC. Nothing was sent.';
         if (want === 'normal' && !v.back) return 'On ' + v.name + ' xDrive comes back at the next ignition: switch the car off and on. Nothing was sent.';
+        if (this.state === null) return 'xDrive has not been read from the DSC yet. Nothing was sent.';
         if (want === 'off' && this.state !== 'normal') return 'xDrive is not normal now. Nothing was sent.';
         const bad = this.checks().filter((c) => c.ok !== true).map((c) => c.label.toLowerCase());
         return bad.length ? 'Needs: ' + bad.join(', ') + '. Nothing was sent.' : null;
@@ -236,6 +239,8 @@ class XDriveHold {
             if (!this.link || this.link.available === false || !this.active) return;
             // the DSC is not asked with the ignition off: it would not answer, and asking can keep the car awake
             if (this.index === null && this.now() - this.identAt >= IDENT_MS && this.ignitionOn()) await this.identify();
+            // a DSC found whose state did not read: read again, as the DSC itself is (F268, T723)
+            else if (this.index && this.state === null && this.available && this.now() - this.stateAt >= IDENT_MS && this.ignitionOn()) await this._readState(this.variant());
             // the switch went Off while our "off" stands: that is a wish for normal, put it back by itself
             if (!this.on && this.ours && !this.restoring) { this.restoring = true; this.restoreTried = false; }
             if (this.restoring && this.ours && !this.restoreTried && this.index !== null && this.blocker('normal') === null) {
@@ -268,6 +273,12 @@ class XDriveHold {
             this.onChange();
             return;
         }
+        await this._readState(v);
+    }
+
+    /** The xDrive state of this DSC (22 DB E1), read only; a read that gives nothing leaves it as it was. */
+    async _readState(v) {
+        this.stateAt = this.now();
         let val = lmvValue(await this.link.read(DSC, DID_LMV));
         // a 00 from a DSC that reads 00 whenever the engine is off says nothing: the transfer case is asked (F364)
         if (val === 0 && this._blind()) {
@@ -443,8 +454,8 @@ class XDriveHold {
         else if (this.downAt) text = 'Cancel held ' + Math.min(4, Math.floor((this.now() - this.downAt) / 1000)) + ' / 4 s';
         else if (this.index === null) text = 'Looking for the DSC.';
         else if (!this.available) text = this.variant() ? 'Not supported yet on ' + dsc + ': the way back is not verified.' : 'This car\'s DSC is not supported yet.';
-        else if (this.variant().back === false) text = 'DSC ' + dsc + '. Hold Cancel 4 s while stopped in P, engine off, ignition on. Back at the next ignition. xDrive: ' + this.state + '.';
-        else text = 'DSC ' + dsc + '. Hold Cancel 4 s while stopped in P. xDrive: ' + this.state + '.';
+        else if (this.variant().back === false) text = 'DSC ' + dsc + '. Hold Cancel 4 s while stopped in P, engine off, ignition on. Back at the next ignition. xDrive: ' + (this.state || 'not read yet') + '.';
+        else text = 'DSC ' + dsc + '. Hold Cancel 4 s while stopped in P. xDrive: ' + (this.state || 'not read yet') + '.';
         return { on: this.on, state: this.state, off: this.state === 'off', ours: this.ours, available: this.available,
             supported: this.supported, dsc, stopped: this.stopped, note: this.note, text };
     }

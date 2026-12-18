@@ -39,12 +39,12 @@ const tmpDir = () => {
 const SYNC_MS = 30000;
 
 /*
- * Power, a choice of its own beside Units (T221, I161): Match speed (the default) shows hp with mph and kW with km/h;
- * hp or kW holds whatever the speed is in. Shared between the apps through its own notes (POWER, as Units). An app that
- * shows power lists POWER_ROW among its rows, beside ROW, and converts with of(units, power).power(kw).
+ * Power, a choice of its own beside Units (T221, I161): hp by default (T757: what the Dyno always showed), whatever
+ * the speed is in; kW holds too, and Match speed shows hp with mph and kW with km/h. Shared between the apps through
+ * its own notes (POWER, as Units). An app that shows power lists POWER_ROW among its rows, beside ROW, and converts with of(units, power).power(kw).
  */
 const POWER_KEY = 'powerUnit';
-const POWER_DEFAULT = 'match';
+const POWER_DEFAULT = 'hp';
 const POWER_OPTIONS = [['match', 'Match speed'], ['hp', 'hp'], ['kw', 'kW']];
 const POWER_ROW = { key: POWER_KEY, label: 'Power', hint: 'hp or kW; Match speed: hp with mph, kW with km/h', type: 'choice', default: POWER_DEFAULT, options: POWER_OPTIONS };
 // mechanical horsepower: 745.699872 W
@@ -73,11 +73,11 @@ const pick = (opts, v, def) => (opts.some((o) => o[0] === v) ? v : def);
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 /** A known value, else the default (an old or broken saved value reads as Metric). */
 function norm(v) { return OPTIONS.some((o) => o[0] === v) ? v : DEFAULT; }
-/** A known power choice, else Match speed. */
+/** A known power choice, else hp (the default). */
 function normPower(p) { return POWER_OPTIONS.some((o) => o[0] === p) ? p : POWER_DEFAULT; }
 
 /**
- * Converters for the screen. v: the Units setting's value; p: the Power setting's (missing: Match speed); o: { press,
+ * Converters for the screen. v: the Units setting's value; p: the Power setting's (missing: hp); o: { press,
  * torque, mix } the Pressure, Torque and Mixture settings' (each missing: as before T245). Every converter gives null
  * for a missing value.
  */

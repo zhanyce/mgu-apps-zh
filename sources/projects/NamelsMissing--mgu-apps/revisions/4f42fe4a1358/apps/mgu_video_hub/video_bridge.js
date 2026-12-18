@@ -70,6 +70,16 @@ function parseResolver(stdout) {
     const title = at > 0 ? lines[at - 1].replace(/[\x00-\x1f\x7f]+/g, ' ').trim().slice(0, 120) : '';
     return {url:urls[0], title, duration:parseClock(lines[at + 1])};
 }
+/** yt-dlp's message, as a line the Player can show (the whole one stays in the log). */
+function youtubeError(message) {
+    const m = String(message || '');
+    if (/CERTIFICATE_VERIFY_FAILED|certificate verify failed/i.test(m))
+        return 'No CA certificates for HTTPS: update "Video Hub YouTube (yt-dlp)" in the MGU Store (1.1.1+)';
+    if (/Sign in to confirm|not a bot/i.test(m)) return 'YouTube asks to sign in for this video (bot check)';
+    if (/Video unavailable|Private video|removed/i.test(m)) return 'This YouTube video is not available';
+    if (/timed out|Unable to download|Connection|proxy|Tunnel/i.test(m)) return 'YouTube not reachable: check Internet on Connection';
+    return m.replace(/^ERROR:\s*(\[youtube\]\s*[\w-]+:\s*)?/, '').slice(0, 180);
+}
 function resolveYoutube(id, resolver, callback, proxyUrl) {
     let done = false, timer = null, p = null;
     function finish(error, value) {
@@ -246,6 +256,10 @@ class VideoBridge {
     /** Stop decoding but keep the last picture and the position (end of file, decoder error). */
     _halt() {
         if (this.timer !== null) { clearTimeout(this.timer); this.timer = null; }
+        if (this.clock) { clearInterval(this.clock); this.clock = null; }
+        if (this.carRetry) { clearTimeout(this.carRetry); this.carRetry = null; }
+        this.carRetries = 0;
+        this.audioOnly = false;
         if (this.child) { try { this.child.kill('SIGKILL'); } catch (_) {} this.child = null; }
         this._stopAudio();
         this.queue = []; this.tail = Buffer.alloc(0);
@@ -304,8 +318,8 @@ class VideoBridge {
             if (gen !== this.generation) return;
             this.resolving = null;
             if (err) {
-                this.status = 'YouTube unavailable'; this.error = err.message;
-                this.event('ERROR', 'youtube.resolve_failed', this.error);
+                this.status = 'YouTube unavailable'; this.error = youtubeError(err.message);
+                this.event('ERROR', 'youtube.resolve_failed', err.message);
                 return;
             }
             this.resolved = {id:source.id, url:found.url, title:found.title, duration:found.duration, at:Date.now()};
@@ -367,6 +381,7 @@ class VideoBridge {
             // The frames still queued are shown first; a paused player finishes after it resumes.
             if (!this.queue.length && !this.paused) this._finish();
         });
+        this.input = input;
         if (audio === 'car') this._startCarAudio(input, gen);
         else if (audio === 'alsa') this._startAudio(input, seconds);
     }
@@ -382,12 +397,29 @@ class VideoBridge {
             if (gen !== this.generation || !this.playing || !device) return;
             const spawnCar = this.opts.spawnCar || require('./car_socket').spawnService;
             this._startAudio(input, this.position, {rate:48000, output:() => { const c = spawnCar('play', device); c.service = true; return c; }});
+            if (this.audioOut) { this.carRetries = 0; this.warning = ''; }
             this.event('INFO', 'audio.car_connected', 'device=' + device);
         }).catch(e => {
             if (gen !== this.generation) return;
-            this.warning = 'Car audio: ' + (e && e.message || e) + ' - playback is silent';
+            this.warning = 'Car audio: ' + (e && e.message || e) + ' - trying again';
             this.event('ERROR', 'audio.car_failed', this.warning);
+            this._retryCarAudio(input, gen);
         });
+    }
+    /**
+     * The sound must not stay off: a car route that failed, or a service connection that broke, is tried
+     * again while the video plays (2, 4, 8, then every 15 s), from where the video is by then.
+     */
+    _retryCarAudio(input, gen) {
+        if (gen !== this.generation || !this.playing || this.carRetry) return;
+        const n = this.carRetries = (this.carRetries || 0) + 1;
+        const delay = (this.opts.retryMs || 2000) * Math.pow(2, Math.min(n - 1, 3));
+        this.carRetry = setTimeout(() => {
+            this.carRetry = null;
+            if (gen !== this.generation || !this.playing || this.audioOut) return;
+            this.event('INFO', 'audio.car_retry', 'attempt=' + n);
+            this._startCarAudio(input, gen);
+        }, Math.min(delay, 15000));
     }
     _startAudio(input, seconds, sink) {
         const rate = sink ? sink.rate : 44100;
@@ -408,10 +440,14 @@ class VideoBridge {
                 let why = '';
                 out.stdout.resume();
                 out.stderr.on('data', d => { why = String(d).trim().slice(-200); });
+                const gen = this.generation;
                 out.on('close', code => {
-                    if (this.audioOut !== out || !code) return;
-                    this.warning = 'Car audio stopped: ' + (why || 'exit ' + code);
+                    if (this.audioOut !== out) return;
+                    if (!code && this.ended) return;
+                    this.warning = 'Car audio stopped: ' + (why || 'exit ' + code) + ' - trying again';
                     this.event('ERROR', 'audio.output_error', this.warning);
+                    this._stopAudio();
+                    this._retryCarAudio(input, gen);
                 });
             }
             const Dsp = this.dspClient || require('./kit/dsp-client');
@@ -435,11 +471,45 @@ class VideoBridge {
                 this.warning = 'Audio output: ' + e.message; this.event('ERROR', 'audio.output_error', this.warning);
             });
             // Silent until the first picture: the decoder needs a moment that the audio pair does not.
-            if (!this.frames) this._holdAudio(true);
+            if (!this.frames && !this.audioOnly) this._holdAudio(true);
+            const dec = this.audioDec;
+            dec.on('close', () => { if (this.audioOnly && this.audioDec === dec && this.playing) this._audioOnlyEnded(); });
         } catch (e) {
             this.warning = 'Audio unavailable: ' + e.message;
             this.event('ERROR', 'audio.start_failed', this.warning); this._stopAudio();
         }
+    }
+    /**
+     * Sound only (driving): the picture's decoder and frame buffer are gone, the sound of the same input goes
+     * on from `seconds` (as decided by the app: 'car' or 'alsa'), and the position follows the wall clock.
+     * start() again (parked) brings the picture back where the sound is. Returns false without sound.
+     */
+    startAudioOnly(seconds, audio) {
+        const input = this.input, source = this.source, duration = this.duration;
+        if (!input || !source || (audio !== 'car' && audio !== 'alsa')) return false;
+        this.stop();
+        this.source = source; this.input = input; this.duration = duration;
+        this.audioOnly = true;
+        this.position = Math.max(0, Number(seconds) || 0);
+        this.playing = true; this.paused = false; this.ended = false; this.error = ''; this.warning = '';
+        this.frames = 0; this.decoderDone = false; this.queue = [];
+        this.status = 'Sound only';
+        const gen = this.generation;
+        if (audio === 'car') this._startCarAudio(input, gen); else this._startAudio(input, this.position);
+        let last = Date.now();
+        this.clock = setInterval(() => {
+            const now = Date.now();
+            if (gen === this.generation && this.playing && !this.paused && !this.audioHeld) this.position += (now - last) / 1000;
+            last = now;
+            if (this.duration && this.position >= this.duration) this.position = this.duration;
+        }, 250);
+        this.event('INFO', 'playback.sound_only', 'audio=' + audio + ' at=' + Math.round(this.position) + 's');
+        return true;
+    }
+    _audioOnlyEnded() {
+        this._halt();
+        this.ended = true; this.status = 'Finished';
+        this.event('INFO', 'playback.sound_only_ended', 'at=' + Math.round(this.position) + 's');
     }
     /** Pause or resume. The decoder is never signalled: it waits on its full output pipe. */
     pause() {
@@ -453,7 +523,7 @@ class VideoBridge {
             if (this.timer !== null) { clearTimeout(this.timer); this.timer = null; }
             this.status = 'Paused';
         } else {
-            this.status = 'Playing'; this.due = 0;
+            this.status = this.audioOnly ? 'Sound only' : 'Playing'; this.due = 0;
             if (this.queue.length) this._schedule();
             else if (this.decoderDone) this._finish();
         }
@@ -493,5 +563,5 @@ class VideoBridge {
     }
     dispose() { this.stop(); }
 }
-module.exports = { VideoBridge, executable, frameHeader, rendererRegister, videoOp, resolveYoutube,
+module.exports = { VideoBridge, youtubeError, executable, frameHeader, rendererRegister, videoOp, resolveYoutube,
     parseResolver, parseClock, probeDuration, sweepStale, FPS, HEADER, SLOTS, ID, MAGIC, QUEUE_FRAMES };

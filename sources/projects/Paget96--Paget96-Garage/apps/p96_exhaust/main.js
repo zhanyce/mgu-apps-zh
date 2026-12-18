@@ -35,8 +35,10 @@ const F = require('./flap');
 const VIEW = require('./view');
 const DEMO = require('./demo');
 const { ExLink } = require('./exlink');
+const RS = require('./regenshare');      // the regeneration state for the HUD and the cluster (T755)
 const ClusterGear = (function () { try { return require('./kit/cluster-gear'); } catch (e) { return require('../../kit/runtime/cluster-gear'); } })();
 const Sleep = (function () { try { return require('./kit/sleep'); } catch (e) { return require('../../kit/runtime/sleep'); } })();
+const Durable = (function () { try { return require('./kit/durable'); } catch (e) { return require('../../kit/runtime/durable'); } })();   // saves survive a power cut (T580, F402)
 const Reads = (function () { try { return require('./garage_reads'); } catch (e) { return require('../../lib/reads'); } })();   // several values in one request (F110)
 const { DriveMode } = (function () { try { return require('./garage_drivemode'); } catch (e) { return require('../../lib/drivemode'); } })();
 const G = (function () { try { return require('./garage_guard'); } catch (e) { return require('../../lib/guard'); } })();   // own timers guarded (F286)
@@ -92,7 +94,7 @@ mgu.run({
             if (saveTimer) return;
             saveTimer = setTimeout(safe('save', () => {
                 saveTimer = null;
-                try { fs.writeFileSync(FILE + '.tmp', JSON.stringify(P)); fs.renameSync(FILE + '.tmp', FILE); } catch (e) { log.warn('save: ' + e); }
+                try { Durable.writeWhole(FILE, JSON.stringify(P), { fs }); } catch (e) { log.warn('save: ' + e); }   // flushed before the rename (T580)
             }), 2000);
         };
         let version = 0, loop = null;
@@ -107,6 +109,8 @@ mgu.run({
             Object.keys(P.caps || {}).forEach((car) => { const c = P.caps[car] || {}; Object.keys(c).forEach((k) => { if (c[k] === false && k !== 'flap' && k !== 'flap2') delete c[k]; }); });
             P.capsV = 2;
         }
+        // T753: a "no flap" saved from a "not now" or busy answer before T726 is forgotten once, so the car is asked again
+        if (P.capsV < 3) { if (M.forgetFlapNo(P)) log.info('flap: an unproven "no flap" forgotten, asked again'); P.capsV = 3; }
         const REFUSED_AFTER = 3, refusedRow = {};
         /** One more refusal of key in a row (true once it is REFUSED_AFTER), or an answer (clears the count). */
         const refusedNow = (key, refused) => { if (!refused) { delete refusedRow[key]; return false; } return (refusedRow[key] = (refusedRow[key] || 0) + 1) >= REFUSED_AFTER; };
@@ -310,6 +314,7 @@ mgu.run({
         // the regeneration's temperatures follow the car's own filter, with the screen never opened too
         const realFigures = () => M.regenFigures(M.engineFor(engineFacts(), caps(), P.setup));
         const regen = new M.Regen(P.regens, realFigures, P.sinceKm);
+        const regenShare = new RS.RegenShare();
         async function readLoop() {
             if (reading) return;
             reading = true;
@@ -367,6 +372,21 @@ mgu.run({
             const r = P.regens[0];
             if (r && !r.unseen) log.info('regeneration over: ' + r.mins + ' min, soot ' + r.sootBefore + ' to ' + r.sootAfter + ' g, highest ' + r.peak + ' °C' + (r.cut ? ', cut short' : ''));
         }
+        /**
+         * The diesel filter's regeneration state for the HUD and the cluster (T755, regenshare.js): only from a read just
+         * made, on a DPF, never the demo's; a state not known removes the note.
+         */
+        function shareRegen(now, pf) {
+            try {
+                const dpf = !useDemo() && M.engineFor(engineFacts(), caps(), P.setup).filter === 'dpf';
+                const st = RS.stateOf({ dpf: dpf, running: !!regen.cur, regenState: fresh('regenState'), pfTemp: pf, soot: fresh('soot') });
+                if (!st) { regenShare.clear(); return; }
+                const end = Number(settings.get('regenEnd') || M.REGEN_TARGET) || M.REGEN_TARGET, r = regen.now(now, end) || {};
+                const sinceKm = fresh('sinceKm', 120000), byCar = M.untilByAverage(sinceKm, fresh('gapKm', 120000));
+                const untilKm = byCar != null ? byCar : M.untilBySoot(fresh('soot'), sinceKm, fresh('lastSootTo', 120000), fresh('lastSootFrom', 120000));
+                regenShare.put(st, { start: r.start, mins: r.mins, soot: fresh('soot'), progress: r.progress, minsLeft: r.minsLeft, untilKm: untilKm });
+            } catch (e) { /* nothing shared this round */ }
+        }
         let lastSootAt = 0, lastLoadAt = 0, lastLoadKm = -1e9, lastAshKm = -1e9;
         function afterRead() {
             const now = Date.now(), was = regen.cur, hidden = !shown;
@@ -381,6 +401,7 @@ mgu.run({
             if (regen.since != null && (P.sinceKm == null || Math.abs(P.sinceKm - regen.since) >= 1)) { P.sinceKm = regen.since; save(); }
             // the longest stretch between two the app saw, for the bar on the engine page (T453)
             if (regen.since != null && regen.since > (P.sinceLongest || 0) + 1) { P.sinceLongest = Math.round(regen.since); save(); }
+            shareRegen(now, pf);
             const soot = fresh('soot');
             if (soot != null && now - lastSootAt > 10 * MIN) { lastSootAt = now; P.soots = (P.soots || []).concat([[now, Math.round(soot * 10) / 10]]).filter((p) => now - p[0] < 57 * M.DAY).slice(-1400); save(); }
             const load = fresh('load');
@@ -461,13 +482,15 @@ mgu.run({
             try {
                 const units = await link.probe();
                 if (!units.length && !link.answered) { probed = false; probeLater(); return; }       // no answer is no proof (F111)
-                found('flap', units.length > 0);
-                found('flap2', units.length > 1);
-                P.setupFound = Object.assign(P.setupFound || {}, { flaps: units.length });
+                // a "not now" or busy refusal is no proof either: what was found counts, what was not is asked again (T726, F268)
+                if (units.length > 0 || !link.unsure) found('flap', units.length > 0);
+                if (units.length > 1 || !link.unsure) found('flap2', units.length > 1);
+                if (units.length > 0 || !link.unsure) P.setupFound = Object.assign(P.setupFound || {}, { flaps: units.length });
                 // what the engine unit reports fills in only what the driver has not set: a removed flap still answers
                 if (units.length && !(P.setupUser || {}).flaps) P.setup.flaps = String(Math.min(2, units.length));
                 control.setUnits(units, Number(settings.get('leftIs')) || 1);
                 save(); changed();
+                if (link.unsure && units.length < 2) { probed = false; probeLater(); }
             } catch (e) { probed = false; probeLater(); log.warn('flap probe: ' + e); }
         }
         link.onAvailable(safe('link', (on) => { if (on) { control.linkUp(); if (armed() || shown) probe(); } changed(); }));

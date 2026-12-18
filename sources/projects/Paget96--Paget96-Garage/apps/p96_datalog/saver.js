@@ -9,9 +9,10 @@
  * Every tracker writes through saver.write(file, text, opts). Until main.js calls hold(busy) the write is made at once,
  * as before (the tests, the demo). After it each file's newest text waits in a queue: tick(now), once a second, writes
  * them while busy() is false; a learned value (opts.learned: the shift table, the car file) at most every 20 s. flush()
- * writes everything, at the app's end. opts.whole: a temp file renamed over the old one.
+ * writes everything, at the app's end. Every file is written whole through kit durable writeWhole (F402).
  */
 const fs = require('fs');
+const durable = (function () { try { return require('./kit/durable'); } catch (e) { return require('../../kit/runtime/durable'); } })();   // flushed to the disk before the swap (F402)
 
 const LEARNED_MS = 20000;
 
@@ -59,8 +60,7 @@ class Saver {
 
 function put(file, text, o) {
     if (text === null) { try { fs.unlinkSync(file); } catch (e) { /* none */ } return; }
-    if (o.whole) { const tmp = file + '.tmp'; fs.writeFileSync(tmp, text); fs.renameSync(tmp, file); return; }
-    fs.writeFileSync(file, text);
+    durable.writeWhole(file, text, { fs });   // every save whole and on the disk: a power cut keeps the old or the new file
 }
 
 // one for the app: every tracker's file goes through it

@@ -146,9 +146,14 @@ function drawMusic(cv, t, G, M, lay) {
     const gx = rx + 24, gy = by + 70, labW = 130, n = P.BEATS, cols = rw - 48 - labW, cw = cols / n;
     const rows = P.LIGHTS, rh = Math.min(34, (bot - 30 - gy) / rows.length), lit = M.slot.beats;
     const ph = playing && L.lamps && L.lamps.beat != null ? L.lamps.beat : -1;
+    // the steps sit in a dark well of their own: the glass and its lines don't run through them, and an empty step
+    // (a mid navy square with a fine light edge) reads clearly against it
+    const wx = gx + labW - 6, wy = gy - 10, ww = n * cw + 12, wh = rows.length * rh + 14;
+    cv.roundRect(wx, wy, ww, wh, 6, [4, 9, 22, 236]);
+    cv.strokeRoundRect(wx, wy, ww, wh, 6, 1, [86, 128, 210, 90]);
     for (let c = 0; c < n; c++) {
         const x = gx + labW + c * cw;
-        if (c % 4 === 0) cv.fillRect(Math.round(x) - 1, gy - 6, 2, rows.length * rh + 6, '#30343b');
+        if (c % 4 === 0 && c) cv.fillRect(Math.round(x) - 1, gy - 6, 2, rows.length * rh + 6, [64, 104, 186, 210]);
         if (c === ph) cv.fillRect(x, gy - 6, cw, rows.length * rh + 6, [245, 184, 20, 40]);
     }
     rows.forEach((r, ri) => {
@@ -156,7 +161,8 @@ function drawMusic(cv, t, G, M, lay) {
         cv.text(SHORT[r[0]] || r[1], gx, y + rh / 2 + 5, 13, '#bdb9b0', { font: 'bold', spacing: 0.15 });
         for (let c = 0; c < n; c++) {
             const x = gx + labW + c * cw, on = lit[c].indexOf(r[0]) >= 0;
-            cv.roundRect(x + 3, y + 3, cw - 6, rh - 6, 4, on ? (c === ph ? '#ffffff' : ROWC[r[0]]) : '#202328');
+            if (on) cv.roundRect(x + 3, y + 3, cw - 6, rh - 6, 4, c === ph ? '#ffffff' : ROWC[r[0]]);
+            else { cv.roundRect(x + 3, y + 3, cw - 6, rh - 6, 4, [30, 52, 100, 255]); cv.strokeRoundRect(x + 3, y + 3, cw - 6, rh - 6, 4, 1, [110, 156, 236, 120]); }
             target(cv, x + 1, y + 1, cw - 2, rh - 2, playing ? null : () => M.toggle(c, r[0]), 'mu.g' + ri + '.' + c, 4);
         }
     });

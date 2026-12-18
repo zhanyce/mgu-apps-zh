@@ -23,7 +23,7 @@
  *   l.stealth({ ms })   l.stop()   l.running -> 'sequence' | 'stealth' | (strobe.js's own) ...   l.headKind -> 'flm' | 'fle' | 'flm2' | null
  *   stealthWhy(l) -> null (possible) | why not;   playWhy(l) -> null | why not
  */
-const { Strobe, HEAD, F, SIDES, flashTicks, MAX_MS } = require('./strobe');
+const { Strobe, refusedWhy, HEAD, F, SIDES, flashTicks, MAX_MS } = require('./strobe');
 
 const STEALTH_MS = 10 * 60000;      // at most this long a press
 const KEEP_MS = 2000;
@@ -70,7 +70,7 @@ class Lamps extends Strobe {
         let end = null, beats = 0;
         try {
             const r = await this._ask(0x40, 0x10, [0x03]);
-            if (!r || r[0] !== 0x50) { end = ['Sequence: the body controller refused the diagnostic session', 'warn']; return; }
+            if (!r || r[0] !== 0x50) { end = ['Sequence: the body controller refused the diagnostic session' + refusedWhy(r), 'warn']; return; }
             this._say('Sequence on');
             for (let k = 0; k < loops * seq.length && !this._stop; k++) {
                 const stopWhy = this.allowed(this.running);

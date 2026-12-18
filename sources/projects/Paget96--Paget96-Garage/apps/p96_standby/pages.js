@@ -116,7 +116,7 @@ const INFO = {
     parked: { label: 'Parked here', title: 'Where did I leave the car?', draw: A.doorsArt,
         text: 'After a drive, write where you parked: the level, the spot, the street. Up to 100 characters, typed on the screen. The note is kept with the time and the distance of the drive before it, on this head unit only, and nothing is sent.\n\n' +
             'The card comes once the car has really driven and then stands with the ignition off, or has stood for 3 minutes; never while it is only parked with the climate on. The next drive ends the note.' },
-    valet: { label: 'Valet log', title: 'What happened while you were away', draw: A.driveArt,
+    valet: { label: 'Valet log', title: 'What happened while you were away', draw: A.valetArt,
         text: 'Before you hand the car to a valet or a garage, tap Valet on and choose a 4 digit PIN. While it is on, Standby notes the top speed, the top engine speed, the distance driven, and every time a limit was passed: with its peak and how long it lasted.\n\n' +
             'Back at the car, tap Valet off and type the PIN: the log shows and the valet log is off. Five wrong PINs, then a minute\'s wait. The limits are in Settings and are taken when it goes on.',
         note: 'The PIN is kept only as a salted hash. The log stays on this head unit and nothing is sent; no position is read, the distance is the one driven.' },
@@ -716,6 +716,9 @@ const TOPICS = [
     { title: 'Where I parked', draw: A.doorsArt,
         text: 'After a drive, Glance shows a Parked here card. Tap Write and type the level or the spot on the screen\'s keyboard. Back at the car, the Clock shows the note above the time until you drive off.\n\n' +
             'Kept on this head unit only, nothing is sent. Settings, Parking note turns the card off.' },
+    { title: 'Valet log', draw: A.valetArt,
+        text: 'Before you hand the car to a valet or a garage, open the Valet tab, tap Valet on and choose a 4 digit PIN. While it is on, Standby notes the top speed, the top engine speed, the distance driven, and every time a limit was passed: with its peak and how long it lasted.\n\n' +
+            'Back at the car, tap Valet off and type the PIN: the log shows and the valet log is off. Five wrong PINs, then a minute\'s wait. The limits (45 km/h, 3500 rpm and 500 m by default) are in Settings and are taken when it goes on. The PIN is kept only as a salted hash, the log stays on this head unit and no position is read.' },
     { title: 'Wheel heating button', draw: A.heatArt,
         text: 'On a car that has steering wheel heating, Settings, When Standby opens can switch it: put Standby on one of the car\'s favourite buttons, and one press opens Standby and switches the heating on and off (or only on). Made for a heated wheel without its own switch.\n\n' +
             'It sends one request through the head unit\'s own climate service, else the wheel\'s own, and shows for a few seconds what the car says. Nothing is sent while the setting is Nothing, the default.' },

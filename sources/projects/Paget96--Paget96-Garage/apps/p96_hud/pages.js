@@ -7,7 +7,7 @@
  *   draw(cv, f, st, t, act)
  *     f:   the HUD frame now (hud-draw.js), the demo's or the car's
  *     st:  { page: 'main' | 'help' | 'settings', tab, topic, settings, status, statusColor, demo, report }
- *     act: { tab(i), help(), settings(), back(), topic(i), set(key, v), nudge(key, d), demoOff(), snapshot() }
+ *     act: { tab(i), help(), settings(), back(), topic(i), set(key, v), nudge(key, d), demoOff(), snapshot(), example() }
  *
  * HUD: the glass as the driver sees it (left), the layouts as picture tiles and what goes on the glass (right).
  * Position: the same glass with the picture's frame, and its size and place.
@@ -35,6 +35,8 @@ function ARROW_STEPS(r, step) { const out = []; for (let v = r[0]; v <= r[1]; v 
 const APP_ROWS = [
     // the one Units choice of every Garage app (lib/units.js, T52)
     UNITS.ROW,
+    // Pressure and Torque beside Units, shared with the other Garage apps; the frame stays in bar and Nm (T245, T720)
+    ...(UNITS.PRESS_ROW ? [UNITS.PRESS_ROW, UNITS.TORQUE_ROW] : []),
     { key: 'speedAs', label: 'Speed', hint: 'The dashboard reads a little above the true speed', type: 'choice', default: 'true', options: [['true', 'True speed'], ['dash', 'As the dashboard']] },
     // the road's limit from an OpenStreetMap map pack in the car (limit.js, T303): off until turned on, no cameras
     { key: 'clusterLook', label: 'Instrument cluster', hint: 'Our own dials, or six values between BMW\'s. BMW\'s gear, lamps and messages stay', type: 'choice', default: 'off', options: [['off', 'BMW\'s own'], ['theme', 'Our dials'], ['tiles', 'Six values']] },
@@ -45,6 +47,8 @@ const APP_ROWS = [
     { key: 'clusterCold', label: 'Cold engine mark', hint: 'A blue thermometer and the oil temperature on BMW\'s cluster while the engine runs and the oil is under 90 °C. Shown while the HUD is off or on the glass', type: 'bool', default: false },
     // T437: the next turn on a card low in BMW's cluster, over the map; the HUD comes first (F214)
     { key: 'clusterTurn', label: 'Turn on cluster', hint: 'The next turn, its distance and the road on a card low in the middle of BMW\'s cluster while a route runs. Shown while the HUD is off or on the glass', type: 'bool', default: false },
+    // T400: the diesel filter's regeneration on a card low in BMW's cluster, from what Exhaust reads; the HUD comes first
+    { key: 'clusterRegen', label: 'Filter cleaning on cluster', hint: 'A diesel\'s particulate filter: while it cleans itself, when the car asks for it, and when the next one is near, on a card low in the middle of BMW\'s cluster. Needs Exhaust running. Shown while the HUD is off or on the glass', type: 'bool', default: false },
     // T280: temperatures with their last two minutes in the middle of BMW's cluster; the HUD comes first (F214)
     { key: 'clusterCentre', label: 'Cluster Centre', hint: 'Oil, coolant, gearbox oil and outside temperature with a line of their last two minutes, in the middle of BMW\'s cluster (set it to Map view). Shown while the HUD is off or on the glass', type: 'choice', default: 0, options: [[0, 'Off'], [2, 'Two values'], [4, 'Four values']] },
     // the M cars' yellow band on the revs once the engine is warm (I451): from the shift point, or this far before it
@@ -101,13 +105,13 @@ const INFO = {
 };
 const TOPICS = [
     { title: 'Put it on the glass', draw: ART.showArt, note: 'New, seen on one car so far: start with Test.',
-        text: 'On the HUD page, Show on the HUD: Off shows the picture in the app only. Test puts a frame on the glass, so you can set its place. On puts your picture there. Test ends by itself once the car drives or after 90 s, and the HUD goes to On.\n\nWhile Test is on, the page shows the frame the HUD gets and seven lines on how it went: a photo of them helps a report.\n\nEverything is light: black is clear glass, and the picture fades out towards the edge of the HUD\'s window.' },
+        text: 'On the HUD page, Show on the HUD: Off shows the picture in the app only. Test puts a frame on the glass, so you can set its place. On puts your picture there. Test ends by itself once the car drives or after 90 s, and the HUD goes to On.\n\nShow an example, under the picture on the HUD page, puts a sample turn card and values on the glass for 10 s, so you can set the place against a real looking picture. It is a sample, never your car\'s values: it ends at once when the car moves, and a second tap ends it.\n\nWhile Test is on, the page shows the frame the HUD gets and seven lines on how it went: a photo of them helps a report, and Save these lines keeps them as a file in the app\'s data folder (diag, the newest 10; no position, no VIN).\n\nEverything is light: black is clear glass, and the picture fades out towards the edge of the HUD\'s window.' },
     { title: 'Drive', draw: ART.driveArt,
         text: 'The gear big in the middle, up to four values beside it and the revs as a bar: a yellow mark at your shift point, the red zone always shown.\n\nWhile the oil is cold the red zone starts lower and climbs as it warms.\n\nThe gear is the car\'s own. A manual that does not send it gets it from the revs and the speed, in mint.' },
     { title: 'Track', draw: ART.trackArt, note: 'Only on a closed track, never on the road.',
         text: 'Twelve shift lights count you into the shift and all flash at it. Beside them the gear, the lap time and how far you are ahead of or behind your best.\n\nShift lights in Settings, Stages: ten lamps, faint blue at rest, brighter blue building over the last 2000 rpm, all green just before the shift point and all red, flashing, at the limit.' },
     { title: 'Turn', draw: ART.turnArt,
-        text: 'While a route runs (BMW\'s navigation, Android Auto or CarPlay): the next turn, its distance and its street, with road numbers (A4, E19) as plates, in the colours of the country\'s own signs where the speed limit map knows the country. A phone that sends no turns (Waze): the distance left, where it sends that. The arrival time shows on the turn card when the phone\'s time and the car\'s clock agree.\n\nThe switch The next turn while a route runs, on the HUD page, turns it on and off.' },
+        text: 'While a route runs (BMW\'s navigation, Android Auto or CarPlay): the next turn, its distance and its street, with road numbers (A4, E19) as plates, in the colours of the country\'s own signs where the speed limit map knows the country. A phone that sends no turns (Waze): the distance left, where it sends that, with the arrival time beside it once the car passes one on. The arrival time shows on the turn card when the phone\'s time and the car\'s clock agree.\n\nThe switch The next turn while a route runs, on the HUD page, turns it on and off.' },
     { title: 'Minimal', draw: ART.minimalArt, text: 'The gear and the speed, with the revs as a fine scale under them. For when less is more.' },
     { title: 'Calls come first', draw: ART.glassArt,
         text: 'Calls, messages and the lists you open with the steering wheel (the media source, playlists, recent calls) come first: our picture steps aside and comes back a moment after. While a call rings it stays off until 2 seconds after the ringing stops; during the call it is back.\n\nWhile The next turn is on, our picture stays during a route; off, the car\'s or the phone\'s own turn card has the HUD.\n\niDrive 8 picks by itself what it shows. If it does not bring our picture back, the app offers it again after 8 seconds, then less and less often.' },
@@ -207,6 +211,9 @@ function testSample(cv, x, y, w, h, st) {
     lines.forEach((ln, i) => UI.fitText(cv, ln, x, y + ph + 22 + i * step, 13, i === 4 && /confirmed/.test(ln) ? C.green : C.text, lit, w));
 }
 
+/** The map limits' caution (T364, I286), in red on the HUD page while a map's limits are in use. */
+const CAUTION = 'Map limits can be wrong or out of date: the signs on the road come first';
+
 function pageHud(cv, f, st, act) {
     const s = st.settings, lw = UI.pw(760), hh = UI.hh();
     UI.card(cv, L, T, lw, hh, 'On the glass', { info: INFO.glass });
@@ -215,7 +222,11 @@ function pageHud(cv, f, st, act) {
         // the seven lines kept as a file (T387, I342); after a press, where they went
         UI.textAction(cv, L + 20, T + hh - 52, 'go', st.snapSaid || 'Save these lines', act.snapshot, 'hudsnap');
     }
-    else PV.draw(cv, L + 20, T + 56, lw - 40, hh - 106, Object.assign({}, f, { layout: s.hudLayout }), placeOf(s));
+    else {
+        PV.draw(cv, L + 20, T + 56, lw - 40, hh - 140, Object.assign({}, f, { layout: s.hudLayout }), placeOf(s));
+        // Show an example (T177, I118): a sample turn card and values on the glass for 10 s, to set its place by
+        UI.textAction(cv, L + 20, T + hh - 66, 'go', st.exampleLeft ? 'Example on the HUD: ' + st.exampleLeft + ' s, tap to end' : 'Show an example', act.example, 'hudexample');
+    }
     const on = glassLine(st.glass, s);
     UI.fitText(cv, on[0], L + 20, T + hh - 20, 14, on[1], lit, lw - 40);
     // what the cluster says now (panel.js), while Instrument cluster is on
@@ -228,6 +239,15 @@ function pageHud(cv, f, st, act) {
             : /^shown/.test(p) ? ['Cluster: our picture is on', C.green]
             : p === 'off' ? ['Cluster: ' + (s.clusterWhen === 'always' ? 'waiting for the car' : 'shown in Sport'), C.dim]
             : ['Cluster: ' + p, C.amber];
+        UI.fitText(cv, cl[0], L + 20, T + hh - 40, 14, cl[1], lit, lw - 40);
+    } else if (s.clusterRegen === true && (st.regenMark === 'shown' || (s.clusterTurn !== true && s.clusterCold !== true && !(Number(s.clusterCentre) > 0)))) {
+        // the filter cleaning card on BMW's cluster (regenmark.js, T400)
+        const m = String(st.regenMark || 'off');
+        const cl = m === 'held: HUD' ? ['Filter cleaning on cluster: off for this drive, the HUD comes first', C.dim]
+            : m === 'blocked' ? ['Filter cleaning on cluster: the renderer turned pictures off. Update Cluster renderer in the Store', C.red]
+            : m === 'wait' ? ['Filter cleaning on cluster: waiting for the car\'s display (two minutes after it is up)', C.amber]
+            : m === 'shown' ? ['Filter cleaning on cluster: on the cluster', C.green]
+            : ['Filter cleaning on cluster: shown while Exhaust sees a cleaning run, asked or near', C.dim];
         UI.fitText(cv, cl[0], L + 20, T + hh - 40, 14, cl[1], lit, lw - 40);
     } else if (s.clusterTurn === true && (s.clusterCold !== true || st.turnMark === 'shown')) {
         // the turn card on BMW's cluster (turnmark.js, T437); the cold mark's line while no turn is up
@@ -276,6 +296,12 @@ function pageHud(cv, f, st, act) {
     if (s.speedLimit === true && st.mapLine) {
         const ml = UI.wrap(cv, st.mapLine[0], 13, w - 40).slice(0, 3);
         ml.forEach((ln, i) => cv.text(ln, x + 20, T + hh - 20 - (ml.length - 1 - i) * 18, 13, st.mapLine[1] === 'warn' ? C.amber : C.dim, lit));
+        // the red caution while the map's limits are used (T364, I286): above the map's line, where the turn note leaves room
+        if (st.mapLine[2] === 'map' && !st.navMute) UI.fitText(cv, CAUTION, x + 20, T + hh - 20 - ml.length * 18 - 4, 14, C.red, lit, w - 40);
+        // the driver's correction of the road the car is on (T364, I286): its sign hidden there, or shown again
+        if (st.mapLine[2] === 'map' && !st.navMute && (st.limitFix === true || st.limitFix === false)) {
+            UI.textAction(cv, x + 20, T + hh - 20 - ml.length * 18 - 34, st.limitFix ? 'reset' : 'go', st.limitFix ? 'Show the limit on this road again' : 'Wrong limit: hide it on this road', act.limitFix, 'hudlimfix');
+        }
     }
 }
 
@@ -317,13 +343,13 @@ function head(cv, st, act) {
 function shown(f, u) {
     if (!f) return f;
     const U = u && u.temp ? u : UNITS.of(u);
-    if (U.value === 'metric') return f;
+    if (U.value === 'metric' && U.pressU === 'bar') return f;
     const num = (x) => (x === null || x === undefined || x === '' ? null : Number(x));
     const conv = (r) => {
         const v = num(r.value);
         if (v === null || !isFinite(v)) return r;
         if (r.unit === '°C') return Object.assign({}, r, { value: String(Math.round(U.temp(v))), unit: U.tempU });
-        if (r.unit === 'bar') return Object.assign({}, r, { value: U.press(v).toFixed(U.pressD === 1 ? 1 : 2), unit: U.pressU });
+        if (r.unit === 'bar') return Object.assign({}, r, { value: U.press(v).toFixed(U.pressD), unit: U.pressU });
         if (r.unit === 'km/h') return Object.assign({}, r, { value: String(Math.round(U.speed(v))), unit: U.speedU });
         return r;
     };
@@ -347,7 +373,8 @@ function switchRows(list) {
         const items = (a.items || []).filter((it) => it && typeof it.key === 'string');
         if (!items.length) return;
         rows.push({ head: String(a.label || a.app) });
-        items.forEach((it) => rows.push({ app: a.app, key: it.key, label: String(it.label || it.key), value: !!it.value }));
+        // a value the app did not publish is not known: shown as --, never as off (F268, T725)
+        items.forEach((it) => rows.push({ app: a.app, key: it.key, label: String(it.label || it.key), value: typeof it.value === 'boolean' ? it.value : null }));
     });
     return rows;
 }
@@ -368,14 +395,23 @@ function pageSetup(cv, f, st, act) {
         if (r.head) { UI.fitText(cv, r.head, cx, cy + 6, 15, C.dim, lit, cw); return; }
         const id = r.app + '/' + r.key, asked = st.asked && Object.prototype.hasOwnProperty.call(st.asked, id), on = asked ? st.asked[id] : r.value;
         UI.fitText(cv, r.label, cx + 12, cy + 6, 16, asked ? C.dim : C.text, lit, cw - 90);
+        if (on === null) { UI.fitText(cv, '--', cx + cw - 60, cy + 6, 16, C.dim, lit, 60); return; }
         UI.toggle(cv, cx + cw, cy, on, (v) => act.flip(r.app, r.key, v), 'hudsw|' + id);
     });
     if (more > 0) UI.fitText(cv, 'and ' + more + ' more in the apps\' own Settings', ix, T + hh - 18, 13, C.dim, lit, iw);
 }
 
+/**
+ * Units with the Pressure and Torque choices beside it (lib/units.js fromSettings, T720), from a getter of the
+ * settings; an older units.js: Units alone.
+ */
+function unitsOf(get) {
+    return UNITS.fromSettings ? UNITS.fromSettings({ get: get }) : UNITS.of(get('units'));
+}
+
 const PAGES = [pageHud, pagePosition, pageSetup];
 function draw(cv, f, st, t, act) {
-    const u = UNITS.of((st.settings || {}).units);
+    const sv = st.settings || {}, u = unitsOf((k) => sv[k]);
     f = shown(f, u);
     if (st.tileFrame) st = Object.assign({}, st, { tileFrame: shown(st.tileFrame, u) });
     if (st.page === 'help') {
@@ -392,4 +428,4 @@ function draw(cv, f, st, t, act) {
     UI.overlay(cv, t);
 }
 
-module.exports = { draw, shown, glassLine, switchRows, TABS, TOPICS, APP_ROWS, INFO, DEFAULTS, LAYOUTS, TITLE, placeOf };
+module.exports = { draw, shown, unitsOf, glassLine, switchRows, TABS, TOPICS, APP_ROWS, INFO, DEFAULTS, LAYOUTS, TITLE, placeOf };

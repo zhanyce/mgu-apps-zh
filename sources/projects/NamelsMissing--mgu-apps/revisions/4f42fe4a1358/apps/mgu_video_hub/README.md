@@ -1,7 +1,60 @@
-# MGU Video Hub 0.4.1 (experimental)
+# MGU Video Hub 0.4.5 (experimental)
 
 An independent BMW iDrive 7 / MGU video app in `NamelsMissing/mgu-apps`.
 UI language: English. It never writes to vehicle control units.
+
+## What changed in 0.4.5
+
+The sound is meant to work always:
+
+- **On out of the box:** *Audio output* now starts at **Car speakers** (was *Off*). A setting you
+  chose yourself is kept; *ALSA* without `aplay` still plays on the car speakers.
+- **Comes back by itself:** when the car route cannot be connected (speakers not ready yet,
+  AudioManager busy) or the connection to the audio service breaks, Video Hub tries again while
+  the video plays (after 2, 4, 8 s, then every 15 s) and the sound continues from where the video
+  is. The Player shows *trying again* meanwhile. Only a source the driver picked themselves
+  (radio, CarPlay) is not taken back automatically: Play / a new video takes the speakers again.
+- **YouTube while moving off:** a link still being looked up no longer stops when the car moves;
+  it plays on as sound only (or on the central display with *Central display playback while
+  driving*).
+
+## What changed in 0.4.4
+
+- **YouTube works on the car again** (checked with the car's log): every lookup failed with
+  `CERTIFICATE_VERIFY_FAILED - unable to get local issuer certificate`. The MGU has no public CA
+  certificates (only BMW's own in `/etc/ssl/certs`) and the Store's Python brings none, so yt-dlp
+  could not check YouTube's HTTPS certificate. The tool **`mgu-video-ytdlp` 1.1.1** brings the
+  Mozilla CA bundle (certifi 2026.11.20) and uses it; Video Hub requires 1.1.1, so updating Video
+  Hub in the Store installs it. The Player now says what to do instead of yt-dlp's cut-off line.
+- **App icon at the HMI's size:** 140 x 140 px like every other app tile (0.4.2's refined icon
+  was 256 x 256, so it was drawn too large in the installed-apps list). Same picture, scaled.
+- *Central display playback while driving* (0.4.2) is unchanged.
+
+## What changed in 0.4.3
+
+- **Sound only while driving.** New setting *When playback must stop while driving*:
+  **Picture off, sound goes on** (default) or *Stop playback* (as before). Whenever the picture
+  has to stop because the car moves (with *Central display playback while driving* off) or the
+  speed signal is not fresh, the picture's decoder, its frame buffer and the cluster / HUD layers
+  are gone at once; with an audio output on, the sound of the same video goes on from where the
+  picture was (car speakers or ALSA). The Player shows *Sound only*; Play / Pause, -15 s / +15 s
+  and Stop work for the sound. Other pages, closing the app or another screen in front keep the
+  sound; another video cannot be started meanwhile.
+- **Picture allowed again:** it does not come back by itself (no video popping up at a red
+  light). Play brings it back where the sound is.
+- With *Audio output: Off*, or a YouTube link still being looked up, playback stops as before.
+  A paused video stays paused as sound only.
+- Not yet run on a car.
+
+## What changed in 0.4.2
+
+The app icon uses a smaller play symbol within the existing tile.
+
+**Settings > Central display playback while driving** is off by default. When
+enabled, the central display can continue playback with a fresh vehicle-speed
+signal while the car is moving. The instrument cluster and head-up display
+still require the car to be stationary. If the speed signal goes stale,
+playback stops on all displays.
 
 ## What changed in 0.4.1
 
@@ -12,7 +65,7 @@ UI language: English. It never writes to vehicle control units.
   app's and the lyrics' layers are suspended (kept, not drawn); nothing is hidden before its first
   frame. Stop, moving off, leaving the Player or closing Video Hub drops it, and the map or the
   lyrics come back by themselves, as they were. Only cluster-render's `alert` class stays above.
-- Playback stays parked only. Video on the central display, cluster or HUD while driving is
+- In version 0.4.1, playback was parked only. Video on the central display, cluster or HUD while driving is
   not offered.
 - Not yet run on a car: the handover with Waze on Cluster and Cluster Lyrics.
 
@@ -30,7 +83,7 @@ Fixes for [issue #24](https://github.com/NamelsMissing/mgu-apps/issues/24) (G31,
 - **Sound on the car speakers:** new *Audio output: Car speakers (recommended)*. Like
   GameStation 0.14.0, Video Hub borrows the CarLifeMedia source (unused outside China): it is
   marked available while a video plays, connected to the front speakers, and the PCM goes
-  through the Store tool `mgu-gamestation-audio` 0.3.0 (now required by Video Hub, installed with
+  through the Store tool `mgu-gamestation-audio` 0.3.0 (0.3.1 since Video Hub 0.4.3: the helper starts on the car) (now required by Video Hub, installed with
   it). The connection is released when playback stops. *ALSA* needs an `aplay` that no stock
   MGU has; with ALSA chosen and no `aplay`, Video Hub now plays on the car speakers instead.
 - **Connection: the chips do something.** A row that is not ready (*Fix* / *Wait*) answers a

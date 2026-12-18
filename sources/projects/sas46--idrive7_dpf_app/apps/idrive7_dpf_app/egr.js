@@ -29,7 +29,12 @@ function monitor(reader, now) {
             [0x0F1F70,0x0F1F80].includes(variant) ? ['outlet'] : [];
         for (const key of keys) {
             if (!active()) return null;
-            data[key] = await read(key, signals[key]);
+            const signal = signals[key];
+            data[key] = await read(key, signal);
+            if (Number.isFinite(data[key]) && (key === 'outlet' || key === 'coolant')) {
+                const reply = reader.raws[reader.key(signal)];
+                if (reply) (data.raw || (data.raw = {}))[signal.did] = reply.bytes;
+            }
         }
         return data;
     };

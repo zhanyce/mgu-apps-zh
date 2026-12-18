@@ -16,7 +16,15 @@
  *   pc.feed({ rpm, boost (bar), throttle, lambda, iat, timing, speed }, gear (number or null), now)
  *   pc.ghost()  -> null | { delta (s, - = ahead), boost (bar, the best's here), gear }
  *   pc.report() -> the last report { id, grade, score, gear, rpm0, rpm1, secs, peak (bar), lamMin, iatRise,
- *                  fade, knock, delta, best, notes[] } or null
+ *                  fade, knock, delta, best, notes[], shift (the run's last upshift call, or null) } or null
+ *   pc.call()   -> the upshift call for 3 s after a full-throttle upshift, or null:
+ *                  { word, tone, rpm, from, to }
+ *
+ * Upshift timing (feed's 4th argument { red, cold, mode }): when a full-throttle pull ends because the driver went
+ * up a gear, the top rpm of that gear is called against the red line, or against the cold zone while the oil is
+ * cold: SPOT ON (red - 600 to red - 80), EARLY (under that), LATE (touched the limiter), LIMITER (on it 150 ms or
+ * more), COLD REV (past the cold zone). Only shifts the driver makes: the gearbox in M (paddles), or a car that
+ * sends no gearbox mode.
  */
 const fs = require('fs');
 const path = require('path');
@@ -24,6 +32,21 @@ const QMSave = require('./qm_save');      // files kept whole through a power cu
 
 const PULL_RPM = 2200, END_THR = 75, START_THR = 90, MIN_SECS = 1.2, MIN_SPAN = 1200, BIN = 100, KEEP = 20;
 const isNum = (x) => typeof x === 'number' && isFinite(x);
+const SHIFT_SHOW_MS = 3000, SHIFT_WAIT_MS = 800, RUN_GAP_MS = 3000;
+const mono = () => { const t = process.hrtime(); return t[0] * 1e3 + t[1] / 1e6; };
+
+/** The word for an upshift at `top` rpm after `dwell` ms on the limiter, or null. */
+function shiftWord(top, dwell, red, cold) {
+    if (!isNum(top) || !isNum(red) || top < 3000) return null;
+    if (isNum(cold) && cold < red) {                       // the oil cold: against the cold zone's start
+        if (top > cold + 100) return { word: 'COLD REV', tone: 'red' };
+        return top >= cold - 700 ? { word: 'SPOT ON', tone: 'green' } : { word: 'EARLY', tone: 'blue' };
+    }
+    if (dwell >= 150) return { word: 'LIMITER', tone: 'red' };
+    if (top >= red - 80) return { word: 'LATE', tone: 'amber' };
+    if (top >= red - 600) return { word: 'SPOT ON', tone: 'green' };
+    return { word: 'EARLY', tone: 'blue' };
+}
 
 /** Time (s from the first sample) the pull first reached each BIN of rpm: { bin: [t, boost] } */
 function profile(samples) {
@@ -47,6 +70,7 @@ class PullCoach {
     constructor(o) {
         this.file = path.join(o.dir, 'pulls.json'); this.log = o.log;
         this.cur = null; this.lowAt = 0; this.last = null;
+        this.pend = null; this.shown = null; this.runCall = null; this.endAt = 0;
         this.data = { best: {}, reports: [] };
         try { const d = JSON.parse(fs.readFileSync(this.file, 'utf8')); if (d && d.best) this.data = d; } catch (e) { /* none yet */ }
     }
@@ -54,28 +78,53 @@ class PullCoach {
     reset() { this.data = { best: {}, reports: [] }; this.last = null; this._save(); }
     active() { return !!this.cur; }
 
-    feed(d, gear, now) {
+    feed(d, gear, now, opt) {
         const rpm = d.rpm, thr = d.throttle;
-        if (!isNum(rpm) || !isNum(thr)) { if (this.cur) this._end(now, 'no data'); return; }
+        this.opt = opt || this.opt || {};
+        // an upshift waiting for its new gear (the gear can come a little after the rpm drop)
+        const pd = this.pend;
+        if (pd && !pd.done) {
+            if (gear != null && gear === pd.gear + 1 && now - pd.at <= SHIFT_WAIT_MS) this._call(pd, gear);
+            else if (now - pd.at > SHIFT_WAIT_MS || now < pd.at) pd.done = true;
+        }
+        if (!isNum(rpm) || !isNum(thr)) { if (this.cur) this._end(now, 'no data', gear); return; }
         const c = this.cur;
         if (!c) {
             if (thr >= START_THR && rpm >= PULL_RPM && gear != null && !(isNum(d.speed) && d.speed < 5)) {
-                this.cur = { gear, t0: now, max: rpm, samples: [], iat0: d.iat };
+                if (!(now - this.endAt <= RUN_GAP_MS && now >= this.endAt)) this.runCall = null;     // a new run
+                this.cur = { gear, t0: now, max: rpm, samples: [], iat0: d.iat, mode: d.gearMode || d.program || null };
                 this.lowAt = 0;
             } else return;
         }
         const p = this.cur;
         // the end: a lift (for 0.25 s), a shift (rpm falls well back from the top) or another gear
-        if (thr < END_THR) { if (!this.lowAt) this.lowAt = now; if (now - this.lowAt > 250) return this._end(now, 'lift'); } else this.lowAt = 0;
-        if (rpm < p.max - 400 || (gear != null && gear !== p.gear)) return this._end(now, 'shift');
+        if (thr < END_THR) { if (!this.lowAt) this.lowAt = now; if (now - this.lowAt > 250) return this._end(now, 'lift', gear); } else this.lowAt = 0;
+        if (rpm < p.max - 400 || (gear != null && gear !== p.gear)) return this._end(now, 'shift', gear);
         if (rpm > p.max) p.max = rpm;
         const n = (v) => (isNum(v) ? v : null);
         // [t, rpm, boost, lambda, iat, timing, boost target, HPFP, LPFP, throttle, speed, oil, coolant, load target,
         //  load actual] (the Tune Analyser reads them all)
         p.samples.push([now, rpm, n(d.boost), n(d.lambda), n(d.iat), n(d.timing), n(d.boostTarget), n(d.hpfp), n(d.lpfp), n(thr), n(d.speed),
             n(d.oil), n(d.coolant), n(d.loadTarget), n(d.loadActual)]);
-        if (p.samples.length > 1200) this._end(now, 'long');     // a minute at 20 a second: not a pull any more
+        if (p.samples.length > 1200) this._end(now, 'long', gear);     // a minute at 20 a second: not a pull any more
     }
+
+    /** The upshift call while it shows (3 s), or null. */
+    call() { const c = this.shown; return c && mono() - c.m < SHIFT_SHOW_MS ? c : null; }
+    /** An upshift from pd.gear to `to`: its word, shown and kept for the run's report. */
+    _call(pd, to) {
+        pd.done = true;
+        const mode = pd.mode, o = this.opt;
+        if (mode != null && mode !== 'M') return;                 // the gearbox shifted by itself (D, S)
+        const w = shiftWord(pd.top, pd.dwell, o.red, o.cold);
+        if (!w) return;
+        this.shown = { word: w.word, tone: w.tone, rpm: Math.round(pd.top / 50) * 50, from: pd.gear, to, m: mono() };
+        this.runCall = this.shown;
+        // (the gear came after the pull's report was made: the report takes this shift in place of the run's earlier one)
+        if (this.last && this.last.id === pd.pullId) { this.last.shift = this._kept(this.shown); this._save(); }
+        if (this.log) this.log.info('shift: ' + pd.gear + '>' + to + ' ' + w.word + ' at ' + this.shown.rpm + ' rpm');
+    }
+    _kept(c) { return c ? { word: c.word, tone: c.tone, rpm: c.rpm, from: c.from, to: c.to } : null; }
 
     /** The live pull against the best in its gear. */
     ghost() {
@@ -95,10 +144,19 @@ class PullCoach {
     pulls() { return this.data.pulls || (this.data.lastPull ? [this.data.lastPull] : []); }
     history() { return this.data.reports; }
 
-    _end(now, why) {
+    _end(now, why, gear) {
         const c = this.cur;
-        this.cur = null; this.lowAt = 0;
+        this.cur = null; this.lowAt = 0; this.endAt = now;
         const S = c.samples;
+        // a shift at full throttle: wait for the next gear to call it (but not the short pull right after a shift that
+        // the car still named the old gear: its gear is the one just shifted out of)
+        if (why === 'shift' && S.length >= 3 && !(this.pend && c.gear === this.pend.gear && now - this.pend.at < SHIFT_WAIT_MS && now >= this.pend.at)) {
+            const red = this.opt && this.opt.red;
+            let dwell = 0;
+            for (let i = 1; i < S.length; i++) if (isNum(red) && S[i][1] >= red - 80 && S[i - 1][1] >= red - 80) dwell += S[i][0] - S[i - 1][0];
+            this.pend = { gear: c.gear, top: c.max, dwell, at: now, mode: c.mode, pullId: S[0][0], done: false };
+            if (gear != null && gear === c.gear + 1) this._call(this.pend, gear);
+        }
         if (S.length < 5) return;
         const secs = (S[S.length - 1][0] - S[0][0]) / 1000, rpm0 = S[0][1], rpm1 = c.max;
         if (secs < MIN_SECS || rpm1 - rpm0 < MIN_SPAN) return;
@@ -139,6 +197,7 @@ class PullCoach {
         this.last = {
             id: S[0][0], at: S[0][0], grade, score, gear: c.gear, rpm0: Math.round(rpm0 / 10) * 10, rpm1: Math.round(rpm1 / 10) * 10, secs,
             peak, lamMin, lamMax, iatRise, fade, knock, delta, best: isBest, first: !best, notes,
+            shift: this._kept(this.runCall),
         };
         this.data.reports.unshift(this.last);
         // the whole pull, for the Tune Analyser: the last five
@@ -150,4 +209,4 @@ class PullCoach {
     }
 }
 
-module.exports = { PullCoach, profile, span };
+module.exports = { PullCoach, profile, span, shiftWord };

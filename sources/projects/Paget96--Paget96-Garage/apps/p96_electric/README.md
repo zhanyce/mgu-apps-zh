@@ -41,9 +41,31 @@ Electric only reads, with one exception below. Nothing is asked while the car is
 so the car can sleep; a charge done meanwhile shows at the next start. Other apps (Standby) get the charge, the
 range and charging from Electric through a small file, so they never ask the car for them. A value the car's unit says
 it does not know is not asked again for 30 minutes, and a value the car sends as its no value code (255, 65535) shows
-empty, never as a number. While Electric is not on the screen the blower is not asked for again; everything a drive
+empty, never as a number. A value with more than one identifier keeps the one that answered: for 35 seconds after
+it gave a value, a miss shows no value instead of a figure from another identifier with another step, clip or layout. While Electric is not on the screen the blower is not asked for again; everything a drive
 sums, the range learning, the charge log and the tank use is. A fault in one of Electric's own steps is written to the
-log and the app keeps running.
+log and the app keeps running. What Electric keeps (the range learning, the charge log, the battery health) is written to
+the disk before it replaces the old file, so a car switched off right after a save keeps it whole.
+When every one of the car's signals answers with an error and no charge was read, the top says NO ANSWER instead of
+waiting for ever. Seat and wheel heating the car has not reported show as -- in Where the power goes, never as 0 kW,
+and a speed the car stopped sending more than 5 seconds ago no longer counts as driving.
+
+On a plug-in hybrid whose battery unit gives no charge for a minute, the Charge card shows the charge the car itself
+sends (Efficiencytainment2), marked "from the car, not confirmed". It is only shown: the range learning, the charge
+log and the other apps never use it, and the battery unit's own reading takes over again as soon as it answers.
+A plug-in hybrid's reason for an engine start and its coasting state are only written to the log as they change,
+read only and nothing shown, until their values are known.
+
+While Electric is on the screen the battery's power moves as fast as the cluster's eDRIVE needle: the needle the car sends
+by itself is fitted to the pack's own voltage and current readings while you drive on electricity, so the number is
+smooth between readings. Nothing more is asked of the car for it. A car that sends no needle, a needle older than
+2 seconds or a fit still learning shows the readings as before, and a flick of the needle far from the last reading
+waits 1.5 seconds or the next reading.
+
+Costs can carry a currency (Settings, Currency: RON, EUR, USD, GBP, CHF, PLN, HUF, CZK, SEK, NOK, DKK, RSD, BAM or MKD), shown with that
+currency's own decimals and with price steps near its rate; set the prices again after a change. None keeps them as
+before. A plug-in hybrid's drive also says how many engine starts came with charge left in the battery and how many at
+the reserve.
 
 The battery's unit is asked by one Garage app at a time: a charge or a pack voltage and current another Garage app read
 in the last 3 seconds is taken instead of asking again, Electric asks only while no other Garage app is asking, and what

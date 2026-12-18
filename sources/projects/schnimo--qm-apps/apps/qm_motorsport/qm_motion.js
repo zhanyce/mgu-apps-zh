@@ -38,7 +38,9 @@ function fadeNow(on) {
 function faded(a, draw, cv) { fade(a, cv); try { return draw(); } finally { fade(); } }
 
 /* ---- page transitions ---- */
-const PAGE_MS = 280, SLIDE = 24;
+// (0: a page shows at once. The 280 ms slide and fade made page changes feel slow on the car: at the renderer's 15
+// frames a second it was four steps of a dimmed page, and the pictures waited for the end of it)
+const PAGE_MS = 0, SLIDE = 24;
 let pageKey = null, pageIdx = 0, pageAt = -1e9, pageDir = 0;
 /** Call once a frame with the page showing: { a, dy } while it eases in, { a: 1, dy: 0 } after. */
 function pageIn(key, idx) {
@@ -46,14 +48,14 @@ function pageIn(key, idx) {
         if (pageKey !== null) { pageAt = Date.now(); pageDir = idx > pageIdx ? 1 : idx < pageIdx ? -1 : 0; }
         pageKey = key; pageIdx = idx;
     }
-    const k = since(pageAt) / PAGE_MS;
+    const k = PAGE_MS > 0 ? since(pageAt) / PAGE_MS : 1;
     if (k >= 1) return { a: 1, dy: 0 };
     const e = ease(k);
     return { a: 0.2 + 0.8 * e, dy: pageDir * SLIDE * (1 - e) };
 }
 /** The page's slide right now (logical px, down = +): the pages' transforms add it. */
-function dy() { const k = since(pageAt) / PAGE_MS; return k >= 1 ? 0 : pageDir * SLIDE * (1 - ease(k)); }
-function moving() { return since(pageAt) < PAGE_MS; }
+function dy() { const k = PAGE_MS > 0 ? since(pageAt) / PAGE_MS : 1; return k >= 1 ? 0 : pageDir * SLIDE * (1 - ease(k)); }
+function moving() { return PAGE_MS > 0 && since(pageAt) < PAGE_MS; }
 
 /* ---- press pulses for QM's own parts ---- */
 const PULSE_MS = 420;

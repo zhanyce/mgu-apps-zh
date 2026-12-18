@@ -1,7 +1,7 @@
 {
   "id": "p96_roadconditions",
-  "version": "1.0.8101",
-  "upstreamVersion": "1.0.81",
+  "version": "1.0.8301",
+  "upstreamVersion": "1.0.83",
   "title": "车机路况面板（简中）",
   "description": "查看车辆的道路、车轮及行驶状态。",
   "license": "GPL-3.0-only",
@@ -98,7 +98,8 @@
     "Some steering corrections on a straight road: perhaps a little side wind.": "直线路段有少量转向修正，可能有轻微侧风。",
     "Above the ice line and no side gusts noticed. This reads the air temperature and your steering, not the road itself.": "气温高于结冰参考值，未发现侧向阵风。判断依据为气温和转向数据，无法直接测量路况。",
     "Side wind": "侧风",
-    "Steering corrections, the last {0} minutes": "最近 {0} 分钟的转向修正"
+    "Steering corrections, the last {0} minutes": "最近 {0} 分钟的转向修正",
+    "stretches can be icy.": "路段可能结冰。"
   },
   "kit": "sources/projects/Paget96--Paget96-Garage/revisions/c0b54a8051fd",
   "buildScript": "tools/build.py",
@@ -150,6 +151,10 @@
     "ice line {0} °C": "结冰参考温度 {0} °C",
     "steering corrections +/- {0} deg": "转向修正 ±{0}°",
     "+/- {0} deg": "±{0}°",
-    "{0} deg": "{0}°"
+    "{0} deg": "{0}°",
+    "{0} outside, close to freezing: bridges and shaded stretches can be icy.": "车外 {0}，接近冰点，桥面和背阴路段可能结冰。",
+    "{0} outside, close to freezing: bridges and shaded": "车外 {0}，接近冰点，桥面和背阴",
+    "{0} and falling ({1}): close to the ice line.": "车外 {0}，正在降温（{1}），接近结冰温度。",
+    "{0} outside, above the ice line. The road itself can still be colder than the air.": "车外 {0}，高于结冰温度，路面仍可能比空气冷。"
   }
 }

@@ -2,7 +2,7 @@
   "id": "qm_motorsport",
   "title": "QLD Motorsport",
   "description": "The official Queensland Motorsport app for BMW iDrive 7 and iDrive 8. A full-screen race dash with live boost, lambda and temperatures; exhaust flap and MHD map control; a 20-channel datalogger with USB export; automatic pull grading with a ghost of your best run; a tune analyser; a fault code reader and clearer; a custom cluster widget (on iDrive 7 a whole QM cluster design), F1-style shift lights over the map, a HUD; any-colour cabin lighting by zone, with breathing, rainbow, cycle, flashing and boost-reactive modes; and, for private property, light shows set to music.",
-  "version": "1.1.4",
+  "version": "1.1.10",
   "requires": { "mgu-inputgate": "1.1.0" },
   "vendor": "Queensland Motorsport",
   "loggingId": "QM01",
@@ -2735,6 +2735,27 @@
       ],
       "lpfp": [
         {
+          "did": "58F3",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.001,
+          "offset": 0,
+          "min": 0.5,
+          "max": 15,
+          "note": "B58 / MG1 engine unit (DME8FF_R): low pressure fuel, unfiltered raw value, 0.1 kPa per bit (ROH_NIEDERDRUCK_UNFILT)"
+        },
+        {
+          "did": "5463",
+          "bytes": 2,
+          "at": 0,
+          "signed": true,
+          "factor": 0.001,
+          "offset": 0,
+          "min": 0.5,
+          "max": 15,
+          "note": "B58 / MG1 engine unit (DME8FF_R): low pressure fuel sensor raw value, hPa (KNDS_SENS_ROH_KS_DRUCK)"
+        },
+        {
           "did": "F40A",
           "bytes": 1,
           "at": 0,
@@ -3080,6 +3101,28 @@
           "min": 0,
           "max": 100,
           "note": "same over OBD service 01"
+        }
+      ],
+      "ethanol": [
+        {
+          "did": "550D",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.39215686,
+          "offset": 0,
+          "min": 0,
+          "max": 100,
+          "note": "engine unit: alcohol in the fuel, 100/255 % per bit (PROZENT_ALK_KRST): filled when the tune feeds the DME's own ethanol value"
+        },
+        {
+          "obd": "52",
+          "bytes": 1,
+          "at": 0,
+          "factor": 0.39215686,
+          "offset": 0,
+          "min": 0,
+          "max": 100,
+          "note": "OBD service 01 PID 0x52 (ethanol fuel %)"
         }
       ]
     }

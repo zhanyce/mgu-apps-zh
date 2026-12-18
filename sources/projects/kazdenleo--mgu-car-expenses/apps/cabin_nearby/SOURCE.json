@@ -1,0 +1,16 @@
+{
+  "repo": "kazdenleo/mgu-car-expenses",
+  "commit": "46fba7f92132a10065d3be03c7f87fcd2ab084c5",
+  "files": 260,
+  "size": 7435295,
+  "sha256": "ab8287a003525f7b8d8835fa428957d91b7e61cbf872473deda44a6d33023371",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/cabin_nearby",
+    "LICENSE",
+    "LICENSE-kit.txt",
+    "NOTICE",
+    "kit"
+  ],
+  "upstreamVersion": "0.1.3"
+}

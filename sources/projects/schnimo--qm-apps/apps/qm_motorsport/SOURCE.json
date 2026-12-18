@@ -1,12 +1,12 @@
 {
   "repo": "schnimo/qm-apps",
-  "commit": "56df2c74273874c64f90276c36c67d084d030221",
-  "files": 186,
-  "size": 6662224,
-  "sha256": "9a06da4eb63cad899cbba40e8b6be47ac106b5dbb70aa59850ea5afad2f0546c",
+  "commit": "98e7a7a02ce98eac16eb12895e41cd2cc32ac625",
+  "files": 187,
+  "size": 6669783,
+  "sha256": "524e7b22b744c5eeed4534aa257b3f8c033d44498c21006dcbbac7d34635d01c",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/qm_motorsport"
   ],
-  "upstreamVersion": "1.1.4"
+  "upstreamVersion": "1.1.10"
 }

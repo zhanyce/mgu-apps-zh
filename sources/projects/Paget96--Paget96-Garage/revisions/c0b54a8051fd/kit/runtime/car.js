@@ -22,9 +22,13 @@
  * data().condition = BMW's vehicle state number ('condition' group; 10 = drive-ready), else undefined;
  * data().conditionKnown = false while the last state sent isn't one of those (e.g. 15, no value).
  * data().pedal = the accelerator in % 0 to 100 ('pedal' group), else undefined.
+ * data().program = the gearbox programme 'D' / 'S' / 'M' / 'L' / 'C' / 'B' ('program' group), else undefined;
+ * data().handShift = true while the driver shifts by hand (M held 2 s, or a paddle tap in the last 8 s, 'program'
+ * and / or 'paddle' group; shiftmode.js), false when not, undefined while neither source has said anything or in demo.
  */
 const Sim = require('./sim');
 const ClusterGear = require('./cluster-gear');
+const ShiftMode = require('./shiftmode');
 
 const SCALE = {
     rpm: { factor: 0.25, offset: 0, invalid: 65535 },
@@ -77,6 +81,8 @@ const SIGNALS = {
     gear: ['de.bmw.infrastructure.VehicleInformation', 'statusGearboxDrive', 'DataPowerTrain2'],
     torque: ['de.bmw.infotainment.drivingexcitement.FES', 'statusActualValueTorque2'],
     pedal: ['de.bmw.powertrain.AcceleratorPedal', 'AngleAcceleratorPedal'],
+    program: ['de.bmw.infotainment.misc.MDrive', 'dataDisplayGearbox'],
+    paddle: ['de.bmw.infotainment.drivingexcitement.FES', 'operationPaddleSwitch'],
     condition: ['de.bmw.infrastructure.VehicleCondition', 'VehicleCondition'],
     clusterGear: [ClusterGear.IFACE, ClusterGear.FIELD],
     clusterDisplay: [ClusterGear.DISPLAY_IFACE, ClusterGear.DISPLAY_FIELD],
@@ -210,6 +216,15 @@ class Car {
         if (groups.includes('torque')) add('de.bmw.infotainment.drivingexcitement.FES', 'statusActualValueTorque2', S((v) => { const tq = sc('torque', v.actualValueTorqueCrankshaft); put('torque', tq === null ? null : Math.max(0, tq)); }));
         // the accelerator in % (0 to 100), the driver's foot (T629)
         if (groups.includes('pedal')) add('de.bmw.powertrain.AcceleratorPedal', 'AngleAcceleratorPedal', S((v) => { const a = sc('pedal', v.actualValueAngleAcceleratorPedal); put('pedal', a === null ? null : Math.min(100, Math.max(0, a))); }));
+        // the gearbox programme and the paddles, read only (T766): is the driver shifting by hand; each new raw value
+        // logged once (at most 12 each), so a drive log shows what a car sends
+        this.shift = null;
+        if (groups.includes('program') || groups.includes('paddle')) {
+            const sh = this.shift = new ShiftMode(), seen = { program: [], paddle: [] };
+            const note = (k, raw) => { const r = JSON.stringify(raw); if (seen[k].length < 12 && seen[k].indexOf(r) < 0) { seen[k].push(r); this.log.info('gearbox ' + k + ': ' + r); } };
+            if (groups.includes('program')) add(SIGNALS.program[0], SIGNALS.program[1], (v) => { note('program', v); sh.feedProgram(v, Date.now()); this.lastCar = Date.now(); });
+            if (groups.includes('paddle')) add(SIGNALS.paddle[0], SIGNALS.paddle[1], (v) => { note('paddle', v); sh.feedPaddle(v, Date.now()); this.lastCar = Date.now(); });
+        }
         Object.keys(extra || {}).forEach((iface) => Object.keys(extra[iface]).forEach((f) => add(iface, f, extra[iface][f])));
         // a parked car sends nothing new for minutes (fields are notified on change), so "no data for
         // a while" doesn't mean "no car": once a signal's provider is there, stay on live data
@@ -289,6 +304,7 @@ class Car {
 
     /** d with the gear of the best source there is, where the gearbox sends none (a manual). */
     _withGear(d) {
+        if (this.shift) { const st = this.shift.state(d.stage, Date.now()); d.program = st.program; d.handShift = st.hand; }
         if (d.gear !== undefined) return d;
         const cl = this.cluster || this.clusterDisplay;
         if (cl) {
@@ -362,6 +378,7 @@ class Car {
 
 Car.SIGNALS = SIGNALS;
 Car.GearGuess = GearGuess;
+Car.ShiftMode = ShiftMode;
 Car.selectionOf = selectionOf;
 Car.gearOf = gearOf;
 Car.conditionOf = conditionOf;

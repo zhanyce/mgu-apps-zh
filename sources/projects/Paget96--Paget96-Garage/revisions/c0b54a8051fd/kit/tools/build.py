@@ -157,6 +157,57 @@ def sid(app, key):
     return 'SID_' + re.sub(r'[^A-Z0-9]+', '_', (app + '_' + key).upper()).strip('_')
 
 
+ENTRIES_MAX = 3
+
+
+def entries_of(spec):
+    """app.json "entries" (T219, I159): tiles of the app's own past its main one, e.g. a one-press action, as
+    [{"name": "SAVE", "title": "Save the log", "iconGlyph": "SL", "map": false}, ...]. name: A to Z, 0 to 9 and _, one
+    per app; title: the tile's text; iconGlyph: its icon's letters (or apps/<id>/icon_<name in lower case>.png);
+    map: false for a tile that does its job without opening the app's screen (the kit's side, in app-spec.json).
+    A wrong one stops the build: the unit would show a tile that does nothing."""
+    raw = spec.get('entries') or []
+    if not isinstance(raw, list) or len(raw) > ENTRIES_MAX:
+        raise SystemExit('"entries" is a list of at most %d tiles, not %r' % (ENTRIES_MAX, raw))
+    out, seen = [], set()
+    for e in raw:
+        name = e.get('name') if isinstance(e, dict) else None
+        if not isinstance(name, str) or not re.match(r'^[A-Z][A-Z0-9_]{0,23}$', name) or name == 'ENTRY' or name in seen:
+            raise SystemExit('an entry needs its own "name" (A to Z, 0 to 9, _; not ENTRY), not %r' % (e,))
+        if not isinstance(e.get('title'), str) or not e['title'].strip():
+            raise SystemExit('entry %s needs a "title"' % name)
+        if 'map' in e and not isinstance(e['map'], bool):
+            raise SystemExit('entry %s: "map" is true or false, not %r' % (name, e['map']))
+        if 'iconGlyph' in e and (not isinstance(e['iconGlyph'], str) or not e['iconGlyph'].strip()):
+            raise SystemExit('entry %s: "iconGlyph" is a few letters, not %r' % (name, e['iconGlyph']))
+        seen.add(name)
+        out.append({'name': name, 'title': e['title'], 'iconGlyph': e.get('iconGlyph', e['title'][:2]), 'map': e.get('map', True)})
+    return out
+
+
+def entry_points(spec, app_id, icon):
+    """The package's entry points: the app's own tile first, then one per app.json entry, each with its own uuid, text
+    and icon (named as entry_icons() makes them), in that order under it."""
+    base = {'insertionStateId': 20974, 'insertionFocusId': 2, 'insertionMode': 'INSERT_BELOW', 'insertionPriority': 0,
+            'previewType': 'NONE', 'bookmarkable': True, 'private': False, 'appearance': 'DEFAULT', 'isGroupHeader': False,
+            'insertionGroup': 0}
+    eps = [dict({'name': app_id.upper() + '_ENTRY', 'uuid': u(app_id, 'entry'), 'textId': sid(app_id, 'TITLE'),
+                 'icon': icon, 'insertionOrder': 0}, **base)]
+    for k, e in enumerate(entries_of(spec)):
+        eps.append(dict({'name': app_id.upper() + '_' + e['name'], 'uuid': u(app_id, 'entry:' + e['name']),
+                         'textId': sid(app_id, 'ENTRY_' + e['name']), 'icon': entry_icon(app_id, e), 'insertionOrder': k + 1}, **base))
+    return eps
+
+
+def entry_icon(app_id, e):
+    return '%s_%s_icon.png' % (app_id, e['name'].lower())
+
+
+def entry_spec(spec):
+    """What the kit gets in app-spec.json of each entry: its name, uuid and whether it opens the app (map)."""
+    return [{'name': e['name'], 'uuid': u(spec['id'], 'entry:' + e['name']), 'map': e['map']} for e in entries_of(spec)]
+
+
 def hmi_text(s):
     """Keep Unicode: unicode_resources converts these cells to StringId before packaging."""
     return str(s)
@@ -212,6 +263,9 @@ def build_ui(spec, language='en', hmi='ID7'):
     app = spec['id']
     nid = Ids()
     strings = {sid(app, 'TITLE'): spec['title']}
+    # the other tiles' texts (T219), beside the title, as the title is
+    for e in entries_of(spec):
+        strings[sid(app, 'ENTRY_' + e['name'])] = e['title']
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<application>']
     ui = {'schemaVersion': '1.3.0', 'containers': {}}
     screens = list(spec.get('screens', []))
@@ -604,13 +658,15 @@ def fit_to_unit(manifest, spec, catalog=None, found=None):
     return missing
 
 
-def make_icon(spec, out):
-    src = os.path.join(APPS, spec['id'], 'icon.png')
+def make_icon(spec, out, entry=None):
+    """The tile's icon: apps/<id>/icon.png, else drawn from iconGlyph; an entry's (T219): icon_<name>.png, else its glyph."""
+    src = os.path.join(APPS, spec['id'], 'icon_%s.png' % entry['name'].lower() if entry else 'icon.png')
     if os.path.exists(src):
         shutil.copy(src, out)
         return
+    glyph = entry['iconGlyph'] if entry else spec.get('iconGlyph', spec['title'][:2])
     # rendered by the kit's own canvas (node) so no extra tooling is needed
-    os.system(f'node "{os.path.join(HERE, "make_icon.js")}" "{spec.get("iconGlyph", spec["title"][:2])}" "{out}"')
+    os.system(f'node "{os.path.join(HERE, "make_icon.js")}" "{glyph}" "{out}"')
 
 
 WIDGET_COMPONENT_ID = 501
@@ -916,6 +972,8 @@ def build(app_id, language='en', preview_only=False):
             file.write(comment.encode('utf-8') + body)
     rt_spec = {k: spec.get(k) for k in ('id', 'title', 'version', 'screens', 'settings', 'config', 'startWidget')}
     rt_spec['stateIds'] = state_ids
+    if entries_of(spec):
+        rt_spec['entries'] = entry_spec(spec)
     json.dump(rt_spec, open(os.path.join(src, 'javascript', 'kit', 'app-spec.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
     locale = {'language': language, 'strings': load_locale(language, app_id)}
     if credit(language):
@@ -944,12 +1002,7 @@ def build(app_id, language='en', preview_only=False):
             'uuid': u(app_id, 'app'), 'type': 'OnlineApp', 'name': app_id, 'vendor': spec.get('vendor', 'custom'),
             'version': ver, 'defaultLanguage': 'en_GB',
             'stringBundleUuid': u(app_id, 'strings'), 'resourceBundleUuid': u(app_id, 'resources'),
-            'entryPoints': [{
-                'name': app_id.upper() + '_ENTRY', 'uuid': u(app_id, 'entry'), 'textId': sid(app_id, 'TITLE'),
-                'icon': icon, 'insertionStateId': 20974, 'insertionFocusId': 2, 'insertionMode': 'INSERT_BELOW',
-                'insertionOrder': 0, 'insertionPriority': 0, 'previewType': 'NONE', 'bookmarkable': True,
-                'private': False, 'appearance': 'DEFAULT', 'isGroupHeader': False, 'insertionGroup': 0,
-            }],
+            'entryPoints': entry_points(spec, app_id, icon),
         },
     }
     pr = os.path.join(src, 'rhmiData')
@@ -970,6 +1023,8 @@ def build(app_id, language='en', preview_only=False):
     for lang in LANGS:
         json.dump(strings, open(os.path.join(pr, 'variantGroups', 'Common', 'texts', lang + '.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False)
     make_icon(spec, os.path.join(pr, 'variantGroups', 'Common', 'images', icon))
+    for e in entries_of(spec):
+        make_icon(spec, os.path.join(pr, 'variantGroups', 'Common', 'images', entry_icon(app_id, e)), e)
 
     ir = os.path.join(stage, 'rhmiData')
     os.makedirs(os.path.join(ir, 'uiDescription'))
@@ -987,6 +1042,8 @@ def build(app_id, language='en', preview_only=False):
     for lang in LANGS:
         json.dump(strings, open(os.path.join(ir, 'strings', lang + '.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False)
     shutil.copy(os.path.join(pr, 'variantGroups', 'Common', 'images', icon), os.path.join(ir, 'resources', icon))
+    for e in entries_of(spec):
+        shutil.copy(os.path.join(pr, 'variantGroups', 'Common', 'images', entry_icon(app_id, e)), os.path.join(ir, 'resources', entry_icon(app_id, e)))
     if spec.get('startWidget'):
         info = build_start_widget(spec, app_id, os.path.join(ir, 'resources', icon), os.path.join(stage, 'rhmiDataStartWidget'),
                                   os.path.join(src, 'rhmiDataStartWidget'), language=language)

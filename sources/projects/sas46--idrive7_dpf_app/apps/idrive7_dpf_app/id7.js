@@ -69,9 +69,9 @@ function slantBar(cv, P, x, y, w, h, g) {
     const X = (v) => x + G.clamp((v - min) / (max - min), 0, 1) * span;
     // track (and its zone)
     slab(cv, x, x + span, y, h, s, y, y + h, P.track);
-    if (isNum(g.zoneFrom) && g.zoneFrom < max) slab(cv, X(g.zoneFrom), x + span, y, h, s, y, y + h, mix(P.track, P.accent, 0.22));
+    if (isNum(g.zoneFrom) && g.zoneFrom < max) slab(cv, X(g.zoneFrom), x + span, y, h, s, y, y + h, mix(P.track, g.zoneColor || P.accent, 0.22));
     // fill: silver bands, lighter at the top
-    const v = G.smooth('id7bar|' + x + '|' + y, g.value);
+    const v = G.smooth(g.key || 'id7bar|' + x + '|' + y, g.value);
     if (isNum(v) && v > min) {
         const xe = X(v), n = 8;
         for (let i = 0; i < n; i++) {

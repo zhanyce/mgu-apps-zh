@@ -1,9 +1,9 @@
 {
   "id": "mgu_video_hub",
-  "version": "0.4.1",
-  "upstreamVersion": "0.4.1",
+  "version": "0.4.5",
+  "upstreamVersion": "0.4.5",
   "title": "MGU 视频中心",
-  "description": "驻车时播放本地视频和受支持的视频链接。",
+  "description": "播放本地视频和受支持的视频链接。默认仅驻车时显示视频，仪表和抬头显示投屏仅限驻车。",
   "license": "GPL-3.0",
   "translations": {
     "MGU Video Hub": "MGU 视频中心",
@@ -42,7 +42,7 @@
     "No YouTube links yet": "还没有YouTube链接",
     "No videos yet": "还没有录像",
     "Scan the QR code on Connection and send a link from your phone.": "扫描连接页面的二维码，从手机发送链接。",
-    "Plug in a USB drive with MP4, MKV, MOV, WEBM or AVI files, or upload one from your phone.": "请插入包含 MP4、MKV、MOV、WEBM 或 AVI 视频的 U 盘，或从手机上传视频。",
+    "Plug in a USB drive with MP4, MKV, MOV, WEBM or AVI files, or upload one from your phone.": "请插入存有 MP4、MKV、MOV、WEBM 或 AVI 视频的 U 盘，或从手机上传。",
     "This can take a few seconds.": "这需要几秒钟。（can）",
     "No events recorded yet.": "还没有记录到任何事件。",
     "Audio output": "音频输出",
@@ -86,7 +86,28 @@
     "Check Again": "重新检查",
     "Logs": "日志",
     "NO SPEED SIGNAL": "无车速信号",
-    "No Speed Signal": "无车速信号"
+    "No Speed Signal": "无车速信号",
+    "Central display playback while driving": "行驶时中控屏视频播放",
+    "Off (parked only)": "关闭（仅限驻车）",
+    "On (central display only)": "开启（仅中控屏）",
+    "When playback must stop while driving": "行驶时停止画面后的操作",
+    "Picture off, sound goes on": "关闭画面，保留声音",
+    "Stop playback": "停止播放",
+    "Moving  ·  central display only": "行驶中 · 仅中控屏",
+    "sound only": "仅播放声音",
+    "Sound only": "仅播放声音",
+    "Picture off while driving. The sound goes on.": "行驶时关闭画面，继续播放声音。",
+    "vehicle moving": "车辆行驶中",
+    "Sound only while driving.": "行驶时仅播放声音。",
+    "SOUND PAUSED": "声音已暂停",
+    "SOUND ONLY": "仅播放声音",
+    "Parked: press Play to show the picture again.": "已驻车，按播放键恢复画面。",
+    "The picture is off while driving.": "行驶时已关闭画面。",
+    "No CA certificates for HTTPS: update \"Video Hub YouTube (yt-dlp)\" in the MGU Store (1.1.1+)": "缺少 HTTPS 根证书，请在 MGU Store 将视频下载组件 yt-dlp 更新至 1.1.1 或更高版本",
+    "YouTube asks to sign in for this video (bot check)": "YouTube 要求登录以确认访问者身份",
+    "This YouTube video is not available": "此 YouTube 视频不可用",
+    "YouTube not reachable: check Internet on Connection": "无法连接 YouTube，请在连接页面检查网络",
+    "Audio service mgu-gamestation-audio missing: update Video Hub in the MGU Store": "缺少音频服务 mgu-gamestation-audio，请在 MGU Store 更新视频中心"
   },
   "kit": "sources/projects/NamelsMissing--mgu-apps/revisions/e2e9104c952e",
   "preserveCredits": true,
@@ -122,5 +143,8 @@
     "ebcdf7d58f312cfa1b34",
     "f239664ce99d69b79215"
   ],
-  "translateLiteral": true
+  "translateLiteral": true,
+  "displayTemplates": {
+    "{0} - trying again": "{0}，正在重试"
+  }
 }

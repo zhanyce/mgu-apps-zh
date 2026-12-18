@@ -2,7 +2,7 @@
   "id": "p96_electric",
   "title": "车机电驱数据（简中）",
   "description": "The high-voltage battery of a plug-in hybrid or an electric car: real electric range that learns your driving, electric and engine km per drive, where the power goes, regen, cells, temperature and health, charging with the time to your target, and every charge with its cost; on a 48 V mild hybrid its 48 V battery",
-  "version": "0.1.143",
+  "version": "0.1.146",
   "vendor": "custom",
   "autostart": true,
   "loggingId": "PGV1",
@@ -61,8 +61,15 @@
       "heatingState": "rs"
     },
     "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
-      "_optional": "the battery's temperature",
-      "statusBatteryTemperature": "rs"
+      "_optional": "the battery's temperature, the cluster's eDRIVE needle that makes the power shown smooth between the battery's readings, and the car's own charge of a plug-in hybrid, shown only while the battery unit is silent",
+      "statusBatteryTemperature": "rs",
+      "statusPowerRelativHybrid": "rs",
+      "statusChargeOfBatteryHybrid": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment": {
+      "_optional": "a plug-in hybrid's reason for an engine start and coasting, only written to the log while their values are learned, nothing shown",
+      "statusReasonPowerUpCombustionEngine": "rs",
+      "statusPowerTrainSailing": "rs"
     },
     "de.bmw.infotainment.drivingexcitement.FES": {
       "_optional": "the driving mode (Electric, Hybrid, Sport), and the car's own switch for it, used only for the two choices in Settings (modes.js)",

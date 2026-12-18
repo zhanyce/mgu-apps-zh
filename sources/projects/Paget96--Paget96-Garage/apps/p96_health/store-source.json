@@ -1,7 +1,7 @@
 {
   "id": "p96_health",
-  "version": "1.5.20",
-  "upstreamVersion": "1.5.20",
+  "version": "1.5.25",
+  "upstreamVersion": "1.5.25",
   "title": "车机健康面板（简中）",
   "description": "集中查看车辆状态和诊断信息。",
   "license": "GPL-3.0-only",
@@ -310,7 +310,10 @@
     "the other three": "其余三个车轮",
     "What it means": "读数说明",
     "Losing about {0} bar a week more than the others.": "每周比其余车轮多下降约 {0} 巴。",
-    "{0}   .   seen {1} times, {2} days ago, {3} km   .   {4} score": "{0} · 出现 {1} 次，{2} 天前，{3} 公里 · 评分 {4}"
+    "{0}   .   seen {1} times, {2} days ago, {3} km   .   {4} score": "{0} · 出现 {1} 次，{2} 天前，{3} 公里 · 评分 {4}",
+    "Match units": "统一单位",
+    "Mixture": "混合气",
+    "Air to fuel": "空燃比"
   },
   "kit": "sources/projects/Paget96--Paget96-Garage/revisions/c0b54a8051fd",
   "buildScript": "tools/build.py",
@@ -364,6 +367,8 @@
     "Rear left tyre: losing about {0} bar a week more than the others": "左后轮每周比其他车轮多流失约 {0} 巴",
     "yours {0} km": "自设 {0} 公里",
     "{0} bar under target": "低于目标 {0} 巴",
-    "{0} km left, due {1}": "剩余 {0} 公里，{1} 到期"
+    "{0} km left, due {1}": "剩余 {0} 公里，{1} 到期",
+    "right at {0}: clean burn": "正好为 {0}，燃烧充分",
+    "unknown: its unit refused (code {0}), not proof it is missing": "控制单元拒绝请求（代码 {0}），无法判断是否配备"
   }
 }

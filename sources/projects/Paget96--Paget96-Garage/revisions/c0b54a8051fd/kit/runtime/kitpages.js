@@ -202,7 +202,8 @@ function startsSheet(starts) {
                 const head = (Number.isFinite(e.at) ? when(e.at) + '   ' : '') + e.kind + (e.reason ? ' (' + e.reason + ')' : '');
                 const end = e.end ? e.end.why + (Number.isFinite(e.end.run) ? ', ran ' + runText(e.end.run) : '') : 'running now';
                 const bad = /unexpected/.test(e.kind) || (e.end && /^crash/.test(e.end.why));
-                return { label: head, value: end, color: bad ? RED : null };
+                const open = e.open ? ', opens in ' + (e.open.last / 1000).toFixed(1) + ' s' : '';
+                return { label: head, value: end + (e.t && e.t.init ? ', ready in ' + (e.t.init / 1000).toFixed(1) + ' s' : '') + open, color: bad ? RED : null };
             });
         },
         draw(r, t) {

@@ -278,8 +278,8 @@ class DmeReader {
                 for (const name of ask) {
                     if (!this.on || gen !== this.gen) return;
                     const one = await this.single(name);
-                    // a try counts only while the unit answers: a miss from a unit that said nothing proves nothing
-                    if (ok(name, one)) { v[name] = one; this.seen[name] = true; } else if (!this.seen[name] && this.units.answering(ECU, Date.now())) this.tries[name] = (this.tries[name] || 0) + 1;
+                    // a try counts only when its own read was answered (not busy, not timed out) while the unit answers (T723)
+                    if (ok(name, one)) { v[name] = one; this.seen[name] = true; } else if (!this.seen[name] && this.singleAnswered && this.units.answering(ECU, Date.now())) this.tries[name] = (this.tries[name] || 0) + 1;
                 }
             }
             // the ethanol share every 10 s, only from a unit that lists it (fuelmix.js); never guessed
@@ -462,7 +462,10 @@ class DmeReader {
     async single(name) {
         const k = Object.keys(DIDS).filter((x) => DIDS[x].name === name)[0];
         try {
+            this.singleAnswered = false;
             const uds = await this.ask(() => this.link.read(ECU, parseInt(k, 16), 1500));
+            // its own reply answered: a reply, or a refusal other than busy (7F 21, 7F 78); no reply proves nothing (F268)
+            this.singleAnswered = !!(uds && uds.length && !(uds[0] === 0x7F && (uds[2] === 0x21 || uds[2] === 0x78)));
             const raws = {}, got = M.parseMulti(uds, { [k]: DIDS[k] }, raws), one = got[k];
             this.note([k], uds, got, raws);
             if (ok(name, one)) { this.didAt[name] = Date.now(); return one; }

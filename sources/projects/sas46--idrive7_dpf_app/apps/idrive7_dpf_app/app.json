@@ -1,7 +1,7 @@
 {
   "id": "idrive7_dpf_app",
   "title": "DPF Monitor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "screens": [
     {
       "name": "MAIN",
@@ -43,13 +43,6 @@
       ]
     },
     {
-      "key": "showGlowPlugs",
-      "label": "Show 3D VIEW",
-      "type": "bool",
-      "default": true,
-      "reset": 1
-    },
-    {
       "key": "backgroundMonitor",
       "label": "Monitor DPF in background",
       "type": "bool",
@@ -60,6 +53,73 @@
         "If you turn it off, monitoring and KOMBI alerts pause when you leave DPF Monitor.",
         "Regeneration history may be incomplete."
       ]
+    },
+    {
+      "key": "rate",
+      "label": "Read the engine unit every",
+      "type": "number",
+      "unit": "s",
+      "default": 2,
+      "steps": [
+        1,
+        2,
+        5,
+        10
+      ],
+      "group": "Various settings"
+    },
+    {
+      "key": "showGlowPlugs",
+      "label": "Show 3D VIEW",
+      "type": "bool",
+      "default": true,
+      "reset": 1,
+      "group": "Various settings"
+    },
+    {
+      "key": "experimentalRegen",
+      "label": "Enable regeneration page",
+      "group": "Various settings",
+      "type": "bool",
+      "default": false,
+      "when": {
+        "engineProfile": "diesel"
+      }
+    },
+    {
+      "key": "glowCylinders",
+      "label": "Glow plug layout",
+      "group": "Various settings",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "3",
+          "B37 (3)"
+        ],
+        [
+          "4",
+          "B47 (4)"
+        ],
+        [
+          "6",
+          "B57 (6)"
+        ]
+      ],
+      "when": {
+        "engineProfile": "diesel"
+      }
+    },
+    {
+      "key": "raw",
+      "label": "Live data: show raw replies",
+      "type": "bool",
+      "default": false,
+      "group": "Various settings"
     },
     {
       "key": "sootMax",
@@ -82,26 +142,194 @@
         30,
         35,
         40
+      ],
+      "when": {
+        "engineProfile": "diesel"
+      },
+      "group": "Various settings"
+    },
+    {
+      "key": "engineProfile",
+      "label": "Engine profile",
+      "type": "choice",
+      "options": [
+        [
+          "diesel",
+          "Diesel"
+        ],
+        [
+          "petrol",
+          "Petrol"
+        ]
+      ],
+      "default": "diesel",
+      "group": "Various settings"
+    },
+    {
+      "key": "sparkLayout",
+      "label": "Ignition layout",
+      "type": "choice",
+      "options": [
+        [
+          "Auto",
+          "Auto"
+        ],
+        [
+          "B38",
+          "B38"
+        ],
+        [
+          "B48",
+          "B48"
+        ],
+        [
+          "B58",
+          "B58"
+        ],
+        [
+          "S58",
+          "S58"
+        ],
+        [
+          "N63",
+          "N63"
+        ],
+        [
+          "S63",
+          "S63"
+        ]
+      ],
+      "default": "Auto",
+      "group": "Various settings",
+      "when": {
+        "engineProfile": "petrol"
+      }
+    },
+    {
+      "key": "dualOpf",
+      "type": "bool",
+      "label": "Two OPFs installed (DME8FF_R)",
+      "default": false,
+      "when": {
+        "engineProfile": "petrol"
+      },
+      "group": "Various settings"
+    },
+    {
+      "key": "opfBank",
+      "label": "Preferred OPF bank",
+      "group": "Various settings",
+      "when": {
+        "engineProfile": "petrol"
+      },
+      "type": "choice",
+      "default": 1,
+      "options": [
+        [
+          1,
+          "Bank 1"
+        ],
+        [
+          2,
+          "Bank 2"
+        ]
       ]
     },
     {
-      "key": "rate",
-      "label": "Read the engine unit every",
-      "type": "number",
-      "unit": "s",
-      "default": 2,
-      "steps": [
-        1,
-        2,
-        5,
-        10
+      "key": "animationSpeed",
+      "label": "Animation speed",
+      "group": "Various settings",
+      "when": {
+        "engineProfile": "petrol"
+      },
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "normal",
+          "Normal"
+        ],
+        [
+          "slow",
+          "Slow motion"
+        ]
       ]
     },
     {
-      "key": "raw",
-      "label": "Live data: show raw replies",
+      "key": "showGas",
+      "label": "Show gas flow",
+      "group": "Various settings",
+      "when": {
+        "engineProfile": "petrol"
+      },
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showTiming",
+      "label": "Show valve timing diagram",
+      "group": "Various settings",
+      "when": {
+        "engineProfile": "petrol"
+      },
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "showModel",
+      "label": "Show modeled values",
+      "group": "Various settings",
+      "when": {
+        "engineProfile": "petrol"
+      },
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "passiveIndicator",
+      "label": "Passive regeneration indicators",
+      "group": "Various settings",
+      "when": {
+        "engineProfile": "petrol"
+      },
       "type": "bool",
       "default": false
+    },
+    {
+      "key": "petrolGroup",
+      "label": "Live data group",
+      "group": "Various settings",
+      "when": {
+        "engineProfile": "petrol"
+      },
+      "type": "choice",
+      "default": "Overview",
+      "options": [
+        [
+          "Overview",
+          "Overview"
+        ],
+        [
+          "OPF",
+          "OPF"
+        ],
+        [
+          "Combustion",
+          "Combustion"
+        ],
+        [
+          "VANOS",
+          "VANOS"
+        ],
+        [
+          "Air / Turbo",
+          "Air / Turbo"
+        ],
+        [
+          "Ignition",
+          "Ignition"
+        ]
+      ]
     },
     {
       "key": "distanceUnit",
@@ -117,7 +345,8 @@
           "mi",
           "Miles (mi)"
         ]
-      ]
+      ],
+      "group": "Units"
     },
     {
       "key": "tempUnit",
@@ -133,7 +362,8 @@
           "f",
           "Fahrenheit"
         ]
-      ]
+      ],
+      "group": "Units"
     },
     {
       "key": "accent",
@@ -153,7 +383,8 @@
           "orange",
           "Orange"
         ]
-      ]
+      ],
+      "group": "Theme - GPU"
     },
     {
       "key": "layout",
@@ -169,7 +400,8 @@
           "full",
           "Full screen"
         ]
-      ]
+      ],
+      "group": "Theme - GPU"
     },
     {
       "key": "renderer",
@@ -185,92 +417,51 @@
           "software",
           "Software"
         ]
-      ]
-    },
-    {
-      "key": "demo",
-      "label": "Demo data",
-      "type": "choice",
-      "default": "auto",
-      "options": [
-        [
-          "auto",
-          "Auto"
-        ],
-        [
-          "on",
-          "Always"
-        ],
-        [
-          "off",
-          "Never"
-        ]
-      ]
-    },
-    {
-      "key": "experimentalRegen",
-      "label": "Enable regeneration page",
-      "group": "Experimental",
-      "type": "bool",
-      "default": false
-    },
-    {
-      "key": "glowCylinders",
-      "label": "Glow plug layout",
-      "group": "Experimental",
-      "type": "choice",
-      "default": "auto",
-      "options": [
-        [
-          "auto",
-          "Auto"
-        ],
-        [
-          "3",
-          "B37 (3)"
-        ],
-        [
-          "4",
-          "B47 (4)"
-        ],
-        [
-          "6",
-          "B57 (6)"
-        ]
-      ]
+      ],
+      "group": "Theme - GPU"
     },
     {
       "key": "clusterEnabled",
       "label": "Enable cluster notifications (requires Cluster Render)",
-      "group": "Instrument cluster (requires Cluster Render)",
+      "group": "Instrument cluster notification settings",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "activeOPF",
+      "label": "Active OPF regeneration notifications",
+      "group": "Instrument cluster notification settings",
+      "when": {
+        "engineProfile": "petrol"
+      },
       "type": "bool",
       "default": true
     },
     {
       "key": "clusterRequested",
       "label": "Regeneration requested",
-      "group": "Instrument cluster (requires Cluster Render)",
+      "group": "Instrument cluster notification settings",
       "type": "bool",
       "default": true
     },
     {
       "key": "clusterRunning",
       "label": "Regeneration in progress",
-      "group": "Instrument cluster (requires Cluster Render)",
+      "group": "Instrument cluster notification settings",
       "type": "bool",
       "default": true
     },
     {
       "key": "clusterCompleted",
       "label": "Regeneration completed",
-      "group": "Instrument cluster (requires Cluster Render)",
+      "group": "Instrument cluster notification settings",
       "type": "bool",
       "default": true
     },
     {
       "key": "clusterMode",
       "label": "Notification display mode",
-      "group": "Instrument cluster (requires Cluster Render)",
+      "group": "Instrument cluster notification settings",
       "type": "choice",
       "default": "temporary",
       "options": [
@@ -291,7 +482,7 @@
     {
       "key": "clusterDuration",
       "label": "Notification duration",
-      "group": "Instrument cluster (requires Cluster Render)",
+      "group": "Instrument cluster notification settings",
       "type": "number",
       "unit": "s",
       "default": 20,
@@ -306,9 +497,29 @@
     {
       "key": "clusterTest",
       "label": "Show test notification (ON / OFF)",
-      "group": "Instrument cluster (requires Cluster Render)",
+      "group": "Instrument cluster notification settings",
       "type": "bool",
       "default": false
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Always"
+        ],
+        [
+          "off",
+          "Never"
+        ]
+      ]
     }
   ],
   "config": {
@@ -478,7 +689,7 @@
     "MAIN": 1,
     "SETTINGS": 11
   },
-  "description": "DPF soot, ash, pressure, temperatures, live data, history, background tracking, KOMBI alerts, 3D DPF, glow plugs and EGR, demo and experimental driving regeneration request. ID8 untested.",
+  "description": "DPF soot, ash, pressure, temperatures, live data, history, background tracking, KOMBI alerts, 3D DPF, glow plugs and EGR, demo and experimental driving regeneration request. Read-only petrol preview with OPF, Ignition and VANOS. ID8 untested.",
   "vendor": "sas46",
   "loggingId": "DPF1",
   "iconGlyph": "DPF",
@@ -513,11 +724,11 @@
   "texts": {
     "it": {
       "title": "DPF Monitor",
-      "description": "Fuliggine, ceneri, pressione e temperature DPF, dati live, cronologia, monitoraggio in background, avvisi KOMBI, viste 3D di DPF, candelette ed EGR, demo e richiesta sperimentale di rigenerazione in marcia. ID8 non testato."
+      "description": "Fuliggine, ceneri, pressione e temperature DPF, dati live, cronologia, monitoraggio in background, avvisi KOMBI, viste 3D di DPF, candelette ed EGR, demo e richiesta sperimentale di rigenerazione in marcia. Anteprima benzina in sola lettura con OPF, accensione e VANOS. ID8 non testato."
     },
     "zh-CN": {
       "title": "DPF Monitor",
-      "description": "DPF 烟炱、灰分、压力及温度，实时数据、历史记录、后台监测、KOMBI 通知、DPF、预热塞和 EGR 三维视图、演示和实验性行驶再生请求。ID8 尚未测试。"
+      "description": "DPF 烟炱、灰分、压力及温度，实时数据、历史记录、后台监测、KOMBI 通知、DPF、预热塞和 EGR 三维视图、演示和实验性行驶再生请求。汽油车只读预览包含 OPF、点火和 VANOS。ID8 尚未测试。"
     }
   }
 }

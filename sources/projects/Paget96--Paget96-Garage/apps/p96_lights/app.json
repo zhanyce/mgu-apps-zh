@@ -2,7 +2,7 @@
   "id": "p96_lights",
   "title": "车机灯光面板（简中）",
   "description": "The car's lights: any colour on the ambient light, light sequences and high beam flashes while parked",
-  "version": "0.6.187",
+  "version": "0.6.190",
   "vendor": "custom",
   "loggingId": "PGL1",
   "iconGlyph": "lights",

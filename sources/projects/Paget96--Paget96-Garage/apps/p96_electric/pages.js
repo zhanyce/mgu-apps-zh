@@ -55,7 +55,20 @@ function ago(ms) {
     if (!isNum(ms)) return '';
     return ms < 3600000 ? Math.max(1, Math.round(ms / 60000)) + ' min ago' : ms < 172800000 ? Math.round(ms / 3600000) + ' h ago' : Math.round(ms / 86400000) + ' days ago';
 }
-const money = (v) => (isNum(v) ? v.toFixed(2) : '--');
+/*
+ * The currency of the prices and costs (I172): its code after a cost, its own decimals for a cost (d) and for a price
+ * (pd), and the price steps scaled near its rate (x, a rough one: only the steps offered, the price is yours). None
+ * keeps the costs as they were: two decimals, no code.
+ */
+const CURRENCIES = {
+    none: { d: 2, pd: 2, x: 1 }, EUR: { d: 2, pd: 2, x: 1 }, USD: { d: 2, pd: 2, x: 1 }, GBP: { d: 2, pd: 2, x: 1 }, CHF: { d: 2, pd: 2, x: 1 },
+    RON: { d: 2, pd: 2, x: 5 }, PLN: { d: 2, pd: 2, x: 4 }, HUF: { d: 0, pd: 0, x: 400 }, CZK: { d: 0, pd: 1, x: 25 },
+    SEK: { d: 0, pd: 1, x: 11 }, NOK: { d: 0, pd: 1, x: 11 }, DKK: { d: 2, pd: 2, x: 7.5 },
+    RSD: { d: 0, pd: 1, x: 117 }, BAM: { d: 2, pd: 2, x: 1.96 }, MKD: { d: 0, pd: 1, x: 61.5 },
+};
+const curOf = (k) => Object.assign({ code: CURRENCIES[k] && k !== 'none' ? k : '' }, CURRENCIES[k] || CURRENCIES.none);
+let CUR = curOf('none');
+const money = (v) => (isNum(v) ? v.toFixed(CUR.d) + (CUR.code ? ' ' + CUR.code : '') : '--');
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function dateText(t) { const d = UI.T.carTime(t); return DAY_NAMES[d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; }
 
@@ -101,12 +114,24 @@ const APP_ROWS = [
     { key: 'price', label: 'Electricity price', hint: 'Per kWh, for the cost of charges and drives', type: 'number', default: 0.25, steps: PRICE_STEPS, decimals: 2, unit: '/kWh' },
     { key: 'fuelPrice', label: 'Fuel price', hint: 'Per litre, or per gallon in Imperial, for the cost of a hybrid\'s drives', type: 'number', default: 1.6, steps: FUEL_STEPS, decimals: 2, unit: '/l',
         measure: 'perVol' },
+    { key: 'currency', label: 'Currency', hint: 'For the prices and costs; set the prices again after a change', type: 'choice', default: 'none',
+        options: [['none', 'None']].concat(Object.keys(CURRENCIES).filter((k) => k !== 'none').map((k) => [k, k])) },
     { key: 'readings', label: 'Readings page', hint: 'The battery unit\'s raw replies, to check a car', type: 'bool', default: false },
     // the one Units choice of every Garage app (lib/units.js, T52)
     UNITS.ROW,
 ];
+/** A price row in the chosen currency: its steps near its rate, its decimals, its code in the unit (I172). */
+function priceRow(r, cur) {
+    if (r.key !== 'price' && r.key !== 'fuelPrice') return r;
+    const k = Math.pow(10, cur.pd), steps = [];
+    r.steps.forEach((v) => { const x = Math.round(v * cur.x * k) / k; if (steps.indexOf(x) < 0) steps.push(x); });
+    return Object.assign({}, r, { steps: steps, decimals: cur.pd, unit: (cur.code ? cur.code : '') + r.unit });
+}
 /** The rows this car can use. */
-const rowsFor = (S) => APP_ROWS.filter((r) => !r.only || r.only === S.kind);
+const rowsFor = (S) => {
+    const cur = curOf((S.settings || {}).currency);
+    return APP_ROWS.filter((r) => !r.only || r.only === S.kind).map((r) => priceRow(r, cur));
+};
 const DEFAULTS = {};
 UI.DISPLAY_SETTINGS.concat(APP_ROWS, [E.DEMO_ROW]).forEach((r) => { DEFAULTS[r.key] = r.default; });
 DEFAULTS.demoCar = 'phev';
@@ -127,7 +152,7 @@ const INFO = {
     lastCharge: { label: 'Charging', title: 'Charges, also while the screen slept', draw: A.plugArt,
         text: 'A charge is the charge rising while the car stands, from the first level to the last before it drives off. A charge done while the head unit slept shows at the next start.\n\nWhile charging: the power going in now and the time to your target at that power. Above 80 % a charger slows down, so the time there is an estimate.' },
     drive: { label: 'This drive', title: 'Electric and engine km', draw: A.shareArt,
-        text: 'Every drive split into km with the engine stopped and km with it running, the engine\'s starts while moving (cold: oil or coolant under 60 °C; stopped before warm: the engine ran and stopped again with its oil under 90 °C, which leaves water and fuel in the oil), the battery\'s energy and what braking gave back. The cost: the electricity at your price (with about 10 % charging losses) and, for a hybrid, the fuel from the trip computer\'s average (an estimate).' },
+        text: 'Every drive split into km with the engine stopped and km with it running, the engine\'s starts while moving (cold: oil or coolant under 60 °C; stopped before warm: the engine ran and stopped again with its oil under 90 °C, which leaves water and fuel in the oil; with charge left or at the reserve: the battery\'s charge as the engine started), the battery\'s energy and what braking gave back. The cost: the electricity at your price (with about 10 % charging losses) and, for a hybrid, the fuel from the trip computer\'s average (an estimate).' },
     share: { label: 'Electric share', title: 'How much of the driving is electric', draw: A.shareArt,
         text: 'Today and the last 7 days: the share of the km driven with the engine stopped, the engine starts and the energy used.' },
     power: { label: 'Power now', title: 'What the battery gives or takes', draw: A.flowArt,
@@ -231,6 +256,7 @@ function chargeCard(cv, S, x, y, w, h) {
     const r = Math.min(118, Math.floor((h - 120) / 2));
     UI.ring(cv, x + w / 2, y + 70 + r, r, { value: v.soc, min: 0, max: 100, decimals: 0, unit: '%', color: v.soc <= S.reserve + 3 ? 'warm' : 'ok',
         scale: [0, 25, 50, 75, 100], target: S.kind === 'phev' ? S.reserve : null, thick: 14 });
+    if (v.socCar) cv.text('from the car, not confirmed', x + w / 2, y + 52, 14, C.dim, { align: 'center', literal: true });
     const line = S.kind === 'phev' ? 'engine starts at ' + f(S.reserve) + ' %' : S.reserve > 0 ? 'range counts to ' + f(S.reserve) + ' %' : 'range counts to empty';
     cv.text(line, x + w / 2, y + h - 52, 16, S.kind === 'phev' ? C.amber : C.dim, { align: 'center', literal: true });
     if (S.has('mode')) {
@@ -302,7 +328,8 @@ function pageDrives(cv, S) {
         const rows = [['Distance', dist(d.km, 1)]];
         if (!bev) {
             rows.push(['Electric', dist(d.evKm, 1) + ', ' + f(M.shareOf(d)) + ' %']);
-            rows.push(['Engine', dist(d.km - d.evKm, 1) + ', ' + d.starts + (d.starts === 1 ? ' start' : ' starts') + (d.cold ? ', ' + d.cold + ' cold' : '') + (d.unwarm ? ', ' + d.unwarm + ' stopped before warm' : '')]);
+            rows.push(['Engine', dist(d.km - d.evKm, 1) + ', ' + d.starts + (d.starts === 1 ? ' start' : ' starts') + (d.cold ? ', ' + d.cold + ' cold' : '') + (d.unwarm ? ', ' + d.unwarm + ' stopped before warm' : '')
+                + (d.left ? ', ' + d.left + ' with charge left' : '') + (d.atRes ? ', ' + d.atRes + ' at the reserve' : '')]);
             if (d.temps && d.temps.length) rows.push(['At each start', d.temps.map((q) => 'oil ' + f(U.temp(q[0])) + ', coolant ' + f(U.temp(q[1]))).join('; ') + ' ' + U.tempU]);
         }
         // the drive's use from the power read summed over its distance, so it shows when the trip computer says nothing
@@ -356,15 +383,15 @@ function pageEfficiency(cv, S) {
     const rx = x0 + lw + 14, ch = Math.floor((H - 14) / 2), y1 = y0 + ch + 14, h2 = H - ch - 14;
     const driveSub = (e) => dateText(e.d.end) + ', ' + dist(e.d.km) + ', ' + (U.miles ? useText(use(e.kwh100)) : f(e.kwh100, 1) + ' kWh') + (isNum(e.l100) ? ', ' + f(e.l100, 1) + ' l' : '');
     row(y0, [
-        (x, w) => UI.stat(cv, x, y0, w, ch, { label: 'Per 100 km, 30 days', value: sum.km >= 2 ? sum.cost / sum.km * 100 : null, decimals: 2, info: INFO.eff, color: 'ok',
+        (x, w) => UI.stat(cv, x, y0, w, ch, { label: 'Per 100 km, 30 days', value: sum.km >= 2 ? sum.cost / sum.km * 100 : null, decimals: CUR.d, unit: CUR.code || undefined, info: INFO.eff, color: 'ok',
             sub: sum.km < 2 ? 'no drives of 2 km or more' : U.miles
                 ? useText(use(sum.kwh / sum.km * 100)) + (!bev && sum.l > 0 ? ', ' + f(sum.l / sum.km * 100, 1) + ' l per 100 km' : '') + ', ' + dist(sum.km)
                 : f(sum.kwh / sum.km * 100, 1) + ' kWh' + (!bev && sum.l > 0 ? ' and ' + f(sum.l / sum.km * 100, 1) + ' l' : '') + ' per 100 km, ' + dist(sum.km) }),
-        (x, w) => (ef.best ? UI.stat(cv, x, y0, w, ch, { label: 'Cheapest drive', value: ef.best.cost100, decimals: 2, unit: '/100 km', info: INFO.eff, color: 'ok', sub: driveSub(ef.best) })
+        (x, w) => (ef.best ? UI.stat(cv, x, y0, w, ch, { label: 'Cheapest drive', value: ef.best.cost100, decimals: CUR.d, unit: CUR.code + '/100 km', info: INFO.eff, color: 'ok', sub: driveSub(ef.best) })
             : empty(cv, x, y0, w, ch, 'Cheapest drive', '--', null, INFO.eff)),
     ], rx, x1);
     row(y1, [
-        (x, w) => (ef.worst ? UI.stat(cv, x, y1, w, h2, { label: 'Dearest drive', value: ef.worst.cost100, decimals: 2, unit: '/100 km', info: INFO.eff, color: 'warm', sub: driveSub(ef.worst) })
+        (x, w) => (ef.worst ? UI.stat(cv, x, y1, w, h2, { label: 'Dearest drive', value: ef.worst.cost100, decimals: CUR.d, unit: CUR.code + '/100 km', info: INFO.eff, color: 'warm', sub: driveSub(ef.worst) })
             : empty(cv, x, y1, w, h2, 'Dearest drive', '--', null, INFO.eff)),
         (x, w) => {
             if (bev) return UI.stat(cv, x, y1, w, h2, { label: 'Regen, 30 days', value: list.filter((d) => d.end >= S.now - 30 * 86400000).reduce((a, d) => a + d.regen, 0), decimals: 1, unit: 'kWh', info: INFO.regen, color: 'info', sub: 'braking energy back in the battery' });
@@ -397,9 +424,10 @@ function pageEnergy(cv, S) {
     const y1 = y0 + ch + 14, h1 = H - ch - 14, hw = Math.round((x1 - x0 - 14) / 2);
     // where the power goes now
     UI.card(cv, x0, y1, hw, h1, 'Where the power goes', { info: INFO.where });
-    const e = S.est || {}, comfort = M.comfortKw(v.seats, v.wheel), base = 0.3;
+    // seats and wheel not reported yet: '--', never 0 kW as if they were off (F268)
+    const e = S.est || {}, comfort = M.comfortRead(v.seats, v.wheel) ? M.comfortKw(v.seats, v.wheel) : null, base = 0.3;
     const clim = v.climate === false ? 0 : Math.max(0, (e.auxKw || 0) - base);
-    const total = isNum(v.kw) ? Math.max(0, v.kw) : null, drive = isNum(total) ? Math.max(0, total - clim - comfort - base) : null;
+    const total = isNum(v.kw) ? Math.max(0, v.kw) : null, drive = isNum(total) ? Math.max(0, total - clim - (comfort || 0) - base) : null;
     const parts = [['Driving', drive, C.orange], ['Climate', clim, C.amber], ['Seats and wheel', comfort, C.amber], ['Car electrics', base, C.blue]];
     const maxKw = Math.max(1, parts.reduce((m, p) => Math.max(m, p[1] || 0), 0));
     // the bars start after the longest name (a longer language), never under it; they still end where they did
@@ -593,6 +621,7 @@ const HELP_TOPICS = TOPICS.concat([UI.REPORT_TOPIC, UI.DATA_TOPIC]);
 
 function draw(cv, S, V, t, A) {
     U = UNITS.of((S.settings || {}).units);
+    CUR = curOf((S.settings || {}).currency);
     A_ART_SET(U);   // the info animations draw distances in it too
     if (V.page === 'help') {
         UI.howToUse(cv, HELP_TOPICS, V.topic || 0, t, { title: TITLE, onSelect: A.topic, onBack: A.back, onSettings: A.settings });

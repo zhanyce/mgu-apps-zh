@@ -2,7 +2,7 @@
   "id": "p96_roadconditions",
   "title": "车机路况面板（简中）",
   "description": "Ice risk from the outside temperature and its last 30 minutes, and an estimate of the side wind from your steering on straight roads. Read only",
-  "version": "1.0.81",
+  "version": "1.0.83",
   "vendor": "custom",
   "loggingId": "PGR1",
   "iconGlyph": "temp",

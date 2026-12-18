@@ -20,6 +20,7 @@ const ctlFace = UI.ctlFace;
 const M = require('./maths');
 const { column } = require('./runs');
 const { sheet, power: hpOf } = require('./dyno');
+const XVM = require('./xdview');   // the xDrive page's split estimate (T745)
 const { INFO, TOPICS } = require('./info');
 const { APP_ROWS } = require('./model');
 const XD = require('./xdrive');
@@ -108,11 +109,30 @@ const isNum = (x) => typeof x === 'number' && isFinite(x);
 
 /* ---------- units ---------- */
 
-/** Converters for the one Units setting of every Garage app (lib/units.js): values stay metric inside, only the screen converts. */
+/** The fuel's air to fuel ratio at lambda 1: diesel 14.5; petrol 14.7, with the engine's own ethanol share toward E100's 9.0. */
+function stoichOf(m) {
+    const car = m.car ? m.car() : null;
+    if (car && car.diesel) return 14.5;
+    const e = m.has && m.has('ethanol') && m.v && isNum(m.v.ethanol) ? Math.max(0, Math.min(100, m.v.ethanol)) / 100 : 0;
+    return 14.7 * (1 - e) + 9.0 * e;
+}
+
+/**
+ * Converters for the Units set of every Garage app (lib/units.js): Units, Power, Pressure, Torque and Mixture (T221,
+ * T245). Values stay metric inside (power worked out in hp from Nm, bar, Nm, lambda) and saved runs keep them; only
+ * the screen converts.
+ */
 function units(m) {
-    const u = UNITS.of(m.setting('units')), imp = u.imperial;
+    const u = UNITS.of(m.setting('units'), m.setting(UNITS.POWER_KEY), { press: m.setting(UNITS.PRESS_KEY), torque: m.setting(UNITS.TORQUE_KEY), mix: m.setting(UNITS.MIX_KEY) }), imp = u.imperial;
     return {
         imp: imp, mph: !!u.miles,
+        // power: the dyno works in mechanical hp (dyno.js); shown in the driver's Power choice, the other unit beside it
+        hp: u.hp, powerU: u.powerU, powerOfHp: (h) => u.power(isNum(h) ? h * UNITS.KW_PER_HP : null), powerOfKw: u.power,
+        otherPower: (h) => (isNum(h) ? (u.hp ? Math.round(h * UNITS.KW_PER_HP) + ' kW' : Math.round(h) + ' hp') : ''),
+        torque: u.torque, torqueU: u.torqueU,
+        otherTorque: (nm) => (isNum(nm) ? (u.torqueU === 'lb-ft' ? Math.round(nm) + ' Nm' : Math.round(nm * 0.737562) + ' lb-ft') : ''),
+        // lambda, or AFR with this fuel's own ratio at lambda 1 (stoichOf)
+        afr: u.afr, mixU: u.mixU, mixD: u.mixD, mix: (l) => u.mix(l, stoichOf(m)),
         speed: u.speed, speedU: u.speedU,
         press: u.press, pressU: u.pressU, pressD: u.pressD,
         temp: u.temp, tempU: u.tempU,
@@ -332,13 +352,13 @@ function tileSpec(m, key) {
         rpm: () => ({ value: heldRpm('ck', v.rpm), smooth: false, unit: ' rpm', caption: 'engine speed' }),
         // the car's own shift arrow (T398) in the caption while it sends one
         gear: () => { const sh = m.shift ? m.shift() : null; return { value: v.gear, caption: sh ? 'shift ' + sh : v.gearGuessed ? 'gear, estimated' : 'gear', color: sh === 'up' ? 'green' : sh === 'down' ? 'amber' : undefined }; },
-        torque: () => ({ value: v.torque, unit: ' Nm', caption: 'torque' }),
+        torque: () => ({ value: U.torque(v.torque), unit: ' ' + U.torqueU, caption: 'torque' }),
         coolant: () => temp(v.coolant, 'coolant'), oil: () => temp(v.oil, 'engine oil'), gearbox: () => temp(v.gearbox, 'gearbox oil'),
         intake: () => temp(v.intake, 'intake air'), charge: () => temp(v.charge, 'charge air'), outside: () => temp(v.outside, 'outside air'),
         egt: () => temp(v.egt, 'exhaust gas'),
-        lambda: () => ({ value: v.lambda, decimals: 2, caption: 'lambda' }),
+        lambda: () => ({ value: U.mix(v.lambda), decimals: U.mixD, caption: U.afr ? 'air to fuel' : 'lambda' }),
         knock: () => ({ value: v.knock, decimals: 1, unit: '°', caption: 'knock retard' }),
-        rail: () => ({ value: v.rail, unit: ' bar', caption: 'fuel pressure' }),
+        rail: () => ({ value: U.press(v.rail), unit: ' ' + U.pressU, caption: 'fuel pressure' }),
         // T119: OBD 0A and 0E, in the driver's pressure unit and degrees before top dead centre
         fuelLow: () => ({ value: U.press(v.fuelLow), decimals: U.pressD, unit: ' ' + U.pressU, caption: 'low side fuel pressure' }),
         timing: () => ({ value: v.timing, decimals: 1, unit: '°', caption: 'ignition timing' }),
@@ -355,9 +375,9 @@ function tileSpec(m, key) {
     const tn = WR.tone(key, v);
     if (tn && !g.color) g.color = tn;
     if (t && t.art && UI.TILE_ART[t.art]) g.art = UI.TILE_ART[t.art]; else if (t) g.icon = t.icon;
-    // a value this car does not report: the tile stays, and says so
+    // no value from this car so far: the tile stays and says so; never seen is not proof the car lacks it (F268, T723)
     const has = key === 'alt' ? m.has('kPa') : m.has(key);
-    if (!has) { g.value = null; g.caption = (g.caption || '') + ', not on this car'; g.go = null; }
+    if (!has) { g.value = null; g.caption = (g.caption || '') + ', no value yet'; g.go = null; }
     return g;
 }
 /** One tile of a set, whole in its place (x, y, w, h); opts.edit: no taps through to other pages. */
@@ -1033,14 +1053,14 @@ const ORD = (g) => g + (g === 1 ? 'st' : g === 2 ? 'nd' : g === 3 ? 'rd' : 'th')
 /** "5 000": rpm with a thin space every three digits, as on a dyno sheet. */
 const rpmText = (r) => String(Math.round(r / 50) * 50).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 function pageDyno(cv, m) {
-    const imp = UNITS.of(m.setting('units')).miles, pull = m.shownPull(), now = m.lastT || Date.now();
+    const U = units(m), pull = m.shownPull(), now = m.lastT || Date.now();
     // the engine unit's curve, or the one from the car's motion (T125) once the Peak power card was tapped to it
     const eng = sheet(pull), mo = m.motionSheet ? m.motionSheet(pull) : null, hasMo = !!(mo && !mo.why && eng);
     const useMo = hasMo && m.ui.dynoSrc === 'motion', sh = useMo ? mo : eng;
     const lw = UI.pw(1100);
     let baseNote = '';
-    // torque in Nm (lb-ft with miles), power in hp
-    const tq = (nm) => (imp ? nm * 0.737562 : nm), tqU = imp ? 'lb-ft' : 'Nm';
+    // torque and power in the driver's Torque and Power choices (T221, T245); the sheet itself works in Nm and hp
+    const tq = (nm) => U.torque(nm), tqU = U.torqueU, pw = (h) => U.powerOfHp(h), pwU = U.powerU;
     if (!sh) {
         UI.card(cv, L, T, lw, UI.hh(), 'Dyno sheet', { info: INFO.dyno });
         UI.wrap(cv, 'No pull yet. In 2nd or 3rd gear, from about 2 000 rpm, go full throttle up to the shift point. Only on a closed road or strip.', 20, lw - 40)
@@ -1062,13 +1082,13 @@ function pageDyno(cv, m) {
         const ip = sh.power.indexOf(sh.peakPower.v), it = sh.torque.indexOf(sh.peakTorque.v);
         // the gain at the peaks against the baseline, in the marks: "+12" or "-4", "same" within half a unit
         const gain = (d) => (Math.round(d) === 0 ? ' (same)' : ' (' + (d > 0 ? '+' : '') + Math.round(d) + ')');
-        const gp = bsh ? gain(sh.peakPower.v - bsh.peakPower.v) : '', gt = bsh ? gain(tq(sh.peakTorque.v) - tq(bsh.peakTorque.v)) : '';
+        const gp = bsh ? gain(pw(sh.peakPower.v) - pw(bsh.peakPower.v)) : '', gt = bsh ? gain(tq(sh.peakTorque.v) - tq(bsh.peakTorque.v)) : '';
         UI.dualChart(cv, L, T, lw, UI.hh(), xs,
-            { values: sh.power, color: 'accent', unit: 'hp', min: 0 },
+            { values: sh.power.map(pw), color: 'accent', unit: pwU, min: 0 },
             { values: sh.torque.map(tq), color: 'info', unit: tqU, min: 0 },
             { label: label, info: INFO.dyno, xTicks: ticks, xRange: [lo, hi], xUnit: 'x 1 000 rpm',
-                behind: bsh ? [{ side: 'left', values: bsh.power, xs: bxs }, { side: 'right', values: bsh.torque.map(tq), xs: bxs }] : [],
-                marks: [{ side: 'left', i: ip, text: Math.round(sh.peakPower.v) + ' hp @ ' + rpmText(sh.peakPower.rpm) + gp },
+                behind: bsh ? [{ side: 'left', values: bsh.power.map(pw), xs: bxs }, { side: 'right', values: bsh.torque.map(tq), xs: bxs }] : [],
+                marks: [{ side: 'left', i: ip, text: Math.round(pw(sh.peakPower.v)) + ' ' + pwU + ' @ ' + rpmText(sh.peakPower.rpm) + gp },
                     { side: 'right', i: it, text: Math.round(tq(sh.peakTorque.v)) + ' ' + tqU + ' @ ' + rpmText(sh.peakTorque.rpm) + gt }] });
         // pin this pull as the baseline, or unpin it; the faint curves are named under the button
         if (m.togglePin) UI.button(cv, L + lw - 76 - bw, T + 14, bl, () => m.togglePin(pull), { key: 'dlpin' });
@@ -1091,8 +1111,8 @@ function pageDyno(cv, m) {
     cell(x + 20, v.gearGuessed ? 'GEAR, EST.' : 'GEAR', isNum(v.gear) && v.gear > 0 ? v.gear : null, '', C.text);
     cell(x + 20 + cw, 'RPM', liveRpm != null ? Math.round(liveRpm) : null, '', C.text);
     cell(x + 20 + 2 * cw, 'TORQUE', liveTq != null ? Math.round(tq(liveTq)) : null, tqU, C.blue);
-    cell(x + 20 + 3 * cw, 'POWER', liveHp != null ? Math.round(liveHp) : null, 'hp', C.accent);
-    if (liveHp != null) ltext(cv, Math.round(liveHp * 0.7457) + ' kW', x + 20 + 3 * cw, T + 118, 14, C.dim);
+    cell(x + 20 + 3 * cw, 'POWER', liveHp != null ? Math.round(pw(liveHp)) : null, pwU, C.accent);
+    if (liveHp != null) ltext(cv, U.otherPower(liveHp), x + 20 + 3 * cw, T + 118, 14, C.dim);
     // how to make a pull, where there is room for it (the full screen on the car has it)
     // with a baseline pinned (T125), what the faint curves are takes its place
     const howLines = ch >= 170 ? UI.wrap(cv, baseNote || 'How: 2nd or 3rd gear, from about 2 000 rpm, full throttle to the shift point, only on a closed road.', 14, w - 40) : [];
@@ -1103,12 +1123,12 @@ function pageDyno(cv, m) {
     const flip = hasMo ? () => { m.ui.dynoSrc = useMo ? 'engine' : 'motion'; } : null;
     const off = hasMo ? Math.round((mo.peakPower.v / eng.peakPower.v - 1) * 100) : null;
     const powSub = !sh ? 'at the engine, estimated'
-        : useMo ? Math.round(mo.peakWheel.v) + ' hp at the wheels, ' + (off === 0 ? 'as the engine unit' : Math.abs(off) + ' % ' + (off > 0 ? 'over' : 'under') + ' it') + ', tap: engine unit'
-            : Math.round(sh.peakPower.v * 0.7457) + ' kW at ' + rpmText(sh.peakPower.rpm) + ' rpm, ' + corr + (hasMo ? 'motion ' + Math.round(mo.peakPower.v) + ' hp, tap' : 'est.');
-    UI.stat(cv, x, T + ch + gap, w, ch, { label: useMo ? 'Peak power, motion' : 'Peak power', value: sh ? sh.peakPower.v : null, decimals: 0, unit: 'hp',
+        : useMo ? Math.round(pw(mo.peakWheel.v)) + ' ' + pwU + ' at the wheels, ' + (off === 0 ? 'as the engine unit' : Math.abs(off) + ' % ' + (off > 0 ? 'over' : 'under') + ' it') + ', tap: engine unit'
+            : U.otherPower(sh.peakPower.v) + ' at ' + rpmText(sh.peakPower.rpm) + ' rpm, ' + corr + (hasMo ? 'motion ' + Math.round(pw(mo.peakPower.v)) + ' ' + pwU + ', tap' : 'est.');
+    UI.stat(cv, x, T + ch + gap, w, ch, { label: useMo ? 'Peak power, motion' : 'Peak power', value: sh ? pw(sh.peakPower.v) : null, decimals: 0, unit: pwU,
         sub: powSub, color: 'accent', info: INFO.peakPower, go: flip });
     UI.stat(cv, x, T + 2 * (ch + gap), w, ch, { label: 'Peak torque', value: sh ? tq(sh.peakTorque.v) : null, decimals: 0, unit: tqU,
-        sub: sh ? (imp ? Math.round(sh.peakTorque.v) + ' Nm' : Math.round(sh.peakTorque.v * 0.737562) + ' lb-ft') + ' at ' + rpmText(sh.peakTorque.rpm) + ' rpm' : 'from the engine unit', color: 'info', info: INFO.peakTorque, go: flip });
+        sub: sh ? U.otherTorque(sh.peakTorque.v) + ' at ' + rpmText(sh.peakTorque.rpm) + ' rpm' : 'from the engine unit', color: 'info', info: INFO.peakTorque, go: flip });
 }
 
 /* ---------- Correction ---------- */
@@ -1327,6 +1347,9 @@ function pageSteering(cv, m, t) {
     ltext(cv, !isNum(s.wheel) ? 'the car sends no steering angle' : Math.abs(s.wheel) < 2 ? 'straight' : (s.wheel > 0 ? 'left' : 'right'), L + 24, T + 124, 18, C.dim, 'label', lw * 0.4);
     rtext(cv, isNum(s.road) ? Math.abs(s.road).toFixed(1) + '°' : '--', L + lw - 24, T + 92, 36, C.text, 'bold');
     rtext(cv, 'front wheels', L + lw - 24, T + 124, 18, C.dim, 'label');
+    // the EPS's own pinion angle as a second source (T745), only while it gives one; not confirmed on a car of ours
+    const ep = !m.isDemo() && m.eps ? m.eps.view() : null;
+    if (ep && isNum(ep.deg)) ltext(cv, 'EPS pinion ' + Math.abs(ep.deg).toFixed(0) + '°, not confirmed', L + 24, T + 148, 15, C.dim, 'label', lw * 0.6);
     cv.text('ratio 1:' + s.ratio.toFixed(1) + (s.learned ? ', learned on this car' : ', usual for a BMW until learned in gentle corners'),
         cx, T + hh - 14, 15, C.dim, { font: 'label', align: 'center', literal: true });
     // right top: how fast the car turns against what the steering asks for
@@ -1427,8 +1450,14 @@ function pageXdrive(cv, m, t) {
     // known (a plug-in hybrid's motor), so no %; an open clutch sends it all to the rear
     const fnm = rs === null && isNum(x0.front) ? x0.front : null;
     if (fnm !== null) {
-        cv.text(x0.frontOpen ? 'clutch open' : Math.round(fnm) + ' Nm', cx, fy - 14 * k, 20, x0.frontOpen ? C.dim : C.strong, { font: 'bold', align: 'center', literal: true });
+        cv.text(x0.frontOpen ? 'clutch open' : Math.round(U.torque(fnm)) + ' ' + U.torqueU, cx, fy - 14 * k, 20, x0.frontOpen ? C.dim : C.strong, { font: 'bold', align: 'center', literal: true });
         if (x0.frontOpen) cv.text('all to the rear', cx, ry + 30 * k, 20, C.strong, { font: 'bold', align: 'center', literal: true });
+        // with a known gear and the engine's torque: the share at the rear as an estimate (T745), never on a hybrid
+        else {
+            const car = m.car ? m.car() : null;
+            const est = XVM.splitEstimate(fnm, v.torque, v.gearGuessed ? null : v.gear, !!(car && car.hybrid));
+            if (est !== null) cv.text('about ' + est + ' % rear, est.', cx, ry + 30 * k, 18, C.dim, { font: 'bold', align: 'center', literal: true });
+        }
     }
     // the caption: the most important part first, a part that does not fit the card is left off
     const cap = [wh ? U.speedU + ', each wheel' + (fromDsc ? ' from the brake unit' : '') : 'wheel speeds come once the car drives'];
@@ -1488,9 +1517,9 @@ function bnValue(U, kind, x) {
     if (kind === 'pct') return Math.round(x) + ' %';
     if (kind === 'deg') return x.toFixed(1) + '°';
     if (kind === 'rpm') return Math.round(x / 10) * 10 + ' rpm';
-    if (kind === 'nm') return Math.round(x) + ' Nm';
-    if (kind === 'rail') return Math.round(x) + ' bar';
-    if (kind === 'lambda') return x.toFixed(2);
+    if (kind === 'nm') return Math.round(U.torque(x)) + ' ' + U.torqueU;
+    if (kind === 'rail') return Math.round(U.press(x)) + ' ' + U.pressU;
+    if (kind === 'lambda') return U.mix(x).toFixed(U.mixD) + (U.afr ? ' AFR' : '');
     if (kind === 'speed') return Math.round(U.speed(x)) + ' ' + U.speedU;
     return String(Math.round(x));
 }
@@ -1550,8 +1579,8 @@ function pageBottleneck(cv, m, t) {
     if (sr && sr.values.some(isNum)) {
         const gy = y + 26, gh = lyTop - gy - 22, gx = x + 24, gw = w - 48;
         if (gh >= 40) {
-            const conv = (q) => (sr.kind === 'temp' ? U.temp(q) : sr.kind === 'dtemp' ? U.dtemp(q) : sr.kind === 'press' ? U.press(q) : q);
-            const unit = sr.kind === 'temp' || sr.kind === 'dtemp' ? U.tempU : sr.kind === 'press' ? U.pressU : sr.kind === 'deg' ? '°' : sr.kind === 'pct' ? '%' : sr.kind === 'nm' ? 'Nm' : '';
+            const conv = (q) => (sr.kind === 'temp' ? U.temp(q) : sr.kind === 'dtemp' ? U.dtemp(q) : sr.kind === 'press' || sr.kind === 'rail' ? U.press(q) : sr.kind === 'nm' ? U.torque(q) : sr.kind === 'lambda' ? U.mix(q) : q);
+            const unit = sr.kind === 'temp' || sr.kind === 'dtemp' ? U.tempU : sr.kind === 'press' || sr.kind === 'rail' ? U.pressU : sr.kind === 'deg' ? '°' : sr.kind === 'pct' ? '%' : sr.kind === 'nm' ? U.torqueU : sr.kind === 'lambda' && U.afr ? 'AFR' : '';
             const vals = sr.values.map((q) => (isNum(q) ? conv(q) : null)), hi = isNum(sr.hi) ? conv(sr.hi) : null, lo = isNum(sr.lo) ? conv(sr.lo) : null;
             const nums = vals.filter(isNum), top = Math.max.apply(null, nums.concat(hi != null ? [hi * 1.15] : [])) || 1;
             const bot = sr.kind === 'temp' || sr.kind === 'nm' ? Math.min.apply(null, nums) * 0.9 : Math.min(0, Math.min.apply(null, nums));
@@ -1852,7 +1881,8 @@ function pageLog(cv, m) {
  */
 function runSplits(cv, U, x, y, w, h, run) {
     UI.card(cv, x, y, w, h, 'Splits from the trace', { info: INFO.runSplits });
-    const tr = run.trace || [], step = U.mph ? 16.09344 : 10;
+    // every speed the car sent when the run kept them (T247), else the trace every 0.2 s
+    const sp = M.runSpeeds(run), tr = sp.rows, step = U.mph ? 16.09344 : 10;
     const wins = U.mph ? [[60, 130]] : [[100, 200], [200, 300]];
     // the windows first, so a long run's many steps never push them out
     const rows = [];
@@ -1869,7 +1899,8 @@ function runSplits(cv, U, x, y, w, h, run) {
         ltext(cv, r[0], cx, ry, 16, C.soft, 'label', colW - 70);
         rtext(cv, secs(r[1]) + ' s', cx + colW - 12, ry, 16, C.text, 'bold');
     });
-    ltext(cv, 'Worked out from the speed kept every 0.2 s.', x + 20, y + h - 14, 14, C.dim, 'label', w - 40);
+    const from = sp.raw ? 'every speed the car sent' + (sp.rate ? ', ' + sp.rate + ' a second' : '') : 'the speed kept every 0.2 s';
+    ltext(cv, 'Worked out from ' + from + '.', x + 20, y + h - 14, 14, C.dim, 'label', w - 40);
 }
 function runDetail(cv, m, x, y, w, h, run, s) {
     const U = units(m), ui = m.ui, idx = s ? s.runs.indexOf(run) + 1 : 0;
@@ -2196,7 +2227,13 @@ function dscWarning(m) {
 const ENGINE_ROWS = { intake: ['Intake air', 'temp'], charge: ['Charge air', 'temp'], manifold: ['Manifold, abs', 'press'], kPa: ['Outside pressure', 'kPa'],
     boostTargetAbs: ['Boost target, abs', 'press'], torque: ['Torque', 'Nm'], pedal: ['Pedal', '%'], egt: ['Exhaust gas', 'temp'], wastegate: ['Wastegate open', '%'],
     wgDuty: ['Wastegate duty', '%'], knock: ['Knock, pulled back', 'deg'], lambda: ['Lambda', 'lambda'], rail: ['Fuel rail', 'rail'] };
-const LINK_TINT = { LIVE: 'ok', 'NO ANSWER': 'bad', DEMO: 'warm', WAITING: 'dim' };
+const LINK_TINT = { LIVE: 'ok', 'NO ANSWER': 'bad', 'NO LINK': 'bad', DEMO: 'warm', WAITING: 'dim' };
+/** How long the engine unit's link may take to open before the page says NO LINK (T758). */
+const OPEN_MS = 10000;
+/** The Engine page's chip before the link is open: NO LINK after a failed open or one pending OPEN_MS, else WAITING. */
+function engineLinkState(failAt, openSince, now) {
+    return failAt || (openSince && now - openSince >= OPEN_MS) ? 'NO LINK' : 'WAITING';
+}
 const hex2 = (b) => ('0' + (b & 255).toString(16)).slice(-2).toUpperCase();
 /** One value as the page writes it, in the units set. */
 function engineValue(U, kind, v) {
@@ -2205,7 +2242,8 @@ function engineValue(U, kind, v) {
     if (kind === 'press') return fix(U.press(v), U.pressD) + ' ' + U.pressU;
     if (kind === 'rail') return fix(U.press(v), 0) + ' ' + U.pressU;
     if (kind === 'kPa') return fix(v, 1) + ' kPa';
-    if (kind === 'Nm') return fix(v, 0) + ' Nm';
+    if (kind === 'Nm') return fix(U.torque(v), 0) + ' ' + U.torqueU;
+    if (kind === 'lambda') return fix(U.mix(v), U.mixD) + (U.afr ? ' AFR' : '');
     if (kind === '%') return fix(v, 1) + ' %';
     if (kind === 'deg') return fix(v, 1) + ' °';
     return fix(v, 3);
@@ -2221,7 +2259,7 @@ function pageEngine(cv, m) {
     if (m.ui.engCap) { pageCapture(cv, m); return; }
     const U = units(m), ui = m.ui, ev = (m.engineView && m.engineView()) || { state: 'WAITING', rows: [] };
     const state = LINK_TINT[ev.state] ? ev.state : 'WAITING';
-    const rows = ev.rows && ev.rows.length ? ev.rows : Object.keys(DME.DIDS).map((k) => ({ id: k, name: DME.DIDS[k].name, raw: null, value: null, why: state === 'DEMO' ? 'demo' : 'reading' }));
+    const rows = ev.rows && ev.rows.length ? ev.rows : Object.keys(DME.DIDS).map((k) => ({ id: k, name: DME.DIDS[k].name, raw: null, value: null, why: state === 'DEMO' ? 'demo' : state === 'NO LINK' ? 'no link' : 'reading' }));
     UI.card(cv, L, T, CW, UI.hh(), 'Engine unit, value by value', { info: INFO.engineUnit, infoIcon: true });
     const pwid = Math.ceil(cv.textWidth(state, 15, { font: 'bold' })) + 28;
     UI.pill(cv, R - 64 - pwid, T + 14, state, LINK_TINT[state]);
@@ -2248,10 +2286,11 @@ const capNum = (v) => (isNum(v) ? (Math.abs(v - Math.round(v)) < 1e-9 ? String(M
 function pageCapture(cv, m) {
     const ui = m.ui, cv0 = m.capture ? m.capture.view() : { state: 'idle', rows: [], left: 0 };
     const say = { running: 'Capturing, ' + cv0.left + ' s left. Keep the car standing.', moved: 'The car moved: a capture runs only on a standing car.',
+        nospeed: 'No speed from the car: a capture starts only on a car known to stand.',
         done: cv0.rows.length ? cv0.rows.length + ' values' + (cv0.rows.length >= CAP.MAX_ROWS ? ' (the first ' + CAP.MAX_ROWS + ')' : '') + ' in 30 s.' : 'Nothing came in 30 s.',
         idle: 'Not started.' }[cv0.state] || '';
     UI.card(cv, L, T, CW, UI.hh(), 'Capture, every value the car sent', { info: INFO.capture, infoIcon: true });
-    ltext(cv, say, L + 26, T + 70, 16, cv0.state === 'moved' ? C.amber : C.dim, null, CW - 60);
+    ltext(cv, say, L + 26, T + 70, 16, cv0.state === 'moved' || cv0.state === 'nospeed' ? C.amber : C.dim, null, CW - 60);
     const c1 = L + UI.pw(760), c2 = L + UI.pw(1000), c3 = L + UI.pw(1240), c4 = R - 24, rowH = 28, y0 = T + 124;
     const per = Math.max(1, Math.floor((UI.bottom() - 70 - y0) / rowH)), rows = cv0.rows, off = Math.min(ui.capOff || 0, Math.max(0, rows.length - per));
     ltext(cv, 'Value', L + 26, T + 100, 14, C.dim);
@@ -2315,4 +2354,4 @@ function draw(cv, m, t) {
     UI.overlay(cv, t);
 }
 
-module.exports = { draw, TABS, tabsFor, NAME, units, splitRows, PAGES, CK, sets, fuelInputs, coolingWords, warnOn, tileSpec, heldRpm };
+module.exports = { draw, TABS, tabsFor, NAME, units, splitRows, PAGES, CK, sets, fuelInputs, coolingWords, warnOn, tileSpec, heldRpm, engineLinkState, OPEN_MS };

@@ -99,6 +99,22 @@ function frontTorque(uds) {
     const nm = raw / 4;
     return nm >= -200 && nm <= 2500 ? nm : null;
 }
+/*
+ * The split as an estimate (T745, I397): the front axle's torque against what the gearbox puts out, engine Nm times the
+ * gear's ratio. The ratios are the 8-speed automatic's (ZF 8HP); from one upstream app, not seen on a car of ours, so
+ * the page marks it as an estimate. Never on a hybrid (its motor adds torque the engine figure does not hold).
+ */
+const RATIOS_8HP = [5.0, 3.2, 2.143, 1.72, 1.313, 1.0, 0.823, 0.64];
+const SPLIT_MIN_NM = 40;           // under this much engine torque the share says nothing
+/** -> the rear axle's share in % (0 to 100), or null: front Nm, engine Nm, gear 1 to 8 (a known gear, not a guess). */
+function splitEstimate(frontNm, engineNm, gear, hybrid) {
+    if (hybrid || typeof frontNm !== 'number' || typeof engineNm !== 'number' || !isFinite(frontNm) || !isFinite(engineNm)) return null;
+    if (engineNm < SPLIT_MIN_NM || !(gear >= 1 && gear <= 8 && gear === Math.floor(gear))) return null;
+    const share = Math.max(0, frontNm) / (engineNm * RATIOS_8HP[gear - 1]);
+    // more to the front than the gearbox gives: the figures do not belong together (a shift, an old read)
+    if (share > 1.05) return null;
+    return Math.round(100 * (1 - Math.min(1, share)));
+}
 /** 62 DB E1 vv -> 'normal' (01) or 'off' (00); null for anything else. */
 function lmvState(uds) {
     if (!uds || uds.length < 4 || uds[0] !== 0x62 || uds[1] !== 0xDB || uds[2] !== 0xE1) return null;
@@ -297,6 +313,6 @@ function rearShare(raw, qual) {
     return null;
 }
 
-module.exports = { XDriveView, axles, sgbdIndex, lmvState, rearShare, mSystem, MODE_NAMES, MODE_POLL_MS, MODE_FRESH_MS, frontTorque, SPLIT_FRESH_MS, VTG, DSC, POLL_MS, FIRST_MS, AGAIN_MS, NO_ANSWERS,
+module.exports = { XDriveView, axles, splitEstimate, RATIOS_8HP, SPLIT_MIN_NM, sgbdIndex, lmvState, rearShare, mSystem, MODE_NAMES, MODE_POLL_MS, MODE_FRESH_MS, frontTorque, SPLIT_FRESH_MS, VTG, DSC, POLL_MS, FIRST_MS, AGAIN_MS, NO_ANSWERS,
     FRONT_MISSES, FRONT_HOLD_MS, CLUTCH_OPEN_NM, brakeWheels, brakePress, selfBraking, spinning, BRAKE_VARIANTS, DID_WHEELS, DID_PRESS,
     WHEEL_MISSES, WHEEL_HOLD_MS };

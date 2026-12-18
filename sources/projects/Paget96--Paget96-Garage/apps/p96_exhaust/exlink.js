@@ -129,8 +129,9 @@ class ExLink {
      * answered is false, an engine unit that was asleep: no proof, probe again (F111).
      */
     async probe() {
-        this.answered = false;
-        const pos = (r, did) => { if (r) this.answered = true; return isDid(r, did); };
+        this.answered = false; this.unsure = false;
+        // only out of range (7F 22 31) says the identifier is not there; not now, busy or locked prove nothing (T726, F268)
+        const pos = (r, did) => { if (r) { this.answered = true; if (r[0] === 0x7F && r[2] !== 0x31) this.unsure = true; } return isDid(r, did); };
         const isDid = (r, did) => !!(r && r[0] === 0x62 && ((r[1] << 8) | r[2]) === did);
         const one = async (addr) => {
             const el = pos(await this._flapRead(addr, DID.ASW), DID.ASW) || pos(await this._flapRead(addr, DID.ASG), DID.ASG);
@@ -141,7 +142,7 @@ class ExLink {
         const first = await one(DME);
         if (first) units.push(first);
         const sg = await this._flapRead(DME, DID.SGBD);
-        if (sg) this.answered = true;
+        if (sg) { this.answered = true; if (sg[0] === 0x7F && sg[2] !== 0x31) this.unsure = true; }   // a V8's second unit is then asked again
         const idx = sg && sg[0] === 0x62 && sg.length >= 6 ? sg.slice(3, 6).map(hex2).join('') : '';
         if (TWIN.indexOf(idx) >= 0) { const second = await one(DME2); if (second) units.push(second); }
         this.units = units;

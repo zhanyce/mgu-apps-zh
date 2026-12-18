@@ -41,7 +41,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 
 <!-- upstream-table:start -->
 
-下表列出 118 个上游仓库及本合集收录的 247 款应用。
+下表列出 120 个上游仓库及本合集收录的 252 款应用。
 点击仓库名打开原项目，点击应用名查看本合集的源码和构建配置。括号内为应用清单中的原名。
 应用功能和版本见 [应用目录](APPS.md)。
 
@@ -87,7 +87,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [ENJATZ/idrive7-apps](https://github.com/ENJATZ/idrive7-apps) | 1 | [M Drive 驾驶面板](sources/projects/ENJATZ--idrive7-apps/apps/m_drive/) |
 | [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) | 3 | [仪表中央数据（Cluster Centre）](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_centre/)、[仪表信息叠加（Cluster Info）](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_info/)、[仪表布局（Cluster Layouts）](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_layouts/) |
 | [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) | 4 | [电动车充电曲线（Ladekurve）](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_charge/)、[电动车能效助手（Effizienz-Coach）](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_coach/)、[电池预调节状态（Vorkonditionierung）](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_precond/)、[能量回收数据（Rekuperation）](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_regen/) |
-| [giuseppesalatino-boop/mgu-apps](https://github.com/giuseppesalatino-boop/mgu-apps) | 3 | [DPF 仪表（DPF Monitoring）](sources/projects/giuseppesalatino-boop--mgu-apps/dpf-monitoring/app/)、[加减速计时（True Time）](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/)、[增压仪表（ECU Live Data）](sources/projects/giuseppesalatino-boop--mgu-apps/ecu-live-data/app/) |
+| [giuseppesalatino-boop/mgu-apps](https://github.com/giuseppesalatino-boop/mgu-apps) | 4 | [DPF 仪表（DPF Monitoring）](sources/projects/giuseppesalatino-boop--mgu-apps/dpf-monitoring/app/)、[xDrive 四驱数据（xDrive Live Data）](sources/projects/giuseppesalatino-boop--mgu-apps/xdrive-live-data/app/)、[加减速计时（True Time）](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/)、[增压仪表（ECU Live Data）](sources/projects/giuseppesalatino-boop--mgu-apps/ecu-live-data/app/) |
 | [glnulled/bmw-apps](https://github.com/glnulled/bmw-apps) | 1 | [驾驶员配置管理（Driver profiles）](sources/projects/glnulled--bmw-apps/apps/glnulled_driver_profiles/) |
 | [GothamMGU/gotham-community](https://github.com/GothamMGU/gotham-community) | 1 | [Gotham 仪表（Gotham Cluster）](sources/projects/GothamMGU--gotham-community/apps/gotham_cluster/) |
 | [hexlay/idrive7-custom-apps](https://github.com/hexlay/idrive7-custom-apps) | 3 | [M-Copilot](sources/projects/hexlay--idrive7-custom-apps/apps/m_copilot/)、[Spotify Connect](sources/projects/hexlay--idrive7-custom-apps/apps/spotify/)、[格鲁吉亚限速提示（Speed Limit）](sources/projects/hexlay--idrive7-custom-apps/apps/speed_limit/) |
@@ -108,6 +108,8 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [JustAnotherPU/ridewatch](https://github.com/JustAnotherPU/ridewatch) | 1 | [RideWatch 摄像头](sources/projects/JustAnotherPU--ridewatch/apps/jap_ridewatch/) |
 | [JustAnotherPU/waze-hud](https://github.com/JustAnotherPU/waze-hud) | 1 | [JAP Waze 仪表版](sources/projects/JustAnotherPU--waze-hud/apps/jap_waze_cluster/) |
 | [JustG20/g20-sport-plus-cluster](https://github.com/JustG20/g20-sport-plus-cluster) | 1 | [M340i 赛道仪表（M340i Track）](sources/projects/JustG20--g20-sport-plus-cluster/apps/justg20_m340i_track/) |
+| [KalinYorgov/idrive7_opf_app](https://github.com/KalinYorgov/idrive7_opf_app) | 1 | [汽油颗粒捕集器监测（OPF Monitor）](sources/projects/KalinYorgov--idrive7_opf_app/apps/idrive7_opf_app/) |
+| [kazdenleo/mgu-car-expenses](https://github.com/kazdenleo/mgu-car-expenses) | 3 | [座舱氛围灯](sources/projects/kazdenleo--mgu-car-expenses/apps/cabin_lights/)、[用车记账](sources/projects/kazdenleo--mgu-car-expenses/apps/car_expenses/)、[附近见闻](sources/projects/kazdenleo--mgu-car-expenses/apps/cabin_nearby/) |
 | [KhiSpec/idrive7-apps](https://github.com/KhiSpec/idrive7-apps) | 3 | [G’s Dash 多主题仪表（G's Dash）](sources/projects/KhiSpec--idrive7-apps/apps/ng_gsdash/)、[G’s Music 播放器（G's Music）](sources/projects/KhiSpec--idrive7-apps/apps/ng_spotify/)、[G’s TV 驻车播放器（G's TV）](sources/projects/KhiSpec--idrive7-apps/apps/ng_tv/) |
 | [kittu5523/id7-cluster](https://github.com/kittu5523/id7-cluster) | 1 | [Kluster 飞行仪表主题](sources/projects/kittu5523--id7-cluster/apps/kluster/) |
 | [kokaonee/MGU-Apps](https://github.com/kokaonee/MGU-Apps) | 2 | [主动格栅控制（AGS Control）](sources/projects/kokaonee--MGU-Apps/apps/ags_control/)、[车机文件浏览器（File Explorer）](sources/projects/kokaonee--MGU-Apps/apps/file_explorer/) |

@@ -1,12 +1,12 @@
 {
   "repo": "vucko-adv/apps",
-  "commit": "421880a84e8544b2554fef3f5f9b3f02563557bc",
-  "files": 868,
-  "size": 41200963,
-  "sha256": "af8135553f4f9c931a3f4f49fe6eeee760aa1c7c0f636d55cacb9a71d5072939",
+  "commit": "a54bcd48d5a0e92ccf6f7d99e66983c83c6ae535",
+  "files": 884,
+  "size": 40710108,
+  "sha256": "109a06683f323deab9591f803972847a233715d09fb4167d24a9be0d33cb03a3",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/zeiger"
   ],
-  "upstreamVersion": "0.92.1"
+  "upstreamVersion": "0.92.2"
 }

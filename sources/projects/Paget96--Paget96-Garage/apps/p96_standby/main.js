@@ -13,7 +13,8 @@
  *   KombiIF.statusShowTimeDate                           the cluster's clock, for the car's time zone (lib/cartime.js)
  *   Vehicle2.statusCarSpeed2                             speed, for this drive, today and the night clock
  *   Vehicle.statusDayNightChangeOver                     the car's day / night, for the night colour
- *   DoorsWindowsRoofMirrors.CentralLockingSystemAndPanelStatus   doors (windows and lock when present)
+ *   DoorsWindowsRoofMirrors.CentralLockingSystemAndPanelStatus2  doors, bonnet, boot and lock as one message (I125)
+ *   DoorsWindowsRoofMirrors.CentralLockingSystemAndPanelStatus   the same until that one came; windows and sunroof
  *   Climate.statusSeatHeatingDR / PS, SteeringWheelClimate.heatingState, ClimateMaster, Climate2   comfort states
  *   Climate2.statusTemperatureInside, ClimateMaster.statusTemperature   the cabin temperature and the set one (Cabin card)
  *   CDS.statusEngineSpeed2                               the engine speed, for the valet log only (valet.js)
@@ -122,6 +123,13 @@ mgu.run({
         const BUS_QUIET_MS = 30000, SPEED_OLD_MS = 600000;
         const speedNow = (t) => (t - busAt <= BUS_QUIET_MS && t - speedAt <= SPEED_OLD_MS ? live.speed : null);
         const put = (k, v) => { live[k] = v; busAt = now(); if (v !== null && v !== undefined) { seen.mark(k); lastCar = now(); } };
+        // the doors' messages (model.js panelOf): whether the one message has said the doors, bonnet or boot yet
+        const panelSeen = { two: false };
+        const panel = (p) => {
+            ['doors', 'hood', 'roof', 'trunk'].forEach((k) => { if (k in p) put(k, p[k]); });
+            if (p.windows) live.windows = p.windows;
+            if ('locked' in p) live.locked = p.locked;
+        };
         const onOff = (x) => (x === true || x === 1 || /(_EIN|_ON|^EIN|^ON)$/.test(String(x)) ? true : x === false || x === 0 || /(_AUS|_OFF|^AUS|^OFF)$/.test(String(x)) ? false : null);
         const entries = (v, key, out) => {
             out = out || [];
@@ -168,16 +176,11 @@ mgu.run({
                 speedAt = now();
             } }],
             ['de.bmw.infotainment.vehicle.Vehicle', { statusDayNightChangeOver: (v) => { const n = M.nightOf(v); if (n !== null) live.carNight = n; } }],
-            ['de.bmw.body.DoorsWindowsRoofMirrors', { CentralLockingSystemAndPanelStatus: (v) => {
-                const d = M.doorsOf(v), w = M.windowsOf(v), l = M.lockOf(v);
-                if (d) put('doors', d);
-                const hd = M.hoodOf(v), tk = M.trunkOf(v), rf = M.roofOf(v);
-                if (hd !== null) put('hood', hd);
-                if (rf !== null) put('roof', rf);
-                if (tk !== null) put('trunk', tk);
-                if (w) live.windows = w;
-                if (l !== null) live.locked = l;
-            } }],
+            // doors, bonnet and boot from the one message once it came, else from the older one (model.js panelOf, I125)
+            ['de.bmw.body.DoorsWindowsRoofMirrors', {
+                CentralLockingSystemAndPanelStatus: (v) => panel(M.panelOf(v, false, panelSeen)),
+                CentralLockingSystemAndPanelStatus2: (v) => panel(M.panelOf(v, true, panelSeen)),
+            }],
             ['de.bmw.infotainment.climate.Climate', {
                 statusSeatHeatingDR: (v) => { const l = M.seatLevel(M.one(v, 'statusSeatHeaterDR')); if (l !== null) { live.seats.DR = l; put('seats', live.seats); } },
                 statusSeatHeatingPS: (v) => { const l = M.seatLevel(M.one(v, 'statusSeatHeaterPS')); if (l !== null) { live.seats.PS = l; put('seats', live.seats); } },

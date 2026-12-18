@@ -180,6 +180,19 @@ class Cabin {
         if (L.held) return 'Paused while the light show or the fault scan use the link';
         return n + (L.blind ? ' light groups' : ' light modules') + ' · ' + (S.moves(L.scene) ? 'moving, ' + L.rate.toFixed(1) + ' writes/s' : 'still colour (renewed every 40 s)');
     }
+    /**
+     * The light modules found (the live list, else the one kept from the last drive): [{ bus, nad, loc, name, part }].
+     * Shown on the settings page, so an owner can tell us what their car has (an XM's roof lights, a code QM has no
+     * name for yet).
+     */
+    /** What the body module answered this start (amb_lights probeLines), for the Lights found card. */
+    probeLines() { return this.lights && this.lights.probeLines ? this.lights.probeLines() : []; }
+    foundList() {
+        const live = this.lights && this.lights.lights;
+        if (live && live.length) return live;
+        const k = this.settings.get('cabinKnown');
+        return Array.isArray(k) ? k : [];
+    }
     lookAgain() { if (this.lights && !this.finding) { this.finding = true; this.lights.find({ force: true }).then(() => { this.finding = false; this.key = ''; }, () => { this.finding = false; }); } }
     stop() { clearInterval(this.timer); if (this.lights) { if (this.ours) this.lights.carColour(); this.lights.stop(); } }
 }

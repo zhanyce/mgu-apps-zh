@@ -1,12 +1,12 @@
 {
   "repo": "giuseppesalatino-boop/mgu-apps",
-  "commit": "4085c54fb2b95193664393eccc0cf719306a64a2",
-  "files": 682,
-  "size": 10465827,
-  "sha256": "5405b2e603bd34a4bc8b9ea79ff1c79a648341dfc50197a496bee6bc80591441",
+  "commit": "1099eb25939b9f995f408ce3e110c30df263cad7",
+  "files": 706,
+  "size": 11681005,
+  "sha256": "a20cec7f00c12aebc720fddbd57e553e40638ddcc48479f04a36793ab1a3dfa0",
   "excludedSDK": 0,
   "archivePaths": [
     "dpf-monitoring/app"
   ],
-  "upstreamVersion": "1.6.2"
+  "upstreamVersion": "1.6.3"
 }
