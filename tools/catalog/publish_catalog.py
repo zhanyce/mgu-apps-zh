@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 from release_notes import release_notes
-from release_spec import REPO, check_plan
+from release_spec import REPO, batch_tag, check_plan
 
 API = f"https://api.github.com/repos/{REPO}/"
 UPLOAD = f"https://uploads.github.com/repos/{REPO}/"
@@ -110,6 +110,7 @@ def activate(rel, body=None):
         # 工作流串行发布。上传和重试可能跨日，发布前按已公开批次重新计算序号。
         fields = {"draft": False, "make_latest": "false"}
         if rel["tag_name"].startswith("packages-"):
+            fields["make_latest"] = "true"
             fields["name"] = next_batch_title(pages("releases"))
             if body is not None:
                 fields["body"] = body
@@ -223,7 +224,7 @@ def main(out):
         raise ValueError("Catalog changed after build, run again on latest main")
     changed = check_plan(out, commit, old)
     body = batch_body(old, json.loads(data))
-    batch = release("packages-" + commit, commit, create=True)
+    batch = release(batch_tag(commit), commit, create=True)
     known = assets(batch)
     for i, row in enumerate(changed, 1):
         name = row["artifact"]["name"]

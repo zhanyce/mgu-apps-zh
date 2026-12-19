@@ -13,7 +13,7 @@ from build_catalog import fingerprint
 from packages import digest, pack, check_contents, unpack
 import publish_catalog as publish
 from release_notes import release_notes
-from release_spec import asset_url, check_plan, REPO
+from release_spec import asset_url, batch_tag, check_plan, REPO
 
 
 class Publication(unittest.TestCase):
@@ -25,6 +25,10 @@ class Publication(unittest.TestCase):
         self.addCleanup(work.cleanup)
         self.path = Path(work.name)
         self.commit = "a" * 40
+        clock = patch("release_spec.check_output", return_value=b"1797681600")
+        clock.start()
+        self.addCleanup(clock.stop)
+        self.addCleanup(batch_tag.cache_clear)
         self.rel = {"id": 11, "tag_name": "catalog", "draft": False}
         self.first = self.package("first", "1.0.0")
         self.empty = {"components": []}
@@ -46,6 +50,13 @@ class Publication(unittest.TestCase):
         (self.path / "catalog.json").write_text(json.dumps(doc))
         (self.path / "base.sha256").write_text("initial")
         return doc
+
+    def test_batch_tag_order(self):
+        first, second = "f" * 40, "0" * 40
+        with patch("release_spec.check_output", side_effect=[b"1797681600", b"1797681601"]):
+            self.assertLess(batch_tag(first), batch_tag(second))
+            self.assertTrue(batch_tag(first).endswith(first))
+            self.assertIn(batch_tag(second), asset_url(second, "example.tgz"))
 
     def test_incremental(self):
         old = self.catalog([self.first, self.package("second", "1.0.0")])
@@ -92,7 +103,7 @@ class Publication(unittest.TestCase):
         self.assertIn(r"相册 \| 小组件", body)
         self.assertNotIn("@user", body)
         self.assertNotIn("<img>", body)
-        draft = {"id": 12, "tag_name": "packages-" + self.commit, "draft": True}
+        draft = {"id": 12, "tag_name": batch_tag(self.commit), "draft": True}
         actual = dict(draft, draft=False, name="v2026.12.19.1", body=body.replace("\n", "\r\n"))
         with patch.object(publish, "next_batch_title", return_value=actual["name"]), \
                 patch.object(publish, "request", return_value=actual) as request:
@@ -130,7 +141,7 @@ class Publication(unittest.TestCase):
         self.assertNotEqual(old, fingerprint(app, dict(tree, shared="new")))
 
     def test_batch_title_uses_beijing_publication_date(self):
-        tag = "packages-" + self.commit
+        tag = batch_tag(self.commit)
         draft = {"id": 12, "tag_name": tag, "draft": True, "name": "v2026.12.19.2"}
         first = dict(draft, id=10, tag_name="packages-" + "b" * 40, draft=False, name="v2026.12.19.1")
         published = dict(draft, draft=False, name="v2026.12.20.1")
@@ -146,7 +157,7 @@ class Publication(unittest.TestCase):
             self.assertEqual(creation["target_commitish"], self.commit)
             publish.activate(batch)
             request.assert_called_with("releases/12", "PATCH",
-                                       {"draft": False, "make_latest": "false", "name": "v2026.12.20.1"})
+                                       {"draft": False, "make_latest": "true", "name": "v2026.12.20.1"})
             request.reset_mock()
             publish.activate(published)
             request.assert_not_called()

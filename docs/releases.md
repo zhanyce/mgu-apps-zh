@@ -27,7 +27,7 @@ python3 tools/catalog/test_someip.py
 | 验收 | [release_spec.py](../tools/catalog/release_spec.py) 重读最终压缩包，严格校验。商店解析器核对自动选择和显式 Releases 两个入口、组件 ID、安装状态和 4 MiB 目录限制。 | 校验不通过时保留原在线目录。 |
 | 发布 | 只有 `main` 的发布任务有写权限。它重新核对提交和线上目录基线，独立复查待上传包，校验附件，生成中文日志，最后切换固定的 `catalog/catalog.json`。 | 基线改变时重新构建。中断恢复见[发布与故障恢复](../tools/catalog/README.md)。 |
 
-批次标题按北京时间使用 `vYYYY.MM.DD.N`，附件位于 `packages-<提交号>`。保留历史批次供未改动的应用继续下载。分支源 `main` 仍可用，继续遵循分支源的文件清单限制。仅更换兼容性基准不会覆盖历史安装包，需要让已发布应用获得修复时应提高其版本并重新发布。
+批次标题按北京时间使用 `vYYYY.MM.DD.N`，[最新版本](https://github.com/zhanyce/mgu-apps-zh/releases/latest) 指向最近发布的应用批次。新附件位于 `packages-vYYYYMMDDHHmmss-<提交号>`，时间取提交的 UTC 时间。保留历史批次供未改动的应用继续下载。分支源 `main` 仍可用，继续遵循分支源的文件清单限制。仅更换兼容性基准不会覆盖历史安装包，需要让已发布应用获得修复时应提高其版本并重新发布。
 
 ## 接口适配规则
 

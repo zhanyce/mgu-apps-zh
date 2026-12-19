@@ -1,8 +1,11 @@
 """Validate the unprivileged build output before any release write."""
+from datetime import datetime, timezone
+from functools import cache
 import hashlib
 import json
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import re
+from subprocess import check_output
 import tarfile
 
 from someip import verify_package
@@ -13,8 +16,19 @@ CATALOG_URL = f"{BASE}/catalog/catalog.json"
 HEX = re.compile(r"[0-9a-f]{64}")
 
 
+@cache
+def batch_tag(commit):
+    # 构建和发布分别运行，使用同一提交的固定时间，跨日重试也能定位原附件。
+    if not re.fullmatch("[a-f0-9]{40}", commit):
+        raise ValueError("Invalid commit")
+    stamp = check_output(["git", "show", "-s", "--no-show-signature", "--format=%ct", commit],
+                         cwd=Path(__file__).resolve().parent)
+    when = datetime.fromtimestamp(int(stamp), timezone.utc)
+    return f"packages-v{when:%Y%m%d%H%M%S}-{commit}"
+
+
 def asset_url(commit, name):
-    return f"{BASE}/packages-{commit}/{name}"
+    return f"{BASE}/{batch_tag(commit)}/{name}"
 
 
 def valid_version(version):

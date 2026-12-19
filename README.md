@@ -1,5 +1,7 @@
 # BMW iDrive 7 中文应用源码合集
 
+**[最新版本与中文更新日志](https://github.com/zhanyce/mgu-apps-zh/releases/latest)** · [全部发布记录](https://github.com/zhanyce/mgu-apps-zh/releases)
+
 收录 BMW iDrive 7 的应用和小组件源码，维护简体中文译文与 MGU Store 构建配置。[应用目录](APPS.md) · [上游仓库与收录应用](#上游仓库与收录应用)
 
 > Based on Paget96 Garage by Danijel Markov (Paget96) - github.com/Paget96/Paget96-Garage
