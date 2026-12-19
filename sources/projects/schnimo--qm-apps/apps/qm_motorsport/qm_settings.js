@@ -71,7 +71,7 @@ const NEW_OF_KEY = {
     lightsEnable: 'Light show', lightsRest: 'Light show', lightsBudget: 'Light show',
 };
 /** the everyday switches, in this order */
-const QUICK = ['clusterWidget', 'hud', 'arm', 'tuner', 'wheelHold', 'wheelAction', 'portInjection', 'ambientBoost', 'cabinMode', 'logAuto', 'pullCoach', 'speedUnit', 'demo'];
+const QUICK = ['clusterWidget', 'clusterTheme7', 'hud', 'arm', 'tuner', 'wheelHold', 'wheelAction', 'portInjection', 'ambientBoost', 'cabinMode', 'logAuto', 'pullCoach', 'speedUnit', 'demo'];
 /** shown only with "Show all settings" on */
 const EXPERT = ['renderer', 'speedRate', 'layout', 'logoSweep', 'programSteady', 'flipLong', 'peakHold', 'boostSource', 'powerSource', 'maxTorqueKgm', 'rpmScale',
     'platform', 'closeLimit', 'flapHandback', 'lightsRest', 'lightsBudget', 'clusterMode', 'clusterLayout', 'clusterBg', 'hudGrow', 'cabinOrder', 'cabinSpeed',
@@ -122,6 +122,13 @@ function cards(ui, groupShown) {
     schema.forEach((s) => {
         if (s.hidden || (!quick && groupOf(s) !== groupShown)) return;
         if (s.key === 'statsShare' && !STATS_ON) return;        // (no counter set up yet: the switch would do nothing)
+        // the iDrive 7 cluster design: not on iDrive 8 (no such cluster there); in Quick settings on iDrive 7, and
+        // wherever it is on, so it can always be switched back to the car's own cluster
+        if (s.key === 'clusterTheme7') {
+            const kind = ui.clusterKind ? ui.clusterKind() : '', on = (st.get('clusterTheme7') || 'car') !== 'car';
+            if (kind === 'id8' && !on) return;
+            if (quick && kind !== 'id7' && !on) return;
+        }
         // a setting that waits on another (app.json "when"): shown locked, saying which one to set first, so every
         // function can be found; a tap opens that one
         if (typeof st.shown === 'function' && !st.shown(s)) {

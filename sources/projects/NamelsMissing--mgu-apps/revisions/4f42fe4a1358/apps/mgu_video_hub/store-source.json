@@ -1,7 +1,7 @@
 {
   "id": "mgu_video_hub",
-  "version": "0.4.5",
-  "upstreamVersion": "0.4.5",
+  "version": "0.4.8",
+  "upstreamVersion": "0.4.8",
   "title": "MGU 视频中心",
   "description": "播放本地视频和受支持的视频链接。默认仅驻车时显示视频，仪表和抬头显示投屏仅限驻车。",
   "license": "GPL-3.0",

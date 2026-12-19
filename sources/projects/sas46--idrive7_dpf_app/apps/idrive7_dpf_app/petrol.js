@@ -19,7 +19,13 @@ function create(settings,now){
  let histories=[tracker(),tracker()];
  let page='Overview',view='OPF',bank=0,group=0,opts={},data={},history=histories[0],trace=[],last=-Infinity,angle=0,prev=0;
  const demo=()=>settings.get('demo')==='on';
- function reset(){vanos=null;sim=require("./opf-flow").simulation();lastBank=lastGroup=null;bank=group=0;trace=[];last=-Infinity;histories=[tracker(),tracker()];history=histories[0];data={};view='OPF';page='Overview';angle=prev=0;}
+ let activeModel=null;
+ function suspend(){
+    if(activeModel==='Ignition')ign.release();
+    if(activeModel==='VANOS')require('./vanos').release();
+    activeModel=null;
+ }
+ function reset(){suspend();vanos=null;sim=require("./opf-flow").simulation();lastBank=lastGroup=null;bank=group=0;trace=[];last=-Infinity;histories=[tracker(),tracker()];history=histories[0];data={};view='OPF';page='Overview';angle=prev=0;}
  function dual(live){
     return demo()?!!opts.dual:Array.isArray(live.banks)&&live.banks.length===2;
  }
@@ -46,7 +52,7 @@ function create(settings,now){
     if(!modeled())d.substrate=null;
     return d;
  }
- function tick(live){
+ function tick(live,record=true){
     if(demo())thermal=sim(opts,now());
     const pref=dual(live)?Number(settings.get('opfBank'))||1:0;
     if(pref!==lastBank){bank=pref===2?1:0;lastBank=pref;trace=[];last=-Infinity;}
@@ -74,9 +80,19 @@ function create(settings,now){
     }
     if(!due)return;
     last=now();
+    if(!record)return;
     trace.push({time:last,d:data});while(trace.length&&last-trace[0].time>300000)trace.shift();
  }
+ function rawGroup(){
+    const titles=Object.keys(groups);
+    return titles[group-1]||titles[0];
+ }
+ function rawKeys(){
+    return groups[rawGroup()].split(' ').map(k=>k==='status'?'regen':k);
+ }
  function draw(cv,P,tab,refresh,T,tU,dist,du){
+    const next=tab==='3D VIEW'?view:null;
+    if(next!==activeModel){suspend();activeModel=next;}
     page=tab;const d=data,W=cv.w,extra=W-1600;
     const txt=(s,x,y,size=23,c=P.text,style)=>cv.text(String(s),x,y,size,c,style);
     const button=(label,x,y,w,fn,on)=>{
@@ -155,11 +171,30 @@ function create(settings,now){
         }
     }else if(tab==='Live data'){
         if(settings.get('raw')){
-            txt('UDS 22 / OBD 01',45,70);
-            const raw=d.raw||{};
-            if(!Object.keys(raw).length)txt('--',45,126);
-            Object.keys(raw).reverse().slice(0,20).forEach((id,i)=>{const a=raw[id],x=40+Math.floor(i/10)*W/2,y=116+i%10*39;
-                txt(id+'  '+a.bytes,x,y,15);txt(names[a.key]||a.key,x+300,y,16);txt(a.value==null?'--':typeof a.value==='string'?a.value:Number(a.value.toFixed(4))+' '+a.unit,x+555,y,16);});
+            const title=rawGroup(),titles=Object.keys(groups);
+            button(translate(title)+'  >',40,8,310,()=>group=(titles.indexOf(title)+1)%titles.length+1,true);
+            txt('UDS 22 / OBD 01',380,43,21,P.dim);
+            const raw=d.raw||{},rows=[];
+            for(const k of ['variant',...rawKeys()]){
+                const ids=Object.keys(raw).filter(id=>raw[id].key===k && (!raw[id].bank||paired));
+                if(ids.length){
+                    for(const id of ids){
+                        const a=raw[id];
+                        const valid=k==='variant'||(k==='regen'&&latest.opfTimestamp!=null)||Number.isFinite((latest.banks&&latest.banks[a.bank]||{})[k])||Number.isFinite(latest[k]);
+                        const decoded=!valid||a.value==null?'--':typeof a.value==='string'?a.value:Number(a.value.toFixed(4))+' '+a.unit;
+                        const bankTag=paired&&['soot','ash','dp','inlet','outlet','filterTemp','substrate'].includes(k)?' B'+(a.bank+1):'';
+                        rows.push([id+bankTag,a.bytes,names[k]||k,decoded]);
+                    }
+                }else if(d.demo && k!=='variant')rows.push(['--','DEMO',names[k]||k,value(k==='regen'?'status':k)]);
+            }
+            if(!rows.length)txt('--',45,126);
+            rows.forEach(([id,bytes,label,val],i)=>{
+                const x=40+Math.floor(i/10)*W/2,y=100+i%10*41;
+                txt(id+'  '+bytes,x,y,15,P.dim);
+                txt(label,x+308,y,16);
+                txt(val,x+W/2-68,y,16,P.text2,{align:'right'});
+                cv.fillRect(x,y+9,W/2-74,1,P.line);
+            });
             return false;
         }
         const pad=extra*.62;
@@ -194,9 +229,12 @@ function create(settings,now){
     }
     return false;
  }
- return {draw,reset,tick,controls(o){opts=o;if(demo()&&!o.dual&&bank){bank=0;last=-Infinity;trace=[];}},keys(){
+ return {draw,suspend,reset,tick,widgetBank(){
+    return lastBank && lastBank===Number(settings.get('opfBank')) ? bank : settings.get('opfBank')===2?1:0;
+ },widgetData(){return {data,bank:dual(latest||{})?bank+1:0};},controls(o){opts=o;if(demo()&&!o.dual&&bank){bank=0;last=-Infinity;trace=[];}},keys(){
     const opf=['soot','dp','inlet','ash','substrate','filterTemp','regen'];
     if(page==='Live data'){
+        if(settings.get('raw'))return rawKeys();
         const title=Object.keys(groups)[group-1];
         return [...opf,...(groups[title]||'timing target lambda').split(' '),'lambda','outlet'];
     }

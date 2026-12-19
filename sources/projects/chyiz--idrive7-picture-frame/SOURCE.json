@@ -1,0 +1,38 @@
+{
+  "repo": "chyiz/idrive7-picture-frame",
+  "commit": "eb5eb9f783312b11090a86cd9531e60b3f7bc5ce",
+  "files": 26,
+  "size": 142792,
+  "sha256": "fe73e8a8c3362c6ad83cc2e42836f9d9a69d93ae958a4f3e5d062733be93f16b",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/picture_frame",
+    "scripts/build_app.py",
+    "LICENSE",
+    "README.md"
+  ],
+  "upstreamVersion": "0.1.0",
+  "submodules": {
+    "vendor/mgu-kit": {
+      "repo": "chyiz/mgu-kit",
+      "commit": "5ac12a31cf270a6b1b96ca9eb282fc837aebc8e0",
+      "files": 24,
+      "size": 60665,
+      "sha256": "4c835daf1a2c47ed2d89ebab63414a9cfa0758c19c26a1613f13ea15fb49830d",
+      "excludedSDK": 0,
+      "archivePaths": [
+        "tools/build.py",
+        "tools/oapgen/gen.js",
+        "platform/permissions.json",
+        "LICENSE",
+        "NOTICE.md",
+        "upstream.json",
+        "runtime/mgu.js",
+        "runtime/carclock.js",
+        "runtime/signals.js",
+        "runtime/safeboot.js",
+        "runtime/hmi_text.js"
+      ]
+    }
+  }
+}

@@ -2,7 +2,7 @@
   "id": "qm_motorsport",
   "title": "QLD Motorsport",
   "description": "The official Queensland Motorsport app for BMW iDrive 7 and iDrive 8. A full-screen race dash with live boost, lambda and temperatures; exhaust flap and MHD map control; a 20-channel datalogger with USB export; automatic pull grading with a ghost of your best run; a tune analyser; a fault code reader and clearer; a custom cluster widget (on iDrive 7 a whole QM cluster design), F1-style shift lights over the map, a HUD; any-colour cabin lighting by zone, with breathing, rainbow, cycle, flashing and boost-reactive modes; and, for private property, light shows set to music.",
-  "version": "1.1.10",
+  "version": "1.1.11",
   "requires": { "mgu-inputgate": "1.1.0" },
   "vendor": "Queensland Motorsport",
   "loggingId": "QM01",
@@ -116,6 +116,35 @@
     }
   ],
   "settings": [
+    {
+      "key": "clusterTheme7",
+      "label": "iDrive 7 cluster: QM design over the car's gauges",
+      "type": "choice",
+      "default": "car",
+      "reset": 1,
+      "options": [
+        [
+          "car",
+          "Off · the car's own cluster (normal)"
+        ],
+        [
+          "m",
+          "QM M dash · the app's Dash look"
+        ],
+        [
+          "qm",
+          "QM race dash · tacho and data rows"
+        ],
+        [
+          "ring",
+          "QM ring · rev ring, boost and throttle arcs"
+        ],
+        [
+          "dials",
+          "QM dials · speed and rev dials"
+        ]
+      ]
+    },
     {
       "key": "page",
       "label": "Start page",
@@ -1581,31 +1610,6 @@
           "on"
         ]
       }
-    },
-    {
-      "key": "clusterTheme7",
-      "label": "iDrive 7: the whole cluster in QM's design",
-      "type": "choice",
-      "default": "qm",
-      "options": [
-        [
-          "qm",
-          "QM race dash · tacho and data rows"
-        ],
-        [
-          "ring",
-          "QM ring · rev ring, boost and throttle arcs"
-        ],
-        [
-          "dials",
-          "QM dials · gold speed and rev dials"
-        ],
-        [
-          "car",
-          "The car's own cluster"
-        ]
-      ],
-      "group": "Cluster & HUD"
     },
     {
       "key": "clusterDesign",

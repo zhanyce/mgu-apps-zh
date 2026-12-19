@@ -1,12 +1,12 @@
 {
   "repo": "NamelsMissing/mgu-apps",
-  "commit": "6e153b4b986e5182827397505bf20fa531dd0872",
-  "files": 619,
-  "size": 50877810,
-  "sha256": "81a2ee5ba6b9561734f9a0e8bf85507e828d5004dc8667073286aa480adc60d7",
+  "commit": "0ae1c46f9c20a9a65537195c3e9c0e1c5feebd0d",
+  "files": 638,
+  "size": 51182173,
+  "sha256": "5e585fd7dd354613fb9eadb24ff871dba2b4657a22cda6960046291ffe7d2be4",
   "excludedSDK": 0,
   "archivePaths": [
     "native/gamestation-audio"
   ],
-  "upstreamVersion": "0.3.1"
+  "upstreamVersion": "0.4.1"
 }

@@ -1,10 +1,50 @@
-# MGU GameStation 0.16.3
+# Game Station 0.17.2
 
 GameStation runs retro games offline on BMW iDrive 7 with the MGU Node.js 8 OAP runtime. The BMW screen renders the games. The app-menu icon uses 98 × 81 visible artwork centred in its 140 × 140 transparent canvas. Phones provide controls and ROM management over the car's local Wi-Fi. Bring your own legally obtained ROMs.
 
 ## Passenger play while moving
 
 Enable **Settings → Passenger play while moving (phone)** to let passengers continue playing on the centre display with a paired phone or a gamepad connected to that phone. The option defaults to off. While moving, the app temporarily switches iDrive gameplay to phone input and restores your controller setup once parked. The centre display and phone show the passenger-play status. Cluster and HUD mirroring, speaker and GPU tests, and manual save-state controls stay parked-only. A missing, invalid or stale speed signal pauses the game in either mode.
+
+## New in 0.17.2: car sound no longer fails at the endpoint check
+
+GameStation 0.17.2 requires **GameStation PCM Output 0.4.1**. Since 0.16.3 every attempt ended with `audio: ALSA endpoint: probe timed out` and then `GameStation route release unconfirmed`, and after the second attempt the sound stayed off. Measured on an MGU over the bridge, the SmartX endpoint `CarLifeMedia_CF_48_STEREO` was never the problem: the helper opened and negotiated it in about 50 ms, with or without a connected route. Afterwards the helper process stayed alive for another 10 s: the SmartX plugin brings BMW's logging library (DLT), which the service user `nobody` cannot reach, and at exit it retries for 10 s. GameStation waited for that exit and gave up after 5 s.
+
+- **The endpoint check ends at the helper's status line**, not at its exit. This already works with PCM Output 0.4.0.
+- **PCM Output 0.4.1 ends at once** after it has closed the endpoint (it skips the logging library's exit handler), so no helper lingers for 10 s after a probe or after a game.
+- **The endpoint is checked again before the route is connected**, so a failing check never takes the speakers from the radio. 0.16.5 had moved the check behind the connect because of the same timeout.
+- **Releasing the route waits up to 3 s** for AudioManager to confirm the disconnect (was 360 ms). The head unit was very busy during the test (load average about 38), and the disconnect was reported as unconfirmed.
+- Not yet confirmed in a car: the sound itself through the connected CarLifeMedia route. If it stays silent, the log now gets past the check and shows the next step (`audio: ALSA device opened in … ms`, **Diagnostics → Audio diagnostics**).
+
+## New in 0.17.1: sound engine overhauled
+
+GameStation 0.17.1 requires **GameStation PCM Output 0.4.0** and **GameStation Retro Cores 0.6.1**. Compared with how other players feed a live sound card (RetroArch's dynamic rate control, Moonride's PCM worker, Active Sound's clock-paced producer), GameStation's path had no reserve and gave up at every hiccup:
+
+- **No more restarts after a hiccup.** The app closed the PCM stream whenever 120 ms passed without a block (a busy frame, a save, the catch-up of 0.17.0) and the helper quit by itself after 160 ms without input. Every hiccup therefore meant a new SmartX connection, which can take seconds, and the sound was gone meanwhile. Now the stream stays open: the helper plays silence through a gap (faded out and in over 4 ms, so it does not click) and continues as soon as blocks arrive again. It only ends after 30 s without input. An older helper that still ends after 160 ms is restarted at once on the same route, without the error back-off.
+- **An elastic queue in front of the speakers.** The helper used to write each block straight into the 64 ms ALSA buffer and dropped anything beyond 40 ms per read. It now keeps up to 500 ms in its own queue, starts playing once about 96 ms are queued and tops the device up every few milliseconds, so the jitter of the app's timer and of the service hop is absorbed instead of causing underruns.
+- **Rate control as in RetroArch.** The game's clock (the app) and the car's audio clock never run at exactly the same speed, so the queue slowly ran full or empty, which ended in drops or underruns. The helper now resamples by at most ±0.3 % (about 5 cents, inaudible) to keep the queue at its target. A burst that stays above target + 80 ms for half a second is cut back to the target, smoothly.
+- **Pause keeps the sound route.** Pause, the game menu, loading a save slot or another GameStation page released the BMW route at once (the radio came back) and resuming had to connect it again. The route and stream now stay for 10 s and the sound is back at once; after that, or when GameStation leaves the screen, the game ends or the car moves off, the route goes as before.
+- **Cleaner conversion to 48 kHz.** The core's sound (32–44 kHz) is converted with cubic instead of linear interpolation: a 10 kHz tone from a 32 kHz core loses 1.2 dB instead of 2.6 dB, with fewer mirror tones, and the conversion is a little faster than before.
+- **Retro Cores detection fixed.** 0.17.0 read the worker's version from a `component.json` next to it, which the Store does not install, so frames without a picture and native Master System / Game Gear stayed off on the car. The worker now reports what it can do itself (`--capabilities`, Retro Cores 0.6.1).
+- **Diagnostics → Audio diagnostics** shows the helper's queue, target, rate correction and state (**Elastic queue**) and the gaps it bridged (**Gaps bridged**).
+- Not yet measured in a car: SmartX's own latency on top of the 96 ms.
+
+## New in 0.17.0: emulator engine overhauled, no more slow motion
+
+GameStation 0.17.0 requires **GameStation Retro Cores 0.6.0**. The emulator cores themselves are unchanged; the parts around them were the bottleneck.
+
+- **Catch-up instead of slow motion.** A native game used to lose time for good whenever a frame came back later than one frame period (a busy moment, a hiccup in the app): the game then ran slower and its sound ran dry. Now late frames are caught up at once, and up to three of them in a row run **without a picture** (the core still produces their sound), so the game keeps its speed and the sound stays continuous. Only a stall of more than six frames restarts the clock. Diagnostics shows the count in **Frame pacing**, and the log has a line every half minute of play.
+- **Faster picture conversion, on its own thread.** The helper enlarges and converts every frame for the renderer. That took 57–87 % of the helper's time per frame (per-pixel divisions). It now uses tables (3–12× faster, identical picture) and runs on a second thread while the core already emulates the next frame. On the PC a Game Boy frame now takes 0.16 ms instead of 0.74 ms, SNES 0.6–0.75 ms instead of 1.7 ms, Mega Drive 0.8 ms instead of 1.6 ms.
+- **Pure red and pure blue are right again.** In the direct video picture a pure red (255, 0, 0) or pure blue (0, 0, 255) pixel overflowed in the colour conversion and showed as green.
+- **Master System and Game Gear native.** Both now run on **BlastEm** (x86-64) with direct video instead of the much slower JavaScript core jsmoo; the picture is cropped to the visible 256 × 192 (Master System) and 160 × 144 (Game Gear). Buttons 1/2 and the Game Gear's Start work as before; the Master System's console **Pause** is not available on the native core. jsmoo stays the fallback.
+- **More NES games native.** FCEUmm now runs every NES cartridge without a battery, whatever its mapper (UxROM, CNROM, AxROM, MMC2, MMC5, …), and NES 2.0 headers; before, only NROM, MMC1 and MMC3 did, and everything else fell back to the slower nes-js. Cartridges with a battery stay on NROM, MMC1 and MMC3 so that the save file is the same for both cores. If the native core refuses a cartridge, GameStation still switches to nes-js by itself.
+- Not yet measured in a car: the frame rate on the MGU's CPU. Please send the log line `pacing: …` if a game still feels slow.
+
+## New in 0.16.5: car sound connects first, box art downloads on Node 8
+
+- **Car speakers:** with 0.16.3 the helper started, but every attempt ended with `audio: ALSA endpoint: probe timed out` (G20 log, issue #25) and the route was never connected. GameStation checked the SmartX port `CarLifeMedia_CF_48_STEREO` *before* asking AudioManager to connect CarLifeMedia, and that port does not answer until the source is connected. Now, as Moonride does it, the source is connected first and the port is checked afterwards; if the check fails, GameStation disconnects its own route again and marks CarLifeMedia unavailable. A dedicated `GameStationMedia` endpoint is still checked before routing. Probe and open may take up to 5 s / 6 s (was 1.8 s / 2 s), and the log records how long the ALSA open took (`audio: ALSA device opened in … ms`).
+- **Box art download:** on the car it always failed with `covers offline: "listener" argument must be a function`. GameStation called `https.get(url, options, callback)`, which exists only from Node 10.9; Node 8 on the MGU now gets the `https.get(options, callback)` form.
+- Not yet confirmed in a car: whether CarLifeMedia plays once connected. If not, the log now shows the exact step.
 
 ## New in 0.16.3: sound on the car speakers really plays
 
@@ -92,8 +132,8 @@ The PC column records synthetic-program tests with the host build of MGU Store's
 | SNES | Supafaust (native) or jssnes, `.sfc`, `.smc` | 256 × 224 native / 512 × 208 JS | Stereo, 32 kHz | 2 | Cartridge battery RAM | Original test program / RGBA replay | Pending |
 | Game Boy / Color | Gambatte (native) or serverboy.js, `.gb`, `.gbc` | 160 × 144 | Stereo | 1 | Cartridge battery RAM | Original test program / RGBA replay | Pending |
 | CHIP-8 / Super-CHIP | GameStation interpreter, `.ch8`, `.sc8` | 64 × 32 / 128 × 64 | Mono sound timer, 48 kHz | 1, 16-key phone keypad | 3 full-state slots | RGBA replay | Pending |
-| Master System | jsmoo, `.sms` | 256 × 192 in fixture | PSG mono, 48 kHz | 2, buttons 1/2 and console Pause | — | RGBA replay | Pending |
-| Game Gear | jsmoo, `.gg` | 160 × 144 | PSG stereo, 48 kHz | 1, buttons 1/2 and Start | — | RGBA replay | Pending |
+| Master System | BlastEm (native) or jsmoo, `.sms` | 256 × 192 | Stereo native / PSG mono JS | 2, buttons 1/2 (console Pause only on jsmoo) | — | Original test program / RGBA replay | Pending |
+| Game Gear | BlastEm (native) or jsmoo, `.gg` | 160 × 144 | PSG stereo | 1, buttons 1/2 and Start | — | Original test program / RGBA replay | Pending |
 | Mega Drive / Genesis | BlastEm (native) or mdcore WebAssembly, `.md`, `.gen` | 256 or 320 pixels wide | Stereo, rate from core | 2, three-button pads (A/B/C) | Header-declared SRAM | Original test program / RGBA replay | Pending |
 | Game Boy Advance | gpSP, `.gba` | 240 × 160 | Stereo | 1, L/R | Cartridge save RAM | RGBA replay | Pending |
 | Atari 2600 | Stella 2014, `.a26` | TIA video | Stereo PCM transport | 2 joystick ports | — | RGBA replay | Pending |
@@ -138,7 +178,7 @@ Auto requires all of the following on the head unit:
 - One available `MediaSink_Front`, with the IDs and availability discovered through CommandControl instance 1. Both the source and front sink must be free.
 - A successful nonblocking ALSA probe and an acknowledged new connection that subsequently reports `CS_CONNECTED`. Playback is then gated on the PCM helper's format acknowledgement.
 
-The app requests `getListMainSources`, `getListMainSinks`, `getListMainConnections`, `connect` and `disconnect`. An already occupied or ambiguous route stops setup. On pause, focus loss, loss of a current standstill reading, game switch or exit, the PCM helper drops queued audio and the app releases its confirmed connection by matching the connection, source and sink IDs. A connect whose result is unknown blocks further connects until restart. IDs from a previous process do not establish ownership, so startup leaves those routes alone. Audio errors keep the game playable. Transient failures have bounded retries. No RoutingControlObserver writes, OEM source availability changes, shared CarLife/CarPlay/Android Auto paths or BMW MediaPlayer file loop are involved.
+The app requests `getListMainSources`, `getListMainSinks`, `getListMainConnections`, `connect` and `disconnect`. An already occupied or ambiguous route stops setup. On focus loss, loss of a current standstill reading, game switch or exit, the PCM helper drops queued audio and the app releases its confirmed connection by matching the connection, source and sink IDs. A pause, the game menu or another GameStation page first holds the connection for up to 10 s (the helper plays silence meanwhile). A connect whose result is unknown blocks further connects until restart. IDs from a previous process do not establish ownership, so startup leaves those routes alone. Audio errors keep the game playable. Transient failures have bounded retries. No RoutingControlObserver writes, OEM source availability changes, shared CarLife/CarPlay/Android Auto paths or BMW MediaPlayer file loop are involved.
 
 Core PCM is converted to 48 kHz stereo S16_LE with gain and clipping protection. Mono is mirrored to both channels. The resampler retains its phase across blocks and discards history when the stream stops or stalls. PCM follows emulated time and the image output limit only affects video. NES, Sega and Game Boy skip output work when muted, and native cores can skip conversion of their PCM replies. The helper negotiates a 64 ms target and drops late blocks, bounds the ALSA queue, and retries the current block once on a recoverable underrun. Audio Diagnostics distinguishes generated samples, ALSA open, AudioManager route status, queued frames and frames accepted by ALSA. Audible output is a manual test.
 
@@ -176,7 +216,7 @@ GameStation 0.6.0 selected the native protocol for its UI. Its client skipped pi
 
 **Settings → Video FPS Limit** offers Auto, 60, 30 and 20 FPS. Auto stages up to 30 FPS and backs off toward 20 when the core exceeds its frame budget or the socket backs up. The setting limits image updates. The emulation clock and PCM use the core's timing. During load, the newest complete image takes precedence. Diagnostics reports effective emulation speed separately and pauses on sustained slow frames after a warm-up. Renderer capability, connection and image errors have separate messages.
 
-Conventional iNES NROM, MMC1 and MMC3 cartridges can use native FCEUmm on Linux x86-64. Other ROM headers or mappers, missing helpers and failed native startup can use nes-js. The native helper verifies the expected save length before the first frame. A renderer change does not change the library, existing SRAM paths or CHIP-8 state slots.
+NES cartridges without a battery (any mapper, iNES or NES 2.0) and battery cartridges on NROM, MMC1 or MMC3 without a trainer use native FCEUmm on Linux x86-64. Other battery boards, missing helpers and failed native startup use nes-js. The native helper verifies the expected save length before the first frame. A renderer change does not change the library, existing SRAM paths or CHIP-8 state slots.
 
 Host measurements on one synthetic NES cartridge after warmup, without display or ALSA:
 
@@ -206,6 +246,7 @@ node tests/gamestation.test.js
 node tests/gamestation_app.test.js
 node tests/gamestation_net.test.js
 GAMESTATION_NATIVE_AUDIO=1 node tests/gamestation_audio.test.js
+node tests/gamestation_audio_helper.test.js
 node tests/gamestation_retro.test.js
 python3 tools/build_store_app.py mgu_gamestation
 ```

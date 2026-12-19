@@ -1,0 +1,203 @@
+{
+  "id": "localsend",
+  "title": "MGU LocalSend",
+  "description": "Unofficial LocalSend-compatible two-way wireless file sharing between your phone or laptop and BMW iDrive over car Wi-Fi",
+  "version": "0.2.6",
+  "startType": "manually",
+  "license": "MIT",
+  "vendor": "chyiz",
+  "bundleNotices": [
+    "MGU LocalSend - Unofficial LocalSend-compatible client for BMW iDrive (MIT License, see LICENSE).",
+    "Copyright (c) 2026 chyiz (https://github.com/chyiz)",
+    "",
+    "Bundled & linked open-source dependencies retain their upstream licenses:",
+    "- localgo (bethropolis/localgo): MIT License",
+    "- kit/* (cauliflowermossgrape/idrive7-apps): MIT License",
+    "- LocalSend Protocol Specification (localsend/protocol): Apache-2.0 License"
+  ],
+  "repoTitle": "GitHub Repository",
+  "repoLink": "github.com/chyiz/mgu-localsend",
+  "loggingId": "OA7L",
+  "iconGlyph": "LS",
+  "mguHmi": ["ID7"],
+  "kitModules": ["toolbar_icon"],
+  "requires": {
+    "mgu-localsend": "0.2.5"
+  },
+  "signals": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "Stop active sharing immediately when the car turns off",
+      "VehicleCondition": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "player",
+      "widget": "LT_State_Wide_Player",
+      "toolbar": "MAIN_TOOLBAR",
+      "title": "MGU LocalSend",
+      "items": [
+        ["header", "RCV_HDR", "Receive"],
+        ["text", "RCV_STATUS", "Offline"],
+        ["text3", "RCV_HINT", "Turn on receiving to accept files over car Wi-Fi."],
+        ["tworow", "BTN_TOGGLE_RCV", "Start Receiving"],
+        ["tworow", "BTN_OPEN_INCOMING", "Incoming Transfer", {"2": 0}],
+        ["button", "BTN_CANCEL_RCV", "Cancel Transfer", {"2": 0}],
+        ["tworow", "BTN_RECEIVED_FILES", "Received Files"],
+
+        ["header", "SND_SEL_HDR", "Selection", {"2": 0}],
+        ["text", "SND_SELECTED", "", {"2": 0}],
+        ["tworow", "BTN_PICK_USB", "Select from USB Drive", {"2": 0}],
+        ["tworow", "BTN_PICK_RCV", "Select from Received Files", {"2": 0}],
+        ["separator", "SND_SEP", "", {"2": 0}],
+        ["header", "SND_DEV_HDR", "Nearby Devices", {"2": 0}],
+        ["text", "SND_TR_STATUS", "", {"2": 0}],
+        ["button", "BTN_SND_CANCEL", "Cancel Transfer", {"2": 0}],
+        ["text", "SND_PEER_EMPTY", "Searching for nearby devices...", {"2": 0}],
+        ["tworow", "SND_PEER_0", "", {"2": 0}],
+        ["tworow", "SND_PEER_1", "", {"2": 0}],
+        ["tworow", "SND_PEER_2", "", {"2": 0}],
+        ["tworow", "SND_PEER_3", "", {"2": 0}],
+        ["tworow", "SND_PEER_4", "", {"2": 0}],
+        ["button", "BTN_SND_REFRESH", "Refresh Nearby Devices", {"2": 0}],
+
+        ["header", "SET_HDR", "Settings", {"2": 0}],
+        ["tworow", "SET_NAME", "Car Name", {"2": 0}],
+        ["tworow", "SET_TIMER", "Auto-Off Timer", {"2": 0}],
+        ["tworow", "SET_AUTO_ACCEPT", "Auto-Accept Trusted Devices", {"2": 0}],
+        ["tworow", "SET_TRUSTED", "Trusted Devices", {"2": 0}],
+        ["tworow", "SET_STORAGE", "Received Files Storage", {"2": 0}],
+        ["tworow", "SET_DIAG", "Session Diagnostics", {"2": 0}],
+        ["tworow", "SET_ABOUT", "About", {"2": 0}]
+      ]
+    },
+    {
+      "name": "MAIN_TOOLBAR",
+      "kind": "toolBar",
+      "parentState": "MAIN",
+      "toolbarItems": [
+        { "name": "TB_RECEIVE", "type": "toolBarButton", "widget": "LT_Button_Controlbar", "label": "Receive", "icon": "tab_receive_active.png", "visible": 1 },
+        { "name": "TB_SEND", "type": "toolBarButton", "widget": "LT_Button_Controlbar", "label": "Send", "icon": "tab_send.png", "visible": 1 },
+        { "name": "TB_SETTINGS", "type": "toolBarButton", "widget": "LT_Button_Controlbar", "label": "Settings", "icon": "tab_settings.png", "visible": 1 }
+      ]
+    },
+    {
+      "name": "INCOMING_POPUP",
+      "kind": "popUp",
+      "widget": "LT_State_PopupSmall",
+      "items": [
+        ["text", "POP_TITLE", "Incoming Transfer"],
+        ["text3", "POP_BODY", ""],
+        ["popupbutton", "BTN_POP_ACCEPT", "Accept Transfer"],
+        ["popupbutton", "BTN_POP_DECLINE", "Decline"]
+      ]
+    },
+    {
+      "name": "STATUS_POPUP",
+      "kind": "popUp",
+      "widget": "LT_State_PopupSmall",
+      "touchClosable": true,
+      "items": [
+        ["text", "ST_POP_TITLE", "Transfer Complete"],
+        ["text3", "ST_POP_BODY", ""],
+        ["popupbutton", "BTN_ST_POP_OK", "OK"]
+      ]
+    },
+    {
+      "name": "RECEIVED_FILES",
+      "kind": "menu",
+      "title": "Received Files",
+      "parentState": "MAIN",
+      "items": [
+        ["text", "INBOX_HDR", "Received Files"],
+        ["tworow", "INBOX_SLOT_0", ""],
+        ["tworow", "INBOX_SLOT_1", ""],
+        ["tworow", "INBOX_SLOT_2", ""],
+        ["tworow", "INBOX_SLOT_3", ""],
+        ["tworow", "INBOX_SLOT_4", ""],
+        ["tworow", "INBOX_SLOT_5", ""],
+        ["tworow", "INBOX_SLOT_6", ""],
+        ["tworow", "INBOX_SLOT_7", ""],
+        ["button", "INBOX_PREV", "Previous Page"],
+        ["button", "INBOX_NEXT", "Next Page"],
+        ["button", "BTN_CLEAR_INBOX", "Clear All Received Files"]
+      ]
+    },
+    {
+      "name": "FILE_DETAILS",
+      "kind": "menu",
+      "title": "File Details",
+      "parentState": "RECEIVED_FILES",
+      "items": [
+        ["header", "DET_NAME", "File Details"],
+        ["text3", "DET_META", ""],
+        ["text", "DET_STATUS", "", {"2": 0}],
+        ["tworow", "BTN_DET_USB", "Copy to USB Drive"],
+        ["tworow", "BTN_DET_SEND", "Send to Device"],
+        ["tworow", "BTN_DET_DELETE", "Delete File"]
+      ]
+    },
+    {
+      "name": "PICK_USB_FILES",
+      "kind": "menu",
+      "title": "Select USB File",
+      "parentState": "MAIN",
+      "items": [
+        ["text", "PUSB_HDR", "USB Drive"],
+        ["button", "PUSB_UP", "Up One Folder"],
+        ["tworow", "PUSB_SLOT_0", ""],
+        ["tworow", "PUSB_SLOT_1", ""],
+        ["tworow", "PUSB_SLOT_2", ""],
+        ["tworow", "PUSB_SLOT_3", ""],
+        ["tworow", "PUSB_SLOT_4", ""],
+        ["tworow", "PUSB_SLOT_5", ""],
+        ["tworow", "PUSB_SLOT_6", ""],
+        ["tworow", "PUSB_SLOT_7", ""],
+        ["button", "PUSB_PREV", "Previous Page"],
+        ["button", "PUSB_NEXT", "Next Page"]
+      ]
+    },
+    {
+      "name": "TRUSTED_DEVICES",
+      "kind": "menu",
+      "title": "Trusted Devices",
+      "parentState": "MAIN",
+      "items": [
+        ["text", "TR_HDR", "Trusted Devices"],
+        ["tworow", "TR_SLOT_0", ""],
+        ["tworow", "TR_SLOT_1", ""],
+        ["tworow", "TR_SLOT_2", ""],
+        ["tworow", "TR_SLOT_3", ""],
+        ["tworow", "TR_SLOT_4", ""],
+        ["tworow", "TR_SLOT_5", ""]
+      ]
+    },
+    {
+      "name": "DIAGNOSTICS",
+      "kind": "menu",
+      "title": "Session Diagnostics",
+      "parentState": "MAIN",
+      "items": [
+        ["header", "DIAG_HDR", "Active Session Status"],
+        ["text3", "DIAG_SUMMARY", "Loading session status..."],
+        ["text3", "DIAG_CLIENTS", ""],
+        ["text", "DIAG_NOTICE", "", {"2": 0}],
+        ["tworow", "BTN_DIAG_REFRESH", "Refresh Status"],
+        ["tworow", "BTN_DIAG_LOG", "Diagnostic Logging"],
+        ["tworow", "BTN_DIAG_SEND_LOG", "Send Diagnostic Log"],
+        ["tworow", "BTN_DIAG_RESET", "Reset Active Session"]
+      ]
+    },
+    {
+      "name": "ABOUT",
+      "kind": "menu",
+      "title": "About",
+      "parentState": "MAIN",
+      "items": [
+        ["scroll", "ABT_BODY", "MGU LocalSend"]
+      ]
+    }
+  ],
+  "settings": []
+}

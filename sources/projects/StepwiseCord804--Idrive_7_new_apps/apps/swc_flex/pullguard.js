@@ -1,13 +1,23 @@
 'use strict';
 // SPDX-License-Identifier: MIT
 /**
- * pullguard.js - Pull Guard: a tune safety verdict after every full-throttle pull. While a pull runs (the pedal
- * floored above 2000 rpm, both from the car's own broadcasts) the engine unit is read as fast as the read-only link
- * allows, eight identifiers a request; when it ends, the pull gets OK, WATCH or STOP and the reasons.
+ * pullguard.js - Pull Guard: a tune safety verdict after every full-throttle pull. While a pull runs the engine unit
+ * is read as fast as the read-only link allows, eight identifiers a request; when it ends, the pull gets OK, WATCH
+ * or STOP and the reasons.
+ *
+ * When a pull runs, from the engine's own torque (the car's broadcast, FES statusActualValueTorque2, as Redline and
+ * Warm-Up read it) and engine speed, not the pedal: the pedal broadcast's scaling is unknown (Live Data's guess reads
+ * 60-96 % at a light touch, which started and ended "pulls" at part throttle). The car's full-load torque at each
+ * engine speed (500 rpm bands) is learned from the torque it sends:
+ *   starts: above MIN_RPM, torque at START_FRAC of that band's full load (or the highest seen, at first), and at least
+ *           START_NM, held START_MS
+ *   ends:   torque under END_FRAC of the pull's own highest, or engine speed under END_RPM, held END_MS (long enough
+ *           to ride through a shift's torque cut), or after MAX_MS
  *
  *   const g = new PullGuard({ read, now, file, fs, log })
  *       read(dids) -> Promise<reply bytes | null>   one 22 request to the engine unit (at most 8 identifiers)
- *   g.signal({ pedal, rpm })   the car's broadcasts as they come (pedal %, rpm); starts and ends pulls
+ *   g.signal({ torque, rpm })  the car's broadcasts as they come (engine torque Nm, rpm); starts and ends pulls
+ *   opts.onBegin()             called as a pull starts, before its first read (the app drops its own queued reads)
  *   g.e = { value, source }    the fuel's ethanol now (Flex Fuel's reading), kept with each pull
  *   g.active                   a pull is being read: the app pauses its other reads
  *   g.last, g.history          the latest pull and up to KEEP of them: { at, e, ms, rpm0, rpm1, n, level, reasons, peaks, trace }
@@ -47,7 +57,10 @@ const GROUP_B = [0x4A49, 0x4A4A, 0x4A4C, 0x4A4D, 0x4A4E, 0x4A4F, 0x4A36, 0x58F3]
 const GROUP_C = [0x580F, 0x59D4, 0x4201];
 const CYL = ['ign1', 'ign2', 'ign3', 'ign4', 'ign5', 'ign6'];
 
-const START_PEDAL = 95, END_PEDAL = 80, END_MS = 300, MIN_RPM = 2000, LOAD_RPM = 2500, MIN_MS = 1500, MAX_MS = 30000, KEEP = 50;
+const MIN_RPM = 2000, LOAD_RPM = 2500, MIN_MS = 1500, MAX_MS = 30000, KEEP = 50;
+const START_FRAC = 0.85, START_NM = 250, START_MS = 250;       // a pull starts: torque near full load, held this long
+const END_FRAC = 0.6, END_RPM = 1500, END_MS = 800;            // ... ends: torque well down (or revs), held this long
+const BAND = 500, MAX_NM = 1500, SPIKE_NM = 300;               // full load per 500 rpm; torque beyond these isn't believed
 // the limits: [watch, stop]
 const LIMITS = {
     knock: [3, 6],          // deg of knock retard (the mean of the cylinders)
@@ -175,11 +188,15 @@ class PullGuard {
         this.file = o.file || null;
         this.fs = o.fs || require('fs');
         this.log = o.log || null;
-        this.context = o.context || null;   // () -> what else was true as a pull began (Send Check's gates), kept with it
+        this.context = o.context || null;
+        this.onBegin = o.onBegin || null;
+        this.full = {};             // band -> the highest torque seen there (Nm): the car's full load, learned
+        this.fullDirty = false;
+        this.highSince = null;      // since when torque has been high enough to start a pull   // () -> what else was true as a pull began (Send Check's gates), kept with it
         this.history = [];
         this.last = null;
         this.e = null;
-        this.pedal = null; this.rpm = null;
+        this.torque = null; this.rpm = null;
         this.pull = null;           // { start, frames, lowSince, round }
         this.active = false;
         this.enabled = true;
@@ -187,34 +204,61 @@ class PullGuard {
     }
     load() {
         if (!this.file) return this;
-        try { const d = JSON.parse(this.fs.readFileSync(this.file, 'utf8')); if (Array.isArray(d.pulls)) { this.history = d.pulls.slice(0, KEEP); this.last = this.history[0] || null; } } catch (e) { /* none yet */ }
+        try { const d = JSON.parse(this.fs.readFileSync(this.file, 'utf8')); if (Array.isArray(d.pulls)) { this.history = d.pulls.slice(0, KEEP); this.last = this.history[0] || null; }
+            if (d.full && typeof d.full === 'object') Object.keys(d.full).forEach((k) => { if (isNum(d.full[k]) && d.full[k] > 0 && d.full[k] <= MAX_NM) this.full[k] = d.full[k]; });
+        } catch (e) { /* none yet */ }
         return this;
     }
     save() {
         if (!this.file) return;
-        try { this.fs.writeFileSync(this.file, JSON.stringify({ pulls: this.history })); } catch (e) { if (this.log) this.log.warn('pulls: ' + e.message); }
+        try { this.fs.writeFileSync(this.file, JSON.stringify({ pulls: this.history, full: this.full })); } catch (e) { if (this.log) this.log.warn('pulls: ' + e.message); }
     }
 
-    /** the car's broadcasts: { pedal (%), rpm } (either may be missing) */
+    /** the torque a pull starts at, now: START_FRAC of this band's full load (else of the highest seen), at least START_NM */
+    startAt() {
+        const b = this.full[Math.floor(this.rpm / BAND)];
+        const all = Object.keys(this.full).map((k) => this.full[k]);
+        const ref = isNum(b) ? b : all.length ? Math.max.apply(null, all) : 0;
+        return Math.max(START_NM, START_FRAC * ref);
+    }
+
+    /** the car's broadcasts: { torque (Nm), rpm } (either may be missing) */
     signal(s) {
-        if (isNum(s.pedal)) this.pedal = s.pedal;
-        if (isNum(s.rpm)) this.rpm = s.rpm;
         const t = this.now();
+        if (isNum(s.rpm)) this.rpm = s.rpm;
+        if (isNum(s.torque)) {
+            // the full load at this engine speed: the highest torque seen there (a jump of SPIKE_NM from the last isn't believed)
+            if (s.torque <= MAX_NM && isNum(this.rpm) && (!isNum(this.torque) || Math.abs(s.torque - this.torque) < SPIKE_NM)) {
+                const b = Math.floor(this.rpm / BAND);
+                if (!isNum(this.full[b]) || s.torque > this.full[b]) { this.full[b] = Math.round(s.torque); this.fullDirty = true; }
+            }
+            this.torque = s.torque;
+        }
+        if (!isNum(this.torque) || !isNum(this.rpm)) return;
         if (!this.pull) {
-            if (this.enabled && this.pedal >= START_PEDAL && this.rpm >= MIN_RPM) this.begin(t);
+            const high = this.enabled && this.rpm >= MIN_RPM && this.torque >= this.startAt();
+            if (!high) { this.highSince = null; return; }
+            if (this.highSince === null) this.highSince = t;
+            if (t - this.highSince >= START_MS) this.begin(t);
             return;
         }
-        // ends: the pedal let go a while, or too long
-        if (this.pedal < END_PEDAL) { if (this.pull.lowSince === null) this.pull.lowSince = t; } else this.pull.lowSince = null;
-        if ((this.pull.lowSince !== null && t - this.pull.lowSince >= END_MS) || t - this.pull.start > MAX_MS) this.end(t);
+        // ends: torque well down from the pull's own highest (or the revs), for END_MS; or too long
+        const p = this.pull;
+        if (this.torque > p.peakNm) p.peakNm = this.torque;
+        const low = this.torque < END_FRAC * p.peakNm || this.rpm < END_RPM;
+        if (low) { if (p.lowSince === null) p.lowSince = t; } else p.lowSince = null;
+        if ((p.lowSince !== null && t - p.lowSince >= END_MS) || t - p.start > MAX_MS) this.end(p.lowSince !== null ? p.lowSince : t);
     }
 
     begin(t) {
         let ctx = null;
         try { ctx = this.context ? this.context() : null; } catch (e) { ctx = null; }
-        this.pull = { start: t, frames: [], lowSince: null, round: 0, rpm0: this.rpm, ctx };
+        const start = this.highSince !== null ? this.highSince : t;
+        this.highSince = null;
+        this.pull = { start, frames: [], lowSince: null, round: 0, rpm0: this.rpm, ctx, peakNm: this.torque };
         this.active = true;
-        if (this.log) this.log.info('pull guard: pull at ' + Math.round(this.rpm) + ' rpm');
+        if (this.log) this.log.info('pull guard: pull at ' + Math.round(this.rpm) + ' rpm, ' + Math.round(this.torque) + ' Nm (starts at ' + Math.round(this.startAt()) + ')');
+        try { if (this.onBegin) this.onBegin(); } catch (e) { /* the app's */ }
         this.loop();
     }
 
@@ -237,7 +281,7 @@ class PullGuard {
         const p = this.pull;
         this.pull = null; this.active = false;
         const ms = t - p.start;
-        if (ms < MIN_MS) return null;
+        if (ms < MIN_MS) { if (this.log) this.log.info('pull guard: too short (' + ms + ' ms), not kept'); this.saveFull(); return null; }
         const v = evaluate(p.frames);
         const rpms = p.frames.map((f) => f.rpm).filter(isNum);
         const rec = {
@@ -245,16 +289,20 @@ class PullGuard {
             rpm1: Math.round(rpms.length ? Math.max.apply(null, rpms) : this.rpm || 0),
             e: this.e && isNum(this.e.value) ? Math.round(this.e.value) : null, eSource: this.e ? this.e.source : null,
             level: v.level, reasons: v.reasons, peaks: v.peaks, trace: trace(p.frames),
-            ign: loadIgnition(p.frames),
+            ign: loadIgnition(p.frames), nm: Math.round(p.peakNm),
             ctx: p.ctx || undefined,
         };
         this.history.unshift(rec);
         this.history = this.history.slice(0, KEEP);
         this.last = rec;
+        this.fullDirty = false;
         this.save();
         if (this.log) this.log.info('pull guard: ' + rec.level.toUpperCase() + ' ' + rec.rpm0 + '-' + rec.rpm1 + ' rpm, ' + rec.n + ' readings' + (rec.reasons[0] ? ': ' + rec.reasons.map((x) => x.text).join('; ') : ''));
         return rec;
     }
+
+    /** the learned full load, kept (with the pulls otherwise) */
+    saveFull() { if (this.fullDirty) { this.fullDirty = false; this.save(); } }
 
     clear() { this.history = []; this.last = null; this.save(); }
 }
@@ -282,4 +330,5 @@ function trace(frames) {
     });
 }
 
-module.exports = { PullGuard, evaluate, decode, trace, loadIgnition, DIDS, GROUP_A, GROUP_B, GROUP_C, LIMITS, START_PEDAL, MIN_RPM, LOAD_RPM, MIN_MS };
+module.exports = { PullGuard, evaluate, decode, trace, loadIgnition, DIDS, GROUP_A, GROUP_B, GROUP_C, LIMITS, MIN_RPM, LOAD_RPM, MIN_MS,
+    START_FRAC, START_NM, START_MS, END_FRAC, END_RPM, END_MS, BAND };

@@ -105,7 +105,9 @@ function prepareArtwork() {
 
 function ceramicLayer(soot, heat, scale, zoom) {
     const sootStep = Math.round(soot * 24), heatStep = Math.round(heat * 24);
-    return rasterLayer('opf-core-' + sootStep + '-' + heatStep, CORE_W, CORE_H, () => {
+    return rasterLayer('opf-core-' + sootStep + '-' + heatStep, CORE_W, CORE_H, () => ceramicFrame(sootStep,heatStep),scale,zoom);
+}
+function ceramicFrame(sootStep,heatStep) {
     const load = sootStep / 24, thermal = heatStep / 24;
     const coveredArea = 0.80 * clamp(load / 0.90, 0, 1);
     const brightness = Math.pow(thermal, 1.3);
@@ -122,7 +124,11 @@ function ceramicLayer(soot, heat, scale, zoom) {
         frame[offset + 3] = Math.round(255 * edge);
     }
     return frame;
-    }, scale, zoom);
+}
+function thumbnail(load,heat) {
+    if (!housing) prepareArtwork();
+    return {base:housing,w:BW,h:BH,x:CORE_X,y:CORE_Y,cw:CORE_W,ch:CORE_H,
+        core:ceramicFrame(Math.round(load*24),Math.round(heat*24))};
 }
 
 function caption(cv, P, x, y, label, value, unit, decimals) {
@@ -162,4 +168,4 @@ function drawDpf(cv, P, x0, y0, s, zoom=1) {
     const width = cv.text(dp, x0 + 375*zoom, y0 + 323*zoom, 30, isNum(s.dp) ? P.text : P.dim, { font: 'light' });
     cv.text(' mbar', x0 + 375*zoom + width, y0 + 323*zoom, 18, P.dim);
 }
-module.exports = { drawDpf, W, H };
+module.exports = { thumbnail, drawDpf, W, H };

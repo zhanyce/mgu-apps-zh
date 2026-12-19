@@ -41,7 +41,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 
 <!-- upstream-table:start -->
 
-下表列出 120 个上游仓库及本合集收录的 252 款应用。
+下表列出 124 个上游仓库及本合集收录的 258 款应用。
 点击仓库名打开原项目，点击应用名查看本合集的源码和构建配置。括号内为应用清单中的原名。
 应用功能和版本见 [应用目录](APPS.md)。
 
@@ -74,6 +74,8 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [chriskilagmail/bmw-weather-idrive7](https://github.com/chriskilagmail/bmw-weather-idrive7) | 1 | [车机天气（Clima）](sources/projects/chriskilagmail--bmw-weather-idrive7/apps/weather_bmw/) |
 | [chyiz/idrive7-cluster-plus](https://github.com/chyiz/idrive7-cluster-plus) | 1 | [Cluster+ 仪表与抬头显示](sources/projects/chyiz--idrive7-cluster-plus/apps/cluster_metrics/) |
 | [chyiz/idrive7-dashcam-sender](https://github.com/chyiz/idrive7-dashcam-sender) | 1 | [行车记录仪视频管理（Dashcam Sender）](sources/projects/chyiz--idrive7-dashcam-sender/apps/dashcam_sender/) |
+| [chyiz/idrive7-picture-frame](https://github.com/chyiz/idrive7-picture-frame) | 1 | [车载相册（Picture Frame）](sources/projects/chyiz--idrive7-picture-frame/apps/picture_frame/) |
+| [chyiz/mgu-localsend](https://github.com/chyiz/mgu-localsend) | 1 | [LocalSend 文件传输（MGU LocalSend）](sources/projects/chyiz--mgu-localsend/apps/localsend/) |
 | [Cloudys111/CLSTR](https://github.com/Cloudys111/CLSTR) | 1 | [KurdBimmer 仪表主题（KurdBimmer Themes）](sources/projects/Cloudys111--CLSTR/apps/kurdbimmer_themes/) |
 | [clucraft/halflife-idrive](https://github.com/clucraft/halflife-idrive) | 1 | [Half-Life 驻车启动器](sources/projects/clucraft--halflife-idrive/apps/clucraft_halflife/) |
 | [clucraft/swarm-idrive](https://github.com/clucraft/swarm-idrive) | 1 | [Swarm Drive](sources/projects/clucraft--swarm-idrive/apps/clucraft_swarm/) |
@@ -87,11 +89,12 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [ENJATZ/idrive7-apps](https://github.com/ENJATZ/idrive7-apps) | 1 | [M Drive 驾驶面板](sources/projects/ENJATZ--idrive7-apps/apps/m_drive/) |
 | [eroobeeroo/idrive7-cluster-info](https://github.com/eroobeeroo/idrive7-cluster-info) | 3 | [仪表中央数据（Cluster Centre）](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_centre/)、[仪表信息叠加（Cluster Info）](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_info/)、[仪表布局（Cluster Layouts）](sources/projects/eroobeeroo--idrive7-cluster-info/apps/cluster_layouts/) |
 | [Freeway6/BMWeDriveApps](https://github.com/Freeway6/BMWeDriveApps) | 4 | [电动车充电曲线（Ladekurve）](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_charge/)、[电动车能效助手（Effizienz-Coach）](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_coach/)、[电池预调节状态（Vorkonditionierung）](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_precond/)、[能量回收数据（Rekuperation）](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_regen/) |
-| [giuseppesalatino-boop/mgu-apps](https://github.com/giuseppesalatino-boop/mgu-apps) | 4 | [DPF 仪表（DPF Monitoring）](sources/projects/giuseppesalatino-boop--mgu-apps/dpf-monitoring/app/)、[xDrive 四驱数据（xDrive Live Data）](sources/projects/giuseppesalatino-boop--mgu-apps/xdrive-live-data/app/)、[加减速计时（True Time）](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/)、[增压仪表（ECU Live Data）](sources/projects/giuseppesalatino-boop--mgu-apps/ecu-live-data/app/) |
+| [giuseppesalatino-boop/mgu-apps](https://github.com/giuseppesalatino-boop/mgu-apps) | 5 | [DPF 仪表（DPF Monitoring）](sources/projects/giuseppesalatino-boop--mgu-apps/dpf-monitoring/app/)、[IPTV 播放列表（IPTV M3U）](sources/projects/giuseppesalatino-boop--mgu-apps/iptv-m3u/apps/iptv_m3u/)、[xDrive 四驱数据（xDrive Live Data）](sources/projects/giuseppesalatino-boop--mgu-apps/xdrive-live-data/app/)、[加减速计时（True Time）](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/)、[增压仪表（ECU Live Data）](sources/projects/giuseppesalatino-boop--mgu-apps/ecu-live-data/app/) |
 | [glnulled/bmw-apps](https://github.com/glnulled/bmw-apps) | 1 | [驾驶员配置管理（Driver profiles）](sources/projects/glnulled--bmw-apps/apps/glnulled_driver_profiles/) |
 | [GothamMGU/gotham-community](https://github.com/GothamMGU/gotham-community) | 1 | [Gotham 仪表（Gotham Cluster）](sources/projects/GothamMGU--gotham-community/apps/gotham_cluster/) |
 | [hexlay/idrive7-custom-apps](https://github.com/hexlay/idrive7-custom-apps) | 3 | [M-Copilot](sources/projects/hexlay--idrive7-custom-apps/apps/m_copilot/)、[Spotify Connect](sources/projects/hexlay--idrive7-custom-apps/apps/spotify/)、[格鲁吉亚限速提示（Speed Limit）](sources/projects/hexlay--idrive7-custom-apps/apps/speed_limit/) |
 | [hexlay/idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) | 1 | [系统监视器（System Monitor）](sources/projects/hexlay--idrive7-system-monitor/apps/sys_monitor/) |
+| [hiawind/idrive7-cockpit-plus](https://github.com/hiawind/idrive7-cockpit-plus) | 1 | [Cockpit+ 全屏驾驶舱（hiawind 版）](sources/projects/hiawind--idrive7-cockpit-plus/apps/id7_cockpit_plus_fork/) |
 | [hubertpacholek/Bmw-airplay](https://github.com/hubertpacholek/Bmw-airplay) | 1 | [HP AirPlay（AirPlay HP）](sources/projects/hubertpacholek--Bmw-airplay/apps/hp_airplay/) |
 | [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) | 1 | [Cockpit+ 驾驶舱增强](sources/projects/Hyperionism--idrive7-cockpit-plus/apps/id7_cockpit_plus/) |
 | [iAbadia/idrive-games](https://github.com/iAbadia/idrive-games) | 1 | [M Arcade 驻车游戏](sources/projects/iAbadia--idrive-games/apps/iabadia_m_arcade/) |
@@ -119,13 +122,14 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [M850i-amn/idrive7-apps](https://github.com/M850i-amn/idrive7-apps) | 2 | [CarPlay HUD 歌词](sources/projects/M850i-amn--idrive7-apps/apps/amn_hudlyrics/)、[转向侧向视图（Side View）](sources/projects/M850i-amn--idrive7-apps/apps/amn_sideview/) |
 | [marilykinson-glitch/mgu-tailscale-qr](https://github.com/marilykinson-glitch/mgu-tailscale-qr) | 1 | [Tailscale 配对二维码](sources/projects/marilykinson-glitch--mgu-tailscale-qr/apps/tailscale_qr/) |
 | [markoni1408/mgu-homeassistant](https://github.com/markoni1408/mgu-homeassistant) | 1 | [Home Assistant 车机面板](sources/projects/markoni1408--mgu-homeassistant/apps/mdev_homeassistant/) |
+| [massilucio97-eng/idrive7-apps](https://github.com/massilucio97-eng/idrive7-apps) | 2 | [同步歌词（Testi）](sources/projects/massilucio97-eng--idrive7-apps/lyrics/apps/mas_testi/)、[意大利加油站（Carburante）](sources/projects/massilucio97-eng--idrive7-apps/apps/mas_carburante/) |
 | [mazzahaker/idrive8-features](https://github.com/mazzahaker/idrive8-features) | 1 | [xDrive 模式管理](sources/projects/mazzahaker--idrive8-features/apps/mazzahaker_xdrive_remover/) |
 | [metil31/idrive-apps](https://github.com/metil31/idrive-apps) | 1 | [行车温度叠加（Drive Temps）](sources/projects/metil31--idrive-apps/apps/drive_temps/) |
 | [mistergahan/mgu-backgammon](https://github.com/mistergahan/mgu-backgammon) | 2 | [方块堆叠](sources/projects/mistergahan--mgu-backgammon/apps/dk_tetris/)、[西洋双陆棋](sources/projects/mistergahan--mgu-backgammon/apps/dk_backgammon/) |
 | [mlurker/bmw-idrive7-advokat](https://github.com/mlurker/bmw-idrive7-advokat) | 1 | [Advokat 发动机设置（Advokat Engine Config）](sources/projects/mlurker--bmw-idrive7-advokat/apps/advokat_live_adjustments/) |
-| [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) | 12 | [G21 加热控制（G21 Heating Comfort）](sources/projects/NamelsMissing--mgu-apps/apps/g21_wheelheat/)、[G21 氛围灯（G21 Ambient Lighting）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/g21_ambient/)、[GIF 首页组件（GIF Home）](sources/projects/NamelsMissing--mgu-apps/apps/gif_home/)、[MGU 视频中心（MGU Video Hub）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_video_hub/)、[MGU 音频诊断（MGU Audio Diagnostics）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_audio_diagnostics/)、[MGU 驻车游戏机（MGU GameStation）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_gamestation/)、[主动声浪（Active Sound）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/active_sound/)、[仪表歌词（Cluster Lyrics）](sources/projects/NamelsMissing--mgu-apps/apps/cluster_lyrics/)、[外部灯光展示（Light Show）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/light_show/)、[自定义仪表（Custom Cluster）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/custom_cluster/)、[节能驾驶教练（Eco Coach）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/eco_coach/)、[音频均衡器（Equalizer）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/equalizer/) |
+| [NamelsMissing/mgu-apps](https://github.com/NamelsMissing/mgu-apps) | 12 | [G21 加热控制（Heating Comfort）](sources/projects/NamelsMissing--mgu-apps/apps/g21_wheelheat/)、[G21 氛围灯（Ambient Lighting）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/g21_ambient/)、[GIF 首页组件（GIF Home）](sources/projects/NamelsMissing--mgu-apps/apps/gif_home/)、[MGU 视频中心（MGU Video Hub）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_video_hub/)、[MGU 音频诊断（MGU Audio Diagnostics）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_audio_diagnostics/)、[MGU 驻车游戏机（Game Station）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/mgu_gamestation/)、[主动声浪（Active Sound）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/active_sound/)、[仪表歌词（Cluster Lyrics）](sources/projects/NamelsMissing--mgu-apps/apps/cluster_lyrics/)、[外部灯光展示（Light Show）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/light_show/)、[自定义仪表（Custom Cluster）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/custom_cluster/)、[节能驾驶教练（Eco Coach）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/eco_coach/)、[音频均衡器（Equalizer）](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/equalizer/) |
 | [NamelsMissing/mgu-apps-beta](https://github.com/NamelsMissing/mgu-apps-beta) | 3 | [Blitzer 状态（Blitzer Status）](sources/projects/NamelsMissing--mgu-apps-beta/apps/blitzer_status/)、[远程启动诊断（Remote Start Diagnostics）](sources/projects/NamelsMissing--mgu-apps-beta/apps/remote_start_diagnostics/)、[驻车小游戏（MGU GameSnacks）](sources/projects/NamelsMissing--mgu-apps-beta/apps/mgu_gamesnacks/) |
-| [NamelsMissing/mgu-chatgpt-bridge](https://github.com/NamelsMissing/mgu-chatgpt-bridge) | 2 | [MGU 分析助手入口（MGU Analysis Bridge / BMW AI）](sources/projects/NamelsMissing--mgu-chatgpt-bridge/apps/mgu_chatgpt_bridge/)、[车辆数据总览（Vehicle Data）](sources/projects/NamelsMissing--mgu-chatgpt-bridge/apps/vehicle_data/) |
+| [NamelsMissing/mgu-chatgpt-bridge](https://github.com/NamelsMissing/mgu-chatgpt-bridge) | 2 | [BMW AI 助手（AI Companion）](sources/projects/NamelsMissing--mgu-chatgpt-bridge/apps/mgu_chatgpt_bridge/)、[车辆数据总览（Vehicle Data）](sources/projects/NamelsMissing--mgu-chatgpt-bridge/apps/vehicle_data/) |
 | [Nico1003/better-drive](https://github.com/Nico1003/better-drive) | 1 | [驾驶风格教练（Fahrstil-Coach）](sources/projects/Nico1003--better-drive/apps/drive_coach/) |
 | [onurciner/bmw-id-cockpit-tube](https://github.com/onurciner/bmw-id-cockpit-tube) | 1 | [CockpitTube](sources/projects/onurciner--bmw-id-cockpit-tube/apps/onur_bmw_id_cockpit_tube/) |
 | [onurciner/roi-cluster](https://github.com/onurciner/roi-cluster) | 1 | [ROI 仪表主题（Cluster Themes）](sources/projects/onurciner--roi-cluster/apps/roiteam_cluster_themes/) |
@@ -142,7 +146,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 | [RubenRios/GearHUD](https://github.com/RubenRios/GearHUD) | 1 | [HUD 挡位显示（GearHUD）](sources/projects/RubenRios--GearHUD/apps/rubenrios_gearhud/) |
 | [samagotia/idrive7](https://github.com/samagotia/idrive7) | 1 | [Samagotia 仪表主题（Samagotia Clusters）](sources/projects/samagotia--idrive7/apps/samagotia_clusters/) |
 | [sargsyanvlad/ogni](https://github.com/sargsyanvlad/ogni) | 1 | [Ogni 灯光](sources/projects/sargsyanvlad--ogni/apps/ogni/) |
-| [sas46/idrive7_dpf_app](https://github.com/sas46/idrive7_dpf_app) | 1 | [柴油颗粒捕集器监测（DPF Monitor）](sources/projects/sas46--idrive7_dpf_app/apps/idrive7_dpf_app/) |
+| [sas46/idrive7_dpf_app](https://github.com/sas46/idrive7_dpf_app) | 1 | [颗粒捕集器监测（DPF/OPF Monitor）](sources/projects/sas46--idrive7_dpf_app/apps/idrive7_dpf_app/) |
 | [schnimo/qm-apps](https://github.com/schnimo/qm-apps) | 1 | [QM Motorsport 赛道仪表（QLD Motorsport）](sources/projects/schnimo--qm-apps/apps/qm_motorsport/) |
 | [SleepyK911/RideBili](https://github.com/SleepyK911/RideBili) | 1 | [RideBili](sources/projects/SleepyK911--RideBili/apps/ride_bili/) |
 | [snorkmitzumi/idrive-apps](https://github.com/snorkmitzumi/idrive-apps) | 1 | [Cockpit 综合面板](sources/projects/snorkmitzumi--idrive-apps/apps/cockpit_combo/) |
@@ -201,6 +205,8 @@ MGU Store 按应用下载源码。每个应用的目录、构建脚本和 `build
 2. 仅当整组文件的相对路径、内容和执行权限均相同时才复用。版本有差异时，把不同的文件留在项目目录或建立新的共享目录，移除冲突的引用。共享目录名取 `tools/check_source_repo.py` 中 `shared_kit_key` 计算的摘要。
 3. 故障码应用共用一份 `diagnostic-full.zh-CN.json`。同步时只保留简体中文诊断词库，排除字体缓存、车机 SDK 和构建输出。
 4. 运行上述检查，再构建所有受影响的应用。只调整源码存放位置时，解包比较文件内容和权限，结果一致时保留应用版本。
+
+部分应用复用其他项目目录下内容相同的字体和语言资源。应用的 `SOURCE.json` 在 `sharedAssets` 中记录构建时的目标路径、源文件和 SHA-256。`build.shared` 列出下载路径。[构建脚本](tools/build_with_assets.py) 校验摘要和执行权限后，在临时目录中还原这些文件。更新共用资源时，请同时验证引用它的应用。
 
 欢迎提交新应用和译文修订。新增应用请注明原仓库地址、源码许可证、适用的 iDrive 版本和所需的运行组件。反馈显示问题时，请注明应用 ID、版本、界面位置和车机型号。
 

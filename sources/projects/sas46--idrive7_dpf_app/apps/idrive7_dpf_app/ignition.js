@@ -11,7 +11,11 @@ function motion(angle,offset){
 
 // The metal casting is shared. Only the bore (including the moving valve
 // heads) changes. Cache angular samples across cylinders, never per engine.
-let casting,flame;
+let casting,flame,signature;
+function release(){
+ require('./kit/gauges').releaseLayers('ign:');
+ casting=flame=signature=null;
+}
 
 function prepare(){
  if(casting)return;
@@ -86,9 +90,12 @@ function bore(cv,a,fire,flow,scale){
 // mgu-render/1 accepts recorded layers. Quantise metal highlights into
 // horizontal runs to keep the display list small and cache it in the kit.
 function layer(cv,key,source,width,height,scale){
- const w=Math.round(width*scale),h=Math.round(height*scale);
- return require('./kit/gauges').layer('ign:'+key+':'+w+'x'+h,w,h,r=>{
-    const pixels=source(),k=cv.textScale||1,snap=n=>Math.round(n*k)/k;
+ // Keep logical dimensions. Sample moving regions more coarsely than the head.
+ const step=key==='head'?1.5:2.25;
+ const W=Math.round(width*scale),H=Math.round(height*scale);
+ const w=Math.ceil(W/step),h=Math.ceil(H/step);
+ return require('./kit/gauges').layer('ign:'+key+':'+W+'x'+H,W,H,r=>{
+    const pixels=source(),k=cv.textScale||1,sx=n=>Math.round(n*W/w*k)/k,sy=n=>Math.round(n*H/h*k)/k;
     for(let y=0;y<h;y++){
         const row=Math.floor((y+.5)*height/h)*width;
         let start=0,last=-1;
@@ -96,7 +103,7 @@ function layer(cv,key,source,width,height,scale){
             const t=4*(row+Math.floor((x+.5)*width/w));
             const color=x===w?-1:((pixels[t]&248)<<16)|((pixels[t+1]&248)<<8)|(pixels[t+2]&248);
             if(color!==last){
-                if(x>start)r.fillRect(snap(start),snap(y),snap(x)-snap(start),snap(y+1)-snap(y),[last>>16,(last>>8)&255,last&255,255]);
+                if(x>start)r.fillRect(sx(start),sy(y),sx(x)-sx(start),sy(y+1)-sy(y),[last>>16,(last>>8)&255,last&255,255]);
                 start=x;last=color;
             }
         }
@@ -106,12 +113,14 @@ function layer(cv,key,source,width,height,scale){
 function draw(cv,P,x0,w,engine,angle,fire,flow){
  const order=orders[engine];
  if(!order)return;
+ const next=[engine,w,cv.textScale,flow,fire].join('/');
+ if(signature!==next){release();signature=next;}
  prepare();
  const v=order.length===8,n=v?4:order.length;
  const step=Math.min((w-(v?60:0))/n,v?210:360);
  const scale=Math.min(step/413,(v?185:402)/470);
  for(let i=0;i<order.length;i++){
-    const phase=Math.round((angle-order.indexOf(i+1)*720/order.length)/10)*10;
+    const phase=Math.round((angle-order.indexOf(i+1)*720/order.length)/20)*20;
     const a=motion(phase,0);
     const cx=x0+w/2+(v?30:0)+(i%n-(n-1)/2)*step;
     const y=v?34+Math.floor(i/4)*217:249-235*scale;
@@ -122,4 +131,4 @@ function draw(cv,P,x0,w,engine,angle,fire,flow){
     cv.text(String(i+1),cx,y-6,19,P.text,{align:'center'});
  }
 }
-module.exports={motion,draw};
+module.exports={motion,draw,release};

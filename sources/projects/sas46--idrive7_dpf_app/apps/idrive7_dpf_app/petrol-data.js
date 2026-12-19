@@ -26,9 +26,9 @@ function create(link,now,two=()=>false) {
     raw[obd]={bytes:r.bytes||r.why,value:v,unit,key};
     return v;
  }
- async function poll(active,keys){
+ async function poll(active,keys,bank){
     if(!active()||!keys.length)return;
-    await dme.poll(active,keys);
+    await dme.poll(active,keys,bank);
     if(!active()||!keys.some(k=>fields[k]))return;
     const wanted=['rpm',...keys.filter(k=>fields[k]&&k!=='rpm')];
     for(const k of ['rpm',...wanted.slice(1).map((_,i)=>wanted[1+(i+cursor)%(wanted.length-1)]).slice(0,4)]){
@@ -51,8 +51,10 @@ function create(link,now,two=()=>false) {
     }
     cursor+=4;
  }
- function snapshot(){
-    const d=dme.snapshot();Object.assign(d.raw,raw);
+ function snapshot(full=true){
+    const d=dme.snapshot(full);
+    if(!full)return d;
+    Object.assign(d.raw,raw);
     for(const k of Object.keys(values))if(now()-values[k].time<15000)d[k]=values[k].value;
     return d;
  }

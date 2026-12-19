@@ -22,19 +22,18 @@ function monitor(reader, now) {
         }
         return value;
     }
-    return async active => {
+    return async (active, includeRaw=false) => {
         if (variant == null && active()) variant = await read('variant',{did:'F150',bytes:3});
         const data = {};
         const keys = d83.has(variant) ? Object.keys(signals) :
             [0x0F1F70,0x0F1F80].includes(variant) ? ['outlet'] : [];
         for (const key of keys) {
             if (!active()) return null;
+            // The B47 test vehicle returns 85 A8 even when cold. Inspect only in raw mode.
+            if(key==='coolant'&&!includeRaw)continue;
             const signal = signals[key];
             data[key] = await read(key, signal);
-            if (Number.isFinite(data[key]) && (key === 'outlet' || key === 'coolant')) {
-                const reply = reader.raws[reader.key(signal)];
-                if (reply) (data.raw || (data.raw = {}))[signal.did] = reply.bytes;
-            }
+
         }
         return data;
     };
@@ -113,7 +112,7 @@ function drawEgr(cv,P,data,T,unit,seconds) {
     label('Before DPF',temperature(hot),385,55,'#ffb16d');
     label('EGR valve',percent(valve),875,53);
     label('After EGR cooler',temperature(outlet),1390,55,valid(outlet) && outlet<hot ? '#84dfff' : P.text);
-    label('Coolant',temperature(coolant),546,474);
+    label('Engine coolant',temperature(coolant),546,474);
     label('Bypass',percent(bypass),1180,474,bypass>0 ? '#ffb16d' : P.text);
 }
-module.exports = {monitor, simulate, drawEgr};
+module.exports = {monitor, simulate, drawEgr, signals};

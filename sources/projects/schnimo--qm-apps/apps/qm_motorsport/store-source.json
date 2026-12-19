@@ -1,7 +1,7 @@
 {
   "id": "qm_motorsport",
-  "version": "1.1.10",
-  "upstreamVersion": "1.1.10",
+  "version": "1.1.11",
+  "upstreamVersion": "1.1.11",
   "title": "QM Motorsport 赛道仪表",
   "description": "在全屏仪表上查看本次驾驶和赛道数据。",
   "license": "MIT",
@@ -438,7 +438,12 @@
     "In the MHD + ReFlex tune: not readable yet": "MHD + ReFlex 标定暂不支持读取",
     "not readable yet": "暂时无法读取",
     "engine unit says 0 %": "发动机控制单元报告 0%",
-    "line · code · place": "线路 · 代码 · 位置"
+    "line · code · place": "线路 · 代码 · 位置",
+    "iDrive 7 cluster: QM design over the car's gauges": "iDrive 7 仪表：在原车仪表上显示 QM 样式",
+    "Off · the car's own cluster (normal)": "关闭 · 使用原车仪表",
+    "QM M dash · the app's Dash look": "QM M 仪表台 · 应用内仪表台样式",
+    "QM dials · speed and rev dials": "QM 表盘 · 车速和转速",
+    "UPSHIFT": "升挡"
   },
   "kit": "sources/projects/schnimo--qm-apps",
   "buildScript": "kit/tools/build.py",

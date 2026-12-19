@@ -39,8 +39,12 @@ class DemoProc {
     }
     /** Jiffies a process has used in s seconds: its share integrated (one step a second is close enough). */
     _ticks(p, s) {
-        let t = 0;
-        for (let k = 0; k < s; k++) t += this._share(p, k) / 100 * HZ * CORES;
+        // the whole seconds' sum kept per process and only extended (it was summed from boot on every call: a look
+        // cost more the longer the demo ran, 127 ms at 29 h); added in the same order, so the same numbers
+        if (!(p.accN <= Math.ceil(s))) { p.acc = 0; p.accN = 0; }
+        let t = p.acc, k = p.accN;
+        for (; k < s; k++) t += this._share(p, k) / 100 * HZ * CORES;
+        p.acc = t; p.accN = k;
         return Math.round(t + this._share(p, s) / 100 * HZ * CORES * (s % 1));
     }
     cpu() {

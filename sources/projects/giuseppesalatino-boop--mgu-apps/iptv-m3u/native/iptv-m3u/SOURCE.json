@@ -1,0 +1,14 @@
+{
+  "repo": "giuseppesalatino-boop/mgu-apps",
+  "commit": "540a150fc0a9eb401e8c545ee6c18e931dd61033",
+  "files": 860,
+  "size": 15663549,
+  "sha256": "8ed6ad6fb18d5f974ab29282df1de99be8063fe14f8ef3da21b5a0e881beca36",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "iptv-m3u/native/iptv-m3u",
+    "iptv-m3u/native/tvh-player",
+    "iptv-m3u/NOTICE.md"
+  ],
+  "upstreamVersion": "0.1.3"
+}

@@ -1,0 +1,12 @@
+{
+  "repo": "NamelsMissing/mgu-apps",
+  "commit": "0ae1c46f9c20a9a65537195c3e9c0e1c5feebd0d",
+  "files": 638,
+  "size": 51182173,
+  "sha256": "5e585fd7dd354613fb9eadb24ff871dba2b4657a22cda6960046291ffe7d2be4",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/cluster_lyrics"
+  ],
+  "upstreamVersion": "0.1.6"
+}

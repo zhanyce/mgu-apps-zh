@@ -58,7 +58,8 @@ void main() {
 
 /** The scales: speed to 260 km/h (160 mph), revs to the redline plus one or two thousand. */
 function scale(kind, o) {
-    if (kind === 'speed') return o.mph ? { max: 160, step: 10, label: 20 } : { max: 260, step: 10, label: 20 };
+    // (km/h numbers each 40: every 20, the wide numbers ran into each other over the top of the dial)
+    if (kind === 'speed') return o.mph ? { max: 160, step: 10, label: 20 } : { max: 260, step: 10, label: 40 };
     const red = o.red || 7000, max = Math.max(7, Math.ceil(red / 1000) + 1);
     return { max, step: 0.5, label: 1, red: red / 1000 };
 }
@@ -532,3 +533,245 @@ function drawRaceSide(cv, s, side) {
 
 module.exports.RACE = RD;
 Object.assign(module.exports, { RACE_NEEDLE_FS, raceAngle, drawRaceBg, drawRaceFace, drawRaceCentre, drawRaceSide });
+
+/* ===================================================================================================================
+ * The QM M dash (1.1.11; the look of the app's Dash page in M Sport): slanted deep-blue glass panels with the line
+ * pattern, a blue line down the left edge and a red one down the right. Left: speed and throttle. Middle: the rev
+ * ladder (slanted segments, blue to violet, red from the red line, all red flashing at it), its scale, the gear big,
+ * the rpm and the upshift call. Right: boost, its ladder, peak, lambda. Along the foot: oil, coolant, gearbox and
+ * intake air tiles, each with its state (OK / COLD / HOT) and a level bar.
+ *
+ * Light on the cluster's link (it is shared, and too much upload makes the cluster drop its pictures): the
+ * background once at half size, each readout a small layer of its own (only the boxes that changed go, digits held
+ * 200 ms by qm_hold), and the five bars effect layers the renderer lights from one number (a few bytes a change).
+ * =================================================================================================================== */
+const MSL7 = 0.30;                                        // the Dash page's slant (x per y, leaning /)
+const ln7 = (x0, y0) => (yy) => x0 - (yy - y0) * MSL7;
+const up7 = (x) => () => x;
+const MD = { top: 56, mid: 438, b0: 456, b1: 684 };
+MD.A = { L: up7(36), R: ln7(560, MD.mid) };              // speed
+MD.B = { L: ln7(578, MD.mid), R: ln7(1302, MD.mid) };    // revs and gear
+MD.C = { L: ln7(1320, MD.mid), R: up7(1884) };           // boost
+MD.tiles = [0, 1, 2, 3].map((i) => {
+    const w = (1848 - 3 * 18) / 4, x0 = 36 + i * (w + 18);
+    return { L: i ? ln7(x0, MD.b1) : up7(36), R: i < 3 ? ln7(x0 + w, MD.b1) : up7(1884) };
+});
+/** a ladder's box: its foot from xa to xb at y1, its top at y0, leaning as the panels; L the foot's length */
+const ladBox = (xa, xb, y0, y1) => ({ x: Math.round(xa), y: y0, w: Math.round(xb - xa + (y1 - y0) * MSL7), h: y1 - y0, L: Math.round(xb - xa) });
+MD.revLad = ladBox(MD.B.L(150) + 36, MD.B.R(150) - 44, 88, 150);
+MD.boostLad = ladBox(MD.C.L(338) + 30, MD.C.R(338) - 34, 290, 338);
+MD.thrLad = ladBox(MD.A.L(424) + 26, MD.A.R(424) - 40, 400, 424);
+MD.bars = MD.tiles.map((t) => ladBox(t.L(662) + 24, t.R(662) - 30, 650, 662));
+// the readouts' layers (panel units): each only as big as what it shows
+MD.speed = { x: 50, y: 74, w: 510, h: 262 };
+MD.thr = { x: 50, y: 352, w: 520, h: 40 };
+MD.scale = { x: Math.round(MD.B.L(190)) + 10, y: 156, w: 700, h: 40 };
+MD.gear = { x: 820, y: 202, w: 260, h: 196 };
+MD.revs = { x: Math.round(MD.B.L(330)) + 14, y: 222, w: 232, h: 120 };
+MD.call = { x: 1094, y: 222, w: 172, h: 120 };
+MD.brand = { x: 760, y: 392, w: 400, h: 44 };
+MD.boost = { x: Math.round(MD.C.L(270)) + 8, y: 74, w: 520, h: 204 };
+MD.bdet = { x: Math.round(MD.C.L(420)) + 8, y: 362, w: 520, h: 56 };
+MD.tile = MD.tiles.map((t) => ({ x: Math.round(t.L(640)) + 10, y: 470, w: 476, h: 136 }));
+MD.pop = { x: 660, y: 125, w: 600, h: 470 };
+const MDC = { white: '#f3f6fb', dim: '#8d98aa', faint: '#56627a', blue: '#2f74ff', violet: '#a04ad8', red: '#ff2b3d', cyan: '#3fb6ff', green: '#45d97e' };
+const MD_TONE = { green: '#3ddc84', blue: '#5aa9ff', amber: '#f5b814', red: '#ff3b4e' };
+
+/**
+ * A ladder's shader: n slanted segments (or one bar, n 0) in its box, lit up to u_val (0..1).
+ * kind 'rev': blue to violet, red from u_red on (the red line), every segment red while u_flash;
+ * 'boost': the same ramp over the whole scale, red over its top; 'thr': the ramp, no red zone;
+ * 'bar': one bar, blue (u_red 0), red (1: hot) or cyan (2: cold).
+ */
+function ladderFS(B, n, kind) {
+    const f = (v) => (+v).toFixed(2), bar = n === 0;
+    const col = kind === 'bar'
+        ? 'vec3 c = u_red > 1.5 ? vec3(0.247, 0.714, 1.0) : (u_red > 0.5 ? vec3(1.0, 0.169, 0.239) : vec3(0.184, 0.455, 1.0));'
+        : kind === 'rev'
+            ? 'vec3 c = tt >= u_red ? vec3(1.0, 0.169, 0.239) : ramp(tt / max(u_red, 0.05) * 0.78);'
+            : kind === 'boost' ? 'vec3 c = tt >= u_red ? vec3(1.0, 0.169, 0.239) : ramp(tt);' : 'vec3 c = ramp(tt * 0.85);';
+    return `#version 100
+precision mediump float;
+uniform float u_val;
+uniform float u_red;
+uniform float u_flash;
+varying vec2 v_uv;
+vec3 ramp(float t) {
+    vec3 c0 = vec3(0.141, 0.251, 0.839);
+    vec3 c1 = vec3(0.227, 0.651, 1.0);
+    vec3 c2 = vec3(0.627, 0.290, 0.847);
+    vec3 c3 = vec3(1.0, 0.169, 0.239);
+    if (t < 0.42) return mix(c0, c1, t / 0.42);
+    if (t < 0.7) return mix(c1, c2, (t - 0.42) / 0.28);
+    return mix(c2, c3, clamp((t - 0.7) / 0.2, 0.0, 1.0));
+}
+void main() {
+    vec2 p = v_uv * vec2(${f(B.w)}, ${f(B.h)});
+    float x = p.x - (${f(B.h)} - p.y) * ${f(MSL7)};
+    float t = x / ${f(B.L)};
+    float inX = smoothstep(-1.0, 0.0, x) * (1.0 - smoothstep(${f(B.L)}, ${f(B.L + 1)}, x));
+    float inY = smoothstep(0.0, 1.0, p.y) * (1.0 - smoothstep(${f(B.h - 1)}, ${f(B.h)}, p.y));
+    ${bar ? `float tt = clamp(t, 0.0, 1.0);
+    float lit = 1.0 - smoothstep(u_val * ${f(B.L)} - 1.0, u_val * ${f(B.L)}, x);
+    float a = inX * inY;` : `float sw = ${f(B.L / n)};
+    float u = clamp(t, 0.0, 0.9999) * ${f(n)};
+    float idx = floor(u);
+    float px = fract(u) * sw;
+    float gap = smoothstep(0.0, 1.0, px) * (1.0 - smoothstep(sw - ${f(n > 24 ? 4 : 6)}, sw - ${f(n > 24 ? 3 : 5)}, px));
+    float tt = (idx + 0.5) / ${f(n)};
+    float lit = max(step(tt, u_val), step(0.5, u_flash));
+    float a = inX * inY * gap;`}
+    ${col}
+    ${kind === 'rev' ? 'c = u_flash > 0.5 ? vec3(1.0, 0.169, 0.239) : c;' : ''}
+    c *= mix(1.18, 0.82, p.y / ${f(B.h)});
+    vec3 track = ${kind === 'rev' || kind === 'boost' ? `tt >= u_red ? vec3(0.22, 0.05, 0.09) : vec3(0.09, 0.14, 0.27)` : 'vec3(0.09, 0.14, 0.27)'};
+    vec3 o = mix(track, c, lit);
+    float oa = a * mix(0.85, 1.0, lit);
+    gl_FragColor = vec4(o * oa, oa);
+}`;
+}
+
+/** one glass panel (the Dash page's gpanel): cut corners, the glass gradient, the line pattern, the top light */
+function slab7(cv, L, R, y0, y1, acc, field) {
+    const c = 9, h = y1 - y0;
+    const pts = [[L(y0) + c, y0], [R(y0) - c, y0], [R(y0 + c), y0 + c], [R(y1 - c), y1 - c], [R(y1) - c, y1], [L(y1) + c, y1], [L(y1 - c), y1 - c], [L(y0 + c), y0 + c]];
+    const top = field ? [18, 52, 128, 255] : [21, 36, 70, 255], foot = field ? [5, 12, 30, 255] : [7, 11, 22, 255], N = Math.max(16, Math.min(64, Math.round(h / 5)));
+    cv.fill(pts, foot);
+    for (let i = 0; i < N; i++) {
+        const ya = Math.floor(y0 + (h * i) / N), yb = Math.min(y1, Math.ceil(y0 + (h * (i + 1)) / N) + 1), k = Math.pow(1 - (i + 0.5) / N, 1.6);
+        const col = [0, 1, 2].map((j) => Math.round(foot[j] + (top[j] - foot[j]) * k)).concat(255);
+        const inset = (yy) => (yy < y0 + c ? c - (yy - y0) : yy > y1 - c ? c - (y1 - yy) : 0);
+        cv.quad([[L(ya) + inset(ya), ya], [R(ya) - inset(ya), ya], [R(yb) - inset(yb), yb], [L(yb) + inset(yb), yb]], col);
+    }
+    require('./qm_mglass').facets(cv, pts);
+    cv.stroke(pts.concat([pts[0]]), 2, field ? [90, 150, 255, 70] : [120, 165, 235, 60]);
+    cv.stroke([[L(y0) + c, y0 + 1.5], [R(y0) - c, y0 + 1.5]], 2.5, [150, 195, 255, field ? 110 : 90]);
+    if (acc) cv.stroke([[L(y0) + c + 2, y0 + 2], [L(y0) + c + 70, y0 + 2]], 4, acc);
+}
+/** the background (sent at half size, 960 x 360): drawn at full size, then halved, so its fine lines stay even;
+ *  drawn once a run (about 0.15 s on a PC, more on the head unit) and kept: a remade design copies it */
+let mdBgKept = null;
+function drawMdBg(cv) {
+    if (mdBgKept && mdBgKept.length === cv.d.length) { cv.d.set(mdBgKept); return; }
+    const { Canvas } = require('./kit/canvas');
+    const F = new Canvas(W, H);
+    F.clear([3, 5, 11, 255]);
+    F.gradientRect(0, 0, W, H, [[0, [8, 13, 26, 255]], [0.6, [4, 6, 13, 255]], [1, [2, 3, 7, 255]]]);
+    slab7(F, MD.A.L, MD.A.R, MD.top, MD.mid, [47, 116, 255, 255]);
+    slab7(F, MD.B.L, MD.B.R, MD.top, MD.mid, null, true);
+    slab7(F, MD.C.L, MD.C.R, MD.top, MD.mid, [255, 43, 61, 255]);
+    MD.tiles.forEach((t, i) => slab7(F, t.L, t.R, MD.b0, MD.b1, i < 2 ? [47, 116, 255, 255] : [255, 43, 61, 255]));
+    // the M stripe over the middle, and the frame: blue down the left edge, red down the right
+    const sl = (x, w, c) => F.quad([[x + 2, 24], [x + w + 2, 24], [x + w, 31], [x, 31]], c);
+    sl(906, 44, [47, 116, 255, 255]); sl(956, 22, [122, 72, 214, 255]); sl(984, 30, [255, 43, 61, 255]);
+    [[16, [47, 116, 255]], [W - 16, [255, 43, 61]]].forEach(([x, c]) => {
+        F.quad([[x - 5, 70], [x + 5, 70], [x + 5, 670], [x - 5, 670]], c.concat(40));
+        F.quad([[x - 1.5, 70], [x + 1.5, 70], [x + 1.5, 670], [x - 1.5, 670]], c.concat(230));
+    });
+    // halved: each pixel the mean of four
+    const s = F.d, d = cv.d, w2 = cv.w, h2 = cv.h;
+    for (let y = 0; y < h2; y++) {
+        for (let x = 0; x < w2; x++) {
+            const o = (y * w2 + x) * 4, a = ((2 * y) * W + 2 * x) * 4, b = a + W * 4;
+            for (let j = 0; j < 4; j++) d[o + j] = (s[a + j] + s[a + 4 + j] + s[b + j] + s[b + 4 + j] + 2) >> 2;
+        }
+    }
+    mdBgKept = new Uint8Array(d);
+}
+/** text that fits maxW, smaller if it must */
+function fitText(cv, t, x, y, size, maxW, c, o) {
+    const w = cv.textWidth(t, size, o);
+    return cv.text(t, x, y, w > maxW && w > 0 ? Math.max(Math.round(size * 0.5), Math.floor(size * maxW / w)) : size, c, o);
+}
+function mdSpeed(cv, s, spd) {
+    cv.clear([0, 0, 0, 0]);
+    const G = MD.speed, R = (yy) => MD.A.R(yy) - G.x;
+    cv.text('SPEED', 14, 34, 20, MDC.dim, { font: 'bold', spacing: 0.3 });
+    fitText(cv, spd, 10, 212, 156, R(212) - 40, MDC.white, { font: 'num' });
+    cv.text((s.vUnit || 'km/h').toUpperCase(), 14, 252, 22, MDC.dim, { font: 'bold', spacing: 0.3 });
+    if (s.demo) cv.text('DEMO', R(252) - 40, 252, 18, MDC.red, { align: 'right', font: 'bold', spacing: 0.2 });
+}
+function mdThr(cv, thr) {
+    cv.clear([0, 0, 0, 0]);
+    const G = MD.thr;
+    cv.text('THROTTLE', 14, 30, 18, MDC.dim, { font: 'bold', spacing: 0.3 });
+    const x = MD.A.R(G.y + 30) - G.x - 40, uw = cv.textWidth('%', 18, { font: 'bold' });
+    cv.text(thr, x - uw - 4, 32, 28, MDC.white, { align: 'right', font: 'num' });
+    cv.text('%', x, 32, 18, MDC.dim, { align: 'right', font: 'bold' });
+}
+function mdScale(cv, o) {
+    cv.clear([0, 0, 0, 0]);
+    const sc = scale('rpm', o), Lb = MD.revLad, G = MD.scale, y = 30;
+    for (let v = 0; v <= sc.max; v++) {
+        const x = Lb.x + v / sc.max * Lb.L - (G.y + y - 10 - (Lb.y + Lb.h)) * MSL7 - G.x;
+        cv.text(String(v), x, y, 24, v >= sc.red ? MDC.red : MDC.dim, { align: 'center', font: 'num' });
+    }
+}
+function mdGear(cv, s, flash) {
+    cv.clear([0, 0, 0, 0]);
+    const shift = isNum(s.rpm) && s.rpm >= (s.red || 7000), g = s.gear || 'N', size = g.length > 1 ? 130 : 176;
+    cv.text(g, cv.w / 2 + 3, 172, size, [44, 141, 255, 70], { align: 'center', font: 'gear' });
+    cv.text(g, cv.w / 2, 168, size, shift ? (flash ? MDC.red : MDC.white) : MDC.white, { align: 'center', font: 'gear' });
+}
+function mdRevs(cv, rpm, shiftNow) {
+    cv.clear([0, 0, 0, 0]);
+    cv.text('RPM', 16, 40, 18, MDC.dim, { font: 'bold', spacing: 0.3 });
+    fitText(cv, rpm, 14, 96, 50, cv.w - 24, shiftNow ? MDC.red : MDC.white, { font: 'num' });
+}
+function mdCall(cv, call) {
+    cv.clear([0, 0, 0, 0]);
+    if (!call) return;                     // (only after a full-throttle upshift the driver made: 3 s)
+    cv.text('UPSHIFT', cv.w - 6, 40, 18, MDC.dim, { align: 'right', font: 'bold', spacing: 0.3 });
+    const c = MD_TONE[call.tone] || MDC.white;
+    const w = Math.min(cv.w - 10, cv.textWidth(call.word, 26, { font: 'bold', spacing: 0.15 }));
+    fitText(cv, call.word, cv.w - 6, 92, 26, cv.w - 10, c, { align: 'right', font: 'bold', spacing: 0.15 });
+    cv.fillRect(cv.w - 6 - w, 102, w, 4, c);
+}
+function mdBrand(cv) {
+    cv.clear([0, 0, 0, 0]);
+    const B = ART.get('badge40') || null, t1 = 'QUEENSLAND ', t2 = 'MOTORSPORT', o = { font: 'bold', spacing: 0.35 };
+    const w = cv.textWidth(t1, 14, o) + cv.textWidth(t2, 14, o) + (B ? B.w + 10 : 0), x0 = (cv.w - w) / 2;
+    if (B) cv.blit(B, Math.round(x0), Math.round((cv.h - B.h) / 2));
+    const x1 = x0 + (B ? B.w + 10 : 0), q = cv.text(t1, x1, 28, 14, MDC.dim, o);
+    cv.text(t2, x1 + q, 28, 14, MDC.white, o);
+}
+function mdBoost(cv, s, val, peak) {
+    cv.clear([0, 0, 0, 0]);
+    const max = s.boostMax || 37, b = s.boost, hot = isNum(b) && b > max * 0.89;
+    const G = MD.boost, R = (yy) => MD.C.R(yy) - G.x - 34;
+    cv.text('BOOST · ' + (s.pUnit || 'psi').toUpperCase(), 18, 34, 20, MDC.dim, { font: 'bold', spacing: 0.3 });
+    cv.text('PEAK ' + peak, R(34), 34, 20, MDC.dim, { align: 'right', font: 'bold', spacing: 0.2 });
+    fitText(cv, val, 14, 176, 128, R(176) - 14, hot ? MDC.red : MDC.white, { font: 'num' });
+    if (hot) cv.text('MAX BOOST', R(176), 176, 22, MDC.red, { align: 'right', font: 'bold', spacing: 0.2 });
+}
+function mdBdet(cv, s, lam) {
+    cv.clear([0, 0, 0, 0]);
+    const l = s.lambda, st = !isNum(l) ? 'NO DATA' : l < 0.95 ? 'RICH' : l > 1.05 ? 'LEAN' : 'OK', off = isNum(l) && (l < 0.75 || l > 1.15);
+    const sc = !isNum(l) ? MDC.dim : off ? MDC.red : MDC.green;
+    cv.text('LAMBDA', 18, 36, 18, MDC.dim, { font: 'bold', spacing: 0.3 });
+    const lw = cv.textWidth('LAMBDA', 18, { font: 'bold', spacing: 0.3 });
+    cv.circle(18 + lw + 18, 30, 5, sc);
+    cv.text(st, 18 + lw + 30, 36, 16, sc, { font: 'bold', spacing: 0.2 });
+    const R = MD.C.R(MD.bdet.y + 40) - MD.bdet.x - 34;
+    cv.text(lam, R, 42, 36, off ? MDC.red : MDC.white, { align: 'right', font: 'num' });
+}
+/** the foot tiles: [label, value (deg C), hot from, scale top, cold under] */
+function mdTiles(s) {
+    return [['OIL', s.oil, 120, 150, 50], ['COOLANT', s.coolant, 110, 125, 50], ['GEARBOX', s.gearbox, 120, 150, 40], ['INTAKE AIR', s.iat, 60, 80, -99]];
+}
+function mdTileState(v, hot, cold) { return !isNum(v) ? 'NO DATA' : v >= hot ? 'HOT' : v < cold ? 'COLD' : 'OK'; }
+function mdTile(cv, s, i, val) {
+    cv.clear([0, 0, 0, 0]);
+    const it = mdTiles(s)[i], v = it[1], st = mdTileState(v, it[2], it[4]);
+    const sc = st === 'NO DATA' ? MDC.dim : st === 'HOT' ? MDC.red : st === 'COLD' ? MDC.cyan : MDC.green;
+    const G = MD.tile[i], R = MD.tiles[i].R(G.y + 30) - G.x - 34;
+    cv.text(it[0], 14, 30, 18, MDC.dim, { font: 'bold', spacing: 0.3 });
+    const sw = cv.textWidth(st, 16, { font: 'bold', spacing: 0.2 });
+    cv.text(st, R, 30, 16, sc, { align: 'right', font: 'bold', spacing: 0.2 });
+    cv.circle(R - sw - 12, 25, 5, sc);
+    const u = s.tUnit || '°C', vw = cv.text(val, 14, 112, 60, st === 'HOT' ? MDC.red : MDC.white, { font: 'num' });
+    cv.text(u, 14 + vw + 8, 112, 22, MDC.dim, { font: 'bold' });
+}
+MD.ladderFS = ladderFS;
+module.exports.MDASH = MD;
+Object.assign(module.exports, { drawMdBg, mdSpeed, mdThr, mdScale, mdGear, mdRevs, mdCall, mdBrand, mdBoost, mdBdet, mdTile, mdTiles, mdTileState });

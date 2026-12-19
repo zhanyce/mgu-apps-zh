@@ -1,7 +1,7 @@
 {
   "id": "idrive7_dpf_app",
-  "title": "DPF Monitor",
-  "version": "0.2.1",
+  "title": "DPF/OPF Monitor",
+  "version": "0.2.5",
   "screens": [
     {
       "name": "MAIN",
@@ -50,7 +50,7 @@
       "group": "Background monitoring",
       "groupHelp": [
         "Keep this on to track regenerations while using other apps.",
-        "If you turn it off, monitoring and KOMBI alerts pause when you leave DPF Monitor.",
+        "If you turn it off, monitoring and KOMBI alerts pause when you leave DPF/OPF Monitor.",
         "Regeneration history may be incomplete."
       ]
     },
@@ -214,6 +214,82 @@
         "engineProfile": "petrol"
       },
       "group": "Various settings"
+    },
+    {
+      "key": "widgetFit",
+      "label": "Widget size",
+      "group": "Various settings",
+      "type": "choice",
+      "default": "medium",
+      "options": [
+        [
+          "large",
+          "Large"
+        ],
+        [
+          "medium",
+          "Medium"
+        ],
+        [
+          "small",
+          "Small"
+        ]
+      ]
+    },
+    {
+      "key": "widgetNative",
+      "label": "Large widget: BMW text",
+      "group": "Various settings",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "widgetDpf",
+      "label": "Home widget · DPF",
+      "group": "Various settings",
+      "when": {
+        "engineProfile": "diesel"
+      },
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "mass",
+          "Soot mass (measured)"
+        ],
+        [
+          "calc",
+          "Soot mass (calculated)"
+        ]
+      ]
+    },
+    {
+      "key": "widgetOpf",
+      "label": "Home widget · OPF",
+      "group": "Various settings",
+      "when": {
+        "engineProfile": "petrol"
+      },
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "mass",
+          "OPF soot mass"
+        ],
+        [
+          "load",
+          "OPF load"
+        ]
+      ]
     },
     {
       "key": "opfBank",
@@ -684,12 +760,38 @@
       ]
     }
   },
-  "startWidget": null,
+  "startWidget": {
+    "name": "DPF/OPF Monitor",
+    "layout": "LT_Table_OnlineApps_DriveRecorderWidget",
+    "image": "BackgroundImage1",
+    "size": [
+      384,
+      256
+    ],
+    "cells": {
+      "ErrorInfo": [
+        false,
+        "Bool"
+      ],
+      "background": [
+        true,
+        "Bool"
+      ],
+      "ProgressbarVisible": [
+        false,
+        "Bool"
+      ],
+      "TextRecordings": [
+        "",
+        "Text"
+      ]
+    }
+  },
   "stateIds": {
     "MAIN": 1,
     "SETTINGS": 11
   },
-  "description": "DPF soot, ash, pressure, temperatures, live data, history, background tracking, KOMBI alerts, 3D DPF, glow plugs and EGR, demo and experimental driving regeneration request. Read-only petrol preview with OPF, Ignition and VANOS. ID8 untested.",
+  "description": "Live diesel DPF monitoring and read-only petrol OPF preview on selected BMWs. Track soot, temperatures, pressure and regeneration with history, background monitoring, KOMBI alerts, ID7 Home widgets and realistic 3D cutaways. Experimental diesel driving regeneration request. ID8 untested.",
   "vendor": "sas46",
   "loggingId": "DPF1",
   "iconGlyph": "DPF",
@@ -723,12 +825,12 @@
   },
   "texts": {
     "it": {
-      "title": "DPF Monitor",
-      "description": "Fuliggine, ceneri, pressione e temperature DPF, dati live, cronologia, monitoraggio in background, avvisi KOMBI, viste 3D di DPF, candelette ed EGR, demo e richiesta sperimentale di rigenerazione in marcia. Anteprima benzina in sola lettura con OPF, accensione e VANOS. ID8 non testato."
+      "title": "DPF/OPF Monitor",
+      "description": "Monitoraggio DPF diesel e anteprima OPF benzina in sola lettura su BMW compatibili. Fuliggine, temperature, pressione e rigenerazioni con cronologia, monitoraggio in background, avvisi KOMBI, widget Home ID7 e sezioni 3D realistiche. Richiesta sperimentale di rigenerazione diesel in marcia. ID8 non testato."
     },
     "zh-CN": {
-      "title": "DPF Monitor",
-      "description": "DPF 烟炱、灰分、压力及温度，实时数据、历史记录、后台监测、KOMBI 通知、DPF、预热塞和 EGR 三维视图、演示和实验性行驶再生请求。汽油车只读预览包含 OPF、点火和 VANOS。ID8 尚未测试。"
+      "title": "DPF/OPF Monitor",
+      "description": "实时监测柴油车 DPF，部分宝马汽油车支持 OPF 只读预览。查看烟炱、温度、压力和再生记录，支持后台监测、KOMBI 通知、ID7 主屏幕小组件和逼真的 3D 剖视图。柴油车行驶再生请求为实验功能。ID8 尚未测试。"
     }
   }
 }

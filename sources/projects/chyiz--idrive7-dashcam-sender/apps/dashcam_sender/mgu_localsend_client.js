@@ -1,10 +1,12 @@
 'use strict';
 /**
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 chyiz
+ *
  * mgu_localsend_client.js - Zero-dependency Node 8.16.2 client for mgu-localsend.
  *
- * Embed this single file in any BMW MGU OAP app to optionally integrate two-way
- * LocalSend wireless file sharing without requiring mgu-localsend as a hard
- * dependency.
+ * Embed this single file in any BMW MGU OAP app (open-source or proprietary) to
+ * integrate LocalSend wireless file sharing over car Wi-Fi.
  *
  * Strict ES2017 / Node 8 compatible: no optional chaining, no ??, no object spread.
  */
@@ -20,10 +22,37 @@ function makeRid(seq) {
     return 'r' + seq + '_' + Date.now().toString(36);
 }
 
+function parseSemver(v) {
+    var m = /^v?(\d+)\.(\d+)\.(\d+)/.exec(String(v || '').trim());
+    if (!m) return null;
+    return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+}
+
 /**
- * Persistent auto-reconnecting client for interactive apps (such as the
- * standalone LocalSend app). Call close() when done so the on-demand daemon
- * can idle-exit cleanly.
+ * Compares two X.Y.Z semver strings. Returns -1, 0, or 1.
+ * Returns -1 if either input is not a valid semver string.
+ */
+function compareSemver(a, b) {
+    var pa = parseSemver(a);
+    var pb = parseSemver(b);
+    if (!pa || !pb) return -1;
+    for (var i = 0; i < 3; i++) {
+        if (pa[i] !== pb[i]) return pa[i] < pb[i] ? -1 : 1;
+    }
+    return 0;
+}
+
+/**
+ * Returns true when version >= minVersion (or when minVersion is empty).
+ */
+function meetsMinVersion(version, minVersion) {
+    if (!minVersion) return true;
+    return compareSemver(version, minVersion) >= 0;
+}
+
+/**
+ * Persistent auto-reconnecting client for interactive send or receive sessions.
+ * Call close() when done so the on-demand daemon can idle-exit cleanly.
  */
 class LocalSendClient extends EventEmitter {
     constructor(opts) {
@@ -87,7 +116,6 @@ class LocalSendClient extends EventEmitter {
             self.connected = true;
             self.lastError = '';
             self.emit('connected');
-            // Fetch initial snapshot automatically.
             self.request('state').then(function (resp) {
                 if (resp && resp.state) {
                     self.state = resp.state;
@@ -96,7 +124,6 @@ class LocalSendClient extends EventEmitter {
             }).catch(function () {});
         };
 
-        // Custom in-memory streams in tests may already be connected.
         if (s._alreadyConnected) {
             setImmediate(onConnect);
         } else {
@@ -174,7 +201,9 @@ class LocalSendClient extends EventEmitter {
             if (msg.ok) {
                 entry.resolve(msg);
             } else {
-                entry.reject(new Error(msg.error || 'request failed'));
+                var err = new Error(msg.error || 'request failed');
+                err.status = msg.status || 0;
+                entry.reject(err);
             }
             return;
         }
@@ -185,6 +214,10 @@ class LocalSendClient extends EventEmitter {
         }
         if (msg.type === 'transfer_done') {
             this.emit('transfer_done', msg);
+            return;
+        }
+        if (msg.type === 'receive_revoked') {
+            this.emit('receive_revoked', msg);
         }
     }
 
@@ -231,52 +264,16 @@ class LocalSendClient extends EventEmitter {
         });
     }
 
-    // --- Convenience methods ---
+    // --- Discovery & Outbound Send ---
     ping() { return this.request('ping'); }
     getState() { return this.request('state'); }
-    startSharing(durationSec, mode) {
+    startDiscovery(durationSec) {
         var p = {};
         if (durationSec) p.durationSec = durationSec;
-        if (mode) p.mode = mode;
-        return this.request('start_sharing', p);
+        return this.request('start_discovery', p);
     }
-    stopSharing() { return this.request('stop_sharing'); }
+    stopDiscovery() { return this.request('stop_discovery'); }
     refreshPeers() { return this.request('refresh_peers'); }
-    respondIncoming(transferId, accept) {
-        return this.request('respond_incoming', { transferId: transferId, accept: !!accept });
-    }
-    cancelTransfer() { return this.request('cancel_transfer'); }
-
-    enqueueOutbox(filePath, meta) {
-        meta = meta || {};
-        return this.request('enqueue_outbox', {
-            path: filePath,
-            title: meta.title || '',
-            mimeType: meta.mimeType || ''
-        });
-    }
-    listOutbox(ext) { return this.request('list_outbox', ext ? { ext: ext } : {}); }
-    deleteOutbox(fileId) { return this.request('delete_outbox', { fileId: fileId }); }
-
-    listInbox(ext) { return this.request('list_inbox', ext ? { ext: ext } : {}); }
-    deleteInbox(fileId) { return this.request('delete_inbox', { fileId: fileId }); }
-    clearInbox() { return this.request('clear_inbox'); }
-    clearAll(bucket) { return this.request('clear_all', { bucket: bucket || 'all' }); }
-    claimInboxFile(fileId, destRelPath, removeAfter) {
-        return this.request('claim_inbox', {
-            fileId: fileId,
-            destRelPath: destRelPath,
-            removeAfter: !!removeAfter
-        });
-    }
-    exportInboxToUsb(fileId, drive) {
-        return this.request('export_inbox_usb', { fileId: fileId, drive: drive });
-    }
-
-    listUsb() { return this.request('list_usb'); }
-    browseUsb(drive, relPath) {
-        return this.request('browse_usb', { drive: drive, relPath: relPath || '' });
-    }
 
     sendFile(peerId, filePath, meta) {
         meta = meta || {};
@@ -287,6 +284,7 @@ class LocalSendClient extends EventEmitter {
             mimeType: meta.mimeType || ''
         });
     }
+
     sendMultipleFiles(peerId, files) {
         var list = Array.isArray(files) ? files.map(function (f) {
             if (typeof f === 'string') return { path: f, title: '', mimeType: '' };
@@ -301,24 +299,55 @@ class LocalSendClient extends EventEmitter {
             files: list
         });
     }
-    sendOutbox(peerId, fileId) {
-        return this.request('send_outbox', { peerId: peerId || '', fileId: fileId });
-    }
-    sendInbox(peerId, fileId) {
-        return this.request('send_inbox', { peerId: peerId || '', fileId: fileId });
-    }
-    sendUsb(peerId, drive, relPath) {
-        return this.request('send_usb', { peerId: peerId || '', drive: drive, relPath: relPath });
+
+    cancelTransfer() { return this.request('cancel_transfer'); }
+
+    // --- Exclusive Per-App Receive ---
+    startReceive(opts) {
+        opts = opts || {};
+        var p = {};
+        if (opts.durationSec) p.durationSec = opts.durationSec;
+        if (opts.destSubdir) p.destSubdir = opts.destSubdir;
+        if (opts.appName) p.appName = opts.appName;
+        if (Array.isArray(opts.acceptExtensions) && opts.acceptExtensions.length) {
+            p.acceptExtensions = opts.acceptExtensions;
+        }
+        if (opts.maxFileBytes) p.maxFileBytes = opts.maxFileBytes;
+        if (opts.maxFiles) p.maxFiles = opts.maxFiles;
+        if (typeof opts.allowAutoAccept === 'boolean') {
+            p.allowAutoAccept = opts.allowAutoAccept;
+        }
+        return this.request('start_receive', p);
     }
 
-    setSettings(patch) { return this.request('set_settings', patch || {}); }
+    stopReceive(opts) {
+        opts = opts || {};
+        return this.request('stop_receive', { ifIdle: !!opts.ifIdle });
+    }
+
+    respondIncoming(transferId, accept) {
+        return this.request('respond_incoming', {
+            transferId: transferId || '',
+            accept: !!accept
+        });
+    }
+
+    // --- Car Identity & Per-App Trust ---
+    setAlias(alias) { return this.request('set_alias', { alias: String(alias || '') }); }
     newRandomName() { return this.request('new_random_name'); }
+    setAutoAccept(enabled) { return this.request('set_auto_accept', { autoAcceptTrusted: !!enabled }); }
     forgetTrusted(fingerprint) { return this.request('forget_trusted', { fingerprint: fingerprint }); }
+
+    // --- Session Diagnostics (restricted by daemon SO_PEERCRED to standalone localsend app) ---
+    debugStatus() { return this.request('debug_status'); }
+    debugForceReset() { return this.request('debug_force_reset'); }
+    setDebugLog(enabled) { return this.request('set_debug_log', { debugLog: !!enabled }); }
+    getDebugLog() { return this.request('debug_get_log'); }
 }
 
 /**
- * One-shot helper for optional-dependency apps: opens a transient connection,
- * runs a single request, and closes immediately so mgu-localsend can idle-exit.
+ * One-shot helper for apps: opens a transient connection, runs a single request,
+ * and closes immediately so mgu-localsend can idle-exit.
  */
 function oneShot(op, params, opts) {
     opts = opts || {};
@@ -359,47 +388,47 @@ function oneShot(op, params, opts) {
 }
 
 /**
- * Checks whether the optional mgu-localsend service is installed and responsive.
- * Never throws; resolves to boolean.
+ * Probes mgu-localsend availability and checks its reported version against opts.minVersion.
+ * Never throws; resolves to { available: boolean, version: string, compatible: boolean }.
  */
-function isAvailable(opts) {
+function probeService(opts) {
     opts = opts || {};
+    var minVersion = opts.minVersion || '';
     var sockPath = opts.socketPath || DEFAULT_SOCK;
     if (!opts.connectFn) {
         try {
             if (!fs.existsSync(sockPath)) {
-                return Promise.resolve(false);
+                return Promise.resolve({ available: false, version: '', compatible: false });
             }
         } catch (e) {
-            return Promise.resolve(false);
+            return Promise.resolve({ available: false, version: '', compatible: false });
         }
     }
     return oneShot('ping', {}, Object.assign({}, opts, { timeoutMs: opts.timeoutMs || 1500 }))
-        .then(function (resp) { return !!(resp && resp.ok); })
-        .catch(function () { return false; });
+        .then(function (resp) {
+            if (!resp || !resp.ok) {
+                return { available: false, version: '', compatible: false };
+            }
+            var ver = String(resp.version || (resp.state && resp.state.version) || '');
+            return {
+                available: true,
+                version: ver,
+                compatible: meetsMinVersion(ver, minVersion)
+            };
+        })
+        .catch(function () {
+            return { available: false, version: '', compatible: false };
+        });
 }
 
-function enqueueOutbox(filePath, meta, opts) {
-    meta = meta || {};
-    return oneShot('enqueue_outbox', {
-        path: filePath,
-        title: meta.title || '',
-        mimeType: meta.mimeType || ''
-    }, opts);
-}
-
-function listInbox(ext, opts) {
-    return oneShot('list_inbox', ext ? { ext: ext } : {}, opts)
-        .then(function (resp) { return (resp && resp.items) || []; });
-}
-
-function claimInboxFile(fileId, destRelPath, opts) {
-    opts = opts || {};
-    return oneShot('claim_inbox', {
-        fileId: fileId,
-        destRelPath: destRelPath,
-        removeAfter: !!opts.removeAfter
-    }, opts);
+/**
+ * Checks whether mgu-localsend is installed, responsive, and satisfies optional opts.minVersion.
+ * Never throws; resolves to boolean.
+ */
+function isAvailable(opts) {
+    return probeService(opts).then(function (info) {
+        return !!(info.available && info.compatible);
+    });
 }
 
 function quickSend(filePath, meta, opts) {
@@ -431,11 +460,11 @@ function quickSendMultiple(files, meta, opts) {
 module.exports = {
     DEFAULT_SOCK: DEFAULT_SOCK,
     LocalSendClient: LocalSendClient,
+    compareSemver: compareSemver,
+    meetsMinVersion: meetsMinVersion,
     oneShot: oneShot,
+    probeService: probeService,
     isAvailable: isAvailable,
-    enqueueOutbox: enqueueOutbox,
-    listInbox: listInbox,
-    claimInboxFile: claimInboxFile,
     quickSend: quickSend,
     quickSendMultiple: quickSendMultiple
 };

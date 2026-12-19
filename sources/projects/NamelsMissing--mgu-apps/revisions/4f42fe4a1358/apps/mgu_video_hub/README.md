@@ -1,7 +1,16 @@
-# MGU Video Hub 0.4.5 (experimental)
+# MGU Video Hub 0.4.8 (experimental)
 
 An independent BMW iDrive 7 / MGU video app in `NamelsMissing/mgu-apps`.
 UI language: English. It never writes to vehicle control units.
+
+## What changed in 0.4.8
+
+- **Sound on the car speakers connects.** With 0.4.7 (G31 log) the video played, but every sound attempt ended with `Car audio: ALSA endpoint: probe timed out`. Video Hub checked the SmartX port `CarLifeMedia_CF_48_STEREO` *before* asking AudioManager to connect CarLifeMedia, and that port does not answer until the source is connected. As in Game Station 0.16.5 (and Moonride), the source is now connected first and the port is checked afterwards; if the check fails, Video Hub disconnects its route and marks CarLifeMedia unavailable again before the next retry. The check may take up to 5 s (was 1.8 s).
+
+## What changed in 0.4.7
+
+- **Sound on the car speakers survives a pause.** Pausing stops the audio decoder; the PCM helper (GameStation PCM Output up to 0.3.1) quit after 160 ms without input, and the automatic retry then started a new decoder **during the pause**, so the sound played on while the picture stood still. The retry now waits for Resume and starts the sound where the video is then.
+- Requires **GameStation PCM Output 0.4.0**: it plays silence through a pause of up to 30 s instead of quitting, so resuming continues on the same connection, and its elastic queue with rate control absorbs the decoder's jitter (see `native/gamestation-audio/README.md`).
 
 ## What changed in 0.4.5
 

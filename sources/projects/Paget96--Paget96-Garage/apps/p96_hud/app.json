@@ -2,7 +2,7 @@
   "id": "p96_hud",
   "title": "车机抬头显示（简中）",
   "description": "The head-up display in the OS X look: the gear, your values and the revs with a shift point, shift lights for the track, the next turn; shown here as the driver sees it",
-  "version": "0.1.214",
+  "version": "0.1.215",
   "vendor": "custom",
   "loggingId": "PGH1",
   "internet": true,
@@ -25,7 +25,7 @@
   "signals": {
     "de.bmw.powertrain.AcceleratorPedal": {
       "_optional": "the accelerator, so a full pull with less power than earlier in the drive is marked",
-      "AngleAcceleratorPedal": "rs"
+      "AngleAcceleratorPedal": "s"
     },
     "de.bmw.infotainment.KombiIF": {
       "_optional": "the time the cluster shows, so the arrival time on the turn card follows the car's own clock",

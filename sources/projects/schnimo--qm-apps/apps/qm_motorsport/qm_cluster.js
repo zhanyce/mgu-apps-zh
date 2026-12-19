@@ -750,7 +750,7 @@ function start(ctx, src) {
     const SETTLE_MS = [20000, 60000, 120000];      // the HUD's layer made fresh this long after the start (the tick, HUD)
     const EARLY_MS = 300000;               // in the first 5 min, each time the HUD comes up its layer is made fresh
     let startMono = 0;
-    function watch(o, name, now) {
+    function watch(o, name, now, keep) {
         if (!o.layer) return;
         const st = layerState[o.layer], tg = targetState[name];
         // (while the car has the target itself, parked: wait for it, the layer comes back when the target does)
@@ -765,6 +765,9 @@ function start(ctx, src) {
             drop(o);
             return;
         }
+        // (not the iDrive 7 cluster theme's layers, keep: the service keeps their pictures, and the whole tacho face
+        // again every 30 s, 1.9 MB, was more than the cluster's link should take for nothing)
+        if (keep) return;
         if (!o.fullAt) o.fullAt = now;
         if (now - o.fullAt > FULL_MS) { o.fullAt = now; o.first = true; o.key = ''; }
     }
@@ -781,7 +784,8 @@ function start(ctx, src) {
     const want = () => ({
         widget: settings.get('clusterWidget') === 'on',
         hud: settings.get('hud') || 'off',
-        theme: settings.get('clusterTheme7') !== 'car',       // (iDrive 7 only: the whole cluster in QM's design)
+        // (iDrive 7 only: the whole cluster in QM's design; handed back to the car while Stop all is on)
+        theme: (settings.get('clusterTheme7') || 'car') !== 'car' && !(ctx.panic && ctx.panic.on),
         popups: settings.get('popups') !== false,
         start: settings.get('popupStart') !== false,
         // with the cluster widget on, the strip shows only the shift lights: the full plate runs into the widget's top
@@ -895,13 +899,15 @@ function start(ctx, src) {
     }
 
     /* ---- the QM cluster theme on iDrive 7 (qm_theme7.js): the panel's layers, made once, then only what changed */
-    const TH_PARTS = ['bg', 'faceL', 'faceR', 'speed', 'gear', 'centre', 'bottom', 'face', 'brand', 'leds', 'revs', 'boost', 'lambda', 'left', 'right'];
-    const th = { on: false, faceKey: '', style: '', nL: null, nR: null, arc: null, arcB: null, arcT: null };
+    const TH_PARTS = ['bg', 'faceL', 'faceR', 'speed', 'gear', 'centre', 'bottom', 'face', 'brand', 'leds', 'revs', 'boost', 'lambda', 'left', 'right', 'thr', 'scale', 'call', 'bdet', 't0', 't1', 't2', 't3'];
+    const TH_FX = ['nL', 'nR', 'arc', 'arcB', 'arcT', 'ladR', 'ladB', 'ladT', 'bar0', 'bar1', 'bar2', 'bar3'];     // the effect layers (needles, arcs, ladders)
+    const th = { on: false, faceKey: '', style: '' };
+    TH_FX.forEach((k) => { th[k] = null; });
     TH_PARTS.forEach((k) => { th[k] = { layer: 0, cur: null, prev: null, first: true, key: '' }; });
     function themeDrop() {
         if (!th.on) return;
         TH_PARTS.forEach((k) => { if (cr) drop(th[k]); else th[k].layer = 0; th[k].cur = null; th[k].prev = null; });
-        ['nL', 'nR', 'arc', 'arcB', 'arcT'].forEach((k) => { if (th[k] && cr) { try { cr.drop(th[k].ref); } catch (e) { /* gone */ } } th[k] = null; });
+        TH_FX.forEach((k) => { if (th[k] && cr) { try { cr.drop(th[k].ref); } catch (e) { /* gone */ } } th[k] = null; });
         th.on = false; th.faceKey = ''; th.style = '';
         log.info('cluster: QM cluster theme off');
     }
@@ -961,7 +967,7 @@ function start(ctx, src) {
         one('lambda', M.lambda, (cv) => TH.drawMLambda(cv, s), [fmt(s.lambda, 2), isNum(s.throttle) ? Math.round(s.throttle) : '', s.ghost && isNum(s.ghost.delta) ? Math.round(s.ghost.delta * 50) : ''].join('|'), [[0, 200], [200, M.lambda.h]]);
         one('left', M.left, (cv) => TH.drawSide(cv, s, 'left'), [fmt(s.oil, 0), fmt(s.coolant, 0), s.tUnit].join('|'), [[0, 220], [220, M.left.h]]);
         one('right', M.right, (cv) => TH.drawSide(cv, s, 'right'), [fmt(s.gearbox, 0), fmt(s.iat, 0), s.tUnit].join('|'), [[0, 220], [220, M.right.h]]);
-        watch(th.face, 'panel', now);
+        watch(th.face, 'panel', now, true);
         if (!th.face.layer) themeDrop();
     }
     /** the race dash (the default): the tacho with its needle, the data rows either side */
@@ -987,13 +993,14 @@ function start(ctx, src) {
             n.anim = cr.animate(n.ref, { property: 'rotate', anim: n.anim, keys: '0:' + at.toFixed(1) + ' 110:' + a.toFixed(1) });
             n.from = at; n.to = a; n.since = now; n.ms = 110;
         }
-        watch(th.face, 'panel', now);
+        watch(th.face, 'panel', now, true);
         if (!th.face.layer) themeDrop();
     }
     function themeFrame(s, now) {
-        const v = settings.get('clusterTheme7'), style = v === 'dials' ? 'dials' : v === 'ring' ? 'modern' : 'race';
+        const v = settings.get('clusterTheme7'), style = v === 'dials' ? 'dials' : v === 'ring' ? 'modern' : v === 'qm' ? 'race' : 'mdash';
         if (th.on && th.style !== style) themeDrop();
         if (!th.on) { th.on = true; th.style = style; log.info('cluster: QM cluster theme (' + style + ') on the panel'); }
+        if (style === 'mdash') return themeMd(s, now);
         if (style === 'race') return themeRace(s, now);
         if (style === 'modern') return themeModern(s, now);
         return themeDials(s, now);
@@ -1022,8 +1029,58 @@ function start(ctx, src) {
         canv(th.bottom, L.bottom.w, L.bottom.h);
         push(th.bottom, 'panel', (cv) => TH.drawBottom(cv, s), [fmt(s.oil, 0), fmt(s.coolant, 0), fmt(s.gearbox, 0), fmt(s.iat, 0), s.tUnit].join('|'), [[0, L.bottom.h]], L.bottom, 'content', 2);
         // the watchdog on the middle column: a lost panel layer makes the whole theme again
-        watch(th.centre, 'panel', now);
+        watch(th.centre, 'panel', now, true);
         if (!th.centre.layer) themeDrop();
+    }
+
+    /** the QM M dash (the default design; qm_theme7.js MDASH): glass panels, three ladders and four level bars lit by
+     *  the renderer, the readouts as small layers with steady digits */
+    const mdFs = {};
+    const fsOf = (key, B, n, kind) => mdFs[key] || (mdFs[key] = TH.MDASH.ladderFS(B, n, kind));
+    function themeMd(s, now) {
+        const Q = TH.MDASH, o = { mph: s.vUnit === 'mph', red: s.red || 7000 }, fk = JSON.stringify(o);
+        if (fk !== th.faceKey) {      // a new red line: the scale and the rev ladder made again
+            drop(th.scale); th.scale.cur = null;
+            if (th.ladR && cr) { try { cr.drop(th.ladR.ref); } catch (e) { /* gone */ } }
+            th.ladR = null; th.faceKey = fk;
+        }
+        const flash = Math.floor(now / 120) % 2 === 0, shift = isNum(s.rpm) && s.rpm >= o.red, sc = TH.scale('rpm', o);
+        const one = (k, G, draw, key, bands) => { canv(th[k], G.w, G.h); push(th[k], 'panel', draw, key, bands || [[0, G.h]], G, 'content', 3); };
+        canv(th.bg, 960, 360);
+        push(th.bg, 'panel', TH.drawMdBg, 'mdbg', [[0, 360]], { x: 0, y: 0, w: TH.LAYOUT.W, h: TH.LAYOUT.H }, 'content', 0);
+        // the ladders and bars: effect layers, their lit length a uniform moved over 100 ms
+        const n = Math.round(sc.max * 4);
+        arcLayer('ladR', Q.revLad, fsOf('rev' + n, Q.revLad, n, 'rev'), isNum(s.rpm) ? clamp(s.rpm / 1000 / sc.max, 0, 1) : 0, sc.red / sc.max, shift && flash ? 1 : 0, now);
+        const max = s.boostMax || 37;
+        arcLayer('ladB', Q.boostLad, fsOf('boost', Q.boostLad, 24, 'boost'), isNum(s.boost) ? clamp(s.boost / max, 0, 1) : 0, 0.865, 0, now);
+        arcLayer('ladT', Q.thrLad, fsOf('thr', Q.thrLad, 20, 'thr'), isNum(s.throttle) ? clamp(s.throttle / 100, 0, 1) : 0, 2, 0, now);
+        // the readouts
+        // (the two big numbers change at most every 400 ms: each change is a big box of pixels over the cluster's link,
+        // and the ladders show the movement smoothly meanwhile)
+        const spd = hold('c7.spd', isNum(s.speed) ? String(Math.round(s.speed)) : '--', 400);
+        one('speed', Q.speed, (cv) => TH.mdSpeed(cv, s, spd), [spd, s.vUnit, s.demo].join('|'), [[0, 50], [50, 224], [224, Q.speed.h]]);
+        const thr = hold('c7.thr', isNum(s.throttle) ? String(Math.round(clamp(s.throttle, 0, 100))) : '--');
+        one('thr', Q.thr, (cv) => TH.mdThr(cv, thr), thr);
+        one('scale', Q.scale, (cv) => TH.mdScale(cv, o), fk);
+        one('gear', Q.gear, (cv) => TH.mdGear(cv, s, flash), [s.gear, shift ? flash : ''].join('|'));
+        const rpm = hold('c7.rpm', isNum(s.rpm) ? String(Math.round(s.rpm / 50) * 50) : '--');
+        one('revs', Q.revs, (cv) => TH.mdRevs(cv, rpm, shift && flash), [rpm, shift && flash].join('|'), [[0, 50], [50, Q.revs.h]]);
+        const call = s.shiftCall || null;
+        one('call', Q.call, (cv) => TH.mdCall(cv, call), call ? call.word + '|' + call.tone : '');
+        one('brand', Q.brand, TH.mdBrand, 'brand');
+        const bv = hold('c7.boost', isNum(s.boost) ? s.boost.toFixed(1) : '--', 400), pk = fmt(s.peak, 1), hot = isNum(s.boost) && s.boost > max * 0.89;
+        one('boost', Q.boost, (cv) => TH.mdBoost(cv, s, bv, pk), [bv, pk, s.pUnit, hot].join('|'), [[0, 50], [50, Q.boost.h]]);
+        const lam = hold('c7.lam', fmt(s.lambda, 2)), ls = isNum(s.lambda) ? (s.lambda < 0.95 ? 'r' : s.lambda > 1.05 ? 'l' : 'o') + (s.lambda < 0.75 || s.lambda > 1.15 ? '!' : '') : '';
+        one('bdet', Q.bdet, (cv) => TH.mdBdet(cv, s, lam), lam + '|' + ls);
+        TH.mdTiles(s).forEach((it, i) => {
+            const v = it[1], st = TH.mdTileState(v, it[2], it[4]);
+            const txt = hold('c7.t' + i, isNum(v) ? String(Math.round(s.T ? s.T(v) : v)) : '--');
+            one('t' + i, Q.tile[i], (cv) => TH.mdTile(cv, s, i, txt), [txt, st, s.tUnit].join('|'), [[0, 44], [44, Q.tile[i].h]]);
+            arcLayer('bar' + i, Q.bars[i], fsOf('bar' + i, Q.bars[i], 0, 'bar'), isNum(v) ? clamp(v / it[3], 0, 1) : 0, st === 'HOT' ? 1 : st === 'COLD' ? 2 : 0, 0, now);
+        });
+        // the watchdog on the gear: a lost panel layer makes the whole design again
+        watch(th.gear, 'panel', now, true);
+        if (!th.gear.layer) themeDrop();
     }
 
     /** Show popup p for ms (the cluster shows the target by itself); drop it when its time is up. */
@@ -1193,6 +1250,8 @@ function start(ctx, src) {
         // the Christmas easter egg's cluster and HUD parts, from now
         xmas: () => { xmasAt = Date.now(); if (!eggTimer) { eggTimer = setInterval(safe('egg', () => eggFrame(Date.now())), 50); if (eggTimer.unref) eggTimer.unref(); } },
         status: () => (cr ? (connected ? 'cluster-render connected' : 'connecting to cluster-render') : 'off'),
+        // which cluster the service named: 'id7', 'id8' or '' (not known yet); for the settings page
+        kind: () => (known8 ? 'id8' : id7 ? 'id7' : ''),
         // for the settings page: where the widget and the HUD stand (null: both off)
         health: () => {
             const w = want();

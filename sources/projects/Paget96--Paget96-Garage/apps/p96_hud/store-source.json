@@ -1,7 +1,7 @@
 {
   "id": "p96_hud",
-  "version": "0.1.21401",
-  "upstreamVersion": "0.1.214",
+  "version": "0.1.21501",
+  "upstreamVersion": "0.1.215",
   "title": "车机抬头显示（简中）",
   "description": "在抬头显示上查看驾驶数据及相关提示。",
   "license": "GPL-3.0-only",

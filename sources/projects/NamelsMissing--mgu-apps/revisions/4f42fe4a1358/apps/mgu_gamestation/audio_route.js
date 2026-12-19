@@ -19,6 +19,7 @@ const CANDIDATES = [
     {source: 'CarLifeMedia', device: CARLIFE_DEVICE, shared: true},
 ];
 const TIMEOUT = 1800;
+const RELEASE_TRIES = 12, RELEASE_WAIT = 250;
 const ok = r => r && (r.amError === 'E_OK' || r.amError === 0);
 const id = n => Number.isInteger(n) && n > 0 && n <= 65535;
 const linkId = c => c.mainConnectionID === undefined ? c.connectionID : c.mainConnectionID;
@@ -137,6 +138,9 @@ class AudioRoute {
         // Reject every occupied or transitional state and never restore another app's route.
         if (this.foreign(await this.links())) throw new Error('BMW audio source or front sink occupied');
         if (!allowed()) return null;
+        // The endpoint is checked before anything is routed: CarLifeMedia's port opens and negotiates without a
+        // connection too (measured on an MGU: 51 ms). 0.16.3 to 0.17.1 waited for the helper's exit instead, which
+        // the SmartX plugin's logging library delays by 10 s as nobody: every probe 'timed out'.
         this.info.state = 'Checking ALSA endpoint';
         await probe(pick.device);
         if (!allowed()) return null;
@@ -181,10 +185,11 @@ class AudioRoute {
         if ((await this.links()).some(c => this.matches(c) && live(c))) {
             const reply = await this.signals.call(this.proxy, 'disconnect', {mainConnectionID: id}, TIMEOUT);
             if (!ok(reply)) throw new Error('GameStation route disconnect refused');
-            for (let i = 0; i < 3; i++) {
+            // AudioManager can take a while under load (CS_DISCONNECTING): 0.17.1 gave up after 360 ms
+            for (let i = 0; i < RELEASE_TRIES; i++) {
                 if (!(await this.links()).some(c => this.matches(c) && live(c))) break;
-                if (i === 2) throw new Error('GameStation route release unconfirmed');
-                await this.wait(120);
+                if (i === RELEASE_TRIES - 1) throw new Error('GameStation route release unconfirmed');
+                await this.wait(RELEASE_WAIT);
             }
         }
         this.owner = null;

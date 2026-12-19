@@ -1,7 +1,7 @@
 {
   "id": "cluster_info",
-  "version": "1.8.3",
-  "upstreamVersion": "1.8.3",
+  "version": "1.9.1",
+  "upstreamVersion": "1.9.1",
   "title": "仪表信息叠加",
   "description": "在仪表地图或 HUD 显示温度、电量、转向灯和支持车型的跟车距离。",
   "translations": {
@@ -87,7 +87,10 @@
     "Following distance widget: closing speed": "同时显示与前车的相对速度",
     "GAP": "车距",
     "following distance": "跟车距离",
-    "car radar": "车辆雷达"
+    "car radar": "车辆雷达",
+    "Heated steering wheel telltale (beside the panel)": "方向盘加热指示灯（面板旁）",
+    "steering wheel heating": "方向盘加热",
+    "the renderer refused the steering wheel heating telltale": "渲染器无法显示方向盘加热指示灯"
   },
   "kit": "sources/projects/eroobeeroo--idrive7-cluster-info",
   "translateLiteral": true,
@@ -104,6 +107,7 @@
   },
   "sharedKit": [
     "063575fea48c62abbe5d",
+    "0bec304ddb872ce07117",
     "0e0b3d269e5892d93b01",
     "2ac50496906b96d658ce",
     "36fd2c46d7eaf06a49b1",

@@ -25,11 +25,15 @@
  */
 const path = require('path');
 const { Predictor } = require('./predict');
-const { ClusterView, LATENCY } = require('./cluster');
+// cluster.js (the drawing on the cluster: artwork, shaders, 3D scenes) is loaded when first used, not at start: with
+// the cluster off (the default) the app never needs it
+let clusterJs = null;
+const cluster = () => clusterJs || (clusterJs = require('./cluster'));
 const T = require('./theme');
 const L = require('./layout');
 
 const STALE_MS = 3000;
+const MAX_QUEUED = 4 * 1024 * 1024;     // bytes waiting in cluster-render's socket: past this, busy()
 const KMH_PER_MPH = 1.609344;
 const ENGINE_STOPPED_RPM = 400;      // below this no engine runs (a hybrid's run-down leaves ~160 rpm): 0
 const GEARS = { G1: 1, G2: 2, G3: 3, G4: 4, G5: 5, G6: 6, G7: 7, G8: 8, G9: 9, G10: 10, R: -1, N_OR_P: 0 };
@@ -155,7 +159,7 @@ class Driver {
     select(id) { if (this.list.some((t) => t.id === id)) this.settings.set('design', { id }); }
 
     current() {
-        if (this.get('clusterLayout', 'full') === 'test') return { id: 'latency', name: LATENCY.name, theme: LATENCY, problems: [] };
+        if (this.get('clusterLayout', 'full') === 'test') { const LATENCY = cluster().LATENCY; return { id: 'latency', name: LATENCY.name, theme: LATENCY, problems: [] }; }
         const id = this.themeId();
         return this.list.filter((t) => t.id === id)[0] || null;
     }
@@ -194,8 +198,14 @@ class Driver {
         return this.get('unit', 'kmh') === 'mph' ? ind / KMH_PER_MPH : ind;
     }
 
+    /** cluster-render hasn't taken what was sent (more than MAX_QUEUED bytes wait in its socket, several times the
+     * biggest picture a design uploads): the needles and readouts wait for it, so a service that stops reading with
+     * its socket open doesn't make this app's memory grow without end. Nothing is lost: the first sample after it
+     * reads again sends the needles and readouts as they are then. */
+    busy() { const s = this.cr && this.cr.sock; return !!(s && s.bufferSize > MAX_QUEUED); }
+
     _needles(value, pred, map) {
-        if (!this.view || !this.view.built) return;
+        if (!this.view || !this.view.built || this.busy()) return;
         const dur = Math.max(20, Math.min(150, pred.interval || 50));
         const lead = Number(this.get('lookAhead', 50)) || 0, now = this.now();
         const to = map(pred.ahead(dur + lead));
@@ -225,7 +235,7 @@ class Driver {
 
     _readouts() {
         const v = this.view;
-        if (!v || !v.built) return;
+        if (!v || !v.built || this.busy()) return;
         const vals = this.values(), now = this.now();
         let sent = v.update(vals);
         v.needles.forEach((n) => {
@@ -288,7 +298,7 @@ class Driver {
         if (this.cr) return;
         const CR = this.o.ClusterRender;
         this.cr = new CR('swc_cluster', this.o.socketPath);
-        this.view = new ClusterView(this.cr, { dir: this.o.dir, cacheDir: this.o.cacheDir, log: this.log });
+        this.view = new (cluster().ClusterView)(this.cr, { dir: this.o.dir, cacheDir: this.o.cacheDir, log: this.log });
         this.cr.on('ready', () => { this.log.info('cluster-render: ready (' + this.cr.backend + ', ' + this.cr.targets + ')'); this.sync(); });
         this.cr.on('target', (name, state, holder, reason) => { this.events.target = name + ' ' + state + (reason ? ' (' + reason + ')' : ''); });
         this.cr.on('budget', (cap) => { this.events.budget = cap + ' KB/s'; });

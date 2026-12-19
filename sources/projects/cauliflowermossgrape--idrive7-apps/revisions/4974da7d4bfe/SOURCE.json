@@ -1,0 +1,13 @@
+{
+  "repo": "cauliflowermossgrape/idrive7-apps",
+  "commit": "4974da7d4bfe033e7b87cbb506b847e9e66c02f7",
+  "files": 837,
+  "size": 34926183,
+  "sha256": "f8699905b98a5e715a747124728f8ee388cac076bfa26661efb9bfce0718e8c3",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "NOTICE.zh-CN.md",
+    "kit"
+  ]
+}

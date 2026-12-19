@@ -42,7 +42,7 @@ const S = require('./shaders');
 const L = require('./layout');
 const T = require('./theme');
 const { Needle } = require('./needle');
-const { Scene3D } = require('./scene3d');
+// (scene3d.js and its 3D maths: required by the first 3D design built, see build())
 
 const ART_VERSION = 1;          // (in the cache's key: a change to how artwork is drawn draws it again)
 const pause = () => new Promise((res) => setImmediate(res));
@@ -92,7 +92,7 @@ class ClusterView {
         if (this.built) this.drop();
         if (theme.scene) {
             // a 3D design: its scene draws it (scene3d.js); this view hands on to it
-            this.s3 = this.s3 || new Scene3D(this.cr, { dir: this.dir, log: this.log });
+            this.s3 = this.s3 || new (require('./scene3d').Scene3D)(this.cr, { dir: this.dir, log: this.log });
             this.s3.build(theme, env, drive);
             this.needles = this.s3.needles; this.map = this.s3.map; this.mapLive = false;
             this.built = this.s3.built;

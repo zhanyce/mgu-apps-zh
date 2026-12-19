@@ -122,6 +122,26 @@ function prepare(w) {
     return {base,w,h,left,top,width,height,pixels};
 }
 
+function ceramicFrame(m,load,temp) {
+    const frame = Buffer.alloc(m.width*m.height*4), thermal = temp/60;
+    for (let j=0; j<m.pixels.length; j++) {
+        const {offset:i,deposit,cold,hot,texture} = m.pixels[j];
+        const cover = load === 0 ? 0 : smooth(clamp((load/100-(j+.5)/m.pixels.length)/.045+.5,0,1));
+        const light = cold*(1-cover*(.83+.10*deposit));
+        const glow = Math.pow(thermal,.75)*(.68+.32*hot)*(.06+.94*texture)*(1-.32*cover);
+        frame[i] = Math.min(255,light*(1-.64*thermal)+365*glow);
+        frame[i+1] = Math.min(255,light*.91*(1-thermal)+glow*(112+78*thermal));
+        frame[i+2] = light*.76*(1-thermal)**2+8*glow;
+        frame[i+3] = 255;
+    }
+    return frame;
+}
+function thumbnail(load,heat) {
+    if (!models.has(710)) models.set(710,prepare(710));
+    const m = models.get(710);
+    return {base:m.base,w:m.w,h:m.h,x:m.left,y:m.top,cw:m.width,ch:m.height,
+        core:ceramicFrame(m,Math.round(80*clamp(load/.9,0,1)),Math.round(heat*60))};
+}
 function drawModel(cv, x, y, w, soot, heat) {
     if (!models.has(w)) models.set(w,prepare(w));
     const m = models.get(w), scale = cv.textScale || 1;
@@ -129,17 +149,7 @@ function drawModel(cv, x, y, w, soot, heat) {
     const load = Math.round(80*clamp(soot/.90,0,1)), temp = Math.round(heat*60);
     const key = [load,temp,scale].join('-');
     if (m.key !== key || !layerById.has(m.layer.layerId)) {
-        const frame = Buffer.alloc(m.width*m.height*4), thermal = temp/60;
-        for (let j=0; j<m.pixels.length; j++) {
-            const {offset:i,deposit,cold,hot,texture} = m.pixels[j];
-            const cover = load === 0 ? 0 : smooth(clamp((load/100-(j+.5)/m.pixels.length)/.045+.5,0,1));
-            const light = cold*(1-cover*(.83+.10*deposit));
-            const glow = Math.pow(thermal,.75)*(.68+.32*hot)*(.06+.94*texture)*(1-.32*cover);
-            frame[i] = Math.min(255,light*(1-.64*thermal)+365*glow);
-            frame[i+1] = Math.min(255,light*.91*(1-thermal)+glow*(112+78*thermal));
-            frame[i+2] = light*.76*(1-thermal)**2+8*glow;
-            frame[i+3] = 255;
-        }
+        const frame = ceramicFrame(m,load,temp);
         m.layer = rasterLayer('ceramic-'+w+'-'+key,m.width,m.height,frame,scale);
         m.key = key;
     }
@@ -170,4 +180,4 @@ function drawDpf(cv, P, x0, y0, s, large = false) {
     const width = cv.text(dp,cx+8,cy,large?35:29,P.text,{font:'light'});
     cv.text(' mbar',cx+8+width,cy,large?22:18,P.text2);
 }
-module.exports = { drawDpf, rasterLayer, W, H };
+module.exports = { thumbnail, drawDpf, rasterLayer, W, H };

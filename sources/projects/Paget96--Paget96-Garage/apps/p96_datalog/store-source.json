@@ -1,7 +1,7 @@
 {
   "id": "p96_datalog",
-  "version": "1.3.22101",
-  "upstreamVersion": "1.3.221",
+  "version": "1.3.22201",
+  "upstreamVersion": "1.3.222",
   "title": "车机数据记录（简中）",
   "description": "记录车辆信号并比较行驶数据。长按取消键切换 xDrive 的功能默认关闭。",
   "license": "GPL-3.0-only",

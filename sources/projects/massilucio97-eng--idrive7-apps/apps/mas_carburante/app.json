@@ -1,0 +1,695 @@
+{
+  "id": "mas_carburante",
+  "title": "Carburante",
+  "description": "I distributori più economici vicino a te, dai prezzi ufficiali del MIMIT (open data, aggiornati ogni giorno alle 8), e il diario dei rifornimenti con il consumo reale: i rifornimenti li trova da sola dal livello del serbatoio e dal contachilometri, tu tocchi il distributore dove hai fatto benzina. Modalità officina: quando lasci l'auto a un meccanico nasconde i tuoi dati nelle nostre app dietro un PIN, registra il giro e te lo manda sul telefono. Solo lettura: non scrive nulla sull'auto. Internet dallo Store (mgu-uplink).",
+  "version": "0.14.7",
+  "vendor": "mas",
+  "loggingId": "MSF1",
+  "mguHmi": [
+    "ID7"
+  ],
+  "mguAppStartType": "autostart",
+  "internet": true,
+  "maxDiskUsage": 5242880,
+  "signals": {
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "the tank level (litres) and the odometer (km), for the refuelling diary",
+      "statusRangeTankStatus": "rs"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car woken up (getting in): the welcome",
+      "VehicleCondition": "s"
+    },
+    "de.bmw.body.DoorsWindowsRoofMirrors": {
+      "_optional": "the driver's door opened: the welcome",
+      "CentralLockingSystemAndPanelStatus": "s"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "the speed: no welcome while driving",
+      "statusCarSpeed2": "rs"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_optional": "the engine unit read only (ReadOnlyDiag: service 22 / OBD 01): the fuel it burns, for each trip's litres",
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "_optional": "the engine running or not (start-stop): no fuel while it is off",
+      "statusEngineStatus": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "_optional": "the fuel injection signal: the fuel while the engine unit is busy",
+      "statusInjectionVolume": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Carburante",
+      "fullscreen": true,
+      "buttons": [
+        [
+          "BTN_REFRESH",
+          "Aggiorna"
+        ],
+        [
+          "BTN_DIARY",
+          "Diario"
+        ],
+        [
+          "BTN_PHONE",
+          "Telefono"
+        ],
+        [
+          "BTN_OFFICINA",
+          "Officina"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Impostazioni"
+        ]
+      ]
+    },
+    {
+      "name": "DIARY",
+      "kind": "list",
+      "title": "Diario, consumo e viaggi",
+      "items": [
+        [
+          "text",
+          "DIARY_1",
+          ""
+        ],
+        [
+          "text",
+          "DIARY_2",
+          ""
+        ],
+        [
+          "text",
+          "DIARY_3",
+          ""
+        ],
+        [
+          "text",
+          "DIARY_4",
+          ""
+        ],
+        [
+          "button",
+          "BTN_STATS",
+          "Statistiche: giorno, settimana, mese, anno"
+        ],
+        [
+          "tworow",
+          "LOG_1",
+          ""
+        ],
+        [
+          "tworow",
+          "LOG_2",
+          ""
+        ],
+        [
+          "tworow",
+          "LOG_3",
+          ""
+        ],
+        [
+          "tworow",
+          "LOG_4",
+          ""
+        ],
+        [
+          "tworow",
+          "LOG_5",
+          ""
+        ],
+        [
+          "tworow",
+          "LOG_6",
+          ""
+        ],
+        [
+          "tworow",
+          "LOG_7",
+          ""
+        ],
+        [
+          "tworow",
+          "LOG_8",
+          ""
+        ],
+        [
+          "text",
+          "REPORT_INFO",
+          ""
+        ],
+        [
+          "button",
+          "BTN_REPORT",
+          "Invia il riepilogo di questo mese al telefono"
+        ],
+        [
+          "button",
+          "BTN_REPORT_PREV",
+          "Invia il riepilogo del mese scorso"
+        ],
+        [
+          "button",
+          "BTN_UNDO",
+          "Cancella l'ultimo rifornimento"
+        ]
+      ]
+    },
+    {
+      "name": "STATS",
+      "kind": "list",
+      "title": "Statistiche",
+      "items": [
+        [
+          "text",
+          "ST_HEAD",
+          ""
+        ],
+        [
+          "tworow",
+          "ST_TODAY",
+          ""
+        ],
+        [
+          "tworow",
+          "ST_WEEK",
+          ""
+        ],
+        [
+          "tworow",
+          "ST_MONTH",
+          ""
+        ],
+        [
+          "tworow",
+          "ST_YEAR",
+          ""
+        ],
+        [
+          "text",
+          "ST_SEP",
+          "Ultimi 7 giorni"
+        ],
+        [
+          "tworow",
+          "ST_D1",
+          ""
+        ],
+        [
+          "tworow",
+          "ST_D2",
+          ""
+        ],
+        [
+          "tworow",
+          "ST_D3",
+          ""
+        ],
+        [
+          "tworow",
+          "ST_D4",
+          ""
+        ],
+        [
+          "tworow",
+          "ST_D5",
+          ""
+        ],
+        [
+          "tworow",
+          "ST_D6",
+          ""
+        ],
+        [
+          "tworow",
+          "ST_D7",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "PHONE",
+      "kind": "list",
+      "title": "Collega iPhone",
+      "items": [
+        [
+          "text",
+          "PHONE_1",
+          ""
+        ],
+        [
+          "text",
+          "PHONE_2",
+          ""
+        ],
+        [
+          "button",
+          "BTN_LOGS",
+          "Invia i log dell'app al telefono"
+        ],
+        [
+          "text",
+          "LOG_INFO_PHONE",
+          ""
+        ],
+        [
+          "scroll",
+          "PHONE_TEXT",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "OFFICINA",
+      "kind": "list",
+      "title": "Modalità officina",
+      "items": [
+        [
+          "text",
+          "OF_STATE",
+          ""
+        ],
+        [
+          "text3",
+          "OF_INFO",
+          ""
+        ],
+        [
+          "text",
+          "OF_PIN",
+          ""
+        ],
+        [
+          "button",
+          "OF_D1",
+          "1"
+        ],
+        [
+          "button",
+          "OF_D2",
+          "2"
+        ],
+        [
+          "button",
+          "OF_D3",
+          "3"
+        ],
+        [
+          "button",
+          "OF_D4",
+          "4"
+        ],
+        [
+          "button",
+          "OF_D5",
+          "5"
+        ],
+        [
+          "button",
+          "OF_D6",
+          "6"
+        ],
+        [
+          "button",
+          "OF_D7",
+          "7"
+        ],
+        [
+          "button",
+          "OF_D8",
+          "8"
+        ],
+        [
+          "button",
+          "OF_D9",
+          "9"
+        ],
+        [
+          "button",
+          "OF_D0",
+          "0"
+        ],
+        [
+          "button",
+          "OF_DEL",
+          "Cancella"
+        ],
+        [
+          "button",
+          "OF_ON",
+          "Attiva la modalità officina"
+        ],
+        [
+          "button",
+          "OF_EXIT",
+          "Esci con il PIN"
+        ],
+        [
+          "button",
+          "OF_SETPIN",
+          "Imposta il PIN"
+        ],
+        [
+          "scroll",
+          "OF_HELP",
+          ""
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "gps",
+      "label": "Posizione dall'iPhone (distributori vicino a te)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "notify",
+      "label": "Notifiche e widget sul telefono (app ntfy)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "rangeAlert",
+      "label": "Avviso autonomia bassa sotto",
+      "type": "choice",
+      "default": "80",
+      "options": [
+        [
+          "0",
+          "Mai"
+        ],
+        [
+          "50",
+          "50 km"
+        ],
+        [
+          "80",
+          "80 km"
+        ],
+        [
+          "100",
+          "100 km"
+        ],
+        [
+          "150",
+          "150 km"
+        ]
+      ]
+    },
+    {
+      "key": "trendAlert",
+      "label": "Avvisami se i prezzi salgono e l'autonomia è bassa",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "welcome",
+      "label": "Benvenuto sullo schermo quando sali (meteo, autonomia, prezzi, ultimo viaggio)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "welcomeFlash",
+      "label": "Luci ambiente arancioni se c'è un avviso (serve Ambient config)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "report",
+      "label": "Riepilogo spese del mese sul telefono a inizio mese",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "groupM",
+      "label": "Riepilogo: indirizzi della stessa via uniti se distano meno di",
+      "type": "choice",
+      "default": "300",
+      "options": [
+        [
+          "100",
+          "100 m"
+        ],
+        [
+          "300",
+          "300 m"
+        ],
+        [
+          "500",
+          "500 m"
+        ],
+        [
+          "1000",
+          "1 km"
+        ]
+      ]
+    },
+    {
+      "key": "fuel",
+      "label": "Carburante",
+      "type": "choice",
+      "default": "benzina",
+      "options": [
+        [
+          "benzina",
+          "Benzina"
+        ],
+        [
+          "gasolio",
+          "Gasolio"
+        ],
+        [
+          "gpl",
+          "GPL"
+        ],
+        [
+          "metano",
+          "Metano"
+        ]
+      ]
+    },
+    {
+      "key": "mode",
+      "label": "Servizio",
+      "type": "choice",
+      "default": "self",
+      "options": [
+        [
+          "self",
+          "Self"
+        ],
+        [
+          "servito",
+          "Servito"
+        ],
+        [
+          "any",
+          "Self o servito (il più basso)"
+        ]
+      ]
+    },
+    {
+      "key": "sort",
+      "label": "Ordina i distributori per",
+      "type": "choice",
+      "default": "real",
+      "options": [
+        [
+          "real",
+          "Costo reale del pieno (prezzo + strada per arrivarci)"
+        ],
+        [
+          "price",
+          "Solo prezzo al litro"
+        ]
+      ]
+    },
+    {
+      "key": "tank",
+      "label": "Capacità del serbatoio",
+      "type": "choice",
+      "default": "42",
+      "options": [
+        [
+          "40",
+          "40 litri"
+        ],
+        [
+          "42",
+          "42 litri (118i F40 di serie)"
+        ],
+        [
+          "45",
+          "45 litri"
+        ],
+        [
+          "50",
+          "50 litri (serbatoio maggiorato)"
+        ],
+        [
+          "52",
+          "52 litri"
+        ]
+      ]
+    },
+    {
+      "key": "zone",
+      "label": "Zona quando non c'è la posizione dall'iPhone",
+      "type": "choice",
+      "default": "RIVOLI",
+      "options": [
+        [
+          "RIVOLI",
+          "Rivoli"
+        ],
+        [
+          "COLLEGNO",
+          "Collegno"
+        ],
+        [
+          "GRUGLIASCO",
+          "Grugliasco"
+        ],
+        [
+          "ALPIGNANO",
+          "Alpignano"
+        ],
+        [
+          "ROSTA",
+          "Rosta"
+        ],
+        [
+          "ORBASSANO",
+          "Orbassano"
+        ],
+        [
+          "AVIGLIANA",
+          "Avigliana"
+        ],
+        [
+          "TORINO",
+          "Torino"
+        ]
+      ]
+    },
+    {
+      "key": "radius",
+      "label": "Raggio",
+      "type": "choice",
+      "default": "10",
+      "options": [
+        [
+          "3",
+          "3 km"
+        ],
+        [
+          "5",
+          "5 km"
+        ],
+        [
+          "10",
+          "10 km"
+        ],
+        [
+          "15",
+          "15 km"
+        ],
+        [
+          "20",
+          "20 km"
+        ]
+      ]
+    },
+    {
+      "key": "officinaAuto",
+      "label": "Modalità officina: disattivala da sola quando il mio iPhone si ricollega",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "officinaSpeed",
+      "label": "Modalità officina: avvisami sopra",
+      "type": "choice",
+      "default": "90",
+      "options": [
+        [
+          "50",
+          "50 km/h"
+        ],
+        [
+          "70",
+          "70 km/h"
+        ],
+        [
+          "90",
+          "90 km/h"
+        ],
+        [
+          "110",
+          "110 km/h"
+        ],
+        [
+          "130",
+          "130 km/h"
+        ]
+      ]
+    },
+    {
+      "key": "burn",
+      "label": "Litri di ogni viaggio dalla centralina motore (solo lettura)",
+      "type": "bool",
+      "default": true
+    }
+  ],
+  "needs": [
+    "renderer"
+  ],
+  "startWidget": {
+    "comment": "Home-screen widget, as Fuel Log's and Live Data's: BMW's Drive Recorder widget layout; the picture (today, week, month, range, tank) in BackgroundImage1 (384 x 256), the small widget gets text lines (kit/homewidget.js).",
+    "name": "Carburante",
+    "layout": "LT_Table_OnlineApps_DriveRecorderWidget",
+    "image": "BackgroundImage1",
+    "scale": 2,
+    "size": [
+      384,
+      256
+    ],
+    "safe": [
+      0.09,
+      0.14
+    ],
+    "cells": {
+      "ErrorInfo": [
+        false,
+        "Bool"
+      ],
+      "background": [
+        true,
+        "Bool"
+      ],
+      "ProgressbarVisible": [
+        false,
+        "Bool"
+      ],
+      "TextRecordings": [
+        "",
+        "Text"
+      ]
+    }
+  }
+}

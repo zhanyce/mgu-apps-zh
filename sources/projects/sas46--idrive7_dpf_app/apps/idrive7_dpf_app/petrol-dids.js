@@ -57,7 +57,7 @@ function create(link,now,two){
     if(spec!==idSpec)cache.set(id,{key,value,bank,t:now(),retry:value==null?now()+30000:0});
     return value;
  }
- async function poll(active,keys){
+ async function poll(active,keys,widgetBank){
     if(!active()||!keys.length)return;
     if(now()>=expires){
         const id=await read('variant',idSpec,active);
@@ -69,8 +69,19 @@ function create(link,now,two){
     const map=maps[family];
     if(!map)return;
     dual=family==='DME8FF_R'&&two();
+    const selected=widgetBank==null?null:dual?widgetBank:0;
     const list=[];
     for(const k of new Set(keys)){
+        if(selected!==null){
+            const perBank=second[k]||k==='substrate';
+            const spec=selected && perBank?second[k]:map[k];
+            if(!spec)continue;
+            // Request only the displayed temperature, falling back after a failed read.
+            if(k==='inlet' && list.some(([,s])=>s===map.substrate||s===map.filterTemp||s===second.filterTemp))continue;
+            if((k==='substrate'||k==='filterTemp') && cache.has(spec.id) && cache.get(spec.id).retry>now())continue;
+            list.push([k,spec,perBank?selected:0]);
+            continue;
+        }
         if(map[k])list.push([k,map[k],0]);
         if(dual&&second[k])list.push([k,second[k],1]);
     }
@@ -81,8 +92,8 @@ function create(link,now,two){
         await read(key,spec,active,bank);
     }
  }
- function snapshot(){
-    const d={raw:{...raw}},banks=[{},{}];
+ function snapshot(full=true){
+    const d=full?{raw:{...raw}}:{},banks=[{},{}];
     if(now()>=expires||!family)return d;
     for(const r of cache.values()){
         if(r.value==null||now()-r.t>=15000)continue;

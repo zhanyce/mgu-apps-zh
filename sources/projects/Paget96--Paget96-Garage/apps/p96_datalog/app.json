@@ -2,7 +2,7 @@
   "id": "p96_datalog",
   "title": "车机数据记录（简中）",
   "description": "Paget96 Garage: 402 m runs with splits and weather corrected times, lap timer that learns any track, dyno sheet, boost and wastegate, air, tyres, temperatures, fuel mix and E85 blend, run log and compare",
-  "version": "1.3.221",
+  "version": "1.3.222",
   "vendor": "Paget96",
   "author": "Danijel Markov (Paget96)",
   "loggingId": "P96D",
@@ -71,7 +71,7 @@
     },
     "de.bmw.powertrain.AcceleratorPedal": {
       "_optional": "the accelerator while the engine unit is not read",
-      "AngleAcceleratorPedal": "rs"
+      "AngleAcceleratorPedal": "s"
     },
     "de.bmw.chassis.SteeringAngle": {
       "_optional": "the steering wheel's angle, the front wheels' own angle (only written to the log, T417)",
@@ -117,7 +117,7 @@
     "de.bmw.infotainment.navigation.positioning.Positioning": {
       "_optional": "where the car is, for the lap timer: used only while a session runs, kept in the car",
       "_instances": "Main_Instance",
-      "currentLocation": "rs"
+      "currentLocation": "s"
     },
     "de.bmw.infrastructure.VehicleCondition": {
       "_optional": "the car parked and left: nothing is sent to it, so it can sleep",

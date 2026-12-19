@@ -68,9 +68,9 @@
     "category": "座舱",
     "title": "氛围灯设置",
     "description": "按驾驶模式选择车内氛围灯颜色和效果。",
-    "version": "2.8.18",
+    "version": "2.8.22",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/750dc9aa6bac347319728854e2cb99a695f3bb5d",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/4974da7d4bfe033e7b87cbb506b847e9e66c02f7",
     "requires": {
       "idrive7-renderd": "2.1.18",
       "mgu-inputgate": "1.1.0",
@@ -113,9 +113,9 @@
     "category": "娱乐",
     "title": "车载歌词",
     "description": "根据当前播放的曲目获取并显示歌词。",
-    "version": "0.25.17",
+    "version": "0.25.19",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/68478c068cd33902940562bf725fe92d5c6843af",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/9ad7c7522f69b439d0838349eb0ec9b1a54e0944",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -144,9 +144,9 @@
     "category": "出行",
     "title": "预计到达时间",
     "description": "在车机组件查看 Apple Maps 的预计到达时间。",
-    "version": "1.39.29",
+    "version": "1.39.31",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/23e977213846811771d68924ec5459fe8ae39992",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/9ad7c7522f69b439d0838349eb0ec9b1a54e0944",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -206,9 +206,9 @@
     "category": "诊断",
     "title": "增压仪表",
     "description": "查看 ECU 的增压和发动机实时参数。",
-    "version": "1.3.0",
+    "version": "1.4.4",
     "project": "https://github.com/giuseppesalatino-boop/mgu-apps",
-    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/4085c54fb2b95193664393eccc0cf719306a64a2",
+    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/540a150fc0a9eb401e8c545ee6c18e931dd61033",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -252,9 +252,9 @@
     "category": "娱乐",
     "title": "仪表歌词",
     "description": "根据 Spotify 曲目获取同步歌词，在兼容仪表中显示。",
-    "version": "0.1.405",
+    "version": "0.1.601",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/NamelsMissing/mgu-apps/tree/c35bea5583c9c2919cc02c1cbe35188d7098ae33",
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/0ae1c46f9c20a9a65537195c3e9c0e1c5feebd0d",
     "requires": {
       "idrive7-renderd": "2.1.6",
       "mgu-inputgate": "1.0.0",
@@ -371,9 +371,9 @@
     "category": "诊断",
     "title": "DPF 仪表",
     "description": "查看颗粒捕集器和发动机读数。实验性再生请求默认关闭，启用并确认后会写入发动机控制单元。",
-    "version": "1.6.3",
+    "version": "1.6.4",
     "project": "https://github.com/giuseppesalatino-boop/mgu-apps",
-    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/1099eb25939b9f995f408ce3e110c30df263cad7",
+    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/540a150fc0a9eb401e8c545ee6c18e931dd61033",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -523,10 +523,10 @@
     "id": "g21_wheelheat",
     "category": "座舱",
     "title": "G21 加热控制",
-    "description": "查看方向盘与座椅加热状态，配置兼容设备。",
-    "version": "0.5.407",
+    "description": "设置座椅、方向盘和车窗自动加热，可查看控制单元识别结果和工作记录。",
+    "version": "0.6.1",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/NamelsMissing/mgu-apps/tree/e2e9104c952e472a255ae317ec2baab37b567142",
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/0ae1c46f9c20a9a65537195c3e9c0e1c5feebd0d",
     "requires": {
       "idrive7-renderd": "2.1.6",
       "mgu-inputgate": "1.0.0",
@@ -555,9 +555,9 @@
     "category": "娱乐",
     "title": "GIF 首页组件",
     "description": "将自选 GIF 动画显示在首页。",
-    "version": "0.4.2",
+    "version": "0.4.101",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/NamelsMissing/mgu-apps/tree/c35bea5583c9c2919cc02c1cbe35188d7098ae33",
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/0ae1c46f9c20a9a65537195c3e9c0e1c5feebd0d",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -759,9 +759,9 @@
     "category": "驾驶",
     "title": "换挡提示",
     "description": "显示当前转速和挡位，在设定转速提示换挡。",
-    "version": "2.1.27",
+    "version": "2.1.33",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/750dc9aa6bac347319728854e2cb99a695f3bb5d",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/4974da7d4bfe033e7b87cbb506b847e9e66c02f7",
     "requires": {
       "idrive7-renderd": "2.1.15",
       "mgu-inputgate": "1.0.0",
@@ -804,9 +804,9 @@
     "category": "系统",
     "title": "MGU Store",
     "description": "管理软件源，安装和更新车机应用与组件。",
-    "version": "0.9.61",
+    "version": "0.9.62",
     "project": "https://github.com/robertnisipeanu/mgu-store",
-    "source": "https://github.com/robertnisipeanu/mgu-store/tree/8797702240eb1a9b014d15170d0d58668470473f",
+    "source": "https://github.com/robertnisipeanu/mgu-store/tree/b744890f90ada37226336b132d726242be85c177",
     "requires": {
       "mgu-deploy": "0.8.42",
       "mgu-updater": "0.8.88",
@@ -1157,9 +1157,9 @@
     "category": "座舱",
     "title": "仪表信息叠加",
     "description": "在仪表地图或 HUD 显示温度、电量、转向灯和支持车型的跟车距离。",
-    "version": "1.8.3",
+    "version": "1.9.1",
     "project": "https://github.com/eroobeeroo/idrive7-cluster-info",
-    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/6644e126cc2b2d3396eea3195b8003bd2d47cc2c",
+    "source": "https://github.com/eroobeeroo/idrive7-cluster-info/tree/9c4553532b1f5a1cf1e19d42ad2a614ff0c7f691",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0"
@@ -1171,9 +1171,9 @@
     "category": "出行",
     "title": "地图仪表盘显示",
     "description": "把 CarPlay 或 Android Auto 导航地图投到仪表盘，支持顶部转向卡片和预计到达时间。",
-    "version": "0.7.2",
+    "version": "0.8.0",
     "project": "https://github.com/robertnisipeanu/idrive-apps",
-    "source": "https://github.com/robertnisipeanu/idrive-apps/tree/3572d196f8611b1d7f7c93e852e3ca80c15d8546",
+    "source": "https://github.com/robertnisipeanu/idrive-apps/tree/a687d9c1f899ae68a9314d0d9ffc4329df939525",
     "requires": {
       "waze-on-cluster": "0.16.8"
     },
@@ -1277,9 +1277,9 @@
     "category": "座舱",
     "title": "G21 氛围灯",
     "description": "选择并保存兼容车型的氛围灯颜色和亮度。",
-    "version": "0.4.701",
+    "version": "0.4.801",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/NamelsMissing/mgu-apps/tree/4f42fe4a135840f851207da1b2ebdc6c359a696e",
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/0ae1c46f9c20a9a65537195c3e9c0e1c5feebd0d",
     "requires": {
       "idrive7-renderd": "2.1.6",
       "mgu-inputgate": "1.0.0"
@@ -1291,9 +1291,9 @@
     "category": "座舱",
     "title": "外部灯光展示",
     "description": "配置兼容车辆的外部灯光演示与灯光预设。",
-    "version": "0.4.901",
+    "version": "0.4.1001",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/NamelsMissing/mgu-apps/tree/4f42fe4a135840f851207da1b2ebdc6c359a696e",
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/0ae1c46f9c20a9a65537195c3e9c0e1c5feebd0d",
     "requires": {
       "mgu-light-net": "0.1.0"
     },
@@ -1319,15 +1319,15 @@
     "category": "娱乐",
     "title": "MGU 驻车游戏机",
     "description": "在驻车时浏览复古游戏，并连接支持的控制器。",
-    "version": "0.16.3",
+    "version": "0.17.2",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/NamelsMissing/mgu-apps/tree/6e153b4b986e5182827397505bf20fa531dd0872",
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/0ae1c46f9c20a9a65537195c3e9c0e1c5feebd0d",
     "requires": {
       "mgu-render": "0.6.25",
       "mgu-inputgate": "1.0.0",
       "mgu-game-net": "0.1.0",
-      "mgu-gamestation-audio": "0.3.1",
-      "mgu-gamestation-retro": "0.5.1"
+      "mgu-gamestation-audio": "0.4.1",
+      "mgu-gamestation-retro": "0.6.1"
     },
     "sourceOnly": true
   },
@@ -1336,9 +1336,9 @@
     "category": "娱乐",
     "title": "MGU 视频中心",
     "description": "播放本地视频和受支持的视频链接。默认仅驻车时显示视频，仪表和抬头显示投屏仅限驻车。",
-    "version": "0.4.5",
+    "version": "0.4.8",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/NamelsMissing/mgu-apps/tree/6e153b4b986e5182827397505bf20fa531dd0872",
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/0ae1c46f9c20a9a65537195c3e9c0e1c5feebd0d",
     "requires": {
       "idrive7-renderd": "2.1.6",
       "mgu-inputgate": "1.0.0",
@@ -1346,7 +1346,7 @@
       "mgu-video-net": "0.1.0",
       "mgu-video-ffmpeg": "1.0.0",
       "mgu-video-ytdlp": "1.1.1",
-      "mgu-gamestation-audio": "0.3.1"
+      "mgu-gamestation-audio": "0.4.0"
     },
     "sourceOnly": true
   },
@@ -1534,9 +1534,9 @@
     "category": "座舱",
     "title": "Aref 座舱氛围灯",
     "description": "管理座舱氛围灯颜色、亮度和预设。",
-    "version": "0.4.4",
+    "version": "0.4.6",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/fdd33b683d474ce3fe652e1e6c4e8c73d71fcc42",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/9ad7c7522f69b439d0838349eb0ec9b1a54e0944",
     "requires": {},
     "sourceOnly": true
   },
@@ -1556,9 +1556,9 @@
     "category": "驾驶",
     "title": "Aref 行车总览",
     "description": "集中显示 Aref 应用的行车、维护和导航信息。",
-    "version": "0.1.3901",
+    "version": "0.1.4101",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/23e977213846811771d68924ec5459fe8ae39992",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/9ad7c7522f69b439d0838349eb0ec9b1a54e0944",
     "requires": {},
     "sourceOnly": true
   },
@@ -1721,13 +1721,13 @@
     "category": "座舱",
     "title": "座舱工具",
     "description": "管理仪表显示、绿灯提示、后排舒适功能和车辆电源。部分功能需兼容车型及配套组件。",
-    "version": "0.6.11",
+    "version": "0.6.14",
     "project": "https://github.com/alexp50/bmw-apps",
-    "source": "https://github.com/alexp50/bmw-apps/tree/0504f271cb44ec555f361b8135255aa363e8e450",
+    "source": "https://github.com/alexp50/bmw-apps/tree/4ada1fec48299854653b1bb06e7eeb861b5c0eef",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
-      "mgu-cluster-light-keeper": "0.6.11"
+      "mgu-cluster-light-keeper": "0.6.14"
     },
     "sourceOnly": true
   },
@@ -2154,11 +2154,11 @@
   {
     "id": "idrive7_dpf_app",
     "category": "诊断",
-    "title": "柴油颗粒捕集器监测",
+    "title": "颗粒捕集器监测",
     "description": "查看柴油颗粒捕集器、废气再循环和预热塞，支持只读预览汽油机数据。柴油再生请求需二次确认，会写入发动机控制单元。",
-    "version": "0.2.1",
+    "version": "0.2.5",
     "project": "https://github.com/sas46/idrive7_dpf_app",
-    "source": "https://github.com/sas46/idrive7_dpf_app/tree/b9bab60b18a2566810e8246d26c7663defac514a",
+    "source": "https://github.com/sas46/idrive7_dpf_app/tree/749631300837d24e3f25012652dd233f17e6eba8",
     "requires": {
       "mgu-render": "0.3.1"
     },
@@ -2298,11 +2298,11 @@
   {
     "id": "mgu_chatgpt_bridge",
     "category": "系统",
-    "title": "MGU 分析助手入口",
+    "title": "BMW AI 助手",
     "description": "显示配套移动助手入口与 Tailscale 配对状态。",
-    "version": "0.2.301",
+    "version": "0.2.401",
     "project": "https://github.com/NamelsMissing/mgu-chatgpt-bridge",
-    "source": "https://github.com/NamelsMissing/mgu-chatgpt-bridge/tree/b2f39b298548f3fc76ffa3f459277c37a6a56cca",
+    "source": "https://github.com/NamelsMissing/mgu-chatgpt-bridge/tree/7c8b96710d36a6fd75169be62eda130ec485346b",
     "requires": {
       "mgu-ai-agent": "0.2.17"
     },
@@ -2514,9 +2514,9 @@
     "category": "驾驶",
     "title": "QM Motorsport 赛道仪表",
     "description": "在全屏仪表上查看本次驾驶和赛道数据。",
-    "version": "1.1.10",
+    "version": "1.1.11",
     "project": "https://github.com/schnimo/qm-apps",
-    "source": "https://github.com/schnimo/qm-apps/tree/98e7a7a02ce98eac16eb12895e41cd2cc32ac625",
+    "source": "https://github.com/schnimo/qm-apps/tree/744941f926235fcbfe47e16be1e668b95e77bd47",
     "requires": {
       "mgu-inputgate": "1.1.0"
     },
@@ -2587,9 +2587,9 @@
     "category": "座舱",
     "title": "SWC 仪表",
     "description": "在兼容组合仪表显示自定义设计和实时车辆数据。",
-    "version": "0.7.101",
+    "version": "0.7.201",
     "project": "https://github.com/StepwiseCord804/Idrive_7_new_apps",
-    "source": "https://github.com/StepwiseCord804/Idrive_7_new_apps/tree/04024f316c05f9dfd0638b7a92220b6005fbe8fa",
+    "source": "https://github.com/StepwiseCord804/Idrive_7_new_apps/tree/c7ce87992c749d5718c28fd3ca0a0aee71198752",
     "requires": {
       "cluster-render": "0.8.15",
       "idrive7-renderd": "2.1.7"
@@ -2601,9 +2601,9 @@
     "category": "驾驶",
     "title": "SWC 燃料数据",
     "description": "读取乙醇含量并计算达到目标比例所需的加注量。",
-    "version": "0.15.0",
+    "version": "0.15.2",
     "project": "https://github.com/StepwiseCord804/Idrive_7_new_apps",
-    "source": "https://github.com/StepwiseCord804/Idrive_7_new_apps/tree/9f5982a048b50af8da82f96d058d20530592a227",
+    "source": "https://github.com/StepwiseCord804/Idrive_7_new_apps/tree/c7ce87992c749d5718c28fd3ca0a0aee71198752",
     "requires": {
       "idrive7-renderd": "2.1.7"
     },
@@ -2627,9 +2627,9 @@
     "category": "系统",
     "title": "车机任务管理器",
     "description": "查看车机进程、服务的 CPU 和内存用量。",
-    "version": "0.1.1",
+    "version": "0.1.101",
     "project": "https://github.com/StepwiseCord804/Idrive_7_new_apps",
-    "source": "https://github.com/StepwiseCord804/Idrive_7_new_apps/tree/04024f316c05f9dfd0638b7a92220b6005fbe8fa",
+    "source": "https://github.com/StepwiseCord804/Idrive_7_new_apps/tree/c7ce87992c749d5718c28fd3ca0a0aee71198752",
     "requires": {
       "idrive7-renderd": "2.1.7"
     },
@@ -3087,9 +3087,9 @@
     "category": "诊断",
     "title": "车机数据记录（简中）",
     "description": "记录车辆信号并比较行驶数据。长按取消键切换 xDrive 的功能默认关闭。",
-    "version": "1.3.22101",
+    "version": "1.3.22201",
     "project": "https://github.com/Paget96/Paget96-Garage",
-    "source": "https://github.com/Paget96/Paget96-Garage/tree/a44da7e55c53f94507679e6f7edabcb776209d34",
+    "source": "https://github.com/Paget96/Paget96-Garage/tree/04c993f7d3fdfee0e2962ebe6d6fc95542b2151d",
     "requires": {
       "p96-renderd": "0.3.9",
       "idrive7-renderd": "2.1.18"
@@ -3143,9 +3143,9 @@
     "category": "座舱",
     "title": "车机抬头显示（简中）",
     "description": "在抬头显示上查看驾驶数据及相关提示。",
-    "version": "0.1.21401",
+    "version": "0.1.21501",
     "project": "https://github.com/Paget96/Paget96-Garage",
-    "source": "https://github.com/Paget96/Paget96-Garage/tree/a44da7e55c53f94507679e6f7edabcb776209d34",
+    "source": "https://github.com/Paget96/Paget96-Garage/tree/04c993f7d3fdfee0e2962ebe6d6fc95542b2151d",
     "requires": {
       "p96-renderd": "0.3.9",
       "idrive7-renderd": "2.1.18",
@@ -3358,21 +3358,23 @@
     "id": "dashcam_sender",
     "category": "系统",
     "title": "行车记录仪视频管理",
-    "description": "浏览、播放和管理 BMW 行车记录仪视频。无线发送需另装 MGU LocalSend Service。",
-    "version": "0.1.3",
+    "description": "浏览、播放和管理 BMW 行车记录仪视频，支持批量转为 MP4 并通过 LocalSend 发送到手机或电脑。",
+    "version": "0.1.5",
     "project": "https://github.com/chyiz/idrive7-dashcam-sender",
-    "source": "https://github.com/chyiz/idrive7-dashcam-sender/tree/9ef405e14c6f0a8897f5f3ac7e21b0e3dffe163e",
-    "requires": {},
+    "source": "https://github.com/chyiz/idrive7-dashcam-sender/tree/c9c67d21bb6246824924b5c6cdd0870d7b6029d3",
+    "requires": {
+      "mgu-localsend": "0.2.5"
+    },
     "sourceOnly": true
   },
   {
     "id": "xdrive_live_data",
     "category": "驾驶",
     "title": "xDrive 四驱数据",
-    "description": "显示车速、挡位、发动机扭矩和 DSC 状态。当前版本仅演示模式显示前后轴扭矩分配，实车暂不读取分动器。",
-    "version": "0.1.0",
+    "description": "查看 xDrive 前后轴扭矩分配、车速、挡位和 DSC 状态。实车数据取决于分动器支持情况。",
+    "version": "0.2.1",
     "project": "https://github.com/giuseppesalatino-boop/mgu-apps",
-    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/1099eb25939b9f995f408ce3e110c30df263cad7",
+    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/540a150fc0a9eb401e8c545ee6c18e931dd61033",
     "requires": {},
     "sourceOnly": true
   },
@@ -3425,6 +3427,90 @@
     "source": "https://github.com/kazdenleo/mgu-car-expenses/tree/46fba7f92132a10065d3be03c7f87fcd2ab084c5",
     "requires": {
       "idrive7-renderd": "2.1.15"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "picture_frame",
+    "category": "娱乐",
+    "title": "车载相册",
+    "description": "从 U 盘或 LocalSend 导入照片，支持调整取景、排序和幻灯片播放。",
+    "version": "0.1.0",
+    "project": "https://github.com/chyiz/idrive7-picture-frame",
+    "source": "https://github.com/chyiz/idrive7-picture-frame/tree/eb5eb9f783312b11090a86cd9531e60b3f7bc5ce",
+    "requires": {
+      "mgu-render": "0.6.11"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "localsend",
+    "category": "系统",
+    "title": "LocalSend 文件传输",
+    "description": "连接车内 Wi-Fi 后，在车机和手机或电脑之间收发文件。首次使用需安装配套服务。",
+    "version": "0.2.6",
+    "project": "https://github.com/chyiz/mgu-localsend",
+    "source": "https://github.com/chyiz/mgu-localsend/tree/5547f06362ea135f1c29c6e8ecb0b5fe4ec3ccca",
+    "requires": {
+      "mgu-localsend": "0.2.5"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "iptv_m3u",
+    "category": "娱乐",
+    "title": "IPTV 播放列表",
+    "description": "驻车时观看网络电视，可从手机导入 M3U 列表，查看节目单和收藏频道。内置意大利频道列表。",
+    "version": "0.1.5",
+    "project": "https://github.com/giuseppesalatino-boop/mgu-apps",
+    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/540a150fc0a9eb401e8c545ee6c18e931dd61033",
+    "requires": {
+      "iptv-m3u": "0.1.3",
+      "mgu-render": "0.6.11",
+      "mgu-uplink": "0.7.0"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "mas_carburante",
+    "category": "出行",
+    "title": "意大利加油站",
+    "description": "查看意大利加油站价格、油耗和行程。手机定位、通知和月报使用 ntfy.sh，默认关闭。",
+    "version": "0.14.7",
+    "project": "https://github.com/massilucio97-eng/idrive7-apps",
+    "source": "https://github.com/massilucio97-eng/idrive7-apps/tree/d7f72eea57bc730275db7f4ff2e4a17aebb5ee67",
+    "requires": {
+      "mgu-uplink": "0.7.0",
+      "mgu-render": "0.6.11"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "mas_testi",
+    "category": "娱乐",
+    "title": "同步歌词（Testi）",
+    "description": "在中控屏显示当前歌曲的同步歌词，支持通过 CarPlay 或蓝牙播放的音乐。",
+    "version": "1.0.0",
+    "project": "https://github.com/massilucio97-eng/idrive7-apps",
+    "source": "https://github.com/massilucio97-eng/idrive7-apps/tree/d7f72eea57bc730275db7f4ff2e4a17aebb5ee67",
+    "requires": {
+      "mgu-uplink": "0.7.0",
+      "idrive7-renderd": "2.1.7"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "id7_cockpit_plus_fork",
+    "category": "出行",
+    "title": "Cockpit+ 全屏驾驶舱（hiawind 版）",
+    "description": "在 KOMBI4 仪表和抬头显示上显示全屏导航、车道引导和车辆信息。请与其他 Cockpit+ 版本择一安装。",
+    "version": "1.1.4",
+    "project": "https://github.com/hiawind/idrive7-cockpit-plus",
+    "source": "https://github.com/hiawind/idrive7-cockpit-plus/tree/0d8d55b0a1a41bad7e12f825c2920089291d1568",
+    "requires": {
+      "cluster-render": "2.9.8",
+      "waze-on-cluster": "2.9.4",
+      "cockpit-fullview-fork": "1.0.0"
     },
     "sourceOnly": true
   }

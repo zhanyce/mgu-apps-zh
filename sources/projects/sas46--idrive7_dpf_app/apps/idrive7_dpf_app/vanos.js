@@ -7,14 +7,14 @@ const G=require('./kit/gauges');
 function sprite(cv,name,w,h,get){
  const k=cv.textScale||1,s=n=>Math.round(n*k)/k;
  return G.layer('vanos-'+name,w,h,r=>{
-    const pix=get();
-    for(let y=0;y<h;y++){
+    const pix=get(),step=name==='block'?2:1;
+    for(let y=0;y<h;y+=step){
         let last=-1,start=0;
-        for(let x=0;x<=w;x++){
+        for(let x=0;x<=w;x+=step){
             const i=4*(w*y+x),p=x===w||pix[i+3]<32?-1:
                 ((pix[i]&248)<<16)|((pix[i+1]&248)<<8)|(pix[i+2]&248);
             if(last!==p){
-                if(last>=0)r.fillRect(s(start),s(y),s(x)-s(start),s(y+1)-s(y),[last>>16,last>>8&255,last&255,255]);
+                if(last>=0)r.fillRect(s(start),s(y),s(x)-s(start),s(y+step)-s(y),[last>>16,last>>8&255,last&255,255]);
                 start=x;last=p;
             }
         }
@@ -190,4 +190,5 @@ function create(){
     return run;
  };
 }
-module.exports={create};
+function release(){head=null;G.releaseLayers('vanos-');}
+module.exports={create,release};

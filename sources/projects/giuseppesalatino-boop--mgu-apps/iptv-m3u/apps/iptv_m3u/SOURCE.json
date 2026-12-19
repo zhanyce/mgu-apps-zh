@@ -1,0 +1,21 @@
+{
+  "repo": "giuseppesalatino-boop/mgu-apps",
+  "commit": "540a150fc0a9eb401e8c545ee6c18e931dd61033",
+  "files": 860,
+  "size": 15663549,
+  "sha256": "8ed6ad6fb18d5f974ab29282df1de99be8063fe14f8ef3da21b5a0e881beca36",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "iptv-m3u/apps/iptv_m3u",
+    "iptv-m3u/kit",
+    "iptv-m3u/LICENSE",
+    "iptv-m3u/NOTICE.md"
+  ],
+  "upstreamVersion": "0.1.5",
+  "sharedAssets": {
+    "apps/iptv_m3u/data/fonts/cl_bold.json": {
+      "source": "sources/projects/M850i-amn--idrive7-apps/apps/amn_hudlyrics/data/fonts/cl_bold.json",
+      "sha256": "4c57f97ec6fc8115685140661f7838c867068143b57c6c07b6450d8d679519be"
+    }
+  }
+}

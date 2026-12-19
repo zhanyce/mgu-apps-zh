@@ -3,6 +3,9 @@
 How the xDrive transfer case shares the torque between the front and rear axle, on a see-through
 G31 5 Series Touring, for the BMW iDrive 7 (MGU) head unit. Read-only.
 
+> **Status (0.2.1):** verified on the car, a BMW 520d xDrive Touring (G31 LCI, B47 with 48 V mild hybrid), iDrive 7,
+> installed from the MGU Store.
+
 - **Picture**: where torque flows the driveline lights up in light blue: the rear whenever the engine
   drives, the front axle too when the transfer case sends torque forward.
 - **Left panel**: front / rear split in %, torque at each axle, engine torque, gear, speed, and the DSC
@@ -11,8 +14,15 @@ G31 5 Series Touring, for the BMW iDrive 7 (MGU) head unit. Read-only.
 - **Languages**: English, Italian, German, Spanish, Russian, Korean, Simplified and Traditional Chinese,
   following the iDrive's language (texts in `tools/i18n/strings.tsv` of this collection).
 
-Status: the split is not read from the car yet (the transfer case, LMV 0x19 `22 DB32`, comes next).
-Without it a car shows no split rather than made-up numbers; the demo drive shows every state.
+The split comes from the same places M Vitals reads it, first one with data wins:
+
+1. the car's own torque split, SOME/IP `BasicDataSet` `valueDistributionLongitudinalTorqueRearAxisFrontAxis`;
+2. the transfer case (LMV, address 0x19, read-only UDS `22 DB32`, torque to the front axle) against the
+   gearbox output (engine torque x gear ratio): an estimate, asked only while the screen is shown;
+3. none: no split rather than made-up numbers.
+
+The line under the panel says which one is in use, and the log has `xDrive split from: car / lmv / none`
+plus the first raw values. The demo drive shows every state.
 
 ## Emulator
 

@@ -1,0 +1,12 @@
+{
+  "repo": "eroobeeroo/idrive7-cluster-info",
+  "commit": "9c4553532b1f5a1cf1e19d42ad2a614ff0c7f691",
+  "files": 226,
+  "size": 12159566,
+  "sha256": "3bc12328671c9e04190029aa3a6f125950ba75780bfffbe5e63420899e074fbc",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/cluster_info"
+  ],
+  "upstreamVersion": "1.9.1"
+}

@@ -1,0 +1,48 @@
+{
+  "repo": "hiawind/idrive7-cockpit-plus",
+  "commit": "0d8d55b0a1a41bad7e12f825c2920089291d1568",
+  "files": 102,
+  "size": 5646942,
+  "sha256": "af481a1bed723afe6ccd29459b463664471eced5e983a233bda8818e2848f66f",
+  "excludedSDK": 0,
+  "upstreamVersion": "1.1.4",
+  "archivePaths": [
+    "apps/id7_cockpit_plus_fork",
+    "vendor",
+    "LICENSE"
+  ],
+  "sharedAssets": {
+    "apps/id7_cockpit_plus_fork/cjk_gothic.pack": {
+      "source": "sources/projects/Hyperionism--idrive7-cockpit-plus/apps/id7_cockpit_plus/cjk_gothic.pack",
+      "sha256": "4846227aacb63ffd077fb87e92798211a0a52a0ac6e10995092ea61eb616716c"
+    },
+    "vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/locales/ru.json": {
+      "source": "sources/projects/Hyperionism--idrive7-cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/locales/ru.json",
+      "sha256": "eab848168a7ed77890d4f9a134477e88a752a18828d2d4b6dcc230ba2ef1622b"
+    },
+    "vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/locales/ru.tsv": {
+      "source": "sources/projects/Hyperionism--idrive7-cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/locales/ru.tsv",
+      "sha256": "b5a5547d36b4f6c842bac6bb8d2f4b72090c559c6160c2a005c1896a603a7d23"
+    },
+    "vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/locales/ko.tsv": {
+      "source": "sources/projects/Hyperionism--idrive7-cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/locales/ko.tsv",
+      "sha256": "735e36e2e53c7623d25548fdc97cac63ae8ae09f0629b82ecbd61e66de0faf19"
+    },
+    "vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/locales/ko.json": {
+      "source": "sources/projects/Hyperionism--idrive7-cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/locales/ko.json",
+      "sha256": "6b54cc538dcab1652c302f79a17fe9e8593c846894a15ebbcb137e6abb38ade2"
+    },
+    "vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/fonts/num.json": {
+      "source": "sources/projects/Hyperionism--idrive7-cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/fonts/num.json",
+      "sha256": "02a02e0c8e8da9c7bed35d66fce8c993998adf93080050e47511b602dbbcf9fc"
+    },
+    "vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/fonts/cjk.json": {
+      "source": "sources/projects/Hyperionism--idrive7-cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/fonts/cjk.json",
+      "sha256": "42ec873941aef55c7e967b5722d4e91c40e821727f610e498cff095e5721881c"
+    },
+    "vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/fonts/bold.json": {
+      "source": "sources/projects/Hyperionism--idrive7-cockpit-plus/vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/fonts/bold.json",
+      "sha256": "c8185d6874a4ca1f79ffc2b73434d40426381b4bbf395f6f49733bd7020d7e76"
+    }
+  }
+}

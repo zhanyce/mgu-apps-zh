@@ -1,0 +1,13 @@
+{
+  "repo": "hiawind/idrive7-cockpit-plus",
+  "commit": "0d8d55b0a1a41bad7e12f825c2920089291d1568",
+  "files": 102,
+  "size": 5646942,
+  "sha256": "af481a1bed723afe6ccd29459b463664471eced5e983a233bda8818e2848f66f",
+  "excludedSDK": 0,
+  "upstreamVersion": "1.0.0",
+  "archivePaths": [
+    "tools/cockpit-fullview",
+    "LICENSE"
+  ]
+}

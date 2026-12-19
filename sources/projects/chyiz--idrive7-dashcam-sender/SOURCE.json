@@ -1,11 +1,11 @@
 {
   "repo": "chyiz/idrive7-dashcam-sender",
-  "commit": "9ef405e14c6f0a8897f5f3ac7e21b0e3dffe163e",
+  "commit": "c9c67d21bb6246824924b5c6cdd0870d7b6029d3",
   "files": 21,
-  "size": 81373,
-  "sha256": "5138a6f5e728cdc3bddbba801b0ef7c83c6f8afdb7c847d657ed4d3060c80bff",
+  "size": 75970,
+  "sha256": "53844d8e5e95f5a2fa6b3f2bea2fd1c34ac8acc9410f00f5807ae1ffb9b07fec",
   "excludedSDK": 0,
-  "upstreamVersion": "0.1.2",
+  "upstreamVersion": "0.1.5",
   "archivePaths": [
     "apps/dashcam_sender",
     "scripts/build_app.py",

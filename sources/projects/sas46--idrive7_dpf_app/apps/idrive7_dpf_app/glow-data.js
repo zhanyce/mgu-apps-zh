@@ -32,7 +32,7 @@ function monitor(reader, now, log) {
         }
         return value;
     }
-    return async function sample(layout, active) {
+    async function sample(layout, active) {
         const result = { temperatures: [] };
         const manual = cylinders(layout);
         if (!manual && !count && active()) count = cylinders(await read('count'));
@@ -46,7 +46,9 @@ function monitor(reader, now, log) {
         }
         if (!result.temperatures.some(Number.isFinite) && active()) result.shared = await read('shared');
         return result;
-    };
+    }
+    sample.layout = layout => cylinders(layout) || count;
+    return sample;
 }
 
 function demoSample(layout, seconds, powerPercent) {
@@ -58,4 +60,4 @@ function demoSample(layout, seconds, powerPercent) {
     return { count, temperatures, target: 60 + heat * 1040, power: heat * 95 * count };
 }
 
-module.exports = { monitor, demoSample };
+module.exports = { monitor, demoSample, signals, cylinders };

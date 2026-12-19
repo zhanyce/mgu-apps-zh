@@ -1,0 +1,22 @@
+{
+  "repo": "chyiz/mgu-localsend",
+  "commit": "5547f06362ea135f1c29c6e8ecb0b5fe4ec3ccca",
+  "files": 48,
+  "size": 116529,
+  "sha256": "0368c9441ebbe17aa95ec6996cb51770c959e62d861ccbcc3f920723519cae79",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "daemon",
+    "client/mgu_localsend_client.js",
+    "LICENSE"
+  ],
+  "service": {
+    "file": "mgu-localsend",
+    "sha256": "a734fbd658a79b685aa39a720f0b563ebedb41959886ad693e8ea8b1fed6804b",
+    "size": 12046498,
+    "target": "linux/amd64",
+    "go": "1.26.3",
+    "build": "CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -mod=readonly -trimpath -ldflags=\"-s -w -X main.DaemonVersion=0.2.5\" -o mgu-localsend ."
+  },
+  "upstreamVersion": "0.2.5"
+}

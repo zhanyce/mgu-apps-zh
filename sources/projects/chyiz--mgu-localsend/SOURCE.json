@@ -1,0 +1,39 @@
+{
+  "repo": "chyiz/mgu-localsend",
+  "commit": "5547f06362ea135f1c29c6e8ecb0b5fe4ec3ccca",
+  "files": 48,
+  "size": 116529,
+  "sha256": "0368c9441ebbe17aa95ec6996cb51770c959e62d861ccbcc3f920723519cae79",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "apps/localsend",
+    "scripts/build_app.py",
+    "LICENSE",
+    "README.md"
+  ],
+  "upstreamVersion": "0.2.6",
+  "submodules": {
+    "vendor/mgu-kit": {
+      "repo": "chyiz/mgu-kit",
+      "commit": "5ac12a31cf270a6b1b96ca9eb282fc837aebc8e0",
+      "files": 24,
+      "size": 60665,
+      "sha256": "4c835daf1a2c47ed2d89ebab63414a9cfa0758c19c26a1613f13ea15fb49830d",
+      "excludedSDK": 0,
+      "archivePaths": [
+        "tools/build.py",
+        "tools/oapgen/gen.js",
+        "platform/permissions.json",
+        "LICENSE",
+        "NOTICE.md",
+        "upstream.json",
+        "runtime/mgu.js",
+        "runtime/carclock.js",
+        "runtime/signals.js",
+        "runtime/safeboot.js",
+        "runtime/hmi_text.js",
+        "runtime/toolbar_icon.js"
+      ]
+    }
+  }
+}

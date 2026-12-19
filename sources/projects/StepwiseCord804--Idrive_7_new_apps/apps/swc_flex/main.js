@@ -108,7 +108,7 @@ mgu.run({
             reader.sources = SOURCES; reader.reprobe();
         }
         if (!SET_RAM && finder.status().found) setRam(finder.status().found);
-        let findTimer = null;
+        let findTimer = null, findPending = false;
         /** a scan soon after the value set by hand changed (the driver has just read the gauge) */
         function findSoon() {
             if (SET_RAM || finder.status().found || settings.get('source') !== 'manual') return;
@@ -116,6 +116,8 @@ mgu.run({
             findTimer = setTimeout(async () => {
                 findTimer = null;
                 if (panic || demo() || !link.available) return;
+                // only while the screen shows (the app's rule): left before the scan, it runs when the screen is back
+                if (!shown) { findPending = true; return; }
                 const st = await finder.scan(num('manualE', 10));
                 if (st.found) {
                     setRam(st.found);
@@ -185,24 +187,34 @@ mgu.run({
         setInterval(() => { if (parked.moving()) stations.drive(10000); }, 10000);
         const guard = new PG.PullGuard({
             // (one request at a time on the link, as every read; never longer than 1.2 s)
-            read: (dids) => Promise.race([link.readMany(DME, dids, 600), new Promise((res) => setTimeout(() => res(null), 1200))]),
+            // (a request still queued when the 1.2 s are up is dropped, so it can't hold up the pull's next read)
+            read: (dids) => {
+                let timer = null;
+                const late = new Promise((res) => { timer = setTimeout(() => { link.cancel(); res(null); }, 1200); });
+                return Promise.race([link.readMany(DME, dids, 600).then((r) => { clearTimeout(timer); return r; }), late]);
+            },
             file: path.join(ctx.dataDir, 'pulls.json'), log,
             context: () => sendFeed().snapshot(),           // Send Check's gates as the pull began: its lessons
+            onBegin: () => link.cancel(),                   // the E% reads still queued go: the pull's reads come first
         });
         // the car's own broadcasts start and end a pull (nothing asked); the engine unit is read only while this screen
         // shows, not in Stop all, not in the demo, and with the setting on
         const guardOn = () => settings.get('pullGuard') !== false && shown && !panic && !demo() && link.available;
         const feedGuard = (x) => {
             guard.enabled = guardOn();
-            if (!guard.active) { const r = reading(); guard.e = r ? { value: r.value, source: r.source } : null; }
+            // (the E% kept with a pull that may start now: none can while Pull Guard is off, e.g. the screen hidden;
+            // signal() below still runs, so the full load is learned as before)
+            if (!guard.active && guard.enabled) { const r = reading(); guard.e = r ? { value: r.value, source: r.source } : null; }
             const was = guard.active;
             guard.signal(x);
             if (was !== guard.active) redraw();
         };
-        ctx.signals.watch('de.bmw.powertrain.AcceleratorPedal', '1', {
-            // 0.025 % a bit (Live Data's scaling); outside -2..102 % is no value
-            AngleAcceleratorPedal: (v) => { const x = v && Number(v.actualValueAngleAcceleratorPedal) * 0.025; if (isNum(x) && x >= -2 && x <= 102) feedGuard({ pedal: x }); },
-        }, log).then((s) => log.info('pull guard: pedal ' + (s.error ? 'not available: ' + s.error : 'subscribed')));
+        // the engine's torque starts and ends a pull (pullguard.js; the pedal broadcast's scaling is unknown): Nm as
+        // Redline and Warm-Up read it, raw x 0.5 - 1023.5, 4095 and above no value
+        ctx.signals.watch('de.bmw.infotainment.drivingexcitement.FES', '1', {
+            statusActualValueTorque2: (v) => { const r = v && Number(v.actualValueTorqueCrankshaft); if (isNum(r) && r < 4095) feedGuard({ torque: r * 0.5 - 1023.5 }); },
+        }, log).then((s) => log.info('pull guard: engine torque ' + (s.error ? 'not available: ' + s.error : 'subscribed')));
+        setInterval(() => guard.saveFull(), 5 * 60000);       // the full load it learns, kept now and then
         ctx.signals.watch('de.bmw.infotainment.vehicle.CDS', '1', {
             statusEngineSpeed2: (v) => { const r = v && Number(v.actualValueRPMEngineCrankshaft); if (isNum(r) && r !== 65535) feedGuard({ rpm: r * 0.25 }); },
             // oil and coolant, as Warm-Up reads them (+ -48, 255 none): Send Check
@@ -295,6 +307,7 @@ mgu.run({
             shown = on;
             watchTyres(on);
             if (!on && guard.active) guard.end(Date.now());     // (the screen went: the pull's reading stops, what it has counts)
+            if (on && findPending) { findPending = false; findSoon(); }
             if (on) { if (!timer) timer = setTimeout(tick, 0); } else {
                 if (timer) { clearTimeout(timer); timer = null; }
                 link.cancel();
@@ -626,7 +639,7 @@ mgu.run({
                 cv.text('keep it pinned · ' + (guard.pull ? guard.pull.frames.length : 0) + ' readings so far', 48, G.TOP + 220, 24, t.dim);
             } else if (!last) {
                 cv.text('No pull yet', 48, G.TOP + 130, 40, t.text, { font: 'bold' });
-                ['With this screen open, floor it (pedal over 95 %) above 2000 rpm,', 'in 3rd or 4th on a clear road, then lift: the engine unit is read', 'through the pull and the verdict shows here: knock, a cylinder',
+                ['With this screen open, floor it above 2000 rpm (full-load torque),', 'in 3rd or 4th on a clear road, then lift: the engine unit is read', 'through the pull and the verdict shows here: knock, a cylinder',
                     'pulling timing, lean, rail and low pressure fuel, overboost, heat.',
                     settings.get('pullGuard') === false ? 'Pull Guard is off (Settings).' : link.available ? '' : 'Waiting for the diagnostic link.']
                     .forEach((l, i) => cv.text(l, 48, G.TOP + 180 + i * 32, 21, i === 4 ? t.warn : t.dim, { literal: true }));

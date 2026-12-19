@@ -180,8 +180,11 @@ mgu.run({
             G.frame(cv, t, TABS, page, [s.shown && { text: 'ON CLUSTER' }]);
             await ui.image('MAIN_GFX', cv);
         }
-        let last = 0;
+        // (while the page is hidden nothing is drawn: the loop draws it afresh as it shows again)
+        let last = 0, shown = false;
+        if (ui.onVisible) ui.onVisible((name, v) => { if (name === 'MAIN') shown = v; });
         ctx.loop('MAIN', 2, () => {
+            shown = true;
             if (Date.now() - last < 500) return Promise.resolve();
             last = Date.now();
             return render();
@@ -190,7 +193,8 @@ mgu.run({
         ui.onClick('BTN_DESIGN', pick(1));
         ui.onClick('BTN_PAGE', () => { page = (page + 1) % TABS.length; return render(); });
         ctx.onTab((i) => { page = i; return render(); });
-        settings.onChange(() => render().catch((e) => log.error('render', e)));
+        settings.onChange(() => { if (shown) render().catch((e) => log.error('render', e)); });
+        if (ui.isVisible && ui.isVisible('MAIN')) shown = true;
         await render();
         log.info('Cluster page ready');
     },

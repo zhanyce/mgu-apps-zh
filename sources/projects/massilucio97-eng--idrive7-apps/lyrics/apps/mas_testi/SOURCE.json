@@ -1,0 +1,24 @@
+{
+  "repo": "massilucio97-eng/idrive7-apps",
+  "commit": "d7f72eea57bc730275db7f4ff2e4a17aebb5ee67",
+  "files": 699,
+  "size": 17209760,
+  "sha256": "514144d7aa4c6f5fdd9a5ac1ca91f938a7ea3b08aec8a0127d84b87321d1469c",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "lyrics/apps/mas_testi",
+    "lyrics/kit",
+    "lyrics/LICENSE"
+  ],
+  "upstreamVersion": "1.0.0",
+  "sharedAssets": {
+    "apps/mas_testi/data/fonts/cl_med.json": {
+      "source": "sources/projects/arefahmad--idrive7-apps/apps/aref_carlyrics/data/fonts/cl_med.json",
+      "sha256": "fec1379cd8512b2d55303c46512c3d2f39378ceb34d278eaf7b885f82905c65c"
+    },
+    "apps/mas_testi/data/fonts/cl_bold.json": {
+      "source": "sources/projects/arefahmad--idrive7-apps/apps/aref_carlyrics/data/fonts/cl_bold.json",
+      "sha256": "708876c2b79f2579d070ae3e1ff5975c70db02399c1b3c52d7e7dbe71d003164"
+    }
+  }
+}

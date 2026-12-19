@@ -1,8 +1,8 @@
 {
   "id": "mgu_chatgpt_bridge",
-  "version": "0.2.301",
-  "upstreamVersion": "0.2.3",
-  "title": "MGU 分析助手入口",
+  "version": "0.2.401",
+  "upstreamVersion": "0.2.4",
+  "title": "BMW AI 助手",
   "description": "显示配套移动助手入口与 Tailscale 配对状态。",
   "license": "GPL-3.0",
   "translations": {
@@ -11,13 +11,34 @@
     "BMW AI Bridge": "BMW AI桥",
     "Netzwerk verbinden": "内兹韦克马鞭草",
     "Mit Raspberry Pi koppeln": "红莓皮 ⁇",
-    "Aktualisieren": "阿克图赖西伦",
+    "Aktualisieren": "刷新",
     "Systemtest": "系统测试",
     "Handy-Terminal QR": "手动终端 QR",
     "Neuer MotorScope-Code": "Neuer 车码",
-    "ID7 / Version 0.2.3  |  Netzwerk + Pi + Handy-Terminal + MotorScope": "ID7 / 版本0.2.3 + Netzwerk + Pi + 手动终端 + 汽车范围"
+    "ID7 / Version 0.2.3  |  Netzwerk + Pi + Handy-Terminal + MotorScope": "ID7 / 版本0.2.3 + Netzwerk + Pi + 手动终端 + 汽车范围",
+    "BMW AI ASSISTANT": "BMW 智能助手",
+    "DIENST NICHT ERREICHBAR": "服务无法访问",
+    "Tailscale: Tool fehlt": "未安装 Tailscale 工具",
+    "BMW AI Companion Agent aus deinem MGU Store installieren.": "请从 MGU Store 安装 BMW AI Companion Agent。",
+    "BMW AI Companion Agent nicht aktiv": "BMW AI Companion Agent 未运行",
+    "Privates Tailnet. Keine Router-Portfreigabe. Keine Fahrzeugsteuerung.": "使用私有 Tailnet 网络，无需开放路由器端口，不控制车辆。",
+    "AI Companion": "BMW AI 助手",
+    "Netzwerk": "网络",
+    "Verbindung": "连接",
+    "Einstellungen": "设置",
+    "Zurück": "返回",
+    "Verbinden": "连接",
+    "Abbrechen": "取消",
+    "Nicht verbunden": "未连接"
   },
   "kit": "sources/projects/NamelsMissing--mgu-chatgpt-bridge",
   "preserveCredits": true,
-  "buildScript": "kit/tools/build.py"
+  "buildScript": "kit/tools/build.py",
+  "translateLiteral": true,
+  "displayTemplates": {
+    "ID7 / Version {0}  |  Netzwerk + Pi + Handy-Terminal + MotorScope": "ID7 / 版本 {0} · 网络、树莓派、手机终端和 MotorScope"
+  },
+  "sharedKit": [
+    "0bec304ddb872ce07117"
+  ]
 }

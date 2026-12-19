@@ -46,8 +46,10 @@ mgu.run({
             settings: settings,
             player: player,
             localsend: localsend,
+            dataDir: ctx.dataDir || '',
+            tmpDir: '/tmp',
             log: log,
-            version: (ctx.spec && ctx.spec.version) || '0.1.0'
+            version: (ctx.spec && ctx.spec.version) || '0.1.5'
         });
 
         ctrl.init();
