@@ -80,24 +80,36 @@ class Publication(unittest.TestCase):
 
     def test_batch_title_uses_beijing_publication_date(self):
         tag = "packages-" + self.commit
-        draft = {"id": 12, "tag_name": tag, "draft": True, "name": "2026-12-19"}
-        published = dict(draft, draft=False, name="2026-12-20")
+        draft = {"id": 12, "tag_name": tag, "draft": True, "name": "v2026.12.19.2"}
+        first = dict(draft, id=10, tag_name="packages-" + "b" * 40, draft=False, name="v2026.12.19.1")
+        published = dict(draft, draft=False, name="v2026.12.20.1")
         times = iter(datetime(2026, 12, 19, hour, minute, tzinfo=timezone.utc)
                      for hour, minute in [(15, 59), (16, 0)])
         with patch.object(publish, "datetime") as clock, patch.object(publish, "request") as request:
             clock.now.side_effect = lambda tz: next(times).astimezone(tz)
-            request.side_effect = [None, [], draft, published]
+            request.side_effect = [None, [first], draft, [draft, first], published]
             batch = publish.release(tag, self.commit, create=True)
             creation = request.call_args.args[2]
-            self.assertEqual(creation["name"], "2026-12-19")
+            self.assertEqual(creation["name"], "v2026.12.19.2")
             self.assertEqual(creation["tag_name"], tag)
             self.assertEqual(creation["target_commitish"], self.commit)
             publish.activate(batch)
             request.assert_called_with("releases/12", "PATCH",
-                                       {"draft": False, "make_latest": "false", "name": "2026-12-20"})
+                                       {"draft": False, "make_latest": "false", "name": "v2026.12.20.1"})
             request.reset_mock()
             publish.activate(published)
             request.assert_not_called()
+
+    def test_batch_sequence_across_pages(self):
+        def batch(n, **opts):
+            return dict({"tag_name": f"packages-{n:040x}", "draft": False, "name": f"v2026.12.19.{n}"}, **opts)
+
+        first = [batch(9), batch(1), batch(60, draft=True), batch(80, tag_name="catalog")]
+        first.extend(batch(n, name=f"v2026.12.18.{n}") for n in range(100, 196))
+        second = [batch(10), batch(12, name=None), batch(13, name="v2026.12.19.13-test")]
+        with patch.object(publish, "datetime") as clock, patch.object(publish, "request", side_effect=[first, second]):
+            clock.now.return_value = datetime(2026, 12, 19)
+            self.assertEqual(publish.next_batch_title(publish.pages("releases")), "v2026.12.19.11")
 
     def test_catalog_keeps_its_name(self):
         with patch.object(publish, "request", side_effect=[None, [], dict(self.rel, draft=True), self.rel]) as request:

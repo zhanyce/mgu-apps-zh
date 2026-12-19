@@ -63,23 +63,37 @@ def pages(path):
         page += 1
 
 
-def release_title(tag):
-    if tag.startswith("packages-"):
-        return datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat()
-    return tag
+def next_batch_title(releases):
+    prefix = datetime.now(ZoneInfo("Asia/Shanghai")).strftime("v%Y.%m.%d.")
+    latest = 0
+    for rel in releases:
+        if rel["draft"] or not rel["tag_name"].startswith("packages-"):
+            continue
+        name = rel.get("name") or ""
+        if name.startswith(prefix):
+            number = name[len(prefix):]
+            if number.isdecimal():
+                latest = max(latest, int(number))
+    return f"{prefix}{latest + 1}"
 
 
 def release(tag, commit, create=False):
     result = request("releases/tags/" + tag)
+    existing = []
     if not result:
-        result = next((r for r in pages("releases") if r["tag_name"] == tag), None)
+        for item in pages("releases"):
+            if item["tag_name"] == tag:
+                result = item
+                break
+            existing.append({key: item[key] for key in ("tag_name", "name", "draft")})
     if result:
         if MARKER not in (result.get("body") or ""):
             raise ValueError(f"Refusing to edit unmanaged release {tag}")
         return result
     if create:
+        title = next_batch_title(existing) if tag.startswith("packages-") else tag
         return request("releases", "POST", {
-            "tag_name": tag, "target_commitish": commit, "name": release_title(tag),
+            "tag_name": tag, "target_commitish": commit, "name": title,
             "draft": True, "make_latest": "false",
             "body": MARKER + "\nMGU Store 自动发布。请保留各版本附件，当前目录可能仍引用这些文件。",
         })
@@ -87,10 +101,10 @@ def release(tag, commit, create=False):
 
 def activate(rel):
     if rel["draft"]:
-        # 上传或重试可能跨过北京时间零点，按正式发布当天确定批次标题。
+        # 工作流串行发布。上传和重试可能跨日，发布前按已公开批次重新计算序号。
         fields = {"draft": False, "make_latest": "false"}
         if rel["tag_name"].startswith("packages-"):
-            fields["name"] = release_title(rel["tag_name"])
+            fields["name"] = next_batch_title(pages("releases"))
         result = request(f"releases/{rel['id']}", "PATCH", fields)
         if (result["draft"] or result["tag_name"] != rel["tag_name"] or
                 "name" in fields and result["name"] != fields["name"]):
