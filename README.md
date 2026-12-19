@@ -6,7 +6,15 @@
 
 ## 添加软件源
 
-在 MGU Store 打开 **设置 → 添加软件源（Add source）**，输入以下 GitHub 分支地址。
+### 推荐使用 Releases
+
+在 MGU Store 的 **来源 → 添加来源** 中输入 `zhanyce/mgu-apps-zh`，选择 **Releases（发行版）**。旧版商店的入口可能在设置中。先确认[发布目录](https://github.com/zhanyce/mgu-apps-zh/releases/tag/catalog)已有 `catalog.json`。车机只读取目录，再下载选中的独立包及所需依赖。标为 `unit` 的应用仍在车机上构建。
+
+已添加本仓库的用户请先看来源渠道。已是 Releases 可直接刷新。若显示 Branch / main，请在停车、更新队列空闲时，仅从「来源」移除本仓库，再用同一仓库名添加并选 Releases。**不要在「已安装」中移除应用，也不要删除下方运行组件源或其他作者的源。** 回到「已安装」检查版本，先试更新一个应用。若来源或应用识别异常，先停止更新，按相同步骤改选 Branch → main。
+
+### 保留的 main 分支源
+
+也可继续使用原分支地址。
 
 ```text
 https://github.com/zhanyce/mgu-apps-zh/tree/main
@@ -14,7 +22,9 @@ https://github.com/zhanyce/mgu-apps-zh/tree/main
 
 安装应用时，MGU Store 从 GitHub 获取对应的源码和构建配置，在车机上构建并安装。需要 BMW `oap-sdk` 的应用使用车机已有的 SDK。车机需能访问 GitHub。
 
-应用 GPU 渲染器和旋钮输入组件由 GitHub 分支源提供。Python、媒体后台等运行组件通过配套组件源从原项目下载，可用同一个入口添加。
+### 配套运行组件
+
+两个渠道都提供应用 GPU 渲染器和旋钮输入组件。Python、媒体后台等运行组件通过配套组件源从原项目下载，可用同一个入口添加。
 
 ```text
 https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
@@ -175,6 +185,8 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 <!-- upstream-table:end -->
 
 ## 维护
+
+新增应用时在 `mgu-repo.json` 注册，更新时保持原 ID 并提高应用版本。推送到 `main` 会[自动构建并发布](https://github.com/zhanyce/mgu-apps-zh/actions/workflows/catalog.yml)，原有包按版本复用。详见[发布与故障恢复](tools/catalog/README.md)。
 
 | 路径 | 内容 |
 | --- | --- |
