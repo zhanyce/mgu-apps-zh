@@ -2,7 +2,7 @@ name: Publish MGU catalog
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/catalog-publisher]
   workflow_dispatch:
   schedule:
     - cron: '37 4 * * *'
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'zhanyce/mgu-apps-zh' && github.ref == 'refs/heads/main'
+    if: github.repository == 'zhanyce/mgu-apps-zh'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     outputs:
@@ -31,7 +31,8 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: steps.pack.outputs.changed == 'true'
         with:
-          name: catalog-${{ github.run_id }}-${{ github.run_attempt }}
+          name: catalog-${{ github.run_id }}
+          overwrite: true
           path: ${{ runner.temp }}/catalog-out/
           if-no-files-found: error
           compression-level: 0
@@ -52,7 +53,7 @@ jobs:
             tools/catalog
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: catalog-${{ github.run_id }}-${{ github.run_attempt }}
+          name: catalog-${{ github.run_id }}
           path: ${{ runner.temp }}/catalog-out
       - name: Verify assets, upload packages, then switch catalog
         env:

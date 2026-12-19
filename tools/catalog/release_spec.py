@@ -1,0 +1,85 @@
+"""Validate the unprivileged build output before any release write."""
+import hashlib
+import json
+from pathlib import PurePosixPath
+import re
+import tarfile
+
+REPO = "zhanyce/mgu-apps-zh"
+BASE = f"https://github.com/{REPO}/releases/download"
+CATALOG_URL = f"{BASE}/catalog/catalog.json"
+HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def asset_url(commit, name):
+    return f"{BASE}/packages-{commit}/{name}"
+
+
+def valid_version(version):
+    if not re.fullmatch(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)", version):
+        raise ValueError(f"Invalid version {version}")
+    return tuple(map(int, version.split(".")))
+
+
+def verify_file(path, row):
+    asset = row["artifact"]
+    if path.is_symlink() or not path.is_file() or path.stat().st_size != asset["size"]:
+        raise ValueError(f"Invalid file {path}")
+    if hashlib.sha256(path.read_bytes()).hexdigest() != asset["sha256"]:
+        raise ValueError(f"Checksum mismatch for {path.name}")
+    names, total = set(), 0
+    with tarfile.open(path, mode="r:gz") as archive:
+        for member in archive:
+            rel = PurePosixPath(member.name)
+            total += member.size
+            if (total > 200 << 20 or rel.is_absolute() or not member.isfile() or
+                    {"..", ".git", "oap-sdk"} & set(rel.parts) or "\\" in member.name or
+                    str(rel) != member.name or member.name in names):
+                raise ValueError(f"Invalid member of {path.name}: {member.name}")
+            names.add(member.name)
+        if row["kind"] == "tool":
+            manifest, key = "component.json", "id"
+        elif row.get("build") == "unit":
+            manifest, key = "mgu-app.json", "id"
+        else:
+            manifest, key = ("package/package.json" if "package/package.json" in names else "package.json"), "name"
+        pkg = json.load(archive.extractfile(manifest))
+        if (pkg[key], pkg["version"]) != (row["id"], row["version"]):
+            raise ValueError(f"Package identity mismatch for {path.name}")
+
+
+def check_plan(out, commit, old):
+    raw = (out / "catalog.json").read_bytes()
+    doc = json.loads(raw)
+    if (len(raw) > 4 << 20 or doc["schema"] != 2 or not doc["components"]
+            or doc["commit"] != commit or not re.fullmatch("[a-f0-9]{40}", commit)):
+        raise ValueError("Unexpected catalog or commit")
+    previous = {r["id"]: r for r in old["components"]}
+    expected = {"catalog.json", "base.sha256"}
+    seen = set()
+    uploads = []
+    for row in doc["components"]:
+        ident, kind, ver, a = row["id"], row["kind"], row["version"], row["artifact"]
+        name = f"{ident}@{ver}.tgz"
+        if (ident in seen or not re.fullmatch("[a-z0-9][a-z0-9_-]{0,63}", ident)
+                or kind not in ("app", "tool") or a["name"] != name or not HEX.fullmatch(a["sha256"])
+                or a["size"] <= 0 or not HEX.fullmatch(row["sourceSha256"])):
+            raise ValueError(f"Invalid entry {ident}")
+        seen.add(ident)
+        prior = previous.get(ident)
+        version = valid_version(ver)
+        if prior:
+            if prior["kind"] != kind or version < valid_version(prior["version"]):
+                raise ValueError(f"Refusing to downgrade or replace {ident}")
+            if prior["version"] == ver:
+                if a != prior["artifact"]:
+                    raise ValueError(f"Attempted overwrite of {name}")
+                continue
+        if a["url"] != asset_url(commit, name):
+            raise ValueError(f"Wrong asset origin {name}")
+        expected.add(name)
+        verify_file(out / name, row)
+        uploads.append(row)
+    if previous.keys() - seen or expected != {f.name for f in out.iterdir()}:
+        raise ValueError("Missing component or unexpected output")
+    return uploads
