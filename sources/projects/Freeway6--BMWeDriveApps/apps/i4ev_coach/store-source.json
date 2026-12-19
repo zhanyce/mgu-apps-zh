@@ -1,6 +1,6 @@
 {
   "id": "i4ev_coach",
-  "version": "0.3.101",
+  "version": "0.3.102",
   "upstreamVersion": "0.3.1",
   "title": "电动车能效助手",
   "description": "根据电池实时能量变化估算能耗并显示驾驶效率。",

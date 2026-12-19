@@ -2,7 +2,12 @@
 
 const https = require('https');
 const url = require('url');
-const uplink = require('./kit/uplink');
+// The offline Kit has no uplink. Keep local artwork and the cluster available.
+let uplink = null;
+try { uplink = require('./kit/uplink'); } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND' ||
+        error.message.split('\n')[0] !== "Cannot find module './kit/uplink'") throw error;
+}
 const { decodeArtwork } = require('./media-artwork');
 
 const MAX_BODY = 850000;
@@ -76,7 +81,7 @@ async function findCover(track, get) {
 class OnlineArtwork {
     constructor(dataDir) {
         this.dataDir = dataDir;
-        this.lookupFor = dataDir ? uplink.resolver() : null;
+        this.lookupFor = dataDir && uplink ? uplink.resolver() : null;
         this.cover = null;
         this.revision = 0;
         this.nextRequest = 0;

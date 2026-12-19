@@ -1,6 +1,6 @@
 {
   "id": "zekai_cluster_themes",
-  "version": "0.8.2501",
+  "version": "0.8.2502",
   "upstreamVersion": "0.8.25",
   "title": "TJM 仪表主题",
   "description": "选择仪表样式，并按上游设置在启动车机时恢复。",

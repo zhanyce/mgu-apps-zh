@@ -1,6 +1,6 @@
 {
   "id": "chepa_racing",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "upstreamVersion": "0.6.1",
   "title": "Chepa 赛道仪表",
   "description": "查看温度、增压、乙醇比例以及发动机诊断数据。",

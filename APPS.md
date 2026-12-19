@@ -27,7 +27,7 @@
 | [Aref 行车总览](https://github.com/arefahmad/idrive7-apps) | 集中显示 Aref 应用的行车、维护和导航信息。 | `0.1.4101` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hub/) |
 | [Aref 抬头显示](https://github.com/arefahmad/idrive7-apps) | 在抬头显示查看转速、暖机状态和驾驶数据。 | `0.5.801` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hud/) |
 | [C365 驾驶仪表](https://github.com/ivanivanov23022005-pixel/mgu-drive) | 显示车速、挡位、机油和冷却液温度及本次行程数据。 | `1.9.301` | [车机从源码构建](sources/projects/ivanivanov23022005-pixel--mgu-drive/apps/c365_drive/) |
-| [Chepa 赛道仪表](https://github.com/bord-web/chepa-racing) | 查看温度、增压、乙醇比例以及发动机诊断数据。 | `0.6.1` | [车机从源码构建](sources/projects/bord-web--chepa-racing/apps/chepa_racing/) |
+| [Chepa 赛道仪表](https://github.com/bord-web/chepa-racing) | 查看温度、增压、乙醇比例以及发动机诊断数据。 | `0.6.2` | [车机从源码构建](sources/projects/bord-web--chepa-racing/apps/chepa_racing/) |
 | [Dimon 制动测试](https://github.com/DimonPrograms/dimonprograms-apps) | 记录制动距离、峰值减速度和制动衰减。 | `1.5.1901` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_brake_test/) |
 | [Dimon 车辆仪表](https://github.com/DimonPrograms/dimonprograms-apps) | 查看发动机、热管理、燃油和底盘实时数据。 | `2.26.1` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_car_vitals/) |
 | [Dimon 加速计时](https://github.com/DimonPrograms/dimonprograms-apps) | 记录不同车速区间和四分之一英里的加速成绩。 | `2.5.1901` | [车机从源码构建](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_draggy/) |
@@ -40,10 +40,10 @@
 | [驾驶模式显示](https://github.com/romeoatoyandeveloper/sakura-cluster) | 在组合仪表显示当前驾驶模式与对应配色。 | `0.1.101` | [车机从源码构建](sources/projects/romeoatoyandeveloper--sakura-cluster/apps/drive_mode/) |
 | [E85 燃料配比](https://github.com/Dante1243/dante-idrive-apps) | 根据油量及加注记录计算乙醇比例和混合油加注量。 | `1.2.201` | [车机从源码构建](sources/projects/Dante1243--dante-idrive-apps/apps/e85/) |
 | [Flex Fuel 燃料数据](https://github.com/trnaslan/flexfuel-idrive8) | 读取燃料乙醇比例与油量，计算加注配比。 | `0.2.201` | [车机从源码构建](sources/projects/trnaslan--flexfuel-idrive8/apps/flex_fuel/) |
-| [电动车充电曲线](https://github.com/Freeway6/BMWeDriveApps) | 记录充电功率、荷电状态和电池温度。 | `0.4.101` | [车机从源码构建](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_charge/) |
-| [电动车能效助手](https://github.com/Freeway6/BMWeDriveApps) | 根据电池实时能量变化估算能耗并显示驾驶效率。 | `0.3.101` | [车机从源码构建](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_coach/) |
-| [电池预调节状态](https://github.com/Freeway6/BMWeDriveApps) | 显示电池温度和适合快充的温度状态。 | `0.3.101` | [车机从源码构建](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_precond/) |
-| [能量回收数据](https://github.com/Freeway6/BMWeDriveApps) | 查看滑行和制动的回收能量以及行程统计。 | `0.3.101` | [车机从源码构建](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_regen/) |
+| [电动车充电曲线](https://github.com/Freeway6/BMWeDriveApps) | 记录充电功率、荷电状态和电池温度。 | `0.4.102` | [车机从源码构建](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_charge/) |
+| [电动车能效助手](https://github.com/Freeway6/BMWeDriveApps) | 根据电池实时能量变化估算能耗并显示驾驶效率。 | `0.3.102` | [车机从源码构建](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_coach/) |
+| [电池预调节状态](https://github.com/Freeway6/BMWeDriveApps) | 显示电池温度和适合快充的温度状态。 | `0.3.102` | [车机从源码构建](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_precond/) |
+| [能量回收数据](https://github.com/Freeway6/BMWeDriveApps) | 查看滑行和制动的回收能量以及行程统计。 | `0.3.102` | [车机从源码构建](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_regen/) |
 | [M340i 赛道仪表](https://github.com/JustG20/g20-sport-plus-cluster) | 显示 M340i 赛道风格布局与可单独配置的侧边数据。 | `0.19.1201` | [车机从源码构建](sources/projects/JustG20--g20-sport-plus-cluster/apps/justg20_m340i_track/) |
 | [M240i 赛道模式](https://github.com/juaneteavilan-spec/track-day-mode) | 集中查看轮胎、油压、温度和燃油等赛道数据。 | `0.7.1` | [车机从源码构建](sources/projects/juaneteavilan-spec--track-day-mode/apps/m240_track_day/) |
 | [M Drive 驾驶面板](https://github.com/ENJATZ/idrive7-apps) | 查看转速、增压和温度，并访问兼容的驾驶设置。 | `1.0.101` | [车机从源码构建](sources/projects/ENJATZ--idrive7-apps/apps/m_drive/) |
@@ -146,8 +146,8 @@
 | [主动格栅控制](https://github.com/kokaonee/MGU-Apps) | 在驻车时检查主动进气格栅，并按上游支持的方式切换状态。 | `0.4.1` | [车机从源码构建](sources/projects/kokaonee--MGU-Apps/apps/ags_control/) |
 | [转向侧向视图](https://github.com/M850i-amn/idrive7-apps) | 转向时在仪表盘显示对应一侧摄像头的画面。 | `0.5.401` | [车机从源码构建](sources/projects/M850i-amn--idrive7-apps/apps/amn_sideview/) |
 | [TJM E39 M5 仪表](https://github.com/tjmodsss/tjm-apps) | 提供 E39 M5 风格的数字仪表和指针启动动画。 | `1.2.1` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/apex_dash/) |
-| [TJM F30 仪表](https://github.com/tjmodsss/tjm-apps) | 提供 F30 风格的仪表主题并跟随驾驶模式。 | `0.7.2601` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/f30_cluster/) |
-| [TJM 仪表主题](https://github.com/tjmodsss/tjm-apps) | 选择仪表样式，并按上游设置在启动车机时恢复。 | `0.8.2501` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/zekai_cluster_themes/) |
+| [TJM F30 仪表](https://github.com/tjmodsss/tjm-apps) | 提供 F30 风格的仪表主题并跟随驾驶模式。 | `0.7.2602` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/f30_cluster/) |
+| [TJM 仪表主题](https://github.com/tjmodsss/tjm-apps) | 选择仪表样式，并按上游设置在启动车机时恢复。 | `0.8.2502` | [车机从源码构建](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/zekai_cluster_themes/) |
 | [Aref 座舱氛围灯](https://github.com/arefahmad/idrive7-apps) | 管理座舱氛围灯颜色、亮度和预设。 | `0.4.6` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_ambient/) |
 | [远程启动空调设置](https://github.com/arefahmad/idrive7-apps) | 设置远程启动后的座舱温度、前排座椅和方向盘加热。 | `0.6.302` | [车机从源码构建](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_startclimate/) |
 | [Zeiger 仪表主题](https://github.com/vucko-adv/apps) | 提供复古液晶和照片等多种仪表主题。 | `0.92.2` | [车机从源码构建](sources/projects/vucko-adv--apps/apps/zeiger/) |

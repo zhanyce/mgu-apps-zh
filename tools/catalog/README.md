@@ -37,9 +37,11 @@ Release 标题采用 `vYYYY.MM.DD.N`，日期按北京时间计算。每天从 1
 - 使用商店解析器分别验证自动选取和显式指定 Releases，检查组件 ID 和类型与仓库一致，并确认换挡提示 2.1.17 可以发现更新。没有新包时也检查当前目录。
 - 上传出错时重跑同一个任务。已成功上传的同名附件会先校验再复用。目录切换出错时尝试恢复上版。若在改名中途强制终止，下一次发布会尝试恢复旧目录，恢复后再从最新 main 重跑。不要手动覆盖同版本的包。
 - 已发布版本出现运行问题时，修复或还原对应应用的源码，再提高版本号提交。车机不会因切换源自动降级。车机安装和适配需另行实测。
-- 本机可在干净的提交上运行以下命令。需要 Python 3.10+、Node.js、Git 和 curl，输出目录必须在仓库外且为空。全量构建会下载固定版本的商店工具及个别项目的外部依赖。
+- 本机可在干净的提交上运行以下命令。需要 Python 3.10+、Node.js、npm、Git 和 curl，输出目录必须在仓库外且为空。全量构建会下载固定版本的商店工具及个别项目的外部依赖。
 
 ```sh
+npm ci --prefix tools/catalog --ignore-scripts --no-audit --no-fund
+python3 tools/catalog/test_modules.py
 python3 tools/catalog/test_catalog.py
 python3 tools/catalog/test_someip.py
 python3 tools/catalog/build_catalog.py --output "$(mktemp -d)"

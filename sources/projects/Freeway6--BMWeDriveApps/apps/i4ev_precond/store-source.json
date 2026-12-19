@@ -1,6 +1,6 @@
 {
   "id": "i4ev_precond",
-  "version": "0.3.101",
+  "version": "0.3.102",
   "upstreamVersion": "0.3.1",
   "title": "电池预调节状态",
   "description": "显示电池温度和适合快充的温度状态。",

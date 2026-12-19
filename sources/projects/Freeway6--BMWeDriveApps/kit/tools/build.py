@@ -637,6 +637,14 @@ def build(app_id, language='en', preview_only=False):
               open(os.path.join(src, 'config', 'base.json'), 'w', encoding='utf-8', newline='\n'), indent=2)
     # app code
     fetch_assets(adir, spec.get('assets', []))
+    # The Chinese build calls the Kit directly, bypassing tools/build.py's
+    # stage_lib. Mirror its flat layout without modifying the original app.
+    lib = os.path.join(ROOT, 'lib')
+    for module in sorted(os.listdir(lib)):
+        if module.endswith('.js'):
+            if module == 'app.js' or os.path.exists(os.path.join(adir, module)):
+                raise ValueError('Conflicting shared module: ' + module)
+            shutil.copy(os.path.join(lib, module), os.path.join(src, 'javascript', module))
     for f in os.listdir(adir):
         if f.endswith('.js'):
             shutil.copy(os.path.join(adir, f), os.path.join(src, 'javascript', 'app.js' if f == 'main.js' else f))

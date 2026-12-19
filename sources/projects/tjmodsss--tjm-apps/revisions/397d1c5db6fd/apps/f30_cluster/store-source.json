@@ -1,6 +1,6 @@
 {
   "id": "f30_cluster",
-  "version": "0.7.2601",
+  "version": "0.7.2602",
   "upstreamVersion": "0.7.26",
   "title": "TJM F30 仪表",
   "description": "提供 F30 风格的仪表主题并跟随驾驶模式。",

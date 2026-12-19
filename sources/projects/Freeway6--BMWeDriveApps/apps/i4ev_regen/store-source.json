@@ -1,6 +1,6 @@
 {
   "id": "i4ev_regen",
-  "version": "0.3.101",
+  "version": "0.3.102",
   "upstreamVersion": "0.3.1",
   "title": "能量回收数据",
   "description": "查看滑行和制动的回收能量以及行程统计。",

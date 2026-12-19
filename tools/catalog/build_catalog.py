@@ -9,7 +9,7 @@ import tempfile
 import time
 from urllib.parse import quote
 
-from packages import (HERE, ROOT, check_contents, digest, icon_path, inputs,
+from packages import (HERE, ROOT, check_contents, check_modules, digest, icon_path, inputs,
                       pack, read_json, source_build, unpack)
 from someip import adapt_package, capabilities
 from release_notes import release_notes
@@ -180,6 +180,8 @@ def generate(args, tmp):
         data = target.read_bytes()
         files = unpack(data)
         check_contents(files, row)
+        if row["kind"] == "app":
+            check_modules(files, ident)
         if row["kind"] == "app" and row.get("mguHmi") != ["ID8"]:
             checked += 1
             missing = adapt_package(files, row, ROOT / entries[ident]["path"])

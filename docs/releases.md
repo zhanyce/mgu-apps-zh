@@ -13,6 +13,8 @@
 python3 tools/build.py index
 python3 tools/build.py check
 python3 tools/check_source_repo.py
+npm ci --prefix tools/catalog --ignore-scripts --no-audit --no-fund
+python3 tools/catalog/test_modules.py
 python3 tools/catalog/test_catalog.py
 python3 tools/catalog/test_someip.py
 ```
@@ -45,6 +47,10 @@ python3 tools/catalog/test_someip.py
 
 ## 启动依赖检查
 
+每次新增或重建应用时，只读构建任务用锁定版本的 Acorn 解析包内 JavaScript。预构建应用从实际入口向下查找，车机构建应用按商店的文件名映射检查声明的模块。模块顶层直接调用的相对路径 `require` 缺文件时，日志列出应用 ID、引用文件、行号和缺少的模块，整批停止发布。检查过程不执行第三方应用代码。
+
+条件分支、带异常处理的可选加载、函数内延迟加载、动态拼接路径和车机提供的 SDK 仍需单独验证。更新应用时还要对照上游构建入口，尤其是额外复制的公共库。Freeway6 的四款应用要把 `lib/ev_*.js` 放入包内 `javascript/`。TJM 两款仪表在上游未提供语言、驾驶员配置或联网封面扩展时使用基础功能。
+
 构建和上传前都检查实际安装包。Kit 的 `javascript/kit/mgu.js` 如果加载 `./wheel`，同目录必须有非空的 `wheel.js`，否则停止发布。换挡提示 2.1.35 和氛围灯设置 2.8.23 补齐了对应上游版本的模块。此项检查只覆盖该启动依赖，实车显示与操作仍需单独验证。
 
 ## 兼容性基准
@@ -61,7 +67,7 @@ node tools/catalog/id7-profile.js < "$LOCAL_ID7_SCHEMA" > "$TMPDIR/id7.candidate
 
 ## 本地复核与实车验证
 
-在干净的测试提交上执行。需要 Python 3.10 或更高版本、Node.js、Git 和 curl。每次输出到仓库外的新目录。增量构建读取当前在线目录，全量构建还会使用个别应用的固定外部依赖。
+在干净的测试提交上执行。需要 Python 3.10 或更高版本、Node.js、npm、Git 和 curl。每次输出到仓库外的新目录。增量构建读取当前在线目录，全量构建还会使用个别应用的固定外部依赖。
 
 ```sh
 python3 tools/catalog/build_catalog.py --incremental --output "$(mktemp -d)"

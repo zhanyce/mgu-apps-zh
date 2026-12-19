@@ -9,8 +9,17 @@
  * stay up in the background), so the screen is only needed for changes.
  */
 const mgu = require('./kit/mgu');
-const I18N = require('./lang');
-const PS = require('./profile_settings');     // r1120 PS: the look and layout settings per driver profile
+// Some upstream builds omit the language and per-profile extensions.
+// Only a missing extension itself is optional, never an error in its code.
+function optional(load, name) {
+    try { return load(); } catch (error) {
+        if (error.code === 'MODULE_NOT_FOUND' &&
+            error.message.split('\n')[0] === "Cannot find module '" + name + "'") return null;
+        throw error;
+    }
+}
+const I18N = optional(() => require('./lang'), './lang');
+const PS = optional(() => require('./profile_settings'), './profile_settings');
 const HudApp = require('./hud');
 const Menu = require('./menu');
 const Gallery = require('./gallery');
@@ -63,13 +72,13 @@ function migrate(ctx) {
 mgu.run({
     start(ctx) {
         // r1120 LN: the language (setting "Мова / Language", the head unit's): first, so every word below is in it
-        try { I18N.attach(ctx); } catch (e) { ctx.log.error('lang: ' + (e && e.stack || e)); }
+        try { if (I18N) I18N.attach(ctx); } catch (e) { ctx.log.error('lang: ' + (e && e.stack || e)); }
         // r1120 PS: the active driver profile's set (read only from the car; docs/r1120/PS-REPORT.md). A failure leaves one set, as before.
         // fix-1121 PF: attached BEFORE the engine is made, so its first read goes out first and the theme's first build can wait for
         // it (shared/hud.js _profileHold): at start the theme is the driver's own. Before the one-switch migration below, so a settings.json
         // from before per-profile settings is kept as it was on disk (that migration saves the file; a fresh install has none to keep)
         try {
-            const ps = PS.attach(ctx);
+            const ps = PS && PS.attach(ctx);
             if (ps) ctx.ui.onVisible((name, on) => { if (on && name === 'MAIN') ps.kick('menu'); });
         } catch (e) { ctx.log.error('profile settings failed to start: ' + (e && e.stack || e)); }
         // never let this stop the app: a failure here leaves the old values in place, which still draw

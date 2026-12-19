@@ -25,6 +25,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install pinned JavaScript parser and check startup imports
+        run: |
+          npm ci --prefix tools/catalog --ignore-scripts --no-audit --no-fund
+          python3 tools/catalog/test_modules.py
       - name: Check incremental builds and recovery
         run: python3 tools/catalog/test_catalog.py
       - name: Test ID7 SOME/IP compatibility and upload checks

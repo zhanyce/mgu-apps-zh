@@ -91,7 +91,16 @@ mgu.run({
         // Stop all (the kit's settings row, from any app): no DME or ethanol reads, no map switch, no pulls caught
         // until it ends (the kit draws its red strip over the page); then everything goes on as before
         let stopped = false;
-        ctx.onPanic((on) => { stopped = !!on; maps.stopped = stopped; });
+        const onStop = (on) => { stopped = !!on; maps.stopped = stopped; };
+        if (typeof ctx.onPanic === 'function') {
+            ctx.onPanic(onStop);
+        } else {
+            // Older Kits lack the hook. Observe the same Stop all flags from launch.
+            const { Panic } = require('./kit/panic');
+            const panic = new Panic('chepa_racing');
+            panic.watch(onStop);
+            process.once('exit', () => panic.close());
+        }
         // nothing is asked of the car while the app's screen isn't shown (hidden, or covered by another screen): the
         // owner's choice, 2026-11-25; pulls then aren't caught either. Back on screen the reading goes on at once. A
         // pull in progress is read to its end under a popup (a call, a notification, the volume): only gone stops it
