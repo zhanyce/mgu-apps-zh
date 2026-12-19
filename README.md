@@ -199,6 +199,20 @@ python3 tools/check_source_repo.py
 
 ### 共享构建文件
 
+MGU Store 通过 GitHub 的递归文件清单定位每个应用的源码。[清单读取上限为 4 MiB](https://github.com/robertnisipeanu/mgu-store/blob/b744890f90ada37226336b132d726242be85c177/native/mgu-updater/go/sources_github.go#L210)，按解压后的 JSON 计算。读取失败会[回退到整仓下载](https://github.com/robertnisipeanu/mgu-store/blob/b744890f90ada37226336b132d726242be85c177/native/mgu-updater/go/sources_github.go#L1156-L1164)。此时不同应用都可能显示 64 MB，随后超限。更新前请在提交所用的工作目录运行 `python3 tools/check_source_repo.py`，检查清单大小和源码归档。
+
+部分构建工具、上游参考源码和仪表资源按原目录存放在 `store-files.tar.gz` 中。商店仍按原有路径下载，由 `tools/build_source_app.py` 在临时目录中还原文件和执行权限。维护归档时，在仓库外展开并编辑，再生成新归档。例如：
+
+```sh
+archive=sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d/kit/runtime/store-files.tar.gz
+work=$(mktemp -d)
+python3 tools/source_archive.py "$archive" "$work/files"
+# 编辑 "$work/files" 下的文件后执行
+python3 tools/source_archive.py "$work/files" "$work/store-files.tar.gz"
+```
+
+核对新归档后替换原位置的文件，重新运行检查并构建受影响的应用。请保留应用清单、构建入口、许可证和署名原件。每个归档只合并由同一组应用下载的文件。未使用上述构建脚本的应用和工具仍需直接提供文件。
+
 MGU Store 按应用下载源码。每个应用的目录、构建脚本和 `build.shared` 合计最多 400 个文件，`mgu-repo.json` 最多 1 MiB。在临时目录中按这些路径准备构建输入，保留原项目的许可证、署名和版本记录。
 
 1. 在 `store-source.json` 的 `sharedKit` 中列出应用使用的共享目录名，在 `mgu-repo.json` 的 `build.shared` 中按相同顺序加入对应的 `sources/shared/<目录名>`。构建脚本将这些文件复制到应用使用的 `kit` 目录后再应用译文。

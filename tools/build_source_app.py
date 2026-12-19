@@ -14,6 +14,69 @@ from pathlib import Path
 from build import clean_script, encode, pack, read_json, remove_promotion_rows, unpack, update_json
 
 
+BUNDLE = "store-files.tar.gz"
+
+
+def bundle_files(archive):
+    # unpack 拒绝绝对路径、上级目录、重复成员和链接。只接受 Git 普通文件。
+    files = unpack(archive.read_bytes())
+    for name, (_, mode) in files.items():
+        path = Path(name)
+        if (not path.parts or "\\" in name or mode not in (0o644, 0o755)
+                or {".git", "oap-sdk", "node_modules", ".font-cache", BUNDLE} & set(path.parts)
+                or path.suffix in (".tgz", ".mgu") or path.match("diagnostic-*.ru.json")):
+            raise ValueError(f"无效的源码归档成员 {archive} / {name}")
+    return files
+
+
+def expand_sources(projects):
+    # 只在商店为本次应用创建的临时目录中展开，不能把归档本身打入安装包。
+    for archive in sorted(projects.rglob(BUNDLE)):
+        for name, (data, mode) in bundle_files(archive).items():
+            target = archive.parent / name
+            if target.resolve() != archive.parent.resolve() / name:
+                raise ValueError(f"源码路径含链接 {target}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as file:
+                file.write(data)
+            target.chmod(mode)
+        archive.unlink()
+
+
+def build_from_checkout(args, recipe):
+    # 整个仓库存在时模拟按应用下载。不要在工作副本里解包或改写上游源码。
+    entries = read_json(Path("mgu-repo.json"))["components"]
+    entry = next(e for e in entries if e["id"] == args.id)
+    build = entry["build"]
+    if args.directory.resolve() != Path(entry["path"]).resolve():
+        raise ValueError("构建目录与应用清单不符")
+    paths = [entry["path"], *build["shared"], build["python"]]
+    if build.get("sdk") and Path(build["sdk"]).is_dir():
+        paths.append(build["sdk"])
+    with tempfile.TemporaryDirectory(prefix="mgu-checkout-") as tmp:
+        for rel in paths:
+            source = Path(rel)
+            if source.is_absolute() or ".." in source.parts:
+                raise ValueError(f"无效的构建输入 {rel}")
+            target = Path(tmp) / source
+            if source.is_dir():
+                shutil.copytree(source, target, dirs_exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
+        command = [sys.executable, build["python"], entry["path"], args.id, args.version]
+        env = os.environ.copy()
+        if args.preview:
+            command.append("--preview")
+        else:
+            env["MGU_OUT"] = str(Path(env["MGU_OUT"]).resolve())
+        subprocess.run(command, cwd=tmp, env=env, check=True)
+        if args.preview:
+            out = Path(recipe["kit"]) / "dist" / args.id
+            shutil.copytree(Path(tmp) / out, out, dirs_exist_ok=True)
+            print(f"离线预览目录 {out}")
+
+
 def validate_templates(templates):
     if not isinstance(templates, dict):
         raise ValueError("界面动态译文需要使用对象")
@@ -223,6 +286,9 @@ def main():
     recipe = read_json(args.directory / "store-source.json")
     if (recipe["id"], recipe["version"]) != (args.id, args.version):
         parser.error("应用 ID 或版本与 MGU Store 的来源清单不符")
+    if Path("mgu-repo.json").is_file():
+        return build_from_checkout(args, recipe)
+    expand_sources(Path("sources/projects"))
     if args.preview:
         if recipe.get("browserBuilder"):
             parser.error("浏览器预览需使用原项目的运行组件")

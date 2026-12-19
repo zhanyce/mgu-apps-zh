@@ -1,12 +1,80 @@
 """检查 MGU Store 源码源及所需的运行组件。"""
 
 import hashlib
+import json
+import subprocess
 from functools import lru_cache
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 from build import ROOT, VERSION, read_json, require_build_url, validate
-from build_source_app import shared_kit_dirs, validate_templates
+from build_source_app import BUNDLE, bundle_files, shared_kit_dirs, validate_templates
+
+
+def github_tree_bytes(root):
+    """按 GitHub recursive=1 的缩进格式估算解压后的响应，目录也占条目。"""
+    if (root / ".git").exists():
+        names = subprocess.check_output(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=root)
+        files = (root / p for p in names.decode("utf-8").split("\0") if p)
+    else:
+        files = (p for p in root.rglob("*") if not {".cache", "__pycache__", ".DS_Store"} & set(p.parts))
+    sha = "0" * 40
+    api = "https://api.github.com/repos/zhanyce/mgu-apps-zh/git/"
+    doc = dict(sha=sha, url=api + "trees/" + sha, tree=[], truncated=False)
+    entries = {}
+    for file in files:
+        if not file.is_file():
+            continue
+        rel = file.relative_to(root)
+        entries[rel] = file.stat().st_size
+        for directory in rel.parents:
+            if directory.parts:
+                entries[directory] = None
+    for path, size in entries.items():
+        kind = "tree" if size is None else "blob"
+        row = dict(path=path.as_posix(), mode="040000" if kind == "tree" else "100644",
+                   type=kind, sha=sha, url=api + kind + "s/" + sha)
+        if size is not None:
+            row["size"] = size
+        doc["tree"].append(row)
+    return len(json.dumps(doc, indent=2, ensure_ascii=False).encode("utf-8")) + 1
+
+
+def check_bundles(components):
+    # 保持每个组件的下载边界，一个归档不能夹带别的组件的文件。
+    readers = {}
+    for entry in components:
+        build = entry.get("build")
+        paths = [entry["path"]]
+        if isinstance(build, dict):
+            paths.extend([build["python"], *build.get("shared", [])])
+        for name in paths:
+            readers.setdefault(ROOT / name, set()).add(entry["id"])
+    supported = {e["id"] for e in components if isinstance(e.get("build"), dict)
+                 and e["build"].get("python") == "tools/build_source_app.py"}
+
+    def consumers(file):
+        return set().union(*(readers.get(p, ()) for p in (file, *file.parents)))
+
+    expanded = set()
+    directories = set()
+    for archive in (ROOT / "sources/projects").rglob(BUNDLE):
+        apps = consumers(archive)
+        if not apps <= supported:
+            raise ValueError(f"组件不支持展开源码归档 {archive}")
+        for name in bundle_files(archive):
+            target = archive.parent / name
+            if (target.exists() or target in expanded or target in directories
+                    or any(p in expanded or p.is_file() for p in target.parents)):
+                raise ValueError(f"源码归档路径冲突 {target}")
+            if target.match("diagnostic-full.*.json"):
+                raise ValueError(f"诊断词库应保留在共享目录 {target}")
+            if consumers(target) != apps:
+                raise ValueError(f"归档改变了按应用下载的文件范围 {target}")
+            expanded.add(target)
+            directories.update(target.parents)
+    return expanded
 
 
 def repo_path(name, root=ROOT):
@@ -27,7 +95,7 @@ def source_files(path):
                  and f.name != ".DS_Store" and not f.name.startswith("._"))
 
 
-def check_shared_kit(spec, build):
+def check_shared_kit(spec, build, expanded):
     folders = list(shared_kit_dirs(spec))
     declared = [name for name in build["shared"] if name.startswith("sources/shared/")]
     if declared != [folder.as_posix() for folder in folders]:
@@ -37,7 +105,7 @@ def check_shared_kit(spec, build):
     for folder in folders:
         for file in source_files(ROOT / folder):
             rel = file.relative_to(ROOT / folder)
-            if rel in seen or (kit / rel).exists():
+            if rel in seen or (kit / rel).exists() or (kit / rel) in expanded:
                 raise ValueError(f"{spec['id']} 的共享文件会覆盖 {rel}")
             seen.add(rel)
     if spec["id"] in ("dtc_scanner", "dimon_dtc_scanner"):
@@ -67,7 +135,7 @@ def check_shared_sources(components):
             raise ValueError(f"共享目录内容已变化，请为新版本生成独立目录 {folder}")
 
 
-def check_app(entry, folder):
+def check_app(entry, folder, expanded):
     app_id = entry["id"]
     build = entry["build"]
     if build == "unit":
@@ -107,7 +175,7 @@ def check_app(entry, folder):
         raise ValueError(f"{app_id} 的车机 SDK 路径无效")
     if spec["upstreamVersion"] != read_json(folder / "app.json")["version"]:
         raise ValueError(f"{app_id} 的原项目版本与构建配置不符")
-    check_shared_kit(spec, build)
+    check_shared_kit(spec, build, expanded)
     validate_templates(spec.get("displayTemplates", {}))
     if "browserBuilder" in spec:
         repo_path(spec["browserBuilder"])
@@ -131,11 +199,16 @@ def runtime_catalog(path):
 
 
 def main():
+    tree_size = github_tree_bytes(ROOT)
+    if tree_size > 4 * 1024 * 1024:
+        raise ValueError(f"GitHub 递归文件清单约 {tree_size} 字节，超过 MGU Store 的 4 MiB 上限")
+    print(f"GitHub 递归文件清单预计 {tree_size} 字节，上限 4194304 字节")
     if (ROOT / "mgu-repo.json").stat().st_size > 1024 * 1024:
         raise ValueError("mgu-repo.json 超过 MGU Store 的 1 MiB 上限")
     doc = read_json(ROOT / "mgu-repo.json")
     if doc["schema"] != 1:
         raise ValueError("源码源格式版本不符")
+    expanded = check_bundles(doc["components"])
     runtime = runtime_catalog("runtime/catalog.json")
     validate(list(runtime.values()))
     versions = {app_id: entry["version"] for app_id, entry in runtime.items()}
@@ -144,7 +217,7 @@ def main():
         app_id = entry["id"]
         folder = repo_path(entry["path"])
         if entry["kind"] == "app":
-            spec = check_app(entry, folder)
+            spec = check_app(entry, folder, expanded)
             source_apps.add(app_id)
         elif entry["kind"] == "tool":
             spec = read_json(folder / "component.json")
