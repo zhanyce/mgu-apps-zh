@@ -1,5 +1,6 @@
 """Offline checks for incremental publication and failed handover."""
 import copy
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -76,6 +77,34 @@ class Publication(unittest.TestCase):
         old = fingerprint(app, tree)
         self.assertEqual(old, fingerprint(app, dict(tree, unrelated="new")))
         self.assertNotEqual(old, fingerprint(app, dict(tree, shared="new")))
+
+    def test_batch_title_uses_beijing_publication_date(self):
+        tag = "packages-" + self.commit
+        draft = {"id": 12, "tag_name": tag, "draft": True, "name": "2026-12-19"}
+        published = dict(draft, draft=False, name="2026-12-20")
+        times = iter(datetime(2026, 12, 19, hour, minute, tzinfo=timezone.utc)
+                     for hour, minute in [(15, 59), (16, 0)])
+        with patch.object(publish, "datetime") as clock, patch.object(publish, "request") as request:
+            clock.now.side_effect = lambda tz: next(times).astimezone(tz)
+            request.side_effect = [None, [], draft, published]
+            batch = publish.release(tag, self.commit, create=True)
+            creation = request.call_args.args[2]
+            self.assertEqual(creation["name"], "2026-12-19")
+            self.assertEqual(creation["tag_name"], tag)
+            self.assertEqual(creation["target_commitish"], self.commit)
+            publish.activate(batch)
+            request.assert_called_with("releases/12", "PATCH",
+                                       {"draft": False, "make_latest": "false", "name": "2026-12-20"})
+            request.reset_mock()
+            publish.activate(published)
+            request.assert_not_called()
+
+    def test_catalog_keeps_its_name(self):
+        with patch.object(publish, "request", side_effect=[None, [], dict(self.rel, draft=True), self.rel]) as request:
+            live = publish.release("catalog", self.commit, create=True)
+            self.assertEqual(request.call_args.args[2]["name"], "catalog")
+            publish.activate(live)
+            request.assert_called_with("releases/11", "PATCH", {"draft": False, "make_latest": "false"})
 
     def test_restore_old_catalog(self):
         old = {"id": 1}

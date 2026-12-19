@@ -1,4 +1,5 @@
 """Publish checked packages first, then replace the small catalog on GitHub."""
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -8,6 +9,7 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 
 from release_spec import REPO, check_plan
 
@@ -61,6 +63,12 @@ def pages(path):
         page += 1
 
 
+def release_title(tag):
+    if tag.startswith("packages-"):
+        return datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat()
+    return tag
+
+
 def release(tag, commit, create=False):
     result = request("releases/tags/" + tag)
     if not result:
@@ -71,7 +79,7 @@ def release(tag, commit, create=False):
         return result
     if create:
         return request("releases", "POST", {
-            "tag_name": tag, "target_commitish": commit, "name": tag,
+            "tag_name": tag, "target_commitish": commit, "name": release_title(tag),
             "draft": True, "make_latest": "false",
             "body": MARKER + "\nMGU Store 自动发布。请保留各版本附件，当前目录可能仍引用这些文件。",
         })
@@ -79,8 +87,13 @@ def release(tag, commit, create=False):
 
 def activate(rel):
     if rel["draft"]:
-        result = request(f"releases/{rel['id']}", "PATCH", {"draft": False, "make_latest": "false"})
-        if result["draft"] or result["tag_name"] != rel["tag_name"]:
+        # 上传或重试可能跨过北京时间零点，按正式发布当天确定批次标题。
+        fields = {"draft": False, "make_latest": "false"}
+        if rel["tag_name"].startswith("packages-"):
+            fields["name"] = release_title(rel["tag_name"])
+        result = request(f"releases/{rel['id']}", "PATCH", fields)
+        if (result["draft"] or result["tag_name"] != rel["tag_name"] or
+                "name" in fields and result["name"] != fields["name"]):
             raise RuntimeError("Publication failed")
 
 
