@@ -50,6 +50,14 @@ def verify_file(path, row):
             raise ValueError(f"Package identity mismatch for {path.name}")
         if row["kind"] == "app" and row.get("mguHmi") != ["ID8"]:
             verify_package(archive, names, row)
+            # Some Kit versions load wheel during runInner, even without a wheel menu.
+            for runtime in (n for n in names if n.endswith("javascript/kit/mgu.js")):
+                kit = runtime.rsplit("/", 1)[0]
+                code = archive.extractfile(runtime).read()
+                if re.search(rb"""\brequire\s*\(\s*['"]\./wheel(?:\.js)?['"]\s*\)""", code):
+                    wheel = kit + "/wheel.js"
+                    if wheel not in names or not archive.extractfile(wheel).read().strip():
+                        raise ValueError(f"{row['id']}: {runtime} requires missing {wheel}")
 
 
 def check_plan(out, commit, old):

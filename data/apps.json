@@ -68,7 +68,7 @@
     "category": "座舱",
     "title": "氛围灯设置",
     "description": "按驾驶模式选择车内氛围灯颜色和效果。",
-    "version": "2.8.22",
+    "version": "2.8.23",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
     "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/4974da7d4bfe033e7b87cbb506b847e9e66c02f7",
     "requires": {
@@ -759,7 +759,7 @@
     "category": "驾驶",
     "title": "换挡提示",
     "description": "显示当前转速和挡位，在设定转速提示换挡。",
-    "version": "2.1.34",
+    "version": "2.1.35",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
     "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/4974da7d4bfe033e7b87cbb506b847e9e66c02f7",
     "requires": {
