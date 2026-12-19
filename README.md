@@ -1,63 +1,104 @@
-# BMW iDrive 7 中文应用源码合集
+# BMW iDrive 7 中文应用源
 
-**[最新版本与中文更新日志](https://github.com/zhanyce/mgu-apps-zh/releases/latest)** · [全部发布记录](https://github.com/zhanyce/mgu-apps-zh/releases)
+在 BMW iDrive 7（ID7）车机上，通过 [MGU Store](https://github.com/robertnisipeanu/mgu-store) 免费安装和更新中文应用与小组件。这里收录各项目的源码，维护简体中文界面和车机安装包。
 
-收录 BMW iDrive 7 的应用和小组件源码，维护简体中文译文与 MGU Store 构建配置。[应用目录](APPS.md) · [上游仓库与收录应用](#上游仓库与收录应用)
+**[最新版本与中文更新日志](https://github.com/zhanyce/mgu-apps-zh/releases/latest)** · [应用目录](APPS.md) · [上游仓库与收录应用](#上游仓库与收录应用) · [全部发布记录](https://github.com/zhanyce/mgu-apps-zh/releases)
 
 > Based on Paget96 Garage by Danijel Markov (Paget96) - github.com/Paget96/Paget96-Garage
 
 ## 添加软件源
 
-### 推荐使用 Releases
+请先确认车机已安装 MGU Store，并能访问 GitHub。停车后进入 **来源 → 添加来源**，分别添加应用主源和配套运行组件源。已有的来源无需重复添加。
 
-1. 停车后，在 MGU Store 的 **来源 → 添加来源** 中输入 `zhanyce/mgu-apps-zh`。如果出现选择框，选择 **发布版本（Releases）**。部分版本会直接添加并自动选择渠道。
-2. 回到「来源」，确认有单独的 **zhanyce/mgu-apps-zh** 卡片，等它显示组件数。配套的 `runtime/catalog.json` 请保留。
-3. 在「设置」中点「立即检查」，再到「已安装」查看可用更新。车机只下载选中的包和依赖，标为 `unit` 的应用在车机上构建。每个批次的新增应用、版本变化和中文说明见 [Releases](https://github.com/zhanyce/mgu-apps-zh/releases)。
-
-### 只看到 28 个组件，或换挡提示没有更新
-
-以 2026 年 12 月 19 日的目录为例，主源有 258 款应用和 27 个工具，共 285 个组件。以 `raw.githubusercontent.com` 开头、以 `/runtime/catalog.json` 结尾的卡片只提供 28 个运行组件。移除主源后，已安装应用仍会显示原仓库名，但商店无法从该仓库检查更新。
-
-- **缺少主源卡片**时，重新添加上面的仓库。如果输入仓库名后仍没有卡片，可用下方完整的 `/tree/main` 地址恢复。它保留原仓库身份，直接指定 main 分支。恢复后检查换挡提示，已安装的 2.1.17 应能识别 2.1.33 或更高版本。
-- **已有主源卡片**时，先打开卡片查看渠道、组件数和错误信息。检查商店的来源筛选是否选了「全部来源」。如需切换渠道，等更新队列空闲后仅移除这张主源卡片，再添加同一仓库。不要卸载应用、删除运行组件源或把发布附件当成新来源添加。
-- **本源的 MGU Store 0.9.63** 在「来源」页为已移除的 GitHub 应用源提供重新添加入口。也可在车机的「添加来源」中输入 `https://github.com/zhanyce/mgu-apps-zh/releases` 直接指定发布版本。旧版商店请用仓库名或下方分支地址。
-
-### 保留的 main 分支源
-
-也可继续使用原分支地址。
+### 1. 添加应用主源
 
 ```text
-https://github.com/zhanyce/mgu-apps-zh/tree/main
+zhanyce/mgu-apps-zh
 ```
 
-安装应用时，MGU Store 从 GitHub 获取对应的源码和构建配置，在车机上构建并安装。需要 BMW `oap-sdk` 的应用使用车机已有的 SDK。车机需能访问 GitHub。
+如果商店询问渠道，选择 **发布版本（Releases）**。部分版本会自动选择渠道。回到「来源」，确认有单独的 `zhanyce/mgu-apps-zh` 卡片并显示组件数量。
 
-### 配套运行组件
-
-两个渠道都提供应用 GPU 渲染器和旋钮输入组件。Python、媒体后台等运行组件通过配套组件源从原项目下载，可用同一个入口添加。
+### 2. 添加配套运行组件源
 
 ```text
 https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
 ```
 
-### Cockpit+ 全屏仪表地图
+这个来源提供 Python、仪表渲染器和媒体服务等运行组件。商店会按需下载，无需逐个安装。
 
-主源提供 Cockpit+ 驾驶舱增强和全屏地图配套组件。安装时还需要原项目发布的专用渲染器 `cluster-render 2.9.11` 和地图组件 `waze-on-cluster 2.9.8`。专用运行组件源适用于准备安装 Cockpit+ 的车辆。
+### 3. 安装或更新应用
+
+在 **设置** 中选择 **立即检查**。检查完成后，在「应用商店」选择要安装的应用。更新已有应用时，进入「已安装」，核对来源和可用版本后选择「更新至…」。
+
+<details>
+<summary>安装 Cockpit+ 全屏仪表地图</summary>
+
+请在 [Cockpit+ 原版](https://github.com/Hyperionism/idrive7-cockpit-plus)和 [hiawind 版](https://github.com/hiawind/idrive7-cockpit-plus)之间择一安装。两个版本都需要额外添加以下专用组件源。
 
 ```text
 https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/catalog.json
 ```
 
-专用组件与通用版本共用组件 ID。车机已安装渲染器或仪表地图时，安装前请核对商店显示的运行组件版本及来源。[Cockpit+ 上游说明](https://github.com/Hyperionism/idrive7-cockpit-plus)
+专用源和通用源都提供 `cluster-render` 和 `waze-on-cluster`，两组组件的 ID 相同。已安装其他仪表或地图应用时，请先对照[专用目录](runtime/cockpit-plus/catalog.json)核对商店显示的版本和来源。
 
-## 兼容性
+</details>
 
-- 中文应用面向 ID7。MGU Store 本体沿用上游的 ID7 和 ID8 兼容范围。HUD、柴油颗粒捕集器、空气悬架等功能需要对应的车辆硬件。
-- 同一应用沿用既有应用 ID。安装或更新前可在 MGU Store 中核对来源与版本。
-- 浏览器和 Freedoom 首次构建需要下载原项目指定的文件，构建脚本会校验 SHA-256。部分后台服务及手机管理页沿用原项目语言。
-- 源码清单、构建输出和 MGU Store 打包格式已在电脑上验证。车机安装、运行和车型适配待实车验证。
+## 查找应用
+
+| 分类 | 部分应用 |
+| --- | --- |
+| [驾驶](APPS.md#驾驶) | 换挡提示、加速计时、暖机助手 |
+| [诊断](APPS.md#诊断) | 故障码、实时数据、保养信息 |
+| [座舱](APPS.md#座舱) | 氛围灯设置、仪表主题、HUD 显示设置 |
+| [出行](APPS.md#出行) | 预计到达时间、仪表导航卡片、养护记录 |
+| [娱乐](APPS.md#娱乐) | 车载歌词、车载相册、Freedoom |
+| [系统](APPS.md#系统) | 车机浏览器、系统监视器、MGU Store |
+
+[应用目录](APPS.md)中的版本和「车机从源码构建」对应 `main` 分支。日常使用推荐选择 **发布版本**，大多数应用直接下载预构建包，少数应用由车机构建。可安装的版本以商店刷新后的结果为准。
+
+抬头显示、空气悬架、柴油颗粒捕集器等功能需要车辆硬件和固件支持。部分后台服务和手机管理页面保留原项目语言。
+
+## 常见问题
+
+<details>
+<summary>来源里只有运行组件，找不到应用</summary>
+
+地址以 `/runtime/catalog.json` 结尾的卡片只提供运行组件。请保留它，检查是否另有 `zhanyce/mgu-apps-zh` 卡片。如果缺少这张卡片，请[添加应用主源](#添加软件源)。如果已有主源，请查看卡片是否报错，并将应用列表的来源筛选改为「全部来源」。
+
+</details>
+
+<details>
+<summary>已安装的应用仍显示原仓库名，却收不到更新</summary>
+
+移除来源后，商店仍会保留应用的安装记录。如果「来源」页提示来源已移除，选中对应仓库重新添加，然后进入「设置 → 立即检查」。无需卸载应用。
+
+本源的中文版 MGU Store 从 `0.9.63` 起支持在「添加来源」中输入以下地址，直接选择发布版本。旧版商店请使用仓库名。
+
+```text
+https://github.com/zhanyce/mgu-apps-zh/releases
+```
+
+</details>
+
+<details>
+<summary>如何切换到 main 分支安装</summary>
+
+如需从源码安装，等更新队列空闲后，在「来源」中仅移除 `zhanyce/mgu-apps-zh` 主源，再添加以下地址。保留其他来源和已安装应用。
+
+```text
+https://github.com/zhanyce/mgu-apps-zh/tree/main
+```
+
+分支渠道按应用下载源码和构建配置，再由车机构建。需要 BMW `oap-sdk` 的应用使用车机已有的 SDK。仓库和发布包均不包含 BMW 私有 SDK。
+
+</details>
+
+仍有问题时，请[提交反馈](https://github.com/zhanyce/mgu-apps-zh/issues)，附上应用名称、版本、车机型号、所用渠道和完整报错。反馈翻译问题时，请注明界面位置并附截图。
 
 ## 上游仓库与收录应用
+
+<details>
+<summary>展开完整清单，按仓库查找应用和源码</summary>
 
 <!-- upstream-table:start -->
 
@@ -194,36 +235,34 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 
 <!-- upstream-table:end -->
 
+</details>
+
 ## 维护
 
-新增应用时在 `mgu-repo.json` 注册，更新时保持原 ID 并提高应用版本。推送到 `main` 会[自动构建并发布](https://github.com/zhanyce/mgu-apps-zh/actions/workflows/catalog.yml)，原有包按版本复用。详见[自动打包与 ID7 接口检查](docs/releases.md)及[发布与故障恢复](tools/catalog/README.md)。
+推荐新应用时，请提供原项目地址、许可证、适用的 iDrive 版本和运行依赖。提交源码或译文前，请按[维护指南](docs/releases.md#维护应用)检查应用配置、版本和中文更新说明。
 
-| 路径 | 内容 |
+推送到 `main` 后，[GitHub Actions](https://github.com/zhanyce/mgu-apps-zh/actions/workflows/catalog.yml) 检查有变化的安装包和 ID7 接口，校验通过后更新[发布目录](https://github.com/zhanyce/mgu-apps-zh/releases/download/catalog/catalog.json)。发布目录没有变化时跳过发布。详见[发布与恢复指南](tools/catalog/README.md)。
+
+<details>
+<summary>源码位置、中文词条与共享构建文件</summary>
+
+| 文件 | 用途 |
 | --- | --- |
-| [mgu-repo.json](mgu-repo.json) | MGU Store 源码入口、构建方式和运行依赖 |
-| [sources/projects/](sources/projects/) | 按原项目归档的源码，`SOURCE.json` 记录原项目提交和归档 SHA-256 |
-| [sources/shared/](sources/shared/) | 按内容分组的构建工具、运行库、字体和中文诊断词库 |
+| [data/apps.json](data/apps.json) | 应用名称、分类、简介和原项目链接 |
+| [mgu-repo.json](mgu-repo.json) | 组件 ID、构建方式、共享文件和运行依赖 |
+| [sources/projects/](sources/projects/) | 各项目源码及记录上游提交和归档摘要的 `SOURCE.json` |
 | [sources/zh/](sources/zh/) | 共用简体中文词条和字库 |
-| 各应用的 `store-source.json` 或 `mgu-app.json` | 源码版本、中文译文或车机链接所需的模块 |
-| [runtime/catalog.json](runtime/catalog.json) | 上游发布的配套运行组件版本、下载地址和 SHA-256 |
+| [sources/shared/](sources/shared/) | 复用的构建工具、运行库、字体和诊断词库 |
 
-更新应用时固定到原项目的完整 Git 提交，维护中文界面用词，并核对它需要的运行组件。应用使用独立的三段版本号。更新源码或译文时提高相应版本，再更新目录和检查清单。
-
-`python3 tools/build.py index` 根据 `data/apps.json` 和 `mgu-repo.json` 更新应用目录及上游仓库表。
-
-在 `translations` 中维护固定词条，在 `displayTemplates` 中维护含读数的整句提示。同步应用时核对运行时文案和译文的数字占位符。Redline 的整句翻译调用位于 `main.js` 和 `shiftpages.js`。
-
-```sh
-python3 tools/build.py index
-python3 tools/build.py check
-python3 tools/check_source_repo.py
-```
+在 `store-source.json` 中用 `translations` 维护固定词条，用 `displayTemplates` 维护含读数的整句提示。修改时保留占位符。清单中标为 `build: unit` 的应用由车机构建，模块和资源路径见各应用的 `mgu-app.json`。
 
 ### 共享构建文件
 
-MGU Store 通过 GitHub 的递归文件清单定位每个应用的源码。[清单读取上限为 4 MiB](https://github.com/robertnisipeanu/mgu-store/blob/b744890f90ada37226336b132d726242be85c177/native/mgu-updater/go/sources_github.go#L210)，按解压后的 JSON 计算。读取失败会[回退到整仓下载](https://github.com/robertnisipeanu/mgu-store/blob/b744890f90ada37226336b132d726242be85c177/native/mgu-updater/go/sources_github.go#L1156-L1164)。此时不同应用都可能显示 64 MB，随后超限。更新前请在提交所用的工作目录运行 `python3 tools/check_source_repo.py`，检查清单大小和源码归档。
+同一组文件的相对路径、内容和执行权限都相同时才可复用。按相同顺序维护 `sharedKit` 和 `build.shared`。版本不同时创建独立的共享目录，目录名由 [shared_kit_key](tools/check_source_repo.py) 计算。
 
-部分构建工具、上游参考源码和仪表资源按原目录存放在 `store-files.tar.gz` 中。商店仍按原有路径下载，由 `tools/build_source_app.py` 在临时目录中还原文件和执行权限。维护归档时，在仓库外展开并编辑，再生成新归档。例如：
+跨项目复用的资源在 `SOURCE.json` 的 `sharedAssets` 中登记源文件、目标路径和 SHA-256，由[构建脚本](tools/build_with_assets.py)校验并还原。诊断应用共用一份 `diagnostic-full.zh-CN.json`。更新共享资源后，验证所有引用它们的应用。
+
+部分文件按原路径保存在 `store-files.tar.gz` 中。只合并由同一组应用下载且[构建脚本](tools/build_source_app.py)支持还原的文件。保留清单、构建入口、许可证和署名原件。请在仓库外解包和重新归档。
 
 ```sh
 archive=sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d/kit/runtime/store-files.tar.gz
@@ -233,23 +272,20 @@ python3 tools/source_archive.py "$archive" "$work/files"
 python3 tools/source_archive.py "$work/files" "$work/store-files.tar.gz"
 ```
 
-核对新归档后替换原位置的文件，重新运行检查并构建受影响的应用。请保留应用清单、构建入口、许可证和署名原件。每个归档只合并由同一组应用下载的文件。未使用上述构建脚本的应用和工具仍需直接提供文件。
+确认归档中的文件内容和执行权限后再替换原文件。在仓库根目录运行以下命令更新应用目录和上游仓库表，核对分支源的文件数量、清单大小及运行依赖。
 
-MGU Store 按应用下载源码。每个应用的目录、构建脚本和 `build.shared` 合计最多 400 个文件，`mgu-repo.json` 最多 1 MiB。在临时目录中按这些路径准备构建输入，保留原项目的许可证、署名和版本记录。
+```sh
+python3 tools/build.py index
+python3 tools/build.py check
+python3 tools/check_source_repo.py
+```
 
-1. 在 `store-source.json` 的 `sharedKit` 中列出应用使用的共享目录名，在 `mgu-repo.json` 的 `build.shared` 中按相同顺序加入对应的 `sources/shared/<目录名>`。构建脚本将这些文件复制到应用使用的 `kit` 目录后再应用译文。
-2. 仅当整组文件的相对路径、内容和执行权限均相同时才复用。版本有差异时，把不同的文件留在项目目录或建立新的共享目录，移除冲突的引用。共享目录名取 `tools/check_source_repo.py` 中 `shared_kit_key` 计算的摘要。
-3. 故障码应用共用一份 `diagnostic-full.zh-CN.json`。同步时只保留简体中文诊断词库，排除字体缓存、车机 SDK 和构建输出。
-4. 运行上述检查，再构建所有受影响的应用。只调整源码存放位置时，解包比较文件内容和权限，结果一致时保留应用版本。
-
-部分应用复用其他项目目录下内容相同的字体和语言资源。应用的 `SOURCE.json` 在 `sharedAssets` 中记录构建时的目标路径、源文件和 SHA-256。`build.shared` 列出下载路径。[构建脚本](tools/build_with_assets.py) 校验摘要和执行权限后，在临时目录中还原这些文件。更新共用资源时，请同时验证引用它的应用。
-
-欢迎提交新应用和译文修订。新增应用请注明原仓库地址、源码许可证、适用的 iDrive 版本和所需的运行组件。反馈显示问题时，请注明应用 ID、版本、界面位置和车机型号。
+</details>
 
 ## 来源与许可
 
-各应用的源码保留原项目的版权声明、许可证与署名，简体中文译文随源码维护。应用、字体和运行组件适用各自的许可证。本仓库原创的目录说明和构建工具采用 MIT 许可证。[构建工具许可证](LICENSE) · [上游许可证目录](licenses/)
+应用、运行组件、字体和译文各自遵循原项目的许可证。原作者信息和版权声明随源码保留，详见[上游许可证](licenses/)和[中文资源来源](sources/zh/NOTICE.zh-CN.md)。本仓库原创的目录说明和构建工具采用 [MIT 许可证](LICENSE)。
 
-Cockpit+ 源码采用 GPL-3.0 许可证。仪表布局、仪表中央数据和仪表信息叠加采用上游的 PolyForm Noncommercial 1.0.0 许可证，供非商业使用。[Cockpit+ 许可证](sources/projects/Hyperionism--idrive7-cockpit-plus/LICENSE) · [仪表应用许可证](sources/projects/eroobeeroo--idrive7-cluster-info/LICENSE)
-
-Freedoom 使用的 WebAssembly 引擎及其构建脚本对应的源码随仓库提供。[Doom 引擎源码](sources/doomgeneric.tar.gz)
+- [Cockpit+ 驾驶舱增强](sources/projects/Hyperionism--idrive7-cockpit-plus/LICENSE)采用 GPL-3.0 许可证。
+- 仪表布局、仪表中央数据和仪表信息叠加采用 [PolyForm Noncommercial 1.0.0](sources/projects/eroobeeroo--idrive7-cluster-info/LICENSE)，限非商业用途。
+- 仓库提供 Freedoom 使用的 [WebAssembly 引擎源码和构建脚本](sources/doomgeneric.tar.gz)。
