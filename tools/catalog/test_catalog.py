@@ -31,7 +31,8 @@ class Publication(unittest.TestCase):
 
     def package(self, name, version):
         filename = f"{name}@{version}.tgz"
-        data = pack({"package.json": (json.dumps({"name": name, "version": version}).encode(), 0o644),
+        data = pack({"manifest.json": (b'{"proxies":{}}', 0o644),
+                     "package.json": (json.dumps({"name": name, "version": version}).encode(), 0o644),
                      "rhmiData/application.json": (json.dumps({"application": {
                          "name": name, "version": version}}).encode(), 0o644)})
         (self.path / filename).write_bytes(data)

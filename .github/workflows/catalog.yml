@@ -27,6 +27,8 @@ jobs:
           persist-credentials: false
       - name: Check incremental builds and recovery
         run: python3 tools/catalog/test_catalog.py
+      - name: Test ID7 SOME/IP compatibility and upload checks
+        run: python3 tools/catalog/test_someip.py
       - name: Check source and build changed packages without a BMW SDK
         id: pack
         run: python3 tools/catalog/build_catalog.py --output "$RUNNER_TEMP/catalog-out" --incremental
@@ -57,7 +59,7 @@ jobs:
         with:
           name: catalog-${{ github.run_id }}
           path: ${{ runner.temp }}/catalog-out
-      - name: Verify assets, upload packages, then switch catalog
+      - name: Recheck ID7 manifests and assets, upload packages, then switch catalog
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/catalog/publish_catalog.py "$RUNNER_TEMP/catalog-out"

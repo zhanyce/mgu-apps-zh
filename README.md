@@ -194,7 +194,7 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/
 
 ## 维护
 
-新增应用时在 `mgu-repo.json` 注册，更新时保持原 ID 并提高应用版本。推送到 `main` 会[自动构建并发布](https://github.com/zhanyce/mgu-apps-zh/actions/workflows/catalog.yml)，原有包按版本复用。详见[发布与故障恢复](tools/catalog/README.md)。
+新增应用时在 `mgu-repo.json` 注册，更新时保持原 ID 并提高应用版本。推送到 `main` 会[自动构建并发布](https://github.com/zhanyce/mgu-apps-zh/actions/workflows/catalog.yml)，原有包按版本复用。详见[自动打包与 ID7 接口检查](docs/releases.md)及[发布与故障恢复](tools/catalog/README.md)。
 
 | 路径 | 内容 |
 | --- | --- |

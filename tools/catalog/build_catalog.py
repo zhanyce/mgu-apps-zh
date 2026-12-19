@@ -10,7 +10,8 @@ import time
 from urllib.parse import quote
 
 from packages import (HERE, ROOT, check_contents, digest, icon_path, inputs,
-                      read_json, source_build, unpack)
+                      pack, read_json, source_build, unpack)
+from someip import adapt_package, capabilities
 from release_notes import release_notes
 from release_spec import REPO, CATALOG_URL, check_plan, asset_url, valid_version
 
@@ -129,6 +130,7 @@ def generate(args, tmp):
     if prior.keys() - rows.keys():
         raise ValueError(f"Unexpected removal of IDs: {sorted(prior.keys() - rows.keys())}")
     dependencies(entries, rows)
+    print(f"ID7 SOME/IP profile: {len(capabilities())} capabilities", flush=True)
     objects = index()
     pack_ids, changed, errors = [], [], []
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
@@ -170,6 +172,7 @@ def generate(args, tmp):
                 print(f"Built {n} of {len(pending)} scripted packages", flush=True)
     if errors:
         raise RuntimeError(f"Not publishing an incomplete catalog: {errors}")
+    checked, adjusted = 0, []
     for ident in changed:
         row = rows[ident]
         filename = f"{ident}@{row['version']}.tgz"
@@ -177,6 +180,14 @@ def generate(args, tmp):
         data = target.read_bytes()
         files = unpack(data)
         check_contents(files, row)
+        if row["kind"] == "app" and row.get("mguHmi") != ["ID8"]:
+            checked += 1
+            missing = adapt_package(files, row, ROOT / entries[ident]["path"])
+            if missing:
+                print(f"ID7 SOME/IP {ident} omitted: {json.dumps(sorted(missing))}", flush=True)
+                adjusted.append(ident)
+                data = pack(files)
+                target.write_bytes(data)
         before = prior.get(ident)
         if before and before["version"] == row["version"]:
             if digest(data) != before["artifact"]["sha256"]:
@@ -194,11 +205,16 @@ def generate(args, tmp):
     (out / "catalog.json").write_bytes(raw)
     (out / "base.sha256").write_text(digest(previous) if previous else "initial")
     check_plan(out, commit, old)
+    report = f"ID7 SOME/IP 预检通过，共检查 {checked} 个应用包，自动适配 {len(adjusted)} 个。"
+    if adjusted:
+        report += " 涉及 " + "、".join(f"`{key}`" for key in adjusted) + "。"
+    print(report, flush=True)
     # 在无写权限的构建阶段检查更新说明。发布时按实际在线目录重新生成。
     notes = release_notes(old, doc)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
             print(notes, file=summary)
+            print("\n" + report, file=summary)
     run("check", out / "catalog.json")
     print(f"{len(raw)} catalog bytes, {len(list(out.glob('*.tgz')))} new packages")
     return True

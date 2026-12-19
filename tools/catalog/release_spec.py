@@ -5,6 +5,8 @@ from pathlib import PurePosixPath
 import re
 import tarfile
 
+from someip import verify_package
+
 REPO = "zhanyce/mgu-apps-zh"
 BASE = f"https://github.com/{REPO}/releases/download"
 CATALOG_URL = f"{BASE}/catalog/catalog.json"
@@ -46,6 +48,8 @@ def verify_file(path, row):
         pkg = json.load(archive.extractfile(manifest))
         if (pkg[key], pkg["version"]) != (row["id"], row["version"]):
             raise ValueError(f"Package identity mismatch for {path.name}")
+        if row["kind"] == "app" and row.get("mguHmi") != ["ID8"]:
+            verify_package(archive, names, row)
 
 
 def check_plan(out, commit, old):

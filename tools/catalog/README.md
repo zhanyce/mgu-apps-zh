@@ -3,6 +3,7 @@
 在车机上添加 GitHub 仓库 `zhanyce/mgu-apps-zh`。出现渠道选择时选 Releases，直接添加时核对独立的主源卡片。不要把下面的 JSON 另加成第二个 HTTPS 应用源。切换和恢复步骤见[首页](../../README.md#添加软件源)。
 
 - [发布记录](https://github.com/zhanyce/mgu-apps-zh/actions/workflows/catalog.yml)
+- [自动打包流程与 ID7 接口兼容性检查](../../docs/releases.md)
 - [当前目录](https://github.com/zhanyce/mgu-apps-zh/releases/download/catalog/catalog.json)
 - [MGU Store 的 Catalog 格式](https://github.com/robertnisipeanu/mgu-store/blob/b744890f90ada37226336b132d726242be85c177/docs/PUBLISHING.md#2-catalog)
 
@@ -38,6 +39,7 @@ Release 标题采用 `vYYYY.MM.DD.N`，日期按北京时间计算。每天从 1
 
 ```sh
 python3 tools/catalog/test_catalog.py
+python3 tools/catalog/test_someip.py
 python3 tools/catalog/build_catalog.py --output "$(mktemp -d)"
 python3 tools/catalog/build_catalog.py --incremental --output "$(mktemp -d)"
 ```
