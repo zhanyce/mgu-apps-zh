@@ -27,6 +27,8 @@
     "Find branch": "查找分支",
     "Accounts": "帳號",
     "Add source": "新增來源",
+    "Missing app source. Check Sources.": "應用程式來源已移除，請到來源頁重新新增",
+    "Source removed. Select to add again.": "來源已移除，重新新增",
     "Add token": "新增權杖",
     "Add token failed: {0}": "新增權杖失敗：{0}",
     "Added {0}": "已新增 {0}",

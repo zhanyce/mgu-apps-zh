@@ -265,7 +265,7 @@
 | [车载热点](https://github.com/alexp50/bmw-apps) | 管理车机热点、华为设备 HTTPS 代理和驻车时的原厂热点诊断。 | `0.1.1001` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/hotspot_studio/) |
 | [资源监视器](https://github.com/JustAnotherPU/mgu-apps) | 查看处理器、交换空间、图形频率和应用内存用量。 | `1.0.608` | [车机从源码构建](sources/projects/JustAnotherPU--mgu-apps/apps/jap_sysmon/) |
 | [车机浏览器](https://github.com/pllanaio/mgu-browser) | 用 iDrive 浏览网页，管理书签和历史记录。 | `0.16.106` | [车机从源码构建](sources/projects/pllanaio--mgu-browser/apps/mgu_browser/) |
-| [MGU Store](https://github.com/robertnisipeanu/mgu-store) | 管理软件源，安装和更新车机应用与组件。 | `0.9.62` | [车机从源码构建](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/) |
+| [MGU Store](https://github.com/robertnisipeanu/mgu-store) | 管理软件源，安装和更新车机应用与组件。 | `0.9.63` | [车机从源码构建](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/) |
 | [车载网络](https://github.com/alexp50/bmw-apps) | 查看车机网络接口、车辆网络设备和 IPv4 配置。 | `0.1.306` | [车机从源码构建](sources/projects/alexp50--bmw-apps/apps/vehicle_network/) |
 | [Vizualyse Chromium](https://github.com/Vizualyse/idrive-apps) | 在车机中使用 Chromium 浏览器。 | `0.3.104` | [车机从源码构建](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_chromium/) |
 | [系统监视器](https://github.com/hexlay/idrive7-system-monitor) | 显示 CPU、内存、温度和进程信息。 | `1.0.809` | [车机从源码构建](sources/projects/hexlay--idrive7-system-monitor/apps/sys_monitor/) |

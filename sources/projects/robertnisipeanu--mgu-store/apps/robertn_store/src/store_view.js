@@ -346,6 +346,9 @@ function statusLine(st, connected, secret, restartNote) {
         return tr("Check failed: {0}", st.catalog.error);
     }
     const updates = st.components.filter((c) => c.status === 'update' && !notForUnit(c) && !c.blocked && !startPending(c)).length;
+    if (!updates && missingRepos(st).length) {
+        return tr("Missing app source. Check Sources.");
+    }
     return `${updates ? (updates > 1 ? tr('{0} updates', updates) : tr('{0} update', updates)) : tr("Up to date")}, ${checked}`;
 }
 
@@ -483,6 +486,24 @@ const HTTPS = /^https:\/\/[^/\s]+\/\S*$/;
 const BARE_HOST = /^[^/\s:.]+(?:\.[^/\s:.]+)+(?::\d+)?\//;
 const GITHUB_HOST = /^(?:https?:\/\/)?(?:www\.)?github\.com(?:\/|$)/i;
 const GITHUB_REPO = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/\s]+\/[^/\s]+?)(?:\.git)?(?:\/tree\/(\S+?))?\/?$/i;
+const GITHUB_RELEASES = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/\s]+\/[^/\s]+)\/releases\/?$/i;
+
+// 更新器会保留已移除来源的名称。只提供原 GitHub 仓库的恢复入口，忽略 USB 和独立目录。
+function missingRepos(st) {
+    if (!st || !Array.isArray(st.sources)) return [];
+    const ids = new Set(st.sources.map((s) => s.id));
+    const seen = new Set(st.sources.map((s) => String(sourceLabel(s)).toLowerCase()));
+    const repos = [];
+    for (const c of st.components || []) {
+        if (!c.installed || !c.source || ids.has(c.source) || typeof c.from !== 'string' || !REPO.test(c.from)) continue;
+        const key = c.from.toLowerCase();
+        if (!seen.has(key)) {
+            seen.add(key);
+            repos.push(c.from);
+        }
+    }
+    return repos;
+}
 
 /* A branch name as git takes it, or null. */
 function branchName(text) {
@@ -504,6 +525,10 @@ function branchName(text) {
  * without a channel is offered on what it has (pickOptions). */
 function parseSource(text) {
     const t = String(text || '').trim();
+    const releases = GITHUB_RELEASES.exec(t);
+    if (releases && REPO.test(releases[1])) {
+        return { type: 'github', repo: releases[1], channel: 'releases' };
+    }
     const gh = GITHUB_REPO.exec(t);
     if (gh) {
         const branch = gh[2] === undefined ? '' : branchName(gh[2]);
@@ -603,5 +628,5 @@ function sourcesMessage(m) {
 }
 
 module.exports = { offersOf, offerFor, componentFor, codeLabel, codeState, codeMessage, setClusterTime, clock, setupable, proxyUrlError, localized, listed, startPending, sourceAuthor, sourceNames, withSources, removable, requiredAlone, undoable, hmiNames, notForUnit, parseSource, pickOptions, probeStatus, neededBy, actionRefusal, sourcesMessage, tokenMessage, PHASE, percent, rowState, rowAction, groupState, capacityWarning, statusLine, repositories, sourceLabel, sourceState,
-    sourcesState, sourceActions, sourceChannel, sourceAccount, tokenLabel, tokenState, tokenSources, accountsState, loginStatus, loginCode,
+    sourcesState, missingRepos, sourceActions, sourceChannel, sourceAccount, tokenLabel, tokenState, tokenSources, accountsState, loginStatus, loginCode,
     phoneState, phoneAddress };

@@ -25,6 +25,8 @@
     "Find branch": "Cari cabang",
     "Accounts": "Akun",
     "Add source": "Tambah sumber",
+    "Missing app source. Check Sources.": "Sumber aplikasi hilang. Periksa Sumber.",
+    "Source removed. Select to add again.": "Sumber dihapus. Pilih untuk menambahkannya lagi.",
     "Add token": "Tambah token",
     "Add token failed: {0}": "Gagal menambah token: {0}",
     "Added {0}": "Ditambahkan: {0}",

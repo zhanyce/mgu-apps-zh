@@ -25,6 +25,8 @@
     "Find branch": "Tìm nhánh",
     "Accounts": "Tài khoản",
     "Add source": "Thêm nguồn",
+    "Missing app source. Check Sources.": "Thiếu nguồn ứng dụng. Kiểm tra nguồn.",
+    "Source removed. Select to add again.": "Đã xóa nguồn. Chọn để thêm lại.",
     "Add token": "Thêm token",
     "Add token failed: {0}": "Không thêm được token: {0}",
     "Added {0}": "Đã thêm {0}",

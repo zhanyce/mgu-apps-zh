@@ -84,7 +84,7 @@ const { Drawn, DEPTHS } = require('./store_drawn.js');
 const { typeKey, wifiOf, dnsOf, dnsLabel, dnsView, proxyOf, statsOf, restartShown, canRestart, offerTag, wifiLine, wifiNets, netLine, bandNote, scanningOf,
     GROUPS, groupLabel, groupInUse, preferStatus } = require('./store_ui.js');
 const { PHASE, percent, rowState, rowAction, groupState, statusLine, sourceLabel, sourceState,
-    sourcesState, sourceActions, sourceChannel, sourceAccount, tokenLabel, tokenState, tokenSources, accountsState,
+    sourcesState, missingRepos, sourceActions, sourceChannel, sourceAccount, tokenLabel, tokenState, tokenSources, accountsState,
     loginStatus, loginCode, phoneState, phoneAddress, parseSource, pickOptions, probeStatus, neededBy, sourcesMessage, tokenMessage,
     removable, requiredAlone, undoable, withSources, listed, localized, proxyUrlError, setClusterTime,
     offersOf, offerFor, codeLabel, codeState, codeMessage, actionRefusal } = require('./store_view.js');
@@ -1100,6 +1100,12 @@ class Store extends OnlineApp {
         case 'source-remove': this._sourceId = act.id; this._removeSource(); break;
         case 'account-remove': this._tokenId = act.id; this._removeAccount(); break;
         case 'add-source': this._addSource(); break;
+        case 'restore-source':
+            if (this._connected && missingRepos(this._st).includes(act.repo)) {
+                this._note(null);
+                this._startPick(act.repo);
+            }
+            break;
         case 'add-token': this._addToken(); break;
         case 'code-add': this._addCode(act.source); break;
         case 'code-remove':

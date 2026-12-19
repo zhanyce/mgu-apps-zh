@@ -25,6 +25,8 @@
     "Find branch": "Znajdź gałąź",
     "Accounts": "Konta",
     "Add source": "Dodaj źródło",
+    "Missing app source. Check Sources.": "Brak źródła aplikacji. Sprawdź źródła.",
+    "Source removed. Select to add again.": "Źródło usunięte. Wybierz, aby dodać ponownie.",
     "Add token": "Dodaj token",
     "Add token failed: {0}": "Nie udało się dodać tokenu: {0}",
     "Added {0}": "Dodano {0}",

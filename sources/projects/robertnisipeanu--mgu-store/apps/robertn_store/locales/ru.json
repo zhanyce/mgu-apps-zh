@@ -25,6 +25,8 @@
     "Find branch": "Найти ветку",
     "Accounts": "Аккаунты",
     "Add source": "Добавить источник",
+    "Missing app source. Check Sources.": "Нет источника приложения. Проверьте источники.",
+    "Source removed. Select to add again.": "Источник удалён. Выберите, чтобы добавить снова.",
     "Add token": "Добавить токен",
     "Add token failed: {0}": "Не удалось добавить токен: {0}",
     "Added {0}": "Добавлено: {0}",

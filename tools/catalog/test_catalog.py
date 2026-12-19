@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -11,10 +12,14 @@ from unittest.mock import patch
 from build_catalog import fingerprint
 from packages import digest, pack, check_contents, unpack
 import publish_catalog as publish
+from release_notes import release_notes
 from release_spec import asset_url, check_plan, REPO
 
 
 class Publication(unittest.TestCase):
+    def test_store_recovery(self):
+        subprocess.run(["node", str(Path(__file__).with_name("test_store.js"))], check=True)
+
     def setUp(self):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
@@ -31,6 +36,7 @@ class Publication(unittest.TestCase):
                          "name": name, "version": version}}).encode(), 0o644)})
         (self.path / filename).write_bytes(data)
         return {"id": name, "kind": "app", "version": version, "sourceSha256": "b" * 64,
+                "title": name, "description": "测试用应用",
                 "artifact": {"name": filename, "size": len(data), "sha256": digest(data),
                              "url": asset_url(self.commit, filename)}}
 
@@ -53,6 +59,50 @@ class Publication(unittest.TestCase):
         self.catalog([updated, added])
         with self.assertRaises(ValueError):
             check_plan(self.path, self.commit, old)
+
+    def test_release_notes(self):
+        unchanged = self.package("held", "1.0.0")
+        before = self.catalog([unchanged, self.first])
+        updated = dict(self.first, version="1.0.2", title="换挡提示")
+        added = dict(self.package("album", "1.0.0"), title="车载相册", description="浏览照片")
+        tool = dict(self.package("engine", "1.0.0"), kind="tool")
+        after = self.catalog([unchanged, updated, added, tool])
+        notes = release_notes(before, after, {
+            "first@1.0.0": "过期说明", "first@1.0.1": "增加转速提示。",
+            "first@1.0.2": "可以调整位置。", "first@1.0.3": "未来版本",
+        })
+        self.assertIn("新增 1 款应用，更新 1 款应用，配套工具变动 1 项", notes)
+        self.assertIn("车载相册 | `album` | `1.0.0` | 浏览照片", notes)
+        self.assertIn("换挡提示 | `first` | `1.0.0` → `1.0.2` | 增加转速提示。 可以调整位置。", notes)
+        self.assertNotIn("held", notes)
+        self.assertNotIn("过期说明", notes)
+        self.assertNotIn("未来版本", notes)
+        self.assertIn("仅更新发布目录", release_notes(after, after, {}))
+        with self.assertRaisesRegex(ValueError, "first@1.0.2"):
+            release_notes(before, after, {"first@1.0.1": "旧记录"})
+        with self.assertRaisesRegex(ValueError, "first@1.0.1"):
+            release_notes(before, after, {"first@1.0.1": "English", "first@1.0.2": "新版改进。"})
+
+    def test_first_batch_body_and_retry(self):
+        row = dict(self.first, title="相册 | 小组件", description="显示照片\n@user <img>")
+        body = publish.batch_body(self.empty, self.catalog([row]))
+        self.assertIn(publish.MARKER, body)
+        self.assertIn("新增 1 款应用，更新 0 款应用", body)
+        self.assertIn(r"相册 \| 小组件", body)
+        self.assertNotIn("@user", body)
+        self.assertNotIn("<img>", body)
+        draft = {"id": 12, "tag_name": "packages-" + self.commit, "draft": True}
+        actual = dict(draft, draft=False, name="v2026.12.19.1", body=body.replace("\n", "\r\n"))
+        with patch.object(publish, "next_batch_title", return_value=actual["name"]), \
+                patch.object(publish, "request", return_value=actual) as request:
+            publish.activate(draft, body)
+            self.assertEqual(request.call_args.args[2]["body"], body)
+            request.reset_mock()
+            publish.activate(actual, body)
+            request.assert_not_called()
+            request.return_value = dict(actual, body=publish.MARKER)
+            with self.assertRaisesRegex(RuntimeError, "Publication failed"):
+                publish.activate(draft, body)
 
     def test_tamper(self):
         old = self.catalog([self.first])

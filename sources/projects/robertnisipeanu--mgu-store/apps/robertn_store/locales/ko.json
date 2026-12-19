@@ -25,6 +25,8 @@
     "Find branch": "브랜치 찾기",
     "Accounts": "계정",
     "Add source": "소스 추가",
+    "Missing app source. Check Sources.": "앱 소스가 없습니다. 소스를 확인하세요.",
+    "Source removed. Select to add again.": "삭제된 소스입니다. 선택하여 다시 추가하세요.",
     "Add token": "토큰 추가",
     "Add token failed: {0}": "토큰 추가 실패: {0}",
     "Added {0}": "{0} 추가됨",

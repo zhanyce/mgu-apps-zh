@@ -28,19 +28,30 @@ async function main() {
                 return max;
             }
         };
-        const reader = S.reader(source, {net, tokenFor: () => '', githubApi: 'https://api.github.com', version: 'test'});
+        const context = {net, tokenFor: () => '', githubApi: 'https://api.github.com', version: 'test'};
+        const reader = S.reader(source, context);
         const parsed = await reader.catalog();
         assert.strictEqual(parsed.mode, 'catalog');
         assert(parsed.components.length && !parsed.skipped.length);
+        const apps = parsed.components.filter(r => r.kind === 'app').length;
+        assert(apps, '当前目录只有运行组件，缺少主源应用');
+        const identities = rows => rows.map(r => r.kind + '/' + r.id).sort();
+        assert.deepStrictEqual(identities(parsed.components), identities(JSON.parse(load('mgu-repo.json')).components));
+        // 不同版本的商店可能跳过渠道选择。两种入口必须读取同一批组件。
+        const automatic = await S.reader({id: source.id, type: source.type, repo: source.repo}, context).catalog();
+        assert.strictEqual(automatic.channel, 'releases');
+        assert.deepStrictEqual(automatic.components, parsed.components);
         const entries = parsed.components.map(entry => ({entry, source: source.id}));
+        const redline = C.plan(entries, [{id: 'redline', version: '2.1.17'}]).find(r => r.id === 'redline');
+        assert(redline && redline.status === 'update', '换挡提示 2.1.17 未识别到更新');
         const installed = C.plan(entries, parsed.components);
         for (let i = 0; i < entries.length; i++) {
             const {entry} = entries[i];
             assert.strictEqual(installed[i].status, 'installed');
             assert.strictEqual(await reader.artifact(entry), entry.artifact.size);
         }
-        assert.strictEqual(requests, 1);
-        console.log('Catalog OK', parsed.components.length, raw.length);
+        assert.strictEqual(requests, 2);
+        console.log('Catalog OK', parsed.components.length, raw.length, 'auto + releases, apps', apps, 'redline', redline.version);
         return;
     }
     // Only the runner reads this source manifest, independent of the car's tree budget.

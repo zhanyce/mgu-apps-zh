@@ -25,6 +25,8 @@
     "Find branch": "البحث عن فرع",
     "Accounts": "الحسابات",
     "Add source": "إضافة مصدر",
+    "Missing app source. Check Sources.": "مصدر التطبيق مفقود. راجع المصادر.",
+    "Source removed. Select to add again.": "تمت إزالة المصدر. اختر لإضافته مجددا.",
     "Add token": "إضافة رمز مميز",
     "Add token failed: {0}": "تعذرت إضافة الرمز المميز: {0}",
     "Added {0}": "تمت إضافة {0}",

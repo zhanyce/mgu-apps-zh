@@ -804,7 +804,7 @@
     "category": "系统",
     "title": "MGU Store",
     "description": "管理软件源，安装和更新车机应用与组件。",
-    "version": "0.9.62",
+    "version": "0.9.63",
     "project": "https://github.com/robertnisipeanu/mgu-store",
     "source": "https://github.com/robertnisipeanu/mgu-store/tree/b744890f90ada37226336b132d726242be85c177",
     "requires": {

@@ -25,6 +25,8 @@
     "Find branch": "Caută ramură",
     "Accounts": "Conturi",
     "Add source": "Adăugare sursă",
+    "Missing app source. Check Sources.": "Lipsește o sursă. Verificați sursele.",
+    "Source removed. Select to add again.": "Sursă eliminată. Selectați pentru a o adăuga din nou.",
     "Add token": "Adăugare token",
     "Add token failed: {0}": "Adăugarea tokenului a eșuat: {0}",
     "Added {0}": "Adăugat: {0}",

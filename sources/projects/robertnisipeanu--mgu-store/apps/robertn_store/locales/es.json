@@ -25,6 +25,8 @@
     "Find branch": "Buscar rama",
     "Accounts": "Cuentas",
     "Add source": "Añadir fuente",
+    "Missing app source. Check Sources.": "Falta una fuente. Revisa Fuentes.",
+    "Source removed. Select to add again.": "Fuente eliminada. Selecciona para añadirla.",
     "Add token": "Añadir token",
     "Add token failed: {0}": "Error al añadir token: {0}",
     "Added {0}": "{0} añadido",

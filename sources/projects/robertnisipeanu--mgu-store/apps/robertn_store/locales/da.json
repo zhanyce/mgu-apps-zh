@@ -25,6 +25,8 @@
     "Find branch": "Find gren",
     "Accounts": "Konti",
     "Add source": "Tilføj kilde",
+    "Missing app source. Check Sources.": "Appkilde mangler. Se Kilder.",
+    "Source removed. Select to add again.": "Kilde fjernet. Vælg for at tilføje igen.",
     "Add token": "Tilføj token",
     "Add token failed: {0}": "Kunne ikke tilføje token: {0}",
     "Added {0}": "{0} tilføjet",

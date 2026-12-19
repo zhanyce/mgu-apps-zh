@@ -11,11 +11,17 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
+from release_notes import release_notes
 from release_spec import REPO, check_plan
 
 API = f"https://api.github.com/repos/{REPO}/"
 UPLOAD = f"https://uploads.github.com/repos/{REPO}/"
 MARKER = "<!-- mgu-apps-zh:catalog-publisher-v1 -->"
+NOTICE = "MGU Store 自动发布。请保留各版本附件，当前目录可能仍引用这些文件。"
+
+
+def batch_body(previous, current):
+    return f"{MARKER}\n{release_notes(previous, current)}\n\n{NOTICE}"
 
 
 def sha(data):
@@ -95,19 +101,22 @@ def release(tag, commit, create=False):
         return request("releases", "POST", {
             "tag_name": tag, "target_commitish": commit, "name": title,
             "draft": True, "make_latest": "false",
-            "body": MARKER + "\nMGU Store 自动发布。请保留各版本附件，当前目录可能仍引用这些文件。",
+            "body": MARKER + "\n" + NOTICE,
         })
 
 
-def activate(rel):
+def activate(rel, body=None):
     if rel["draft"]:
         # 工作流串行发布。上传和重试可能跨日，发布前按已公开批次重新计算序号。
         fields = {"draft": False, "make_latest": "false"}
         if rel["tag_name"].startswith("packages-"):
             fields["name"] = next_batch_title(pages("releases"))
+            if body is not None:
+                fields["body"] = body
         result = request(f"releases/{rel['id']}", "PATCH", fields)
         if (result["draft"] or result["tag_name"] != rel["tag_name"] or
-                "name" in fields and result["name"] != fields["name"]):
+                "name" in fields and result.get("name") != fields["name"] or
+                "body" in fields and (result.get("body") or "").replace("\r\n", "\n") != fields["body"]):
             raise RuntimeError("Publication failed")
 
 
@@ -213,6 +222,7 @@ def main(out):
     if base != (out / "base.sha256").read_text():
         raise ValueError("Catalog changed after build, run again on latest main")
     changed = check_plan(out, commit, old)
+    body = batch_body(old, json.loads(data))
     batch = release("packages-" + commit, commit, create=True)
     known = assets(batch)
     for i, row in enumerate(changed, 1):
@@ -223,7 +233,7 @@ def main(out):
     upload(batch, known, "catalog.json", data)
     if not latest():
         return
-    activate(batch)
+    activate(batch, body)
     if not live:
         live = release("catalog", commit, create=True)
     candidate = upload(live, have, "candidate-" + commit + ".json", data)

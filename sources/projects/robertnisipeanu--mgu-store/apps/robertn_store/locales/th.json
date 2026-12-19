@@ -25,6 +25,8 @@
     "Find branch": "ค้นหาสาขา",
     "Accounts": "บัญชี",
     "Add source": "เพิ่มแหล่งที่มา",
+    "Missing app source. Check Sources.": "ไม่พบแหล่งที่มาของแอป ตรวจสอบแหล่งที่มา",
+    "Source removed. Select to add again.": "ลบแหล่งที่มาแล้ว เลือกเพื่อเพิ่มอีกครั้ง",
     "Add token": "เพิ่มโทเค็น",
     "Add token failed: {0}": "เพิ่มโทเค็นไม่สำเร็จ: {0}",
     "Added {0}": "เพิ่ม {0} แล้ว",

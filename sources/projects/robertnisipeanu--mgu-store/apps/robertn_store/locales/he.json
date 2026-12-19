@@ -25,6 +25,8 @@
     "Find branch": "חיפוש ענף",
     "Accounts": "חשבונות",
     "Add source": "הוספת מקור",
+    "Missing app source. Check Sources.": "מקור יישום חסר. יש לבדוק את המקורות.",
+    "Source removed. Select to add again.": "המקור הוסר. יש לבחור כדי להוסיף שוב.",
     "Add token": "הוספת טוקן",
     "Add token failed: {0}": "הוספת הטוקן נכשלה: {0}",
     "Added {0}": "{0} נוסף",

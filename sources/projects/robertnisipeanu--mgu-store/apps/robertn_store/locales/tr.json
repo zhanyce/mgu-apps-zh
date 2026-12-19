@@ -25,6 +25,8 @@
     "Find branch": "Dal bul",
     "Accounts": "Hesaplar",
     "Add source": "Kaynak ekle",
+    "Missing app source. Check Sources.": "Uygulama kaynağı eksik. Kaynakları kontrol edin.",
+    "Source removed. Select to add again.": "Kaynak kaldırıldı. Tekrar eklemek için seçin.",
     "Add token": "Token ekle",
     "Add token failed: {0}": "Token eklenemedi: {0}",
     "Added {0}": "Eklendi: {0}",

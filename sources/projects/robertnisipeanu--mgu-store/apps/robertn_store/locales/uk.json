@@ -25,6 +25,8 @@
     "Find branch": "Знайти гілку",
     "Accounts": "Облікові записи",
     "Add source": "Додати джерело",
+    "Missing app source. Check Sources.": "Немає джерела застосунку. Перевірте джерела.",
+    "Source removed. Select to add again.": "Джерело видалено. Виберіть, щоб додати знову.",
     "Add token": "Додати токен",
     "Add token failed: {0}": "Не вдалося додати токен: {0}",
     "Added {0}": "Додано: {0}",

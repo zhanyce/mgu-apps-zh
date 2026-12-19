@@ -25,6 +25,8 @@
     "Find branch": "Ág keresése",
     "Accounts": "Fiókok",
     "Add source": "Forrás hozzáadása",
+    "Missing app source. Check Sources.": "Hiányzó alkalmazásforrás. Nézze meg a forrásokat.",
+    "Source removed. Select to add again.": "Forrás törölve. Válassza ki az újbóli hozzáadáshoz.",
     "Add token": "Token hozzáadása",
     "Add token failed: {0}": "Sikertelen tokenhozzáadás: {0}",
     "Added {0}": "Hozzáadva: {0}",

@@ -25,6 +25,8 @@
     "Find branch": "Najít větev",
     "Accounts": "Účty",
     "Add source": "Přidat zdroj",
+    "Missing app source. Check Sources.": "Chybí zdroj aplikace. Zkontrolujte zdroje.",
+    "Source removed. Select to add again.": "Zdroj odebrán. Vyberte pro opětovné přidání.",
     "Add token": "Přidat token",
     "Add token failed: {0}": "Token se nepodařilo přidat: {0}",
     "Added {0}": "Přidáno: {0}",

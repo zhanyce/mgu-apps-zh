@@ -11,6 +11,7 @@ from urllib.parse import quote
 
 from packages import (HERE, ROOT, check_contents, digest, icon_path, inputs,
                       read_json, source_build, unpack)
+from release_notes import release_notes
 from release_spec import REPO, CATALOG_URL, check_plan, asset_url, valid_version
 
 STORE = "b744890f90ada37226336b132d726242be85c177"
@@ -114,9 +115,11 @@ def generate(args, tmp):
     prior = {e["id"]: e for e in old["components"]}
     if previous and (not prior or len(prior) != len(old["components"])):
         raise ValueError("Invalid previous catalog")
-    if old.get("commit") == commit:
-        return False
     run = store_tools(tmp, args.store_js)
+    previous_path = tmp / "previous.json" if args.incremental else args.previous
+    if old.get("commit") == commit:
+        run("check", previous_path.resolve())
+        return False
     run("list", tmp / "metadata.json")
     rows = {row["id"]: row for row in read_json(tmp / "metadata.json")}
     sources = read_json(ROOT / "mgu-repo.json")["components"]
@@ -184,12 +187,18 @@ def generate(args, tmp):
             row["artifact"] = dict(name=filename, size=len(data), sha256=digest(data),
                                    url=asset_url(commit, filename))
     if prior == rows:
+        run("check", previous_path.resolve())
         return False
     doc = {"schema": 2, "commit": commit, "components": list(rows.values())}
     raw = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
     (out / "catalog.json").write_bytes(raw)
     (out / "base.sha256").write_text(digest(previous) if previous else "initial")
     check_plan(out, commit, old)
+    # 在无写权限的构建阶段检查更新说明。发布时按实际在线目录重新生成。
+    notes = release_notes(old, doc)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            print(notes, file=summary)
     run("check", out / "catalog.json")
     print(f"{len(raw)} catalog bytes, {len(list(out.glob('*.tgz')))} new packages")
     return True

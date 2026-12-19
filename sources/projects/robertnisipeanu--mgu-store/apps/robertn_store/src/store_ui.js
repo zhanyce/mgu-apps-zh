@@ -68,7 +68,7 @@ const { gridView, listView } = require('./am_store_widgets.js');
 const { PHASE, percent, rowAction, capacityWarning, statusLine, repositories, sourceLabel, sourceState, sourceActions, sourceChannel, sourceAccount,
     tokenLabel, tokenState, tokenSources, accountsState, loginStatus, loginCode, phoneState, phoneAddress, hmiNames,
     notForUnit, removable, requiredAlone, undoable, setupable, pickOptions, probeStatus, actionRefusal, sourceNames, listed, startPending,
-    offersOf, offerFor, componentFor, codeLabel, codeState } = require('./store_view.js');
+    offersOf, offerFor, componentFor, codeLabel, codeState, missingRepos } = require('./store_view.js');
 
 const GREEN = '#35d07f';
 const BLUE = '#3d9bff';
@@ -372,6 +372,12 @@ function sourcesView(m) {
     const all = saved || [];
     const usb = all.filter((s) => s.usb);
     const rows = usb.concat(all.filter((s) => !s.usb)).map(sourceRow);
+    if (saved) {
+        missingRepos(m.st).forEach((repo) => rows.push({
+            title: repo, sub: tr("Source removed. Select to add again."), subColor: AMBER,
+            vicon: 'plus', iconColor: AMBER, act: { do: 'restore-source', repo }
+        }));
+    }
     if (!usb.length) {
         rows.unshift({ title: 'USB', vicon: 'usb', sub: tr("Not connected"), iconColor: DIM });
     }
@@ -545,6 +551,9 @@ function appView(m, page) {
     }
     if (m.actionNote && m.actionNote.id === c.id && c.installed) {
         notes.push([actionRefusal(m.actionNote, rawComps(m)), AMBER]);
+    }
+    if (!src && c.installed && missingRepos(m.st).includes(c.from)) {
+        notes.push([tr("Missing app source. Check Sources."), AMBER]);
     }
     ['note1', 'note2', 'note3'].forEach((k, i) => {
         v[k] = notes[i] ? { text: String(notes[i][0]).slice(0, 80), color: notes[i][1] } : { text: '' };

@@ -25,6 +25,8 @@
     "Find branch": "Poišči vejo",
     "Accounts": "Računi",
     "Add source": "Dodaj vir",
+    "Missing app source. Check Sources.": "Manjka vir aplikacije. Preverite vire.",
+    "Source removed. Select to add again.": "Vir odstranjen. Izberite za ponovno dodajanje.",
     "Add token": "Dodaj žeton",
     "Add token failed: {0}": "Dodajanje žetona ni uspelo: {0}",
     "Added {0}": "Dodano: {0}",

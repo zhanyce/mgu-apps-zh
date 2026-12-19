@@ -25,6 +25,8 @@
     "Find branch": "ブランチをさがす",
     "Accounts": "アカウント",
     "Add source": "ソースを追加",
+    "Missing app source. Check Sources.": "アプリの提供元がありません。提供元を確認してください。",
+    "Source removed. Select to add again.": "提供元は削除済みです。選択して再追加できます。",
     "Add token": "トークンを追加",
     "Add token failed: {0}": "トークンを追加できません：{0}",
     "Added {0}": "{0} を追加しました",

@@ -25,6 +25,8 @@
     "Find branch": "Branch suchen",
     "Accounts": "Konten",
     "Add source": "Quelle hinzufügen",
+    "Missing app source. Check Sources.": "App-Quelle fehlt. Quellen prüfen.",
+    "Source removed. Select to add again.": "Quelle entfernt. Zum Hinzufügen auswählen.",
     "Add token": "Token hinzufügen",
     "Add token failed: {0}": "Token hinzufügen fehlgeschlagen: {0}",
     "Added {0}": "{0} hinzugefügt",

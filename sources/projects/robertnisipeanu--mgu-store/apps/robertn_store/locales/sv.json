@@ -25,6 +25,8 @@
     "Find branch": "Sök gren",
     "Accounts": "Konton",
     "Add source": "Lägg till källa",
+    "Missing app source. Check Sources.": "Appkälla saknas. Kontrollera källor.",
+    "Source removed. Select to add again.": "Källa borttagen. Välj för att lägga till igen.",
     "Add token": "Lägg till token",
     "Add token failed: {0}": "Token kunde inte läggas till: {0}",
     "Added {0}": "Tillagt: {0}",
