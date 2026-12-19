@@ -1,0 +1,60 @@
+name: Publish MGU catalog
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '37 4 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mgu-catalog-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'zhanyce/mgu-apps-zh' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    outputs:
+      changed: ${{ steps.pack.outputs.changed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check source and build changed packages without a BMW SDK
+        id: pack
+        run: python3 tools/catalog/build_catalog.py --output "$RUNNER_TEMP/catalog-out" --incremental
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.pack.outputs.changed == 'true'
+        with:
+          name: catalog-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/catalog-out/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  publish:
+    needs: build
+    if: needs.build.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/catalog
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: catalog-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/catalog-out
+      - name: Verify assets, upload packages, then switch catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/catalog/publish_catalog.py "$RUNNER_TEMP/catalog-out"
