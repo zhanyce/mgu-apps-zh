@@ -1,6 +1,6 @@
 {
   "name": "mazzahaker_xdrive_remover",
-  "version": "0.1.2601",
+  "version": "0.1.2602",
   "description": "查看兼容车辆的前轴扭矩并管理上游提供的驱动配置。",
   "private": false,
   "main": "javascript/runner.js",

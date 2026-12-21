@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "mazzahaker_xdrive_remover",
-  "version": "0.1.2601",
+  "version": "0.1.2602",
   "tree": "package",
   "modules": [
     "src/main.js",

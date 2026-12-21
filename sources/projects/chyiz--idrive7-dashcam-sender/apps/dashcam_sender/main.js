@@ -49,7 +49,7 @@ mgu.run({
             dataDir: ctx.dataDir || '',
             tmpDir: '/tmp',
             log: log,
-            version: (ctx.spec && ctx.spec.version) || '0.1.5'
+            version: (ctx.spec && ctx.spec.version) || '0.1.6'
         });
 
         ctrl.init();

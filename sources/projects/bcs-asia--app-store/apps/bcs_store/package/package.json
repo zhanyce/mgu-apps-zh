@@ -1,6 +1,6 @@
 {
   "name": "bcs_store",
-  "version": "3.4.2501",
+  "version": "3.4.2502",
   "description": "浏览、安装和更新受支持的车机应用与组件。",
   "private": false,
   "main": "javascript/runner.js",
