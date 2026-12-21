@@ -183,6 +183,7 @@ def main():
         metadata['mguHmi'] = ['ID7']
         metadata['license'] = 'MIT'
         manifest.write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
+        clean_legacy_credits(package)
         if args.release_package:
             shutil.rmtree(package / 'node_modules' / 'oap-sdk')
         shutil.copyfile(work / 'LICENSE', package / 'javascript' / 'kit' / 'LICENSE.idrive7-apps')
