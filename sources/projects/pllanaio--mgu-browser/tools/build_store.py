@@ -26,7 +26,7 @@ KIT_URL = 'https://codeload.github.com/cauliflowermossgrape/idrive7-apps/tar.gz/
 ARCHIVE_LIMIT = 64 * 1024 * 1024
 TREE_LIMIT = 32 * 1024 * 1024
 CREDIT_TEXT = re.compile(r"(?:translation\s+by|translated\s+by|translation credit|chinese translation|翻译者|翻译署名|汉化)", re.I)
-CREDIT_URL = re.compile(r"github\\.com/[^\\s\"']*(?:-cn|apps-cn)", re.I)
+CREDIT_URL = re.compile(r"github\.com/[^\s\"']*(?:-cn|apps-cn)", re.I)
 
 
 def clean_legacy_credits(root):
