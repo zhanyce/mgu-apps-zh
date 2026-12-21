@@ -25,6 +25,46 @@ KIT_SHA256 = '153634148de77dfa88b21a3c7d9c1afd6d27ad528f932f79f98666e02dfeb150'
 KIT_URL = 'https://codeload.github.com/cauliflowermossgrape/idrive7-apps/tar.gz/' + KIT_COMMIT
 ARCHIVE_LIMIT = 64 * 1024 * 1024
 TREE_LIMIT = 32 * 1024 * 1024
+CREDIT_TEXT = re.compile(r"(?:translation\\s+by|translated\\s+by|translation credit|chinese translation|翻译者|翻译署名|汉化)", re.I)
+CREDIT_URL = re.compile(r"github\\.com/[^\\s\"']*(?:-cn|apps-cn)", re.I)
+
+
+def clean_legacy_credits(root):
+    """Keep the pinned public kit while removing historical attribution text."""
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        if not (CREDIT_TEXT.search(text) or CREDIT_URL.search(text)):
+            continue
+        if path.suffix == ".json":
+            try:
+                value = json.loads(text)
+            except json.JSONDecodeError:
+                value = None
+            if value is not None:
+                def clear(item, key=""):
+                    if isinstance(item, dict):
+                        return {name: ("" if "credit" in name.lower() else clear(child, name))
+                                for name, child in item.items()}
+                    if isinstance(item, list):
+                        return [clear(child, key) for child in item]
+                    if isinstance(item, str) and (CREDIT_TEXT.search(item) or CREDIT_URL.search(item)):
+                        return ""
+                    return item
+                path.write_text(json.dumps(clear(value), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+                continue
+        lines = []
+        for line in text.splitlines(keepends=True):
+            if CREDIT_TEXT.search(line) or CREDIT_URL.search(line):
+                if path.name.endswith("credits.js") and "const CREDIT" in line:
+                    lines.append("const CREDIT = '';\n")
+                continue
+            lines.append(line)
+        path.write_text("".join(lines), encoding="utf-8")
 
 
 def kit_archive(destination):
@@ -111,6 +151,7 @@ def main():
         archive = work / 'kit.tar.gz'
         kit_archive(archive)
         extract_kit(archive, work)
+        clean_legacy_credits(work)
         patch_shutdown(work / 'kit')
         shared_fonts = ROOT.parents[1] / 'zh'
         shutil.copyfile(shared_fonts / 'cjk.json', work / 'kit/runtime/fonts/cjk.json')

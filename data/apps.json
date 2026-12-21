@@ -711,7 +711,7 @@
     "category": "系统",
     "title": "车机浏览器",
     "description": "用 iDrive 浏览网页，管理书签和历史记录。",
-    "version": "0.16.107",
+    "version": "0.16.108",
     "project": "https://github.com/pllanaio/mgu-browser",
     "source": "https://github.com/pllanaio/mgu-browser/tree/fe5398a284e701a14a2cc2e13217e3c1a5467ee3",
     "requires": {
