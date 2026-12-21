@@ -1,6 +1,6 @@
 {
   "id": "gif_home",
-  "version": "0.4.101",
+  "version": "0.4.102",
   "upstreamVersion": "0.4.1",
   "title": "GIF 首页组件",
   "description": "将自选 GIF 动画显示在首页。",

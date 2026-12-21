@@ -1,6 +1,6 @@
 {
   "id": "mgu_chatgpt_bridge",
-  "version": "0.2.401",
+  "version": "0.2.402",
   "upstreamVersion": "0.2.4",
   "title": "BMW AI 助手",
   "description": "显示配套移动助手入口与 Tailscale 配对状态。",

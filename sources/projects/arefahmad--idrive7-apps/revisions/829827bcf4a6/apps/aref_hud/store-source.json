@@ -1,6 +1,6 @@
 {
   "id": "aref_hud",
-  "version": "0.5.801",
+  "version": "0.5.802",
   "upstreamVersion": "0.5.8",
   "title": "Aref 抬头显示",
   "description": "在抬头显示查看转速、暖机状态和驾驶数据。",

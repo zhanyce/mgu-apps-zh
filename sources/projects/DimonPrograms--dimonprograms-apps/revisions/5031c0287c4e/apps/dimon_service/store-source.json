@@ -1,6 +1,6 @@
 {
   "id": "dimon_service",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "upstreamVersion": "1.5.0",
   "title": "Dimon 保养信息",
   "description": "查看机油、制动和车辆检查的保养周期。",

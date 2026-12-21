@@ -1,6 +1,6 @@
 {
   "id": "x5_drive",
-  "version": "1.0.401",
+  "version": "1.0.402",
   "upstreamVersion": "1.0.4",
   "title": "X5 驾驶与行程",
   "description": "显示 X5 xDrive45e 的驾驶数据并记录行程。",

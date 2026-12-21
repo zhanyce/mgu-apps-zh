@@ -1,6 +1,6 @@
 {
   "id": "spotify",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "upstreamVersion": "2.0.0",
   "title": "Spotify Connect",
   "description": "与手机上的 Spotify 配对，在车机查看曲目和播放设备。",

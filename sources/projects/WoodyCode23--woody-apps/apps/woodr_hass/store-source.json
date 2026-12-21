@@ -1,6 +1,6 @@
 {
   "id": "woodr_hass",
-  "version": "0.8.201",
+  "version": "0.8.202",
   "upstreamVersion": "0.8.2",
   "title": "Woody 智能家居",
   "description": "通过 Car Relay 查看 Home Assistant 设备和门铃状态。",

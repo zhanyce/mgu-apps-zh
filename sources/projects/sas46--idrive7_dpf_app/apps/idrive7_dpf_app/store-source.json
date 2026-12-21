@@ -1,6 +1,6 @@
 {
   "id": "idrive7_dpf_app",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "upstreamVersion": "0.2.5",
   "title": "颗粒捕集器监测",
   "description": "查看柴油颗粒捕集器、废气再循环和预热塞，支持只读预览汽油机数据。柴油再生请求需二次确认，会写入发动机控制单元。",

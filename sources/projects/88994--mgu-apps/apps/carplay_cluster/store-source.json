@@ -1,6 +1,6 @@
 {
   "id": "carplay_cluster",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "upstreamVersion": "0.1.0",
   "title": "CarPlay 仪表投影",
   "description": "配置手机导航地图在组合仪表上的投影。",

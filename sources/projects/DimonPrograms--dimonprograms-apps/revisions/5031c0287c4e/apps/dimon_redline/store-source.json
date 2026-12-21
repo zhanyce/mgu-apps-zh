@@ -1,6 +1,6 @@
 {
   "id": "dimon_redline",
-  "version": "1.12.201",
+  "version": "1.12.202",
   "upstreamVersion": "1.12.2",
   "title": "Dimon 换挡提示",
   "description": "显示转速、挡位、换挡灯和冷机转速提示。",

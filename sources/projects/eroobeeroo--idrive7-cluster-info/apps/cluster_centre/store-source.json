@@ -1,6 +1,6 @@
 {
   "id": "cluster_centre",
-  "version": "0.12.4",
+  "version": "0.12.5",
   "upstreamVersion": "0.12.2",
   "title": "仪表中央数据",
   "description": "保留原车仪表外圈，在中央显示动力、温度、暖机和涡轮冷却等数据。",

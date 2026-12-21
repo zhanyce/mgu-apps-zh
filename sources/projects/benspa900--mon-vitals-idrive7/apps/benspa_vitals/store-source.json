@@ -1,6 +1,6 @@
 {
   "id": "benspa_vitals",
-  "version": "0.9.606",
+  "version": "0.9.607",
   "upstreamVersion": "0.9.6",
   "title": "Mon Vitals",
   "description": "集中显示发动机温度、增压与底盘数据。",

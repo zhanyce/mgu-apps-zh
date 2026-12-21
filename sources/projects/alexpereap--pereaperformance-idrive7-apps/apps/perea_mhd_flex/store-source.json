@@ -1,6 +1,6 @@
 {
   "id": "perea_mhd_flex",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "upstreamVersion": "1.6.0",
   "title": "Perea 乙醇燃料数据",
   "description": "读取兼容 MHD 车辆的乙醇比例及燃料相关数据。",

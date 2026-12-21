@@ -1,6 +1,6 @@
 {
   "id": "vehicle_data",
-  "version": "0.2.1801",
+  "version": "0.2.1802",
   "upstreamVersion": "0.2.18",
   "title": "车辆数据总览",
   "description": "只读查看里程、胎压、保养、故障与行程数据。",

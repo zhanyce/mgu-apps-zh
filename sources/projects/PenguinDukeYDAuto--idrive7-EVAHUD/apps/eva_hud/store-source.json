@@ -1,6 +1,6 @@
 {
   "id": "eva_hud",
-  "version": "0.5.301",
+  "version": "0.5.302",
   "upstreamVersion": "0.5.3",
   "title": "EVA 抬头显示",
   "description": "在 HUD 和兼容仪表上显示车速、挡位和转速。",

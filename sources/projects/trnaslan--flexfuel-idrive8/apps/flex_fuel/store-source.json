@@ -1,6 +1,6 @@
 {
   "id": "flex_fuel",
-  "version": "0.2.201",
+  "version": "0.2.202",
   "upstreamVersion": "0.2.2",
   "title": "Flex Fuel 燃料数据",
   "description": "读取燃料乙醇比例与油量，计算加注配比。",

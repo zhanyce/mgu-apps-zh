@@ -1,6 +1,6 @@
 {
   "id": "dimon_edrive",
-  "version": "2.7.901",
+  "version": "2.7.902",
   "upstreamVersion": "2.7.9",
   "title": "Dimon 电驱数据",
   "description": "查看纯电续航、高压电池、充电历史和实时功率。",

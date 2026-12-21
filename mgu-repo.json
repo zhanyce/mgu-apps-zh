@@ -285,10 +285,6 @@
         "shared": [
           "tools/build.py",
           "sources/zh",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe-ambient/kit/runtime",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe-ambient/kit/tools",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe-ambient/LICENSE",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe-ambient/NOTICE.zh-CN.md",
           "sources/shared/063575fea48c62abbe5d",
           "sources/shared/08dc7ae0dbbcf111bb6c",
           "sources/shared/11af3d8d34cc91fbc40f",
@@ -326,7 +322,6 @@
           "sources/shared/d110294c984cc7473892",
           "sources/shared/d111e04b26ba042fcd38",
           "sources/shared/d19141a9cd590270140c",
-          "sources/shared/e069d7bd70be0a5890c6",
           "sources/shared/e29f375606943df67939",
           "sources/shared/e34be844a96312f4151d",
           "sources/shared/e861baf8cca23621e243",
@@ -335,9 +330,12 @@
           "sources/shared/efb31825cb8d37bb7f8c",
           "sources/shared/f4450ce60feeaf5fed72",
           "sources/shared/f7a5318e10edb1749a28",
-          "sources/shared/f91caa36434b0805716c"
+          "sources/shared/f91caa36434b0805716c",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-ambient/kit",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-ambient/LICENSE",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-ambient/NOTICE.zh-CN.md"
         ],
-        "sdk": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe-ambient/oap-sdk"
+        "sdk": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-ambient/oap-sdk"
       }
     },
     {
@@ -1029,11 +1027,6 @@
         "shared": [
           "tools/build.py",
           "sources/zh",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d/kit/runtime",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d/kit/tools",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d/kit/localization/fonts",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d/LICENSE",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d/NOTICE.zh-CN.md",
           "sources/shared/063575fea48c62abbe5d",
           "sources/shared/08dc7ae0dbbcf111bb6c",
           "sources/shared/0d9391d3f8132f2d2864",
@@ -1088,9 +1081,12 @@
           "sources/shared/f4450ce60feeaf5fed72",
           "sources/shared/f75906da1910dfe5989b",
           "sources/shared/f7a5318e10edb1749a28",
-          "sources/shared/f91caa36434b0805716c"
+          "sources/shared/f91caa36434b0805716c",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-vitals/kit",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-vitals/LICENSE",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-vitals/NOTICE.zh-CN.md"
         ],
-        "sdk": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d/oap-sdk"
+        "sdk": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-vitals/oap-sdk"
       }
     },
     {
@@ -3113,9 +3109,6 @@
         "shared": [
           "tools/build.py",
           "sources/zh",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/24afb6465027/LICENSE",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/24afb6465027/NOTICE.zh-CN.md",
-          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/24afb6465027/kit",
           "sources/shared/063575fea48c62abbe5d",
           "sources/shared/08dc7ae0dbbcf111bb6c",
           "sources/shared/0d9391d3f8132f2d2864",
@@ -3177,9 +3170,12 @@
           "sources/shared/f4450ce60feeaf5fed72",
           "sources/shared/f75906da1910dfe5989b",
           "sources/shared/f7a5318e10edb1749a28",
-          "sources/shared/f91caa36434b0805716c"
+          "sources/shared/f91caa36434b0805716c",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-live/kit",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-live/LICENSE",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-live/NOTICE.zh-CN.md"
         ],
-        "sdk": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/24afb6465027/oap-sdk"
+        "sdk": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-live/oap-sdk"
       }
     },
     {

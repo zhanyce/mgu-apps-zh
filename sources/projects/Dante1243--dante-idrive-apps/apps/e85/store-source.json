@@ -1,6 +1,6 @@
 {
   "id": "e85",
-  "version": "1.2.201",
+  "version": "1.2.202",
   "upstreamVersion": "1.2.2",
   "title": "E85 燃料配比",
   "description": "根据油量及加注记录计算乙醇比例和混合油加注量。",

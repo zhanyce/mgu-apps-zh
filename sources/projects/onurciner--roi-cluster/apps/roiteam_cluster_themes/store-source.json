@@ -1,6 +1,6 @@
 {
   "id": "roiteam_cluster_themes",
-  "version": "0.67.1",
+  "version": "0.67.2",
   "upstreamVersion": "0.67.0",
   "title": "ROI 仪表主题",
   "description": "为兼容组合仪表提供多种驾驶数据布局。",

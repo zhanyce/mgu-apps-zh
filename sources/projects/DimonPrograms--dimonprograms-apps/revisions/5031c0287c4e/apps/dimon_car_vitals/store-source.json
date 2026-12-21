@@ -1,6 +1,6 @@
 {
   "id": "dimon_car_vitals",
-  "version": "2.26.1",
+  "version": "2.26.2",
   "upstreamVersion": "2.26.0",
   "title": "Dimon 车辆仪表",
   "description": "查看发动机、热管理、燃油和底盘实时数据。",

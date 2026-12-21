@@ -1,6 +1,6 @@
 {
   "id": "dex_drive",
-  "version": "0.2.301",
+  "version": "0.2.302",
   "upstreamVersion": "0.2.3",
   "title": "Samsung DeX 投屏",
   "description": "通过 USB 或 Wi-Fi 在兼容车机上显示三星 DeX 桌面。",

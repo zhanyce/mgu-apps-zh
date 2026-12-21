@@ -1,6 +1,6 @@
 {
   "id": "glnulled_driver_profiles",
-  "version": "1.0.101",
+  "version": "1.0.102",
   "upstreamVersion": "1.0.1",
   "title": "驾驶员配置管理",
   "description": "查看、新增、重命名和切换驾驶员配置。",

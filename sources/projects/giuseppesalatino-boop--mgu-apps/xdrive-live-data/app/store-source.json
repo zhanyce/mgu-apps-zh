@@ -1,6 +1,6 @@
 {
   "id": "xdrive_live_data",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "upstreamVersion": "0.2.1",
   "title": "xDrive 四驱数据",
   "description": "查看 xDrive 前后轴扭矩分配、车速、挡位和 DSC 状态。实车数据取决于分动器支持情况。",

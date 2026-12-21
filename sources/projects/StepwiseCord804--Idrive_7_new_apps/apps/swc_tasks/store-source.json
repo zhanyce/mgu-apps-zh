@@ -1,6 +1,6 @@
 {
   "id": "swc_tasks",
-  "version": "0.1.101",
+  "version": "0.1.102",
   "upstreamVersion": "0.1.1",
   "title": "车机任务管理器",
   "description": "查看车机进程、服务的 CPU 和内存用量。",

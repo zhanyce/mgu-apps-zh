@@ -1,6 +1,6 @@
 {
   "id": "gs_ambient",
-  "version": "0.1.1001",
+  "version": "0.1.1002",
   "upstreamVersion": "0.1.10",
   "title": "氛围灯调色盘",
   "description": "通过色轮调整上下区域、亮度、渐变和收藏颜色。",

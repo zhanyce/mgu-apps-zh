@@ -1,6 +1,6 @@
 {
   "id": "cluster_info",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "upstreamVersion": "1.9.1",
   "title": "仪表信息叠加",
   "description": "在仪表地图或 HUD 显示温度、电量、转向灯和支持车型的跟车距离。",

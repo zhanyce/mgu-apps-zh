@@ -1,6 +1,6 @@
 {
   "id": "kluster",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "upstreamVersion": "0.4.0",
   "title": "Kluster 飞行仪表主题",
   "description": "在 iDrive 7 仪表上显示霓虹、飞行座舱和指针仪表主题，可按驾驶模式切换。",

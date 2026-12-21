@@ -1,6 +1,6 @@
 {
   "id": "mgu_gamestation",
-  "version": "0.17.2",
+  "version": "0.17.3",
   "upstreamVersion": "0.17.2",
   "title": "MGU 驻车游戏机",
   "description": "在驻车时浏览复古游戏，并连接支持的控制器。",

@@ -1,6 +1,6 @@
 {
   "id": "dimon_track_mode",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "upstreamVersion": "1.0.0",
   "title": "赛道计圈",
   "description": "在封闭赛道记录圈速、分段成绩和实时差值。",

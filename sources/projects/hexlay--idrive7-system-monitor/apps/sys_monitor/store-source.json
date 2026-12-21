@@ -1,6 +1,6 @@
 {
   "id": "xiaobai_sys_monitor",
-  "version": "1.0.809",
+  "version": "1.0.810",
   "upstreamVersion": "1.0.9",
   "title": "系统监视器",
   "description": "显示 CPU、内存、温度和进程信息。",

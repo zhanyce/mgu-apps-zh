@@ -1,6 +1,6 @@
 {
   "id": "xtraboost_guard",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "upstreamVersion": "1.3.0",
   "title": "TJM XtraBoost 监控",
   "description": "查看 B48 发动机的动力、爆震及 XtraBoost 数据。",

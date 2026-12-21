@@ -1,6 +1,6 @@
 {
   "id": "c365_drive",
-  "version": "1.9.301",
+  "version": "1.9.302",
   "upstreamVersion": "1.9.3",
   "title": "C365 驾驶仪表",
   "description": "显示车速、挡位、机油和冷却液温度及本次行程数据。",

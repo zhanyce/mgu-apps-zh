@@ -1,6 +1,6 @@
 {
   "id": "custom_cluster",
-  "version": "0.8.101",
+  "version": "0.8.102",
   "upstreamVersion": "0.8.1",
   "title": "自定义仪表",
   "description": "选择组合仪表布局，配置主题及驾驶模式配色。",

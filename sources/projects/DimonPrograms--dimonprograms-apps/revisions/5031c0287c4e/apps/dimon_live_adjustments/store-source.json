@@ -1,6 +1,6 @@
 {
   "id": "dimon_live_adjustments",
-  "version": "0.7.1001",
+  "version": "0.7.1002",
   "upstreamVersion": "0.7.10",
   "title": "Dimon 发动机设置",
   "description": "查看动力数据和配置兼容车辆支持的发动机选项。",

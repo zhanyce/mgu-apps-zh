@@ -1,6 +1,6 @@
 {
   "id": "i4ev_charge",
-  "version": "0.4.102",
+  "version": "0.4.103",
   "upstreamVersion": "0.4.1",
   "title": "电动车充电曲线",
   "description": "记录充电功率、荷电状态和电池温度。",

@@ -1,6 +1,6 @@
 {
   "id": "parking_clearance",
-  "version": "0.1.805",
+  "version": "0.1.806",
   "upstreamVersion": "0.1.8",
   "title": "泊车距离",
   "description": "显示泊车雷达距离、转向轨迹和车身姿态。",

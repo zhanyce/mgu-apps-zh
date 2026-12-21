@@ -1,6 +1,6 @@
 {
   "id": "woodr_warmhud",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "upstreamVersion": "0.7.0",
   "title": "Woody 暖机 HUD",
   "description": "在抬头显示查看机油、变速箱及轮胎的暖机进度。",

@@ -1,6 +1,6 @@
 {
   "id": "blitzer_status",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "upstreamVersion": "0.1.0",
   "title": "Blitzer 状态",
   "description": "显示由 iPhone 快捷指令上报的 Blitzer 启用状态。",

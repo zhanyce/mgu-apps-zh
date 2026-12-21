@@ -1,6 +1,6 @@
 {
   "id": "aref_carlyrics",
-  "version": "0.25.19",
+  "version": "0.25.20",
   "upstreamVersion": "0.25.19",
   "title": "车载歌词",
   "description": "根据当前播放的曲目获取并显示歌词。",

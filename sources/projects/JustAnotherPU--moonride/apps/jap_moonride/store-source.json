@@ -1,6 +1,6 @@
 {
   "id": "jap_moonride",
-  "version": "0.3.401",
+  "version": "0.3.402",
   "upstreamVersion": "0.3.4",
   "title": "Moonride 游戏串流",
   "description": "驻车时连接兼容的 Moonlight 主机进行游戏串流。",

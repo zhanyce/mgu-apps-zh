@@ -1,6 +1,6 @@
 {
   "id": "mas_carburante",
-  "version": "0.14.7",
+  "version": "0.14.8",
   "upstreamVersion": "0.14.7",
   "title": "意大利加油站",
   "description": "查看意大利加油站价格、油耗和行程。手机定位、通知和月报使用 ntfy.sh，默认关闭。",

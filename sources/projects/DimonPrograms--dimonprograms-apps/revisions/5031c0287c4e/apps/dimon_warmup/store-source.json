@@ -1,6 +1,6 @@
 {
   "id": "dimon_warmup",
-  "version": "1.7.301",
+  "version": "1.7.302",
   "upstreamVersion": "1.7.3",
   "title": "Dimon 暖机助手",
   "description": "显示机油、冷却液暖机进度和涡轮冷却提醒。",

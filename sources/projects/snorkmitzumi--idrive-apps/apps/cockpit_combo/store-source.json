@@ -1,6 +1,6 @@
 {
   "id": "cockpit_combo",
-  "version": "3.3.101",
+  "version": "3.3.102",
   "upstreamVersion": "3.3.1",
   "title": "Cockpit 综合面板",
   "description": "在多个标签页查看驾驶、发动机、性能和座舱信息。",

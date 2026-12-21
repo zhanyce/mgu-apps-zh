@@ -1,6 +1,6 @@
 {
   "id": "amn_hudlyrics",
-  "version": "0.7.201",
+  "version": "0.7.202",
   "upstreamVersion": "0.7.2",
   "title": "CarPlay HUD 歌词",
   "description": "在抬头显示上逐行显示 CarPlay 正在播放歌曲的同步歌词。",

@@ -1,6 +1,6 @@
 {
   "id": "cristmas_cluster",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "upstreamVersion": "1.4.0",
   "title": "仪表节日灯光",
   "description": "在兼容仪表上显示节日主题和动画灯光。",

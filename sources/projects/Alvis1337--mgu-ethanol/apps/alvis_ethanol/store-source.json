@@ -1,6 +1,6 @@
 {
   "id": "alvis_ethanol",
-  "version": "0.3.201",
+  "version": "0.3.202",
   "upstreamVersion": "0.3.2",
   "title": "乙醇含量监测",
   "description": "读取油箱燃料的乙醇比例，查看趋势并计算加注配比。",

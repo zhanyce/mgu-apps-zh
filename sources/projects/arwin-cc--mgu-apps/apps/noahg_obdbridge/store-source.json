@@ -1,6 +1,6 @@
 {
   "id": "noahg_obdbridge",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "upstreamVersion": "1.0.0",
   "title": "OBD 诊断桥接",
   "description": "为兼容设备通过车机热点提供 OBD 诊断连接。",

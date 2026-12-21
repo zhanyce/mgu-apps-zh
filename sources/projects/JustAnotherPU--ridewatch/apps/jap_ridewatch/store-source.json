@@ -1,6 +1,6 @@
 {
   "id": "jap_ridewatch",
-  "version": "0.5.501",
+  "version": "0.5.502",
   "upstreamVersion": "0.5.5",
   "title": "RideWatch 摄像头",
   "description": "查看已连接的 UniFi Protect 摄像头和录像事件。",

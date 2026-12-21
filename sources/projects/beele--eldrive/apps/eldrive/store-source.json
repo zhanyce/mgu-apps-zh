@@ -1,6 +1,6 @@
 {
   "id": "eldrive",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "upstreamVersion": "1.1.0",
   "title": "elDrive 充电仪表",
   "description": "查看纯电车型的电量、续航、充电记录和低压电池状态。",

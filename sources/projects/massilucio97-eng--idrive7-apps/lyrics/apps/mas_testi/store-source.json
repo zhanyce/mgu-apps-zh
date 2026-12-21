@@ -1,6 +1,6 @@
 {
   "id": "mas_testi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "upstreamVersion": "1.0.0",
   "title": "同步歌词（Testi）",
   "description": "在中控屏显示当前歌曲的同步歌词，支持通过 CarPlay 或蓝牙播放的音乐。",

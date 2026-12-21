@@ -1,6 +1,6 @@
 {
   "id": "ags_control",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "upstreamVersion": "0.4.0",
   "title": "主动格栅控制",
   "description": "在驻车时检查主动进气格栅，并按上游支持的方式切换状态。",

@@ -1,6 +1,6 @@
 {
   "id": "szs_engine",
-  "version": "0.1.502",
+  "version": "0.1.503",
   "upstreamVersion": "0.1.6",
   "title": "SZS 发动机仪表",
   "description": "显示发动机油温、水温、负荷和动力数据。",

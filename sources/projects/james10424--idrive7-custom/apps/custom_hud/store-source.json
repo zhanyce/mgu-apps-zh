@@ -1,6 +1,6 @@
 {
   "id": "custom_hud",
-  "version": "0.1.8201",
+  "version": "0.1.8202",
   "upstreamVersion": "0.1.82",
   "title": "自定义 HUD",
   "description": "在抬头显示查看车速、挡位、增压与温度，并可切换风格。",

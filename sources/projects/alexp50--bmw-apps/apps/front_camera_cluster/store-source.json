@@ -1,6 +1,6 @@
 {
   "id": "front_camera_cluster",
-  "version": "0.2.105",
+  "version": "0.2.106",
   "upstreamVersion": "0.2.1",
   "title": "仪表摄像头",
   "description": "在兼容仪表中查看夜视或泊车摄像头画面。",

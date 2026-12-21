@@ -1,6 +1,6 @@
 {
   "id": "aref_apps",
-  "version": "0.1.801",
+  "version": "0.1.802",
   "upstreamVersion": "0.1.8",
   "title": "应用管理器",
   "description": "查看车机应用的 CPU 和内存占用，并关闭受支持的应用。",

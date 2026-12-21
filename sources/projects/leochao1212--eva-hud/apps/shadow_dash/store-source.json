@@ -1,6 +1,6 @@
 {
   "id": "shadow_dash",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "upstreamVersion": "1.6.0",
   "title": "Shadow 仪表",
   "description": "在不同驾驶模式显示对应的仪表背景与数据。",

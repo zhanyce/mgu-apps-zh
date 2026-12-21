@@ -1,6 +1,6 @@
 {
   "id": "drive_hud_full",
-  "version": "0.1.605",
+  "version": "0.1.606",
   "upstreamVersion": "0.1.6",
   "title": "HUD 显示设置",
   "description": "配置抬头显示中的导航提示、挡位与暖机信息。",

@@ -1,6 +1,6 @@
 {
   "id": "dpf_id7_cn",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "upstreamVersion": "1.6.4",
   "title": "DPF 仪表",
   "description": "查看颗粒捕集器和发动机读数。实验性再生请求默认关闭，启用并确认后会写入发动机控制单元。",

@@ -1,6 +1,6 @@
 {
   "id": "ab_storage",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "upstreamVersion": "1.4.0",
   "title": "MGU 存储查看器",
   "description": "只读显示车机文件系统容量和可用空间。",

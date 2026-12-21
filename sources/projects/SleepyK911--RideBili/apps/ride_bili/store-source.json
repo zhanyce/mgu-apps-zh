@@ -1,6 +1,6 @@
 {
   "id": "ride_bili",
-  "version": "0.1.2101",
+  "version": "0.1.2102",
   "upstreamVersion": "0.1.21",
   "title": "RideBili",
   "description": "在车机浏览哔哩哔哩视频，支持搜索和扫码登录。",

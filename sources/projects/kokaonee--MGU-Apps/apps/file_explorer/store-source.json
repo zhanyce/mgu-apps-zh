@@ -1,6 +1,6 @@
 {
   "id": "file_explorer",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "upstreamVersion": "0.1.0",
   "title": "车机文件浏览器",
   "description": "只读浏览车机文件夹和日志，并支持通过二维码查看日志。",

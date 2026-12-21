@@ -1,6 +1,6 @@
 {
   "id": "weather_bmw",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "upstreamVersion": "1.2.0",
   "title": "车机天气",
   "description": "查看天气预报并在兼容首页显示天气小组件。",

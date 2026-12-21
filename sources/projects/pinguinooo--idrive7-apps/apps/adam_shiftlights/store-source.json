@@ -1,6 +1,6 @@
 {
   "id": "adam_shiftlights",
-  "version": "0.4.507",
+  "version": "0.4.508",
   "upstreamVersion": "0.4.7",
   "title": "换挡灯",
   "description": "按驾驶模式和发动机温度设置换挡提醒。",

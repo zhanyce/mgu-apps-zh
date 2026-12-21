@@ -1,6 +1,6 @@
 {
   "id": "m240_track_day",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "upstreamVersion": "0.7.0",
   "title": "M240i 赛道模式",
   "description": "集中查看轮胎、油压、温度和燃油等赛道数据。",

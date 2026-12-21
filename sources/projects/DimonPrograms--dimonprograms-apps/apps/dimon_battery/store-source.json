@@ -1,6 +1,6 @@
 {
   "id": "dimon_battery",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "upstreamVersion": "1.0.0",
   "title": "12 V 电池",
   "description": "查看低压电池的电压、电流、温度与荷电状态。",

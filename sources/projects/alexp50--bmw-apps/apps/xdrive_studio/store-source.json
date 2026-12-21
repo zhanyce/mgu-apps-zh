@@ -1,6 +1,6 @@
 {
   "id": "xdrive_studio",
-  "version": "0.1.505",
+  "version": "0.1.506",
   "upstreamVersion": "0.1.5",
   "title": "xDrive 仪表",
   "description": "观察扭矩分配、车轮滑差和分动箱状态。",

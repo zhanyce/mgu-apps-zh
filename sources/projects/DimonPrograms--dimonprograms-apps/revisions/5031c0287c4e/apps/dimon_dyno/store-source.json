@@ -1,6 +1,6 @@
 {
   "id": "dimon_dyno",
-  "version": "1.5.201",
+  "version": "1.5.202",
   "upstreamVersion": "1.5.2",
   "title": "Dimon 虚拟马力机",
   "description": "记录与比较加速过程中的估算功率和扭矩曲线。",

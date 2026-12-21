@@ -1,6 +1,6 @@
 {
   "id": "over9_reaction",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "upstreamVersion": "1.1.0",
   "title": "OVER 9 反应测试",
   "description": "驻车时测试对显示提示的反应速度。",

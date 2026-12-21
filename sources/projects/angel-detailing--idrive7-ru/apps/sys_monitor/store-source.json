@@ -1,6 +1,6 @@
 {
   "id": "sys_monitor",
-  "version": "1.0.1001",
+  "version": "1.0.1002",
   "upstreamVersion": "1.0.10",
   "title": "车机系统监测",
   "description": "查看 CPU、空闲内存、历史数据和应用占用。",

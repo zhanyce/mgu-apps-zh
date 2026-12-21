@@ -1,6 +1,6 @@
 {
   "id": "dimon_live_data",
-  "version": "1.0.801",
+  "version": "1.0.802",
   "upstreamVersion": "1.0.8",
   "title": "Dimon 实时数据",
   "description": "只读查看车辆控制单元信号和行程数据。",

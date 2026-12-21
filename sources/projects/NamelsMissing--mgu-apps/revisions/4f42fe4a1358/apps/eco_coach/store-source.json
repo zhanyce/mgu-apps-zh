@@ -1,6 +1,6 @@
 {
   "id": "eco_coach",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "upstreamVersion": "0.2.0",
   "title": "节能驾驶教练",
   "description": "分析车速、挡位、坡度和温度与能耗的关系。",

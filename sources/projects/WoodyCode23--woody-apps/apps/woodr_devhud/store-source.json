@@ -1,6 +1,6 @@
 {
   "id": "woodr_devhud",
-  "version": "0.1.501",
+  "version": "0.1.502",
   "upstreamVersion": "0.1.5",
   "title": "Woody 开发 HUD",
   "description": "在抬头显示查看用于调试的车机和界面状态。",

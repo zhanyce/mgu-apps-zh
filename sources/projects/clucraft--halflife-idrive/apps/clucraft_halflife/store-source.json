@@ -1,6 +1,6 @@
 {
   "id": "clucraft_halflife",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "upstreamVersion": "0.1.0",
   "title": "Half-Life 驻车启动器",
   "description": "驻车时启动兼容的 Half-Life 引擎，游戏数据由使用者提供。",

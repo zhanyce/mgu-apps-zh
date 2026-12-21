@@ -1,6 +1,6 @@
 {
   "id": "m_drive",
-  "version": "1.0.101",
+  "version": "1.0.102",
   "upstreamVersion": "1.0.1",
   "title": "M Drive 驾驶面板",
   "description": "查看转速、增压和温度，并访问兼容的驾驶设置。",

@@ -1,6 +1,6 @@
 {
   "id": "blitzer",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "upstreamVersion": "0.9.0",
   "title": "Blitzer 道路提醒",
   "description": "在兼容仪表上显示测速摄像头等道路提醒。",

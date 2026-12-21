@@ -1,7 +1,7 @@
 {
   "id": "car_vitals",
-  "version": "2.28.15",
-  "upstreamVersion": "2.28.15",
+  "version": "2.28.18",
+  "upstreamVersion": "2.28.16",
   "title": "车辆仪表",
   "description": "查看发动机、进气、燃油和底盘的实时读数。",
   "translations": {
@@ -23,7 +23,7 @@
     "Front": "前轮",
     "Tyres": "轮胎"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d",
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-vitals",
   "displayTemplates": {
     "Cyl {0}": "第 {0} 缸",
     "BAT {0}": "电量 {0}",

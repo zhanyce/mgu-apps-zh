@@ -1,6 +1,6 @@
 {
   "id": "swc_karaoke",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "upstreamVersion": "0.2.0",
   "title": "驻车卡拉 OK",
   "description": "显示当前歌曲的同步歌词，并在车机保留歌词缓存。",

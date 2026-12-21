@@ -1,6 +1,6 @@
 {
   "id": "dimon_draggy",
-  "version": "2.5.1901",
+  "version": "2.5.1902",
   "upstreamVersion": "2.5.19",
   "title": "Dimon 加速计时",
   "description": "记录不同车速区间和四分之一英里的加速成绩。",

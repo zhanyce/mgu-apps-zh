@@ -1,6 +1,6 @@
 {
   "id": "hazway_cluster",
-  "version": "2.6.401",
+  "version": "2.6.402",
   "upstreamVersion": "2.6.4",
   "title": "Hazway 仪表",
   "description": "提供可显示车辆实时数据的 Hazway 自定义仪表。",

@@ -1,6 +1,6 @@
 {
   "id": "swc_cluster",
-  "version": "0.7.201",
+  "version": "0.7.202",
   "upstreamVersion": "0.7.2",
   "title": "SWC 仪表",
   "description": "在兼容组合仪表显示自定义设计和实时车辆数据。",

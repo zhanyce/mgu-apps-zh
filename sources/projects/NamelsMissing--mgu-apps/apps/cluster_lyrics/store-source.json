@@ -1,6 +1,6 @@
 {
   "id": "cluster_lyrics",
-  "version": "0.1.601",
+  "version": "0.1.602",
   "upstreamVersion": "0.1.6",
   "title": "仪表歌词",
   "description": "根据 Spotify 曲目获取同步歌词，在兼容仪表中显示。",

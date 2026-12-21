@@ -1,6 +1,6 @@
 {
   "id": "aref_startclimate",
-  "version": "0.6.302",
+  "version": "0.6.303",
   "upstreamVersion": "0.6.4",
   "title": "远程启动空调设置",
   "description": "设置远程启动后的座舱温度、前排座椅和方向盘加热。",

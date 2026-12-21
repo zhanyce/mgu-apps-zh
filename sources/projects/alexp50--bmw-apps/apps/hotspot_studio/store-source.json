@@ -1,6 +1,6 @@
 {
   "id": "hotspot_studio",
-  "version": "0.1.1001",
+  "version": "0.1.1002",
   "upstreamVersion": "0.1.10",
   "title": "车载热点",
   "description": "管理车机热点、华为设备 HTTPS 代理和驻车时的原厂热点诊断。",

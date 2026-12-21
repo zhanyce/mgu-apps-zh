@@ -1,6 +1,6 @@
 {
   "id": "remote_start_diagnostics",
-  "version": "0.2.201",
+  "version": "0.2.202",
   "upstreamVersion": "0.2.2",
   "title": "远程启动诊断",
   "description": "只读检查远程启动所需的空调与发动机信号。",

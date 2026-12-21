@@ -1,6 +1,6 @@
 {
   "id": "gear_overlay",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "upstreamVersion": "1.0.4",
   "title": "仪表挡位叠加",
   "description": "在原车仪表中央叠加可调位置、大小和样式的挡位显示。",

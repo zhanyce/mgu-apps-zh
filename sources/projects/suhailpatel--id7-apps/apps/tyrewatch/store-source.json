@@ -1,6 +1,6 @@
 {
   "id": "tyrewatch",
-  "version": "0.1.504",
+  "version": "0.1.505",
   "upstreamVersion": "0.1.5",
   "title": "胎压仪表",
   "description": "对照四轮胎压、胎温和目标压力。",

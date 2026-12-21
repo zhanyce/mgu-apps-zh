@@ -1,6 +1,6 @@
 {
   "id": "cluster_light_keeper",
-  "version": "0.6.14",
+  "version": "0.6.15",
   "upstreamVersion": "0.6.14",
   "title": "座舱工具",
   "description": "管理仪表显示、绿灯提示、后排舒适功能和车辆电源。部分功能需兼容车型及配套组件。",

@@ -1,6 +1,6 @@
 {
   "id": "clucraft_swarm",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "upstreamVersion": "0.1.0",
   "title": "Swarm Drive",
   "description": "驻车时用 iDrive 控制器游玩像素风格街机射击。",

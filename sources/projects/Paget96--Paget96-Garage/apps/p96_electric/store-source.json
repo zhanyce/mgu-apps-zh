@@ -1,6 +1,6 @@
 {
   "id": "p96_electric",
-  "version": "0.1.14601",
+  "version": "0.1.14602",
   "upstreamVersion": "0.1.146",
   "title": "车机电驱数据（简中）",
   "description": "查看电驱功率、电池和充电数据。",

@@ -1,6 +1,6 @@
 {
   "id": "advokat_live_adjustments",
-  "version": "10.17.101",
+  "version": "10.17.102",
   "upstreamVersion": "10.17.1",
   "title": "Advokat 发动机设置",
   "description": "查看动力数据并配置上游支持的排气阀和发动机设置。",

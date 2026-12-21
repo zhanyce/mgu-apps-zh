@@ -1,6 +1,6 @@
 {
   "id": "f_series_cluster",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "upstreamVersion": "1.0.0",
   "title": "F 系列仪表",
   "description": "使用 F 系列风格显示速度、油温、燃油和转速。",

@@ -1,6 +1,6 @@
 {
   "id": "swc_flex",
-  "version": "0.15.2",
+  "version": "0.15.3",
   "upstreamVersion": "0.15.2",
   "title": "SWC 燃料数据",
   "description": "读取乙醇含量并计算达到目标比例所需的加注量。",

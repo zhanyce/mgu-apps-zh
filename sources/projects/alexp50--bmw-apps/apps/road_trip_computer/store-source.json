@@ -1,6 +1,6 @@
 {
   "id": "road_trip_computer",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "upstreamVersion": "1.0.0",
   "title": "行程电脑",
   "description": "汇总行程、油耗和燃油费用，显示海拔与续航。",

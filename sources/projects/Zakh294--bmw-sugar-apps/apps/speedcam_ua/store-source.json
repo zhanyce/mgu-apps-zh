@@ -1,6 +1,6 @@
 {
   "id": "speedcam_ua",
-  "version": "0.6.101",
+  "version": "0.6.102",
   "upstreamVersion": "0.6.1",
   "title": "道路摄像头提醒",
   "description": "在兼容仪表、HUD 或地图上显示所支持区域的摄像头提示。",

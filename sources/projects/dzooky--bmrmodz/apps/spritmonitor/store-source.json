@@ -1,6 +1,6 @@
 {
   "id": "spritmonitor",
-  "version": "0.1.4507",
+  "version": "0.1.4508",
   "upstreamVersion": "0.1.45",
   "title": "加油记录",
   "description": "记录燃油与 AdBlue 加注量，可同步到 Spritmonitor。",

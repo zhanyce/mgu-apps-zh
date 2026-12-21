@@ -1,6 +1,6 @@
 {
   "id": "media",
-  "version": "0.6.901",
+  "version": "0.6.902",
   "upstreamVersion": "0.6.9",
   "title": "Jellyfin 媒体客户端",
   "description": "浏览 Jellyfin 媒体库，在驻车时播放受支持的内容。",

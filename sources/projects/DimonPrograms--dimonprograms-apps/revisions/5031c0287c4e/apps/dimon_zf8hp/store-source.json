@@ -1,6 +1,6 @@
 {
   "id": "dimon_zf8hp",
-  "version": "1.5.501",
+  "version": "1.5.502",
   "upstreamVersion": "1.5.5",
   "title": "Dimon ZF 8HP 数据",
   "description": "查看 ZF 8HP 变速箱温度、离合器自适应和换挡信息。",

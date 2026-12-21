@@ -1,6 +1,6 @@
 {
   "id": "car_expenses",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "upstreamVersion": "0.6.1",
   "title": "用车记账",
   "description": "记录加油、养护和日常支出，按里程与时间提醒保养。金额沿用上游的卢布、欧元或美元。",

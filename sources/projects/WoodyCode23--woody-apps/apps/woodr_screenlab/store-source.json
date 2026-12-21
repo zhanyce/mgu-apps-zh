@@ -1,6 +1,6 @@
 {
   "id": "woodr_screenlab",
-  "version": "0.2.401",
+  "version": "0.2.402",
   "upstreamVersion": "0.2.4",
   "title": "屏幕校准工具",
   "description": "在 HUD、仪表和中控屏查看校准网格和测试图案。",

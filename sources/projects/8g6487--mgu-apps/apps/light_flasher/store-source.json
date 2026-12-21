@@ -1,6 +1,6 @@
 {
   "id": "light_flasher",
-  "version": "0.1.1301",
+  "version": "0.1.1302",
   "upstreamVersion": "0.1.13",
   "title": "闪灯设置",
   "description": "在驻车条件下配置受支持的闪灯效果和操作方式。",

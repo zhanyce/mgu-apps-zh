@@ -1,6 +1,6 @@
 {
   "id": "cluster_layouts",
-  "version": "0.31.4",
+  "version": "0.31.5",
   "upstreamVersion": "0.31.2",
   "title": "仪表布局",
   "description": "切换全仪表布局、配色和中央显示内容。",

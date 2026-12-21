@@ -1,6 +1,6 @@
 {
   "id": "ng_spotify",
-  "version": "0.7.701",
+  "version": "0.7.702",
   "upstreamVersion": "0.7.7",
   "title": "G’s Music 播放器",
   "description": "显示 Spotify 封面、同步歌词和播放控制。",

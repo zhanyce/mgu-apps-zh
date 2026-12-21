@@ -1,6 +1,6 @@
 {
   "id": "woodr_diag",
-  "version": "0.2.201",
+  "version": "0.2.202",
   "upstreamVersion": "0.2.2",
   "title": "Woody 只读诊断",
   "description": "读取车机支持的控制单元和车辆状态。",

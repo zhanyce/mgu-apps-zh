@@ -1,6 +1,6 @@
 {
   "id": "justg20_m340i_track",
-  "version": "0.19.1201",
+  "version": "0.19.1202",
   "upstreamVersion": "0.19.12",
   "title": "M340i 赛道仪表",
   "description": "显示 M340i 赛道风格布局与可单独配置的侧边数据。",

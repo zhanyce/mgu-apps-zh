@@ -1,6 +1,6 @@
 {
   "id": "apex_dash",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "upstreamVersion": "1.2.0",
   "title": "TJM E39 M5 仪表",
   "description": "提供 E39 M5 风格的数字仪表和指针启动动画。",

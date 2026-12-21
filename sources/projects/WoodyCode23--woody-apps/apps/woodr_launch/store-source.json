@@ -1,6 +1,6 @@
 {
   "id": "woodr_launch",
-  "version": "0.7.101",
+  "version": "0.7.102",
   "upstreamVersion": "0.7.1",
   "title": "Woody 起步计时",
   "description": "显示起步倒计时并记录反应及加速用时。",

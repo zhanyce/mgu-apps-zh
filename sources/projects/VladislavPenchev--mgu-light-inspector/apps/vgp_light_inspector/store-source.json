@@ -1,6 +1,6 @@
 {
   "id": "vgp_light_inspector",
-  "version": "0.1.101",
+  "version": "0.1.102",
   "upstreamVersion": "0.1.1",
   "title": "灯光模块诊断",
   "description": "只读检查车身域控制器和灯光 ECU，支持保存报告。",

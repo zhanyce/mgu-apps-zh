@@ -1,6 +1,6 @@
 {
   "id": "woodr_drivelog",
-  "version": "0.1.101",
+  "version": "0.1.102",
   "upstreamVersion": "0.1.1",
   "title": "Woody 行程记录",
   "description": "记录车速、温度、踏板、胎压等随时间变化的行程数据。",

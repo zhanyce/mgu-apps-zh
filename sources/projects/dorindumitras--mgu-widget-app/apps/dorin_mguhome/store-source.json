@@ -1,6 +1,6 @@
 {
   "id": "dorin_mguhome",
-  "version": "0.2.901",
+  "version": "0.2.902",
   "upstreamVersion": "0.2.9",
   "title": "MGU 首页应用入口",
   "description": "通过 BMW 原生首页小组件打开指定的已安装应用。",

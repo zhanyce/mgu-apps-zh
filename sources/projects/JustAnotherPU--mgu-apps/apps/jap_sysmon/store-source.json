@@ -1,6 +1,6 @@
 {
   "id": "jap_sysmon",
-  "version": "1.0.608",
+  "version": "1.0.609",
   "upstreamVersion": "1.0.6",
   "title": "资源监视器",
   "description": "查看处理器、交换空间、图形频率和应用内存用量。",

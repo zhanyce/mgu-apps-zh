@@ -1,6 +1,6 @@
 {
   "id": "woodr_hud",
-  "version": "0.9.701",
+  "version": "0.9.702",
   "upstreamVersion": "0.9.7",
   "title": "Woody 抬头显示",
   "description": "用方向盘控件访问抬头显示上的应用菜单。",

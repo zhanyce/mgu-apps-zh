@@ -1,6 +1,6 @@
 {
   "id": "f44_traffic_diag",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "upstreamVersion": "0.1.0",
   "title": "F44 交通标志诊断",
   "description": "检查本车交通标志和信号灯识别接口。",

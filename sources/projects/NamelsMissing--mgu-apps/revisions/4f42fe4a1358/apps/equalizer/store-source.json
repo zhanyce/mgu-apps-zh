@@ -1,6 +1,6 @@
 {
   "id": "equalizer",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "upstreamVersion": "0.5.0",
   "title": "音频均衡器",
   "description": "调节均衡器的频段、增益、滤波器和预设。",

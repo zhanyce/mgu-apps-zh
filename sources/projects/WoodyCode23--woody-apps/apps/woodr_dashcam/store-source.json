@@ -1,6 +1,6 @@
 {
   "id": "woodr_dashcam",
-  "version": "0.4.401",
+  "version": "0.4.402",
   "upstreamVersion": "0.4.4",
   "title": "Woody 行车录像",
   "description": "用支持的 BMW 驾驶记录仪循环录制并将片段保存至 USB。",

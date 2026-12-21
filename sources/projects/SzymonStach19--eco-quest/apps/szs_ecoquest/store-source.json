@@ -1,6 +1,6 @@
 {
   "id": "szs_ecoquest",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "upstreamVersion": "0.3.0",
   "title": "Eco Quest 节能驾驶",
   "description": "查看行程能耗并体验上游提供的节能评分。",

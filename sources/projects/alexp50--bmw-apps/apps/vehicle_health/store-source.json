@@ -1,6 +1,6 @@
 {
   "id": "vehicle_health",
-  "version": "0.1.905",
+  "version": "0.1.906",
   "upstreamVersion": "0.1.9",
   "title": "车辆健康",
   "description": "汇总轮胎、油液、保养和故障状态。",

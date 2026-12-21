@@ -1,6 +1,6 @@
 {
   "id": "dimon_gforce",
-  "version": "1.6.2001",
+  "version": "1.6.2002",
   "upstreamVersion": "1.6.20",
   "title": "Dimon G 值仪表",
   "description": "显示车辆纵向、横向加速度及会话峰值。",

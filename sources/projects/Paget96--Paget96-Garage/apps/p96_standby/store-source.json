@@ -1,6 +1,6 @@
 {
   "id": "p96_standby",
-  "version": "1.1.18301",
+  "version": "1.1.18302",
   "upstreamVersion": "1.1.183",
   "title": "车机待机面板（简中）",
   "description": "在车机上显示上游提供的待机界面。",

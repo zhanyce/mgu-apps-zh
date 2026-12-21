@@ -1,6 +1,6 @@
 {
   "id": "drive_temps",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "upstreamVersion": "0.1.5",
   "title": "行车温度叠加",
   "description": "在抬头显示或仪表上查看发动机机油、冷却液和变速箱油温。",

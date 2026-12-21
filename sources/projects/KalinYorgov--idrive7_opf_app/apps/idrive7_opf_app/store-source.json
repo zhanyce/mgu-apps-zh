@@ -1,6 +1,6 @@
 {
   "id": "idrive7_opf_app",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "upstreamVersion": "0.1.0",
   "title": "汽油颗粒捕集器监测",
   "description": "只读查看 B38、B48、B58 汽油机的 OPF 积碳、温度和压差，根据读数推算再生状态。上游仅用模拟数据验证，实车支持情况待确认。",

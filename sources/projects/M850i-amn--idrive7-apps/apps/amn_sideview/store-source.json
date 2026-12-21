@@ -1,6 +1,6 @@
 {
   "id": "amn_sideview",
-  "version": "0.5.401",
+  "version": "0.5.402",
   "upstreamVersion": "0.5.4",
   "title": "转向侧向视图",
   "description": "转向时在仪表盘显示对应一侧摄像头的画面。",

@@ -1,6 +1,6 @@
 {
   "id": "cabin_lights",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "upstreamVersion": "0.2.2",
   "title": "座舱氛围灯",
   "description": "按驾驶模式或转速切换氛围灯。可选灯效会写入车身控制模块，请勿与其他控制同一 LIN 总线的灯光应用同时启用。",

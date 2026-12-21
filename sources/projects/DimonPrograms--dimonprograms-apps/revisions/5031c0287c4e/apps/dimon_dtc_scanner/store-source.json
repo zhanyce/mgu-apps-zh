@@ -1,6 +1,6 @@
 {
   "id": "dimon_dtc_scanner",
-  "version": "2.9.601",
+  "version": "2.9.602",
   "upstreamVersion": "2.9.6",
   "title": "Dimon 故障码扫描",
   "description": "读取并按应用支持的流程清除车辆故障码。",

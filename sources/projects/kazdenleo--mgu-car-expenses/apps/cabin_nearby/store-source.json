@@ -1,6 +1,6 @@
 {
   "id": "cabin_nearby",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "upstreamVersion": "0.1.3",
   "title": "附近见闻",
   "description": "供乘客查看附近的知识卡片和问答，内置俄罗斯城市示例。默认离线，联网搜索会向维基百科发送坐标，在线朗读会向 Google 发送文字。",

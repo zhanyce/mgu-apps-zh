@@ -1,6 +1,6 @@
 {
   "id": "light_show",
-  "version": "0.4.1001",
+  "version": "0.4.1002",
   "upstreamVersion": "0.4.10",
   "title": "外部灯光展示",
   "description": "配置兼容车辆的外部灯光演示与灯光预设。",

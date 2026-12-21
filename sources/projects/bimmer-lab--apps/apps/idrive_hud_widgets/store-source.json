@@ -1,6 +1,6 @@
 {
   "id": "idrive_hud_widgets",
-  "version": "0.15.806",
+  "version": "0.15.807",
   "upstreamVersion": "0.15.10",
   "title": "HUD 小组件",
   "description": "在兼容的抬头显示器中组合挡位、温度与换挡灯。",

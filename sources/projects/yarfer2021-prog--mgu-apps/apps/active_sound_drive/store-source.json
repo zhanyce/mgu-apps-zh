@@ -1,6 +1,6 @@
 {
   "id": "active_sound_drive",
-  "version": "0.6.1001",
+  "version": "0.6.1002",
   "upstreamVersion": "0.6.10",
   "title": "Active Sound Drive",
   "description": "根据发动机转速和驾驶模式播放模拟声浪。",

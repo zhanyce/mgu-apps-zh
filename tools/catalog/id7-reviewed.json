@@ -1,22 +1,168 @@
 {
+  "alvis_ethanol@0.3.202": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "attributes": {
+        "tasuExclusiveMode": [
+          "rs",
+          ""
+        ]
+      },
+      "broadcasts": [
+        "sendTasuResponseExt"
+      ]
+    }
+  },
   "alvis_ethanol@0.3.201": {
     "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
-      "attributes": {"tasuExclusiveMode": ["rs", ""]},
-      "broadcasts": ["sendTasuResponseExt"]
+      "attributes": {
+        "tasuExclusiveMode": [
+          "rs",
+          ""
+        ]
+      },
+      "broadcasts": [
+        "sendTasuResponseExt"
+      ]
     }
   },
   "drive_temps@0.1.5": {
-    "de.bmw.infrastructure.VehicleCondition": {"attributes": {"VehicleCondition": ["rs", "s"]}}
+    "de.bmw.infrastructure.VehicleCondition": {
+      "attributes": {
+        "VehicleCondition": [
+          "rs",
+          "s"
+        ]
+      }
+    }
   },
   "owner_cluster_control@0.4.101": {
-    "de.bmw.infrastructure.EnvironmentalInformation": {"attributes": {"ExteriorTemperature": ["rs", "s"]}},
-    "de.bmw.infrastructure.VehicleInformation": {"attributes": {"DataPowerTrain2": ["rs", "s"]}},
-    "de.bmw.powertrain.AcceleratorPedal": {"attributes": {"AngleAcceleratorPedal": ["rs", "s"]}},
-    "de.bmw.chassis.SteeringAngle": {"attributes": {"ActualSteeringAngleDriver": ["rs", "s"]}},
-    "de.bmw.chassis.VehicleModel": {"attributes": {"LaneSlope": ["rs", "s"]}},
-    "de.bmw.chassis.VehicleStabilizationManagement": {"attributes": {"StabilizationManagement": ["rs", "s"]}}
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "attributes": {
+        "ExteriorTemperature": [
+          "rs",
+          "s"
+        ]
+      }
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "attributes": {
+        "DataPowerTrain2": [
+          "rs",
+          "s"
+        ]
+      }
+    },
+    "de.bmw.powertrain.AcceleratorPedal": {
+      "attributes": {
+        "AngleAcceleratorPedal": [
+          "rs",
+          "s"
+        ]
+      }
+    },
+    "de.bmw.chassis.SteeringAngle": {
+      "attributes": {
+        "ActualSteeringAngleDriver": [
+          "rs",
+          "s"
+        ]
+      }
+    },
+    "de.bmw.chassis.VehicleModel": {
+      "attributes": {
+        "LaneSlope": [
+          "rs",
+          "s"
+        ]
+      }
+    },
+    "de.bmw.chassis.VehicleStabilizationManagement": {
+      "attributes": {
+        "StabilizationManagement": [
+          "rs",
+          "s"
+        ]
+      }
+    }
   },
   "vgp_indicator_cinema@0.2.101": {
-    "de.bmw.body.Light": {"attributes": {"StatusFunctionsIndicators": ["rs", "s"]}}
+    "de.bmw.body.Light": {
+      "attributes": {
+        "StatusFunctionsIndicators": [
+          "rs",
+          "s"
+        ]
+      }
+    }
+  },
+  "drive_temps@0.1.6": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "attributes": {
+        "VehicleCondition": [
+          "rs",
+          "s"
+        ]
+      }
+    }
+  },
+  "owner_cluster_control@0.4.102": {
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "attributes": {
+        "ExteriorTemperature": [
+          "rs",
+          "s"
+        ]
+      }
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "attributes": {
+        "DataPowerTrain2": [
+          "rs",
+          "s"
+        ]
+      }
+    },
+    "de.bmw.powertrain.AcceleratorPedal": {
+      "attributes": {
+        "AngleAcceleratorPedal": [
+          "rs",
+          "s"
+        ]
+      }
+    },
+    "de.bmw.chassis.SteeringAngle": {
+      "attributes": {
+        "ActualSteeringAngleDriver": [
+          "rs",
+          "s"
+        ]
+      }
+    },
+    "de.bmw.chassis.VehicleModel": {
+      "attributes": {
+        "LaneSlope": [
+          "rs",
+          "s"
+        ]
+      }
+    },
+    "de.bmw.chassis.VehicleStabilizationManagement": {
+      "attributes": {
+        "StabilizationManagement": [
+          "rs",
+          "s"
+        ]
+      }
+    }
+  },
+  "vgp_indicator_cinema@0.2.102": {
+    "de.bmw.body.Light": {
+      "attributes": {
+        "StatusFunctionsIndicators": [
+          "rs",
+          "s"
+        ]
+      }
+    }
   }
 }

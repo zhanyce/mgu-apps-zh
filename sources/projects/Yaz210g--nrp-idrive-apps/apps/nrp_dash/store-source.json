@@ -1,6 +1,6 @@
 {
   "id": "nrp_dash",
-  "version": "1.0.101",
+  "version": "1.0.102",
   "upstreamVersion": "1.0.1",
   "title": "NRP 发动机数据",
   "description": "只读查看发动机实时状态和相关数值。",

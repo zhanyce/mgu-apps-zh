@@ -1,6 +1,6 @@
 {
   "id": "boostline_cn",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "upstreamVersion": "1.4.4",
   "title": "增压仪表",
   "description": "查看 ECU 的增压和发动机实时参数。",

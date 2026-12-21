@@ -1,6 +1,6 @@
 {
   "id": "dimon_brake_test",
-  "version": "1.5.1901",
+  "version": "1.5.1902",
   "upstreamVersion": "1.5.19",
   "title": "Dimon 制动测试",
   "description": "记录制动距离、峰值减速度和制动衰减。",

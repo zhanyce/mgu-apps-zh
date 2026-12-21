@@ -1,6 +1,6 @@
 {
   "id": "drive_coach",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "upstreamVersion": "1.0.3",
   "title": "驾驶风格教练",
   "description": "记录行程并评估加速、制动、过弯与平顺性，提供行程统计和驾驶建议。",

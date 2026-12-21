@@ -1,7 +1,7 @@
 {
   "id": "ambient_config",
-  "version": "2.8.23",
-  "upstreamVersion": "2.8.22",
+  "version": "2.8.26",
+  "upstreamVersion": "2.8.24",
   "title": "氛围灯设置",
   "description": "按驾驶模式选择车内氛围灯颜色和效果。",
   "translations": {
@@ -45,9 +45,19 @@
     "Even": "均匀",
     "Short gap": "短间隔",
     "How long each flash is lit": "每次点亮时长",
-    "Flashes a second (Max: about 5, as fast as the car takes them)": "每秒闪烁次数（取决于车辆响应，最多约 5 次）"
+    "Flashes a second (Max: about 5, as fast as the car takes them)": "每秒闪烁次数（取决于车辆响应，最多约 5 次）",
+    "Sport Plus": "运动增强",
+    "Sport Individual": "运动个性",
+    "Sport Plus / XtraBoost": "运动增强 / XtraBoost",
+    "BMW's original colour": "BMW 原厂颜色",
+    "Sport's colour": "运动模式颜色",
+    "The Colour tab's colour": "「颜色」页颜色",
+    "Nothing chosen: the Colour tab's colour": "未选择专属颜色，使用「颜色」页颜色",
+    " (Sport Plus: Sport's)": "（运动增强：运动模式）",
+    " (Sport Individual: Sport's)": "（运动个性：运动模式）",
+    ". Tap Original colour again to undo it.": "。再次点击「原厂颜色」可恢复跟随设置。"
   },
-  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe-ambient",
+  "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-ambient",
   "displayTemplates": {
     "Colour for {0}": "{0}的配色",
     "{0} will look": "{0}的预览效果",
@@ -104,7 +114,6 @@
     "d110294c984cc7473892",
     "d111e04b26ba042fcd38",
     "d19141a9cd590270140c",
-    "e069d7bd70be0a5890c6",
     "e29f375606943df67939",
     "e34be844a96312f4151d",
     "e861baf8cca23621e243",

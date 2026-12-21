@@ -1,6 +1,6 @@
 {
   "id": "telemetry_studio",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "upstreamVersion": "0.2.0",
   "title": "车辆遥测",
   "description": "按系统查看动力、热管理、空调和底盘数据。",

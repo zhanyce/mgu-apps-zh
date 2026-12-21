@@ -1,6 +1,6 @@
 {
   "id": "pps_drift",
-  "version": "1.0.101",
+  "version": "1.0.102",
   "upstreamVersion": "1.0.1",
   "title": "Proven 漂移记录",
   "description": "记录封闭场地的漂移角度、速度和距离。",

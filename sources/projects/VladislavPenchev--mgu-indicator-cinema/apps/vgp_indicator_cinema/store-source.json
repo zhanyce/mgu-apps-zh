@@ -1,6 +1,6 @@
 {
   "id": "vgp_indicator_cinema",
-  "version": "0.2.101",
+  "version": "0.2.102",
   "upstreamVersion": "0.2.1",
   "title": "指示灯动画",
   "description": "在兼容仪表或 HUD 上显示上游提供的指示灯动画。",

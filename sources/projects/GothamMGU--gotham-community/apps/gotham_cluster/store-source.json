@@ -1,6 +1,6 @@
 {
   "id": "gotham_cluster",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "upstreamVersion": "0.1.0",
   "title": "Gotham 仪表",
   "description": "在 Gotham 风格的仪表上显示速度、转速、燃油和温度。",
