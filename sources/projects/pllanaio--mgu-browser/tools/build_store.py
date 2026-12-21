@@ -25,7 +25,7 @@ KIT_SHA256 = '153634148de77dfa88b21a3c7d9c1afd6d27ad528f932f79f98666e02dfeb150'
 KIT_URL = 'https://codeload.github.com/cauliflowermossgrape/idrive7-apps/tar.gz/' + KIT_COMMIT
 ARCHIVE_LIMIT = 64 * 1024 * 1024
 TREE_LIMIT = 32 * 1024 * 1024
-CREDIT_TEXT = re.compile(r"(?:translation\\s+by|translated\\s+by|translation credit|chinese translation|翻译者|翻译署名|汉化)", re.I)
+CREDIT_TEXT = re.compile(r"(?:translation\s+by|translated\s+by|translation credit|chinese translation|翻译者|翻译署名|汉化)", re.I)
 CREDIT_URL = re.compile(r"github\\.com/[^\\s\"']*(?:-cn|apps-cn)", re.I)
 
 
