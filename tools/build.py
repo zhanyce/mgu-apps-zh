@@ -112,7 +112,8 @@ def clean_script(name, data, app_id):
             if name.endswith("/credits.js") and stripped.startswith("const CREDIT ="):
                 line = "const CREDIT = '';\n"
             elif name.endswith("/credits.js"):
-                line = line.replace("'汉化 · 小白151'", "CREDIT")
+                line = re.sub(r"['\"][^'\"]*(?:translation|翻译|汉化|credit)[^'\"]*['\"]",
+                              "CREDIT", line, flags=re.I)
             elif name == "src/i18n.js":
                 line = re.sub(r'CREDIT: "Translation by:[^"]*"', 'CREDIT: ""', line)
             elif app_id == "ram_mic_calibration" and name.endswith("/view.js") and stripped.startswith("cv.text("):
