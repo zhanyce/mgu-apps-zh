@@ -11,7 +11,6 @@ Der Ordner `kit/` enthält Teile aus [cauliflowermossgrape/idrive7-apps](https:/
 MIT License
 
 Copyright (c) 2026 cauliflowermossgrape
-Copyright (c) 2026 小白151 (GitHub: JackieZ123430), Chinese translation
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

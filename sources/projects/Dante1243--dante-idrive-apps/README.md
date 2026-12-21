@@ -281,8 +281,6 @@ node kit/tools/extract_sdk.js x_call/javascript/app.js     # writes ./oap-sdk/
 On Windows the same commands work in PowerShell (scp and tar are built in), with the real file
 name instead of `x_call@*.tgz`.
 
-
-
 You get:
 
 | Path | What it is |
@@ -310,8 +308,6 @@ node kit/tools/preview.js dist/redline preview wait=10   # render it on the PC -
 
 English is the default. **Chinese:** `--language zh-CN` builds every app in Simplified Chinese
 (the language is fixed at build time; the car's language setting doesn't change it). Installing
-the other language's package swaps it like an update. Chinese translation by 小白151
-([JackieZ123430](https://github.com/JackieZ123430), [idrive7-apps-cn](https://github.com/JackieZ123430/idrive7-apps-cn));
 Chinese guide: [README.zh-CN.md](README.zh-CN.md).
 
 The `.mgu` files contain BMW's SDK, so keep them for your own car and don't publish them.

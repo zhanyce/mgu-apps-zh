@@ -13,8 +13,6 @@
 
 <p align="center"><b>为 BMW MGU 主机（iDrive 7）打造的自定义应用，使用独立 GPU 渲染引擎，以真正的 60 fps 绘制。</b><br>同时提供一套完整的应用开发工具。</p>
 
-<p align="center"><b>Translation by：抖音 小白科技杂物社 · BiliBili 小白151 · GitHub <a href="https://github.com/JackieZ123430">JackieZ123430</a></b></p>
-
 > 本文完整翻译自同一提交中的 [英文 README](README.md)，保留原文的章节、示例、参数和媒体。原作者及第三方版权归各自权利人所有；中文翻译署名不替代原项目版权。另见 [翻译署名与来源](NOTICE.zh-CN.md)。
 
 <p align="center">
@@ -222,8 +220,6 @@ node kit/tools/preview.js dist/redline preview wait=10   # 在电脑上预览 ->
 ```
 
 Windows 将 `python3` 换成 `python`。默认构建英文；`--language zh-CN` 将所有应用构建为简体中文，语言在构建时固定，不受车机语言设置影响。安装另一语言包相当于更新同一应用，不会另装一套。
-
-Translation by：小白151（[JackieZ123430](https://github.com/JackieZ123430)，[idrive7-apps-cn](https://github.com/JackieZ123430/idrive7-apps-cn)）。本中文指南即 [README.zh-CN.md](README.zh-CN.md)。示例中的版本后缀会随应用版本和语言修订变化。
 
 `.mgu` 文件包含 BMW SDK，仅供自己的车机使用，请勿公开发布。
 
@@ -672,5 +668,3 @@ third_party/doomgeneric/  Doom's engine source (GPL-2.0) with the changes for th
 另一部分是 Doom：`apps/doom/doom.wasm` 是以 WebAssembly 编译的 [doomgeneric](https://github.com/ozkl/doomgeneric) 引擎（GPL-2.0），所以 Doom 应用整体按 GPL-2.0 分发，见 `apps/doom/LICENSE` 和 `NOTICE`。完整源码及适配修改在 `third_party/doomgeneric`，使用 zig 0.13 和 binaryen 119 执行其 `build.sh` 可逐字节重建 `doom.wasm`。游戏数据 [Freedoom: Phase 1](https://freedoom.github.io) 0.13.0 采用 BSD，声明在 NOTICE 中；数据不放入仓库，由构建脚本下载并核对 SHA-256。Doom 是 id Software 的商标，Freedoom 与本应用均不隶属于 id Software。
 
 ---
-
-**Translation by：抖音 小白科技杂物社 · BiliBili 小白151 · GitHub [JackieZ123430](https://github.com/JackieZ123430)。**

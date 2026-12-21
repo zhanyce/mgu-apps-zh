@@ -280,8 +280,6 @@ node kit/tools/extract_sdk.js x_call/javascript/app.js     # writes ./oap-sdk/
 On Windows the same commands work in PowerShell (scp and tar are built in), with the real file
 name instead of `x_call@*.tgz`.
 
-
-
 You get:
 
 | Path | What it is |
@@ -323,8 +321,6 @@ database translation is included with `zh-CN`. `kit/tools/import_diagnostic_ru.p
 Russian catalog from your own EN/RU `DiagDocDb` databases without changing the bundled English
 `dtc_db.pack`.
 
-Chinese translation by 小白151
-([JackieZ123430](https://github.com/JackieZ123430), [idrive7-apps-cn](https://github.com/JackieZ123430/idrive7-apps-cn));
 guides: [中文](README.zh-CN.md), [Русский](README.ru.md).
 
 The `.mgu` files contain BMW's SDK, so keep them for your own car and don't publish them.

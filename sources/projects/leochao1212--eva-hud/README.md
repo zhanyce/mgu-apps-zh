@@ -73,7 +73,6 @@ EVA HUD 的原始概念和视觉风格来自作者自己的手机项目 [eva_hud
 | 上游项目 | 作者 | 本仓库用到的部分 | 许可证 |
 |---|---|---|---|
 | [bimmer-lab/apps](https://github.com/bimmer-lab/apps) | bimmer-lab | 直接上游。`shared/` 的 HUD Widgets 绘制引擎、`bench/` 模拟器、`tools/bake_fonts.py`、仓库结构 | MIT |
-| [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | cauliflowermossgrape（中文翻译：小白151 / JackieZ123430） | `kit/` 的 MGU App Kit；`app.json` 里发动机控制单元的诊断 ID 和换算（来自 car_vitals 和 Live Data）；换挡评分和转速条（来自 Redline，经 bimmer-lab/apps 移植） | MIT |
 | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | Robert Nisipeanu | `shared/cluster_render_client.js`（未修改）；运行时依赖它的 cluster-render 服务，需要单独安装，**不在本仓库** | 客户端 MPL-2.0，服务 GPL-3.0 |
 
 另外：

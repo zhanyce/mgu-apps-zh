@@ -121,7 +121,6 @@ Danish, Swedish, Norwegian, Finnish, Polish, Czech, Slovak, Slovenian,
 Hungarian, Romanian, French (France, Canada), Italian, Turkish, Spanish
 (Spain, Latin America), Portuguese (Portugal, Brazil), Greek, Russian,
 Ukrainian, Indonesian, Vietnamese, Japanese, Korean, Simplified Chinese
-(also Cantonese simplified; translated by [JackieZ123430](https://github.com/JackieZ123430)),
 Traditional Chinese (also Cantonese traditional), Arabic, Hebrew and Thai.
 The drawn screens cannot lay out Arabic, Hebrew (right to left, joined
 letters) or Thai (stacked marks): in those three the tile and the widget

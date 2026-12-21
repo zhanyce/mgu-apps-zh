@@ -58,8 +58,6 @@ M850i-amn/idrive7-apps  https://github.com/M850i-amn/idrive7-apps  (commit 0dfa5
     - the service's socket handling comes from its amn-iptv service, from aurelmarius/bmw-apps. GPL-3.0-or-later.
 
 The MGU App Kit (kit/)
-    cauliflowermossgrape/idrive7-apps, Copyright (c) 2026 cauliflowermossgrape, Copyright (c) 2026 小白151
-    (GitHub: JackieZ123430), Chinese translation: MIT (kit/LICENSE.idrive7-apps).
     nickgcode/idrive7-apps, Copyright (c) 2026 Nick G: MIT (kit/LICENSE.nickgcode).
     The fonts in kit/runtime/fonts are under the SIL Open Font License 1.1 (the OFL file beside them).
 

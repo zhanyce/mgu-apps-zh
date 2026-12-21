@@ -2,8 +2,6 @@ Dashcam Sender (GPL-3.0-only)
 https://github.com/chyiz/idrive7-dashcam-sender/tree/3f11d92a7ecc44b710e1c75a7b0eefbfc93800d3
 Chinese localization, 2026-12-17
 
-
-
 - **Dashcam Sender** — GNU General Public License v3.0 (`GPL-3.0-only`), see [LICENSE](LICENSE).
 - [**idrive7-apps kit**](https://github.com/cauliflowermossgrape/idrive7-apps) — MIT License.
 - [**MGU LocalSend**](https://github.com/chyiz/mgu-localsend) — GNU GPL v3.0 (optional wireless transport client).
@@ -46,7 +44,6 @@ SOFTWARE.
 MIT License
 
 Copyright (c) 2026 cauliflowermossgrape
-Copyright (c) 2026 小白151 (GitHub: JackieZ123430), Chinese translation
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

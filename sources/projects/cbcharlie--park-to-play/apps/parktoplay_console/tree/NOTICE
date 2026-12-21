@@ -33,7 +33,6 @@ React DOM's task scheduler, bundled into the browser build.
 
 idrive7-apps (app kit and HMI page generator)
 Copyright (c) 2026 cauliflowermossgrape
-Copyright (c) 2026 小白151 (GitHub: JackieZ123430), Chinese translation
 Licensed under the MIT License
 https://github.com/cauliflowermossgrape/idrive7-apps
 The iDrive 7 HMI page in oap/tree/rhmiData/uiDescriptions/ID7/ is generated

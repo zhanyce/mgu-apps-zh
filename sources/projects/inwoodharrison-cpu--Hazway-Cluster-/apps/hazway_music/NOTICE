@@ -40,7 +40,6 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-
 3. qrcode.js: QR Code Generator for JavaScript 1.4.4, MIT, Copyright (c) 2009 Kazuhiko Arase (http://www.d-project.com/).
    The word 'QR Code' is a registered trademark of DENSO WAVE INCORPORATED.
 
@@ -51,7 +50,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 MIT License
 
 Copyright (c) 2026 cauliflowermossgrape
-Copyright (c) 2026 小白151 (GitHub: JackieZ123430), Chinese translation
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

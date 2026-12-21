@@ -1,5 +1,4 @@
 """Fixed-language packages. Add a locales/<tag>.json catalog to build another language."""
-# Translation by: 抖音 小白科技杂物社 / BiliBili 小白151 / GitHub JackieZ123430
 import copy
 import json
 from pathlib import Path
@@ -7,31 +6,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 LOCALES = ROOT / 'kit/runtime/locales'
 
-
 def zh_credit():
     """The translation credit (corner, settings rows, entry comment): Chinese (zh-CN) builds only."""
     return json.loads((ROOT / 'kit/localization/credit.zh-CN.json').read_text(encoding='utf-8'))
 
-
 def languages():
     return ['en'] + sorted(p.stem for p in LOCALES.glob('*.json') if p.stem != 'en')
-
 
 def load_locale(language):
     if language not in languages():
         raise ValueError('Unknown language: ' + language)
     return {} if language == 'en' else json.loads((LOCALES / (language + '.json')).read_text(encoding='utf-8'))
 
-
 def text(value, words):
     s = str(value)
     return words.get(s, s).replace(' (default)', ' ' + words.get('(default)', '(default)'))
 
-
 def package_version(version, language):
     revisions = json.loads((Path(__file__).parent / 'locale-revisions.json').read_text(encoding='utf-8'))
     return version if language == 'en' else version + '-' + language.lower().replace('-', '.') + '.' + str(revisions.get(language, 1))
-
 
 def localize_spec(spec, language):
     words = load_locale(language)
@@ -53,7 +46,6 @@ def localize_spec(spec, language):
         for option in setting.get('options', []):
             option[1] = text(option[1], words)
     return s
-
 
 def unicode_resources(ui, strings, language='en'):
     """Localize static resources; give initial Text cells stable Unicode StringIds."""

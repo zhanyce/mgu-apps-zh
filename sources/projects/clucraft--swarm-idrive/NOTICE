@@ -8,7 +8,6 @@ This repository contains, in kit/, a copy of part of
 
     idrive7-apps, https://github.com/cauliflowermossgrape/idrive7-apps
     Copyright (c) 2026 cauliflowermossgrape
-    Copyright (c) 2026 小白151 (GitHub: JackieZ123430), Chinese translation
     MIT licence (kit/LICENSE)
 
 at the commit named in kit/UPSTREAM.json, unchanged: the build script, the app

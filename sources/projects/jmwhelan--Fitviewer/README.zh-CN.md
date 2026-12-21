@@ -4,8 +4,6 @@
 
 RideTube 是 BMW iDrive 7（MGU）上的非官方 YouTube 客户端。登录后可在车机浏览首页、订阅、稍后观看和观看历史，也可搜索视频和频道、选择章节、调节画质及跳过 SponsorBlock 标记的片段。声音通过车机媒体播放器输出。
 
-翻译者：抖音「小白科技杂物社」 · BiliBili「小白151」 · GitHub [JackieZ123430](https://github.com/JackieZ123430)。
-
 ## 安装和首次使用
 
 1. 在 MGU Store 添加 `JustAnotherPU/ridetube` 的 Releases 来源。从 0.4.0 起该来源自带 `jap-node22`，不必再添加 `JustAnotherPU/mgu-apps`。
@@ -37,7 +35,6 @@ python3 kit/tools/build.py --language zh-CN jap_ridetube
 ## 来源
 
 - [RideTube 原仓库](https://github.com/JustAnotherPU/ridetube)
-- [简中 fork](https://github.com/JackieZ123430/ridetube-cn)
 - [MGU Store](https://github.com/robertnisipeanu/mgu-store)
 
 RideTube 是实验性社区应用，与 BMW、YouTube 和 Google 无关联。请在停车时配置和使用视频界面。上游的许可证和第三方声明见 [LICENSE](LICENSE) 与 [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES)。

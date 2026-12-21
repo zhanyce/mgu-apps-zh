@@ -178,7 +178,6 @@ language shows them in English.
 
 - This repository: MIT, Copyright (c) 2026 Alex Perea (`LICENSE`).
 - The MGU App Kit it is built on: MIT, Copyright (c) 2026 cauliflowermossgrape, with the
-  Chinese translation Copyright (c) 2026 小白151 (JackieZ123430), the Russian by Иван
   (Fieldistor) and the Korean by jaimeen shim. Fonts under the Ubuntu Font Licence and the SIL
   OFL; the emulator's draw engine (mgu-render) GPL-3.0-or-later, source included. All of it in
   `THIRD_PARTY_NOTICES.md`.

@@ -6,5 +6,4 @@ In this app, each under its own licence:
   svc.js, caraudio.js, fullview.js   from M850i-amn/idrive7-apps, apps/amn_iptv/lib, by way of plex-idrive.
                                      MIT, Copyright (c) 2026 M850i-amn.
   fonts (cl_bold, cl_med)            Inter, SIL Open Font License 1.1 (LICENSE-Inter.txt in the fonts pack).
-  kit/                               the MGU App Kit: MIT, cauliflowermossgrape, 小白151, Nick G.
 The licences' texts are in LICENSE.

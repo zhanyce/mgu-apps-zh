@@ -301,8 +301,6 @@ node kit/tools/extract_sdk.js x_call/javascript/app.js     # writes ./oap-sdk/
 On Windows the same commands work in PowerShell (scp and tar are built in), with the real file
 name instead of `x_call@*.tgz`.
 
-
-
 You get:
 
 | Path | What it is |
@@ -353,10 +351,7 @@ descriptions stay English. Guide: [Español](README.es.md). Spanish translation 
 `--language zh-TW` builds Traditional Chinese with the Noto Sans TC atlas. Fault Scanner
 database descriptions fall back to English. Guide: [繁體中文](README.zh-TW.md).
 Traditional Chinese by 加速度SpeedUP ([JSD-SpeedUP](https://github.com/JSD-SpeedUP)),
-based on the Simplified Chinese translation by JackieZ123430.
 
-Chinese translation by 小白151
-([JackieZ123430](https://github.com/JackieZ123430), [idrive7-apps-cn](https://github.com/JackieZ123430/idrive7-apps-cn));
 guides: [中文](README.zh-CN.md), [Русский](README.ru.md).
 
 The `.mgu` files contain BMW's SDK, so keep them for your own car and don't publish them.

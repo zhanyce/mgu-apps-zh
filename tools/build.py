@@ -102,7 +102,7 @@ def remove_promotion_rows(files, path):
 
 def clean_script(name, data, app_id):
     text = data.decode("utf-8")
-    promotion = re.compile(r"小白(?:151|科技杂物社)|JackieZ123430|抖音", re.I)
+    promotion = re.compile(r"(?:translation\s+by|translated\s+by|翻译|汉化|translation credit)", re.I)
     lines = []
     for line in text.splitlines(keepends=True):
         stripped = line.lstrip()

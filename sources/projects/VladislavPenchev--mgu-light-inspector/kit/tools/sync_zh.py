@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Sync the editable TSV to runtime JSON. Translation by: BiliBili 小白151 / GitHub JackieZ123430."""
 import json
 from pathlib import Path
 

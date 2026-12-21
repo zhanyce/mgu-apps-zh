@@ -16,7 +16,6 @@ at `e56ff0e`), reduced to what the apps here use and modified as described in th
 MIT License
 
 Copyright (c) 2026 cauliflowermossgrape
-Copyright (c) 2026 小白151 (GitHub: JackieZ123430), Chinese translation
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -40,8 +39,6 @@ SOFTWARE.
 ## Translations
 
 - **Chinese (zh-CN)**: `kit/runtime/locales/zh-CN.*`, `kit/runtime/fonts/cjk.json`,
-  `kit/localization/credit.zh-CN.json`. Copyright (c) 2026 小白151 (抖音 小白科技杂物社 /
-  BiliBili 小白151 / GitHub [JackieZ123430](https://github.com/JackieZ123430/idrive7-apps-cn)),
   MIT. The attribution terms in `NOTICE.zh-CN.md` apply; Chinese builds carry the credit on
   screen and in the entry file, as upstream does.
 - **Russian (ru)**: `kit/runtime/locales/ru.*`, `kit/localization/credit.ru.json`,

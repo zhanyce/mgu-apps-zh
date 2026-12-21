@@ -54,8 +54,6 @@ A minimal Italian file:
 {"name":"Italiano","strings":{"Language":"Lingua","Regeneration requested":"Rigenerazione richiesta"}}
 ```
 
-Simplified Chinese translation and font contributions by JackieZ123430 ([original pull request](https://github.com/sas46/idrive7_dpf_app/pull/2)).
-
 ## Local development (Windows)
 
 Requirements: Python 3, Node.js and the OAP SDK obtained from your own MGU. Place the SDK in `oap-sdk/` at the project root (including `index.js` and `package.json`). Never commit it.
@@ -75,7 +73,6 @@ Enable the regeneration page in Settings > Experimental. It displays coolant tem
 DPF Monitor recognizes DID 44BB values 1 and 6 as requested, and 2 and 4 as running. When the DDE still reports requested and a fresh exhaust temperature reading upstream of the DPF exceeds 470 °C, the app infers that regeneration is running. Overview, history and cluster notifications use this interpretation. Live Data retains the raw diagnostic reply.
 
 **Forcing a regen is not recommended.** This version does not initiate regeneration, it will be implemented with v0.2.0
-
 
 ## Credits and licensing
 
