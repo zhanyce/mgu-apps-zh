@@ -4,6 +4,8 @@
 
 [最新 Release](https://github.com/zhanyce/mgu-apps-zh/releases/latest) · [应用目录](APPS.md) · [上游仓库与应用](#上游仓库与收录应用) · [问题反馈](https://github.com/zhanyce/mgu-apps-zh/issues)
 
+<a name="添加软件源"></a>
+
 ## 在车机中添加来源
 
 先确认车机已安装 [MGU Store](https://github.com/robertnisipeanu/mgu-store)，并能访问 GitHub。请在停车后操作。
@@ -24,13 +26,15 @@ https://github.com/zhanyce/mgu-apps-zh/releases
 
 ### 运行组件源
 
-部分应用依赖 Python、仪表渲染器或媒体服务。升级 MGU Store 至本源 0.9.65 及以上版本前，请确认通用运行组件源中有「商店语言字体」并安装，确保商店能离线显示中文。
+部分应用依赖 Python、仪表渲染器或媒体服务。在「来源 → 添加来源」输入以下地址。
 
 ```text
 https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
 ```
 
-如果列表里只有以 `runtime/catalog.json` 结尾的来源，请再添加上面的应用源。运行组件源只提供工具。
+**升级 MGU Store 至本源 0.9.65 及以上版本前**，请先刷新运行组件源并安装「商店语言字体」。缺少字体时，商店的图形界面会回退到英文。
+
+运行组件源只提供工具。如果只看到工具，请检查「来源」里是否有独立的 [应用源](#应用源)。
 
 Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运行组件源。详情见 [Cockpit+ 源码目录](sources/projects/Hyperionism--idrive7-cockpit-plus/) 和 [应用目录](APPS.md)。
 
