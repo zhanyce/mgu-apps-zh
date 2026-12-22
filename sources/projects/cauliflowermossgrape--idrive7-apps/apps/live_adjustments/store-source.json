@@ -1,7 +1,7 @@
 {
   "id": "live_adjustments",
-  "version": "0.9.2703",
-  "upstreamVersion": "0.9.28",
+  "version": "0.9.2704",
+  "upstreamVersion": "0.9.29",
   "title": "发动机配置",
   "description": "查看和调整兼容的发动机参数。可选的 xDrive 方向盘快捷键默认关闭。",
   "translations": {
@@ -75,8 +75,8 @@
     "1eb8523fb4da5244dc28",
     "216fef86fc62bf6a516e",
     "267d9d361d0b2f5092cb",
-    "26959ab82633336e62d6",
-    "2ac50496906b96d658ce",
+    "c3c7655e1fe959df2c63",
+    "c7f2523d11a7b464a60d",
     "2b4e63575f6c2c311aa3",
     "34db5b2f8ac7d879e972",
     "36fd2c46d7eaf06a49b1",
@@ -109,7 +109,6 @@
     "aa72f65e3d2350fb1ad8",
     "c02e247e50901d14eb3c",
     "c19cfdcb1a636fc24748",
-    "c43d5279f2e5a82ee159",
     "c54d151be7223d86c7b8",
     "ccf5f0f43977954639d7",
     "d01c0ae7ac6707505478",
@@ -123,10 +122,16 @@
     "e861baf8cca23621e243",
     "e9d4c4a9da62bbdf599f",
     "ee29607e1778c2cc3ae8",
-    "ee4aaa3a90bce03d9302",
+    "5386282f592d354d9d42",
     "f4450ce60feeaf5fed72",
     "f75906da1910dfe5989b",
     "f7a5318e10edb1749a28",
-    "f91caa36434b0805716c"
+    "f91caa36434b0805716c",
+    "b7304c1a3508408dd792",
+    "28e9496b5a447666f311",
+    "e8c78bd2e40a7eca52d3",
+    "1fc6d0e6ca1853b31050",
+    "0fc8dc487c1699c250fc",
+    "df6de9c038dc15276288"
   ]
 }

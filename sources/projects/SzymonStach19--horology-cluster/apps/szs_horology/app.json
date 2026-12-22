@@ -1,8 +1,8 @@
 {
   "id": "szs_horology",
   "title": "Horology Cluster",
-  "description": "A mechanical-watch style cluster for plug-in hybrids: speed and revs on one big dial, oil, coolant, HV charge and fuel on the left, power and the e-motor on the right, over a watch movement. Off until you turn it on",
-  "version": "0.3.0",
+  "description": "A mechanical-watch style cluster for plug-in hybrids: speed and revs on two big dials over a watch movement, oil, coolant, HV charge and fuel in the left corner, power and the e-motor in the right one. Off until you turn it on",
+  "version": "0.3.1",
   "mguAppStartType": "autostart",
   "vendor": "custom",
   "loggingId": "OAHC",

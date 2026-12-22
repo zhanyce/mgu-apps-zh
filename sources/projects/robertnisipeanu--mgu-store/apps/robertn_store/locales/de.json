@@ -25,8 +25,6 @@
     "Find branch": "Branch suchen",
     "Accounts": "Konten",
     "Add source": "Quelle hinzufügen",
-    "Missing app source. Check Sources.": "App-Quelle fehlt. Quellen prüfen.",
-    "Source removed. Select to add again.": "Quelle entfernt. Zum Hinzufügen auswählen.",
     "Add token": "Token hinzufügen",
     "Add token failed: {0}": "Token hinzufügen fehlgeschlagen: {0}",
     "Added {0}": "{0} hinzugefügt",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "Ein Lizenzcode hat 4 bis 64 Buchstaben, Ziffern oder -",
     "Add licence code failed: {0}": "Lizenzcode hinzufügen fehlgeschlagen: {0}",
     "Pending": "Ausstehend",
+    "System": "System",
+    "Data": "Daten",
     "Storage": "Speicher",
     "Low storage": "Wenig Speicherplatz",
     "Few file slots": "Wenige Dateiplätze",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "Keine Verbindung zu GitHub",
     "Save logs": "Protokolle speichern",
     "Saving": "Wird gespeichert",
-    "Logs saved": "Protokolle gespeichert"
+    "Logs saved": "Protokolle gespeichert",
+    "Missing app source. Check Sources.": "App-Quelle fehlt. Quellen prüfen.",
+    "Source removed. Select to add again.": "Quelle entfernt. Zum Hinzufügen auswählen."
   }
 }

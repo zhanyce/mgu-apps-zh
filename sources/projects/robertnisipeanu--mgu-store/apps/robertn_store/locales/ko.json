@@ -25,8 +25,6 @@
     "Find branch": "브랜치 찾기",
     "Accounts": "계정",
     "Add source": "소스 추가",
-    "Missing app source. Check Sources.": "앱 소스가 없습니다. 소스를 확인하세요.",
-    "Source removed. Select to add again.": "삭제된 소스입니다. 선택하여 다시 추가하세요.",
     "Add token": "토큰 추가",
     "Add token failed: {0}": "토큰 추가 실패: {0}",
     "Added {0}": "{0} 추가됨",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "라이선스 코드는 4~64자의 문자, 숫자 또는 -입니다",
     "Add licence code failed: {0}": "라이선스 코드 추가 실패: {0}",
     "Pending": "대기 중",
+    "System": "헤드 유닛",
+    "Data": "데이터",
     "Storage": "저장 공간",
     "Low storage": "저장 공간 부족",
     "Few file slots": "파일 슬롯 부족",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "GitHub에 연결할 수 없습니다",
     "Save logs": "로그 저장",
     "Saving": "저장 중",
-    "Logs saved": "로그 저장됨"
+    "Logs saved": "로그 저장됨",
+    "Missing app source. Check Sources.": "앱 소스가 없습니다. 소스를 확인하세요.",
+    "Source removed. Select to add again.": "삭제된 소스입니다. 선택하여 다시 추가하세요."
   }
 }

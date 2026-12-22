@@ -27,8 +27,6 @@
     "Find branch": "Branch zoeken",
     "Accounts": "Accounts",
     "Add source": "Bron toevoegen",
-    "Missing app source. Check Sources.": "App-bron ontbreekt. Controleer de bronnen.",
-    "Source removed. Select to add again.": "Bron verwijderd. Kies om opnieuw toe te voegen.",
     "Add token": "Token toevoegen",
     "Add token failed: {0}": "Token toevoegen mislukt: {0}",
     "Added {0}": "{0} toegevoegd",
@@ -216,6 +214,8 @@
     "A licence code is 4 to 64 letters, digits or -": "Een licentiecode is 4 tot 64 letters, cijfers of -",
     "Add licence code failed: {0}": "Licentiecode toevoegen mislukt: {0}",
     "Pending": "In behandeling",
+    "System": "Systeem",
+    "Data": "Gegevens",
     "Storage": "Opslag",
     "Low storage": "Weinig opslagruimte",
     "Few file slots": "Weinig bestandsplaatsen",
@@ -233,6 +233,8 @@
     "Cannot connect to GitHub": "Geen verbinding met GitHub",
     "Save logs": "Logboeken opslaan",
     "Saving": "Wordt opgeslagen",
-    "Logs saved": "Logboeken opgeslagen"
+    "Logs saved": "Logboeken opgeslagen",
+    "Missing app source. Check Sources.": "App-bron ontbreekt. Controleer de bronnen.",
+    "Source removed. Select to add again.": "Bron verwijderd. Kies om opnieuw toe te voegen."
   }
 }

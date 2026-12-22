@@ -25,8 +25,6 @@
     "Find branch": "Ág keresése",
     "Accounts": "Fiókok",
     "Add source": "Forrás hozzáadása",
-    "Missing app source. Check Sources.": "Hiányzó alkalmazásforrás. Nézze meg a forrásokat.",
-    "Source removed. Select to add again.": "Forrás törölve. Válassza ki az újbóli hozzáadáshoz.",
     "Add token": "Token hozzáadása",
     "Add token failed: {0}": "Sikertelen tokenhozzáadás: {0}",
     "Added {0}": "Hozzáadva: {0}",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "A licenckód 4–64 betű, számjegy vagy -",
     "Add licence code failed: {0}": "Sikertelen licenckód-hozzáadás: {0}",
     "Pending": "Függőben",
+    "System": "Rendszer",
+    "Data": "Adatok",
     "Storage": "Tárhely",
     "Low storage": "Kevés a tárhely",
     "Few file slots": "Kevés fájlhely",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "Nem lehet csatlakozni a GitHubhoz",
     "Save logs": "Naplók mentése",
     "Saving": "Mentés",
-    "Logs saved": "Naplók mentve"
+    "Logs saved": "Naplók mentve",
+    "Missing app source. Check Sources.": "Hiányzó alkalmazásforrás. Nézze meg a forrásokat.",
+    "Source removed. Select to add again.": "Forrás törölve. Válassza ki az újbóli hozzáadáshoz."
   }
 }

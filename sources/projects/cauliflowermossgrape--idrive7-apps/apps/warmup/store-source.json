@@ -1,7 +1,7 @@
 {
   "id": "warmup",
-  "version": "1.12.17",
-  "upstreamVersion": "1.12.13",
+  "version": "1.12.18",
+  "upstreamVersion": "1.12.14",
   "title": "暖机助手",
   "description": "根据机油和冷却液温度估算暖机时间。",
   "translations": {
@@ -58,8 +58,8 @@
     "1eb8523fb4da5244dc28",
     "216fef86fc62bf6a516e",
     "267d9d361d0b2f5092cb",
-    "26959ab82633336e62d6",
-    "2ac50496906b96d658ce",
+    "c3c7655e1fe959df2c63",
+    "c7f2523d11a7b464a60d",
     "2b4e63575f6c2c311aa3",
     "34db5b2f8ac7d879e972",
     "36fd2c46d7eaf06a49b1",
@@ -74,7 +74,7 @@
     "606b2e504538088efd5b",
     "642bdb0447a1e805a65a",
     "653987bd5473b8d446ba",
-    "65a65889f78ad36510a7",
+    "899fc5521dd11b8de6e9",
     "67b9f6e1e98a06a1d0af",
     "806cc721eb509ec075a4",
     "8da9be6a3608cd7380e3",
@@ -99,10 +99,11 @@
     "e861baf8cca23621e243",
     "e9d4c4a9da62bbdf599f",
     "ee29607e1778c2cc3ae8",
-    "ee4aaa3a90bce03d9302",
+    "5386282f592d354d9d42",
     "f4450ce60feeaf5fed72",
     "f75906da1910dfe5989b",
     "f7a5318e10edb1749a28",
-    "f91caa36434b0805716c"
+    "f91caa36434b0805716c",
+    "529ea2937a5cfb9b200a"
   ]
 }

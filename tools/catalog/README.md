@@ -1,6 +1,6 @@
 # MGU Store 自动发布
 
-在车机上添加 GitHub 仓库 `zhanyce/mgu-apps-zh`。出现渠道选择时选 Releases，直接添加时核对独立的主源卡片。不要把下面的 JSON 另加成第二个 HTTPS 应用源。切换和恢复步骤见[首页](../../README.md#添加软件源)。
+在车机上添加 GitHub 仓库 `zhanyce/mgu-apps-zh`。出现渠道选择时选 Releases，直接添加时核对独立的主源卡片。不要把下面的 JSON 另加成第二个 HTTPS 应用源。添加步骤见[首页](../../README.md#在车机中添加来源)。
 
 - [发布记录](https://github.com/zhanyce/mgu-apps-zh/actions/workflows/catalog.yml)
 - [自动打包流程与 ID7 接口兼容性检查](../../docs/releases.md)

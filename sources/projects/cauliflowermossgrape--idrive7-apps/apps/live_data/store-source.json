@@ -1,7 +1,7 @@
 {
   "id": "live_data",
-  "version": "1.2.21",
-  "upstreamVersion": "1.2.20",
+  "version": "1.2.23",
+  "upstreamVersion": "1.2.23",
   "title": "实时数据",
   "description": "从车辆信号中选择需要观察的数据。",
   "translations": {
@@ -46,7 +46,11 @@
     "Misfires this drive, all cylinders": "本次行程各缸失火总次数",
     "Reset drive totals": "重置本次行程统计",
     "knob: scroll  ·  push up / down: page  ·  press on a \"this drive\" total: reset": "旋转滚动 · 上下推翻页 · 按下行程统计项可重置",
-    "knob: scroll  ·  push up / down: page": "旋转滚动 · 上下推翻页"
+    "knob: scroll  ·  push up / down: page": "旋转滚动 · 上下推翻页",
+    "Knock reference level": "爆震参考值",
+    "Knock sensor signal": "爆震传感器信号",
+    "Superknocks, all drives": "历次行程早燃总次数",
+    "Superknock (pre-ignition)": "超级爆震（早燃）"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d",
   "displayTemplates": {
@@ -56,7 +60,11 @@
     "{0} total  ·  {1}": "合计 {0} · {1}",
     "{0} of {1}. Previous / Next picks a row, Label it names it as \"{2}\" (Settings > Signal Hunter: label).": "第 {0}／{1} 项。用「上一项／下一项」选择信号，再点「添加标签」将其命名为「{2}」（设置 → 信号猎手：标签）。",
     "Misfires this drive, cylinder {0}": "本次行程第 {0} 缸失火次数",
-    "Misfires, cylinder {0}": "第 {0} 缸失火次数"
+    "Misfires, cylinder {0}": "第 {0} 缸失火次数",
+    "Misfires this driving cycle, cylinder {0}": "本次行程第 {0} 缸失火次数",
+    "Knock sensor signal, cylinder {0}": "第 {0} 缸爆震传感器信号",
+    "Knock reference level, cylinder {0}": "第 {0} 缸爆震参考值",
+    "Superknock injection cuts, rpm range {0}, load range {1}": "早燃断油次数，转速区间 {0}，负载区间 {1}"
   },
   "sharedKit": [
     "063575fea48c62abbe5d",
@@ -68,8 +76,8 @@
     "1eb8523fb4da5244dc28",
     "216fef86fc62bf6a516e",
     "267d9d361d0b2f5092cb",
-    "26959ab82633336e62d6",
-    "2ac50496906b96d658ce",
+    "c3c7655e1fe959df2c63",
+    "c7f2523d11a7b464a60d",
     "2b4e63575f6c2c311aa3",
     "34db5b2f8ac7d879e972",
     "36fd2c46d7eaf06a49b1",
@@ -109,10 +117,11 @@
     "e861baf8cca23621e243",
     "e9d4c4a9da62bbdf599f",
     "ee29607e1778c2cc3ae8",
-    "ee4aaa3a90bce03d9302",
+    "5386282f592d354d9d42",
     "f4450ce60feeaf5fed72",
     "f75906da1910dfe5989b",
     "f7a5318e10edb1749a28",
-    "f91caa36434b0805716c"
+    "f91caa36434b0805716c",
+    "529ea2937a5cfb9b200a"
   ]
 }

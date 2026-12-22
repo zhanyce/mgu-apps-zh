@@ -25,8 +25,6 @@
     "Find branch": "Chercher une branche",
     "Accounts": "Comptes",
     "Add source": "Ajouter une source",
-    "Missing app source. Check Sources.": "Source manquante. Vérifiez les sources.",
-    "Source removed. Select to add again.": "Source retirée. Sélectionnez pour la rétablir.",
     "Add token": "Ajouter un jeton",
     "Add token failed: {0}": "Échec de l'ajout du jeton : {0}",
     "Added {0}": "Ajouté : {0}",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "Un code de licence compte de 4 à 64 lettres, chiffres ou -",
     "Add licence code failed: {0}": "Échec de l'ajout du code de licence : {0}",
     "Pending": "En attente",
+    "System": "Système",
+    "Data": "Données",
     "Storage": "Stockage",
     "Low storage": "Espace faible",
     "Few file slots": "Peu de places pour les fichiers",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "Connexion à GitHub impossible",
     "Save logs": "Enregistrer les journaux",
     "Saving": "Enregistrement",
-    "Logs saved": "Journaux enregistrés"
+    "Logs saved": "Journaux enregistrés",
+    "Missing app source. Check Sources.": "Source manquante. Vérifiez les sources.",
+    "Source removed. Select to add again.": "Source retirée. Sélectionnez pour la rétablir."
   }
 }

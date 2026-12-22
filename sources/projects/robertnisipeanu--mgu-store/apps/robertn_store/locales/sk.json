@@ -25,8 +25,6 @@
     "Find branch": "Nájsť vetvu",
     "Accounts": "Účty",
     "Add source": "Pridať zdroj",
-    "Missing app source. Check Sources.": "Chýba zdroj aplikácie. Skontrolujte zdroje.",
-    "Source removed. Select to add again.": "Zdroj odstránený. Vyberte na opätovné pridanie.",
     "Add token": "Pridať token",
     "Add token failed: {0}": "Pridanie tokenu zlyhalo: {0}",
     "Added {0}": "Pridané: {0}",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "Licenčný kód má 4 až 64 písmen, číslic alebo -",
     "Add licence code failed: {0}": "Pridanie licenčného kódu zlyhalo: {0}",
     "Pending": "Čaká sa",
+    "System": "Systém",
+    "Data": "Dáta",
     "Storage": "Úložisko",
     "Low storage": "Málo miesta",
     "Few file slots": "Málo miest pre súbory",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "Nedá sa pripojiť k službe GitHub",
     "Save logs": "Uložiť záznamy",
     "Saving": "Ukladá sa",
-    "Logs saved": "Záznamy uložené"
+    "Logs saved": "Záznamy uložené",
+    "Missing app source. Check Sources.": "Chýba zdroj aplikácie. Skontrolujte zdroje.",
+    "Source removed. Select to add again.": "Zdroj odstránený. Vyberte na opätovné pridanie."
   }
 }

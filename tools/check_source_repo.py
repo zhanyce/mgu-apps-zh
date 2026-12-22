@@ -255,6 +255,8 @@ def main():
     if len(apps) != len(app_data) or source_apps != apps:
         raise ValueError("源码源与登记的应用范围不符")
     for app in app_data:
+        if app["version"] != versions[app["id"]]:
+            raise ValueError(f"{app['id']} 的登记版本与应用清单不一致")
         require_build_url(app["source"])
     catalogs = []
     for file in (ROOT / "sources").rglob("*"):

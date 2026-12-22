@@ -26,7 +26,7 @@
       "kind": "tool",
       "title": "仪表盘渲染器",
       "description": "在仪表盘和 HUD 上绘制所有应用的图层，共享显示槽位和同一上传额度",
-      "version": "0.9.4",
+      "version": "0.10.0",
       "mguHmi": [
         "ID7",
         "ID8"
@@ -36,10 +36,10 @@
         "mgu-deploy": "0.4.0"
       },
       "artifact": {
-        "name": "cluster-render@0.9.4.tgz",
-        "size": 1147721,
-        "sha256": "d2025e043421db3600fa1c1ea16ae639f7ec7f21cd378f5048ded3b2ad9d1241",
-        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.9.4/cluster-render%400.9.4.tgz"
+        "name": "cluster-render@0.10.0.tgz",
+        "size": 1210374,
+        "sha256": "b395953c9492e8a7ee96f4cedf4e8af57370dc022418982849c5c6a5bb3b47ec",
+        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.10.0/cluster-render%400.10.0.tgz"
       }
     },
     {
@@ -277,7 +277,7 @@
     {
       "id": "mgu-cluster-light-keeper",
       "kind": "tool",
-      "version": "0.6.14",
+      "version": "0.6.21",
       "requires": {
         "mgu-deploy": "0.8.39"
       },
@@ -288,23 +288,23 @@
       ],
       "uninstallable": true,
       "artifact": {
-        "name": "mgu-cluster-light-keeper@0.6.14.tgz",
-        "size": 27393,
-        "sha256": "05990e7fc76c166f0b511239231993994440822a31e0bbbaaed1c60974dd423e",
-        "url": "https://github.com/alexp50/bmw-apps/releases/download/mgu-cluster-light-keeper@0.6.14/mgu-cluster-light-keeper@0.6.14.tgz"
+        "name": "mgu-cluster-light-keeper@0.6.21.tgz",
+        "size": 38454,
+        "sha256": "6a367fe8a74b662967441d69439dc87a2cb23ced5ef3f655f9c069de1c0ec449",
+        "url": "https://github.com/alexp50/bmw-apps/releases/download/mgu-cluster-light-keeper@0.6.21/mgu-cluster-light-keeper@0.6.21.tgz"
       }
     },
     {
       "id": "mgu-deploy",
       "kind": "tool",
       "title": "安装部署组件",
-      "version": "0.8.42",
+      "version": "0.8.50",
       "description": "在车机上准备和安装软件包。",
       "artifact": {
-        "name": "mgu-deploy@0.8.42.tgz",
-        "size": 208920,
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.42/mgu-deploy%400.8.42.tgz",
-        "sha256": "84b858664fd4e5ab772bf966f4eb2233812b6dabfb638ea5b035d7fb5175ab0a"
+        "name": "mgu-deploy@0.8.50.tgz",
+        "size": 234404,
+        "sha256": "89614f48a912aa27fd53aa5023eaaf0128d7374f8552636926bfdaee1d58327a",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.50/mgu-deploy%400.8.50.tgz"
       },
       "requires": {}
     },
@@ -329,7 +329,7 @@
       "id": "mgu-render",
       "kind": "tool",
       "title": "通用 GPU 渲染器",
-      "version": "0.6.30",
+      "version": "0.8.3",
       "mguHmi": [
         "ID7",
         "ID8"
@@ -341,44 +341,62 @@
       "mguProvides": "renderer",
       "description": "为车机应用提供通用图形渲染。",
       "artifact": {
-        "name": "mgu-render@0.6.30.tgz",
-        "size": 187399,
-        "sha256": "bd0cd75a6c8906e18357ed0fd5cd9b12c7cf0ed5e010147137be6ef0ed34ca07",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-render%400.6.30/mgu-render%400.6.30.tgz"
+        "name": "mgu-render@0.8.3.tgz",
+        "size": 214159,
+        "sha256": "dba899d115da8249e7a753083da3947993744c03b9c782e29bb0d9c28105b24f",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-render%400.8.3/mgu-render%400.8.3.tgz"
+      }
+    },
+    {
+      "id": "mgu-store-fonts",
+      "kind": "tool",
+      "title": "商店语言字体",
+      "description": "为 MGU Store 提供简体中文等离线显示字体。",
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ],
+      "version": "1.0.0",
+      "requires": {},
+      "artifact": {
+        "name": "mgu-store-fonts@1.0.0.tgz",
+        "size": 3735187,
+        "sha256": "373375f5259c01a6801c0ae5f7741c6ceeb220273634de27907ea1fca30b6a31",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-store-fonts%401.0.0/mgu-store-fonts%401.0.0.tgz"
       }
     },
     {
       "id": "mgu-updater",
       "kind": "tool",
       "title": "更新组件",
-      "version": "0.8.88",
+      "version": "0.8.95",
       "requires": {
-        "mgu-deploy": "0.8.42",
+        "mgu-deploy": "0.8.49",
         "mgu-python": "1.0.2"
       },
       "description": "检查软件源并下载更新。",
       "artifact": {
-        "name": "mgu-updater@0.8.88.tgz",
-        "size": 4381914,
-        "sha256": "34e060da0740fe942720d29a3d3cceab5bf864485986bf9f6d345d5f81e381de",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.88/mgu-updater%400.8.88.tgz"
+        "name": "mgu-updater@0.8.95.tgz",
+        "size": 4455722,
+        "sha256": "e7a85957e7d4c42946764da04a5be433fb6b4c730e64d667726f2fadb4536be0",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.95/mgu-updater%400.8.95.tgz"
       }
     },
     {
       "id": "mgu-uplink",
       "kind": "tool",
       "title": "互联网连接组件",
-      "version": "0.7.29",
+      "version": "0.7.33",
       "optional": true,
       "requires": {
         "mgu-updater": "0.8.84"
       },
       "description": "为获准联网的应用提供网络连接。",
       "artifact": {
-        "name": "mgu-uplink@0.7.29.tgz",
-        "size": 3567019,
-        "sha256": "ac406595a09619010b5197b6e89895dea50098be7558969b655e0877041f64d6",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-uplink%400.7.29/mgu-uplink%400.7.29.tgz"
+        "name": "mgu-uplink@0.7.33.tgz",
+        "size": 3571961,
+        "sha256": "345901e04a0f924d092c7b0d6a4a4a8ac07af4709b641dde26ab19195d9a1a19",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-uplink%400.7.33/mgu-uplink%400.7.33.tgz"
       }
     },
     {
@@ -564,7 +582,7 @@
       "kind": "tool",
       "title": "仪表地图组件",
       "description": "在后台运行仪表盘地图。随“地图仪表盘显示”应用一起安装，在应用中进行控制。",
-      "version": "0.17.1",
+      "version": "0.19.1",
       "mguHmi": [
         "ID7"
       ],
@@ -574,10 +592,10 @@
         "cluster-render": "0.9.2"
       },
       "artifact": {
-        "name": "waze-on-cluster@0.17.1.tgz",
-        "size": 4292147,
-        "sha256": "53cbeb66bd568a3cef0707b61afcbab749e8652640aa05ed7488a006bffee2d5",
-        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/waze-on-cluster%400.17.1/waze-on-cluster%400.17.1.tgz"
+        "name": "waze-on-cluster@0.19.1.tgz",
+        "size": 4390305,
+        "sha256": "74a8a1c2ceacba6e2c93efde42ffa360a8463173c81ff5950ee0979777ce1374",
+        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/waze-on-cluster%400.19.1/waze-on-cluster%400.19.1.tgz"
       }
     }
   ]

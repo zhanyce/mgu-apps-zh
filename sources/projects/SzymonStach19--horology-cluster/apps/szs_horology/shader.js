@@ -18,8 +18,9 @@
  *                   atlas (r luma x coverage, g coverage, b shadow), turned by its angle; the shadow first, offset in
  *                   screen space as the canvas art drew it; an angle under -50 (stages.NONE) draws no hand
  *                 5 the hub caps, drawn here so they sit over the hands
- *                 no output byte under 15 before brightness (a 0 is the LCD's lit backlight, KB-ANY-214)
- *                 GEAR_WIN left clear (alpha 0): BMW's own gear window (P R N D) shows through. Any app pixel over it
+ *                 the art's black is 15; on the panel it is a real black, 0
+ *                 GEAR_WIN left clear (alpha 0), coming in softly round it (GEAR_SOFT): BMW's own gear window (P R N D)
+ *                 shows through. Any app pixel over it
  *                 makes the KOMBI latch its safety black box right of the middle (1406..1597 x 342..419), as Cockpit+
  *                 found (Hyperionism/idrive7-cockpit-plus shared/visible.js: GEAR_WIN 1380..1460 x 656..720)
  *   knownFs()     the Safety page's KNOWN step: G's Dash's full-screen cluster test shape (one layer over the panel,
@@ -38,6 +39,9 @@ const LAY0 = { s: 0.78, sp: [686, 395], rv: [1234, 395], k: 0.88, l: [206, 510],
 /** BMW's gear window on the panel, kept clear: Cockpit+'s GEAR_WIN and the P box measured on the X5 (1404..1474 x
  * 642..681), joined, with 6 px around: [x0, y0, x1, y1]. */
 const GEAR_WIN = [1374, 636, 1480, 720];
+/** How far out of that window the cover comes in, to the left, above and to the right (px). BMW's drive mode stands about 24 px
+ * to its left, the outside temperature about 39 px to its right and a light line 5 px above: none of them shows. */
+const GEAR_SOFT = [20, 4, 32];
 /** The steel gradient of the art's steel() as GLSL stops. */
 const STEEL = [[0, '#f3f5f7'], [0.18, '#c3c8ce'], [0.42, '#8e959d'], [0.6, '#d9dde1'], [0.82, '#9aa1a9'], [1, '#e4e7ea']];
 const rgb = (hex) => [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) / 255 * 10000) / 10000);
@@ -164,10 +168,12 @@ function dialsFs(art, theme) {
         '            col = subHub(col, q, F);',
         '        }',
         '    }',
-        '    col = max(col * u_misc.x, vec3(15.0 / 255.0));',
-        '    // BMW\'s gear window stays clear, or the KOMBI latches its black box (GEAR_WIN)',
-        '    float clear = q.x >= ' + f1(GEAR_WIN[0]) + ' && q.x < ' + f1(GEAR_WIN[2]) + ' && q.y >= ' + f1(GEAR_WIN[1]) + ' && q.y < ' + f1(GEAR_WIN[3]) + ' ? 0.0 : 1.0;',
-        '    gl_FragColor = vec4(col, u_alive * clear);',
+        '    // the art\'s black (15) to 0, its white as it is. On a photo of an X5 the 15 was a grey, and all that the KOMBI draws on',
+        '    // black stood out in it as a box, the gear window too',
+        '    col = max(col * u_misc.x - 15.0 / 255.0, 0.0) * (255.0 / 240.0);',
+        '    // BMW\'s gear window stays clear, or the KOMBI latches its black box (GEAR_WIN); the cover comes in round it',
+        '    vec2 o = vec2(max((' + f1(GEAR_WIN[0]) + ' - q.x) / ' + f1(GEAR_SOFT[0]) + ', (q.x - ' + f1(GEAR_WIN[2]) + ') / ' + f1(GEAR_SOFT[2]) + '), (' + f1(GEAR_WIN[1]) + ' - q.y) / ' + f1(GEAR_SOFT[1]) + ');',
+        '    gl_FragColor = vec4(col, u_alive * smoothstep(0.0, 1.0, length(max(o, 0.0))));',
         '}',
     ]).join('\n');
 }
@@ -237,4 +243,4 @@ const FS_TEX = [
 ].join('\n');
 
 
-module.exports = { dialsFs, knownFs, FS_SOLID, FS_TEX, QUADS, QCLASS, PREC, rgb, GEAR_WIN };
+module.exports = { dialsFs, knownFs, FS_SOLID, FS_TEX, QUADS, QCLASS, PREC, rgb, GEAR_WIN, GEAR_SOFT };

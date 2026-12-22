@@ -1,9 +1,9 @@
 {
   "repo": "giuseppesalatino-boop/mgu-apps",
-  "commit": "540a150fc0a9eb401e8c545ee6c18e931dd61033",
-  "files": 860,
-  "size": 15663549,
-  "sha256": "8ed6ad6fb18d5f974ab29282df1de99be8063fe14f8ef3da21b5a0e881beca36",
+  "commit": "6c764d97d6c5613ab0c06f55791bbabe98685f8e",
+  "files": 879,
+  "size": 18080368,
+  "sha256": "0da453f435d491bf60cdd8c031b8b8a97271437dc91a5c1b8c41c8aabba4adda",
   "excludedSDK": 0,
   "archivePaths": [
     "iptv-m3u/apps/iptv_m3u",
@@ -11,7 +11,7 @@
     "iptv-m3u/LICENSE",
     "iptv-m3u/NOTICE.md"
   ],
-  "upstreamVersion": "0.1.5",
+  "upstreamVersion": "1.0.0",
   "sharedAssets": {
     "apps/iptv_m3u/data/fonts/cl_bold.json": {
       "source": "sources/projects/M850i-amn--idrive7-apps/apps/amn_hudlyrics/data/fonts/cl_bold.json",

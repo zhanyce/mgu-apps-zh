@@ -1,12 +1,12 @@
 {
   "repo": "james10424/idrive7-custom",
-  "commit": "a9433e50f87e59cad11293f6832114c6734c12b3",
-  "files": 308,
-  "size": 5997577,
-  "sha256": "7f4495e27c0a60ef2ba34e4a6fbbbff7c2f335540408d58e09db760cc172e896",
+  "commit": "5fdf8462b429b815e154925620d53678ae8625e7",
+  "files": 304,
+  "size": 5994273,
+  "sha256": "7ab979fa311cd3b8bc7a61af2b5f9720242404c6b887651f28aad472f368faea",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/custom_hud"
   ],
-  "upstreamVersion": "0.1.82"
+  "upstreamVersion": "0.1.83"
 }

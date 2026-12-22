@@ -1,9 +1,9 @@
 {
   "repo": "massilucio97-eng/idrive7-apps",
-  "commit": "d7f72eea57bc730275db7f4ff2e4a17aebb5ee67",
-  "files": 699,
-  "size": 17209760,
-  "sha256": "514144d7aa4c6f5fdd9a5ac1ca91f938a7ea3b08aec8a0127d84b87321d1469c",
+  "commit": "175a93ec4fb5fd84bba82ab69d7cb6f05c8237fa",
+  "files": 700,
+  "size": 17211819,
+  "sha256": "a6b228c2d17d7e9afe45afa5841e5c9f45bced667b23f83c643fc08914da7e62",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/mas_carburante",
@@ -11,7 +11,7 @@
     "LICENSE",
     "NOTICE.md"
   ],
-  "upstreamVersion": "0.14.7",
+  "upstreamVersion": "0.14.8",
   "sharedAssets": {
     "apps/mas_carburante/data/fonts/cl_bold.json": {
       "source": "sources/projects/M850i-amn--idrive7-apps/apps/amn_hudlyrics/data/fonts/cl_bold.json",

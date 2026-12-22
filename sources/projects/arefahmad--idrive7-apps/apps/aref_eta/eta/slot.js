@@ -24,6 +24,11 @@ const DEF = { x: 1465, y: 340, scale: 1 };           // (Nov 16: moved toward th
 const SLOTS = ['off', 'engine', 'temps', 'g', 'clock', 'music'];
 const MIN_MS = 150;
 const NATIVE_LEAD_MS = 120;        // a native backdrop's fade starts after the tool decoded and wrote it
+const NATIVE_BG_WAIT_MS = 250;     // (Dec 21) a native backdrop: waited for the cluster's write count, at most this long (the cover with it;
+                                   // 600 at first: the count rarely comes, so every cover waited the whole time)
+const FRAME_M = 22;
+// the cover, its frame and the backdrop fade in by these opacity steps, FADE_STEP_MS apart (Dec 21: 5 steps of 80 ms, ~0.4 s)
+const FADE_STEPS = [0.3, 0.6, 0.85, 1], FADE_STEP_MS = 60;                // the cover's frame layer: its margin round the cover (picture px), room for the shadow
 const BG_WAIT_MS = 3000;           // a new backdrop shown after this long even if no write count came              // (500 held the cover's redraw back up to half a second after the title's)
 const WHITE = [255, 255, 255, 255], GRAY = [152, 152, 159, 255], DIM = [99, 99, 102, 255];
 
@@ -78,9 +83,13 @@ function content(kind, d, now, track, cover) {
     }
     if (kind === 'music') {
         if (!track || !track.title) return null;
-        // the progress bar moves in 5 s steps: the slot is a picture, redrawn only when it changes
-        const pos = typeof track.position === 'number' ? Math.floor(track.position / 5000) * 5000 : null;
+        // the time and bar each second (Dec 20, Aref: it moved every 5 s). The car reports the position now and then, so
+        // while playing it counts on from that report; the bar's picture sends only what changed (Slot._sendBar)
         const dur = typeof track.duration === 'number' && track.duration > 0 ? track.duration : null;
+        let pos = typeof track.position === 'number' ? track.position : null;
+        if (pos !== null && track.playing === true && track.positionAt) pos += Math.max(0, now - track.positionAt);
+        if (pos !== null && dur) pos = Math.min(pos, dur);
+        if (pos !== null) pos = Math.floor(pos / 1000) * 1000;
         return { music: { title: track.title, artist: track.artist || '', cover: cover, pos: pos, dur: dur } };
     }
     return null;
@@ -150,6 +159,15 @@ function draw(c, fonts) {
             const cy = y0 + (n + 80) / 2, ry = Math.min((n + 80) / 2 + 70, cy, SH - cy), rx = Math.min(SW / 2, ry * 1.25);
             softGlow(cv, SW / 2, cy, rx, ry, 0.66);
         }
+        // BMW's look (Dec 20, Aref's photos of both widgets): a nearly square cover on a thin light frame with a soft
+        // shadow, so it stands off the backdrop. Drawn here, under the cover (the native one lies on top, z 25)
+        // (Dec 21, Aref: the outline came after the cover: the picture holding it is redrawn and sent once the cover shows,
+        // and the cluster's write budget held it back. With the cluster's own cover the frame is a layer of its own,
+        // frameRef, shown with the cover; here only for a cover drawn into this picture)
+        if (!m.nativeCover && m.cover && m.cover.px && !m.cover.lowRes) {
+            softPatch(cv, x0, y0, x0 + n, y0 + n, 18, 0.5);
+            cv.roundRect(x0 - COVER_FRAME, y0 - COVER_FRAME, n + 2 * COVER_FRAME, n + 2 * COVER_FRAME, COVER_R + COVER_FRAME, [205, 205, 210, 150]);
+        }
         if (m.nativeCover) {
             // the cluster tool draws the cover itself from the car's file (Slot.showCarCover): its own layer here
         } else if (m.cover && m.cover.lowRes) {
@@ -157,7 +175,7 @@ function draw(c, fonts) {
             // blurry" cover); the cluster's own sharp one comes into this place a moment later
         } else if (m.cover && m.cover.px) {
             // the cover, scaled into n x n with rounded corners (nearest from the square it came as)
-            const src = m.cover.px, sn = m.cover.n, r = 14;
+            const src = m.cover.px, sn = m.cover.n, r = COVER_R;
             for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
                 const dx = Math.min(x, n - 1 - x), dy = Math.min(y, n - 1 - y);
                 if (dx < r && dy < r && Math.hypot(r - dx - 0.5, r - dy - 0.5) > r) continue;
@@ -182,6 +200,7 @@ function draw(c, fonts) {
  * The progress bar and time left, a small picture of its own (BAR_W x BAR_H): it changes every second, the cover and
  * names only once a song, so the big picture isn't sent to the cluster each second (Nov 19: ~10 MB a minute).
  */
+const COVER_R = 3, COVER_FRAME = 2;                 // the cover's corners (14 till Dec 20) and its light frame (px of the picture)
 const BAR_W = 380, BAR_H = 44, BAR_Y = 30;           // the bar's line inside its picture (room above for the time)
 function barTop(n) { return 106 - Math.round((n - 140) / 2) + n + 92 + 9 - BAR_Y; }
 /**
@@ -631,6 +650,11 @@ class Slot {
         const r = this.rect(), k = r.w / SW, x0 = (SW - n) / 2, y0 = 106 - Math.round((n - 140) / 2);
         return { x: r.x + Math.round(x0 * k), y: r.y + Math.round(y0 * k), w: Math.round(n * k), h: Math.round(n * k) };
     }
+    /** The cover's frame layer: the cover's place with FRAME_M round it. */
+    frameRect(n) {
+        const r = this.rect(), k = r.w / SW, x0 = (SW - n) / 2 - FRAME_M, y0 = 106 - Math.round((n - 140) / 2) - FRAME_M, fn = n + 2 * FRAME_M;
+        return { x: r.x + Math.round(x0 * k), y: r.y + Math.round(y0 * k), w: Math.round(fn * k), h: Math.round(fn * k) };
+    }
 
     /**
      * The song's cover from the car's own file, decoded by the cluster tool (its jpeg op; Dec 6: as BMW's widget does,
@@ -645,8 +669,20 @@ class Slot {
             this.coverRef = this.cr.image({ target: 'panel', klass: 'content', z: 25, x: r.x, y: r.y, w: r.w, h: r.h, iw: n, ih: n,
                 sampling: 'bilinear', fps: 2, visible: false });
             this.coverN = n; this.coverShown = false;
+            // the cover's frame and shadow (BMW's look): one small picture, sent once, shown and faded with the cover
+            if (this.frameRef) { try { this.cr.drop(this.frameRef); } catch (e) { /* gone */ } }
+            const fr = this.frameRect(n), fn = n + 2 * FRAME_M;
+            this.frameRef = this.cr.image({ target: 'panel', klass: 'content', z: 24, x: fr.x, y: fr.y, w: fr.w, h: fr.h, iw: fn, ih: fn,
+                sampling: 'bilinear', fps: 1, visible: false });
+            try {
+                const fcv = new Canvas(fn, fn);
+                fcv.clear([0, 0, 0, 0]);
+                softPatch(fcv, FRAME_M, FRAME_M, FRAME_M + n, FRAME_M + n, 18, 0.5);
+                fcv.roundRect(FRAME_M - COVER_FRAME, FRAME_M - COVER_FRAME, n + 2 * COVER_FRAME, n + 2 * COVER_FRAME, COVER_R + COVER_FRAME, [205, 205, 210, 150]);
+                this.cr.pixels(this.frameRef, null, Buffer.from(fcv.d.buffer, fcv.d.byteOffset, fcv.d.length));
+            } catch (e) { this.note('slot: cover frame: ' + e.message); }
         }
-        if (!this.cr.jpeg(this.coverRef, file, { crop: this.look.crop || 1, radius: 14 })) return false;
+        if (!this.cr.jpeg(this.coverRef, file, { crop: this.look.crop || 1, radius: COVER_R })) return false;
         this.nativeFor = title; this.key = null;
         const bgNative = this._nativeBg(title, file);
         this.note('slot: cover' + (bgNative ? ' and backdrop' : '') + ' from the car file natively (' + require('path').basename(file) + ')');
@@ -689,7 +725,13 @@ class Slot {
             this.nativeBgFor = title; this.nativeBgFile = file; this.bgCover = this._nbKey(file); this.bgTitle = title;
             this.bgWait = null;
             // (the fade starts once the tool has had time to decode and write it: ~40 ms decode, ~70 ms upload)
-            if (!same) { this.bgShown = false; this.bgPending = true; this.fadeLead = NATIVE_LEAD_MS; }
+            // (Dec 21, Aref: the cover and the background didn't show together: the cluster's write budget holds the 690 KB
+            // backdrop back while the 115 KB cover goes at once, and the fade went on a fixed 120 ms. Now both wait for the
+            // cluster's count of the backdrop's write, at most NATIVE_BG_WAIT_MS: the count came for 6 of 35 in the log)
+            if (!same) {
+                this.bgShown = false; this.bgPending = true; this.fadeLead = 0;
+                this.bgWait = { from: this.writesNow && this.writesNow['21'] !== undefined ? this.writesNow['21'] : null, at: Date.now(), max: NATIVE_BG_WAIT_MS };
+            }
             return true;
         } catch (e) { this.note('slot: native backdrop: ' + e.message); return false; }
     }
@@ -721,6 +763,35 @@ class Slot {
         } catch (e) { this.note('slot: ' + e.message); }
     }
 
+    /**
+     * The bar's picture to the cluster: whole the first time (and after a new song or look), else only the columns that
+     * changed, in runs (the time's digits, the bar's moving end: a few KB a second instead of the 67 KB picture). The
+     * client keeps the whole picture, so a reconnect still sends all of it (as the strip's _sendStrip).
+     */
+    _sendBar(px, full) {
+        const was = this.barPx;
+        this.barPx = px;
+        if (full || !was || was.length !== px.length) { this.cr.pixels(this.bar, null, px); return; }
+        const W = BAR_W, H = BAR_H, runs = [];
+        let r = null;
+        for (let x = 0; x < W; x++) {
+            let y0 = -1, y1 = -1;
+            for (let y = 0; y < H; y++) {
+                const o = (y * W + x) * 4;
+                if (px[o] !== was[o] || px[o + 1] !== was[o + 1] || px[o + 2] !== was[o + 2] || px[o + 3] !== was[o + 3]) { if (y0 < 0) y0 = y; y1 = y; }
+            }
+            if (y0 < 0) continue;
+            if (r && x - r.x1 <= 24) { r.x1 = x; r.y0 = Math.min(r.y0, y0); r.y1 = Math.max(r.y1, y1); }
+            else { r = { x0: x, x1: x, y0: y0, y1: y1 }; runs.push(r); }
+        }
+        runs.forEach((b) => {
+            const w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1, out = Buffer.alloc(w * h * 4);
+            for (let y = 0; y < h; y++) px.copy(out, y * w * 4, ((b.y0 + y) * W + b.x0) * 4, ((b.y0 + y) * W + b.x0 + w) * 4);
+            this.barBytes = (this.barBytes || 0) + out.length;
+            this.cr.pixels(this.bar, [{ x: b.x0, y: b.y0, w: w, h: h }], out);
+        });
+    }
+
     /** want: the bottom strip is on the cluster now; c: content() or null. */
     update(want, c) {
         if (!this.ref) return;
@@ -745,7 +816,7 @@ class Slot {
             const bm = show && c && c.music && c.music.dur && c.music.pos !== null ? c.music : null;
             if (this.bar && bm) {
                 const bk = Math.floor(bm.pos / 1000) + '/' + bm.dur + '/' + JSON.stringify(this.music);
-                if (bk !== this.barKey) { this.barKey = bk; this.cr.pixels(this.bar, null, drawBar(bm, this.fonts, { w: this.music.bar, h: this.music.thick, time: this.music.time, ends: this.music.ends })); }
+                if (bk !== this.barKey) { const full = !this.barKey; this.barKey = bk; this._sendBar(drawBar(bm, this.fonts, { w: this.music.bar, h: this.music.thick, time: this.music.time, ends: this.music.ends }), full); }
             }
             if (this.bar && !!bm !== this.barShown) { this.barShown = !!bm; this.cr.set(this.bar, { visible: !!bm }); }
             // the music's backdrop: uploaded once per cover (bg: { px, n } the large cover, from c.music.bg)
@@ -769,8 +840,9 @@ class Slot {
             }
             if (this.bgWait) {
                 const w = this.writesNow && this.writesNow['21'];
-                if ((this.bgWait.from !== null && w !== undefined && w > this.bgWait.from) || Date.now() - this.bgWait.at > BG_WAIT_MS) {
-                    this.note('slot: backdrop on the cluster ' + (Date.now() - this.bgWait.at) + ' ms after it was sent' + (Date.now() - this.bgWait.at > BG_WAIT_MS ? ' (no write count seen)' : ''));
+                const maxW = this.bgWait.max || BG_WAIT_MS;
+                if ((this.bgWait.from !== null && w !== undefined && w > this.bgWait.from) || Date.now() - this.bgWait.at > maxW) {
+                    this.note('slot: backdrop on the cluster ' + (Date.now() - this.bgWait.at) + ' ms after it was sent' + (Date.now() - this.bgWait.at > maxW ? ' (no write count seen)' : ''));
                     this.bgWait = null; this.bgShown = false;     // (so the fade in below runs)
                 }
             }
@@ -785,7 +857,8 @@ class Slot {
             if (nat && c.music.nativeCover !== true) this.key = null;      // (the picture leaves its cover out at the next draw)
             if (this.coverRef && nat !== !!this.coverShown) {
                 this.coverShown = nat;
-                if (nat) this._fadeIn(this.coverRef, this.fadeLead || 0); else this.cr.set(this.coverRef, { visible: false });
+                if (nat) { this._fadeIn(this.coverRef, this.fadeLead || 0); if (this.frameRef) this._fadeIn(this.frameRef, this.fadeLead || 0); }
+                else { this.cr.set(this.coverRef, { visible: false }); if (this.frameRef) this.cr.set(this.frameRef, { visible: false }); }
             }
             if (this.coverShown || !this.coverRef) this.fadeLead = 0;
         } catch (e) { this.note('slot: ' + e.message); }
@@ -824,9 +897,8 @@ class Slot {
 
     /** A layer in with the backdrop's own steps (the cover with its backdrop). */
     _fadeIn(ref, lead) {
-        const steps = [0.2, 0.45, 0.7, 0.9, 1];
         this.cr.set(ref, { opacity: 0, visible: true });
-        steps.forEach((o, i) => setTimeout(() => { try { this.cr.set(ref, { opacity: o }); } catch (e) { /* gone */ } }, (lead || 0) + 80 * (i + 1)));
+        FADE_STEPS.forEach((o, i) => setTimeout(() => { try { this.cr.set(ref, { opacity: o }); } catch (e) { /* gone */ } }, (lead || 0) + FADE_STEP_MS * (i + 1)));
     }
 
     /** The backdrop fades in (on) or out (off) over ~0.4 s in opacity steps (an image layer's opacity is set, not animated). */
@@ -834,10 +906,9 @@ class Slot {
         (this.bgTimers || []).forEach(clearTimeout);
         this.bgTimers = [];
         const at = (ms, fn) => this.bgTimers.push(setTimeout(() => { try { fn(); } catch (e) { /* next */ } }, ms));
-        const steps = [0.2, 0.45, 0.7, 0.9, 1];
         if (on) {
             this._bgSet({ opacity: 0, visible: true });
-            steps.forEach((o, i) => at((lead || 0) + 80 * (i + 1), () => this._bgSet({ opacity: o })));
+            FADE_STEPS.forEach((o, i) => at((lead || 0) + FADE_STEP_MS * (i + 1), () => this._bgSet({ opacity: o })));
         } else {
             [0.75, 0.5, 0.28, 0.1].forEach((o, i) => at(80 * i, () => this._bgSet({ opacity: o })));
             at(320, () => this._bgSet({ visible: false, opacity: 0 }));
@@ -851,6 +922,7 @@ class Slot {
         if (this.bar) { try { const k = this.barRect(); this.cr.set(this.bar, { x: k.x, y: k.y, w: k.w, h: k.h }); } catch (e) { /* next */ } }
         this._bgPlace();
         if (this.coverRef) { try { const c = this.coverRect(this.coverN); this.cr.set(this.coverRef, { x: c.x, y: c.y, w: c.w, h: c.h }); } catch (e) { /* next */ } }
+        if (this.frameRef) { try { const c = this.frameRect(this.coverN); this.cr.set(this.frameRef, { x: c.x, y: c.y, w: c.w, h: c.h }); } catch (e) { /* next */ } }
     }
 }
 

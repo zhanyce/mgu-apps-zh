@@ -25,8 +25,6 @@
     "Find branch": "Caută ramură",
     "Accounts": "Conturi",
     "Add source": "Adăugare sursă",
-    "Missing app source. Check Sources.": "Lipsește o sursă. Verificați sursele.",
-    "Source removed. Select to add again.": "Sursă eliminată. Selectați pentru a o adăuga din nou.",
     "Add token": "Adăugare token",
     "Add token failed: {0}": "Adăugarea tokenului a eșuat: {0}",
     "Added {0}": "Adăugat: {0}",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "Un cod de licență are între 4 și 64 de litere, cifre sau -",
     "Add licence code failed: {0}": "Adăugarea codului de licență a eșuat: {0}",
     "Pending": "În așteptare",
+    "System": "Sistem",
+    "Data": "Date",
     "Storage": "Stocare",
     "Low storage": "Spațiu insuficient",
     "Few file slots": "Puține locuri pentru fișiere",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "Conectarea la GitHub a eșuat",
     "Save logs": "Salvează jurnalele",
     "Saving": "Se salvează",
-    "Logs saved": "Jurnale salvate"
+    "Logs saved": "Jurnale salvate",
+    "Missing app source. Check Sources.": "Lipsește o sursă. Verificați sursele.",
+    "Source removed. Select to add again.": "Sursă eliminată. Selectați pentru a o adăuga din nou."
   }
 }

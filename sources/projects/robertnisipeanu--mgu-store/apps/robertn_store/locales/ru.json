@@ -25,8 +25,6 @@
     "Find branch": "Найти ветку",
     "Accounts": "Аккаунты",
     "Add source": "Добавить источник",
-    "Missing app source. Check Sources.": "Нет источника приложения. Проверьте источники.",
-    "Source removed. Select to add again.": "Источник удалён. Выберите, чтобы добавить снова.",
     "Add token": "Добавить токен",
     "Add token failed: {0}": "Не удалось добавить токен: {0}",
     "Added {0}": "Добавлено: {0}",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "Лицензионный код состоит из 4–64 букв, цифр или -",
     "Add licence code failed: {0}": "Не удалось добавить лицензионный код: {0}",
     "Pending": "Ожидается",
+    "System": "Система",
+    "Data": "Данные",
     "Storage": "Хранилище",
     "Low storage": "Мало места",
     "Few file slots": "Мало мест для файлов",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "Не удалось подключиться к GitHub",
     "Save logs": "Сохранить журналы",
     "Saving": "Сохранение",
-    "Logs saved": "Журналы сохранены"
+    "Logs saved": "Журналы сохранены",
+    "Missing app source. Check Sources.": "Нет источника приложения. Проверьте источники.",
+    "Source removed. Select to add again.": "Источник удалён. Выберите, чтобы добавить снова."
   }
 }

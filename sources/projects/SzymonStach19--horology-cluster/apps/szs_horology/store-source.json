@@ -1,7 +1,7 @@
 {
   "id": "szs_horology",
-  "version": "0.3.1",
-  "upstreamVersion": "0.3.0",
+  "version": "0.3.2",
+  "upstreamVersion": "0.3.1",
   "title": "Horology 腕表仪表",
   "description": "在仪表上显示腕表风格的车速、转速和温度数据。",
   "license": "MIT",

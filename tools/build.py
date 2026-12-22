@@ -154,7 +154,8 @@ def directory(apps, source):
             entry = source[app["id"]]
             manifest = entry.get("manifest", "mgu-app.json")
             version = read_json(ROOT / entry["path"] / manifest)["version"]
-            delivery = f"[车机从源码构建]({entry['path']}/)"
+            method = "车机构建" if entry["build"] == "unit" else "预构建包"
+            delivery = f"[{method}]({entry['path']}/)"
             lines.append(f"| [{app['title']}]({app['project']}) | {app['description']} | "
                          f"`{version}` | {delivery} |")
         lines.append("")

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.9.65
+
+- 同步上游 0.9.63，保留中文源恢复提示和发行版入口。
+
+## 0.9.63
+
+- Language fonts install separately on the data partition to save system space. All languages remain available offline.
+- Settings → Storage shows System and Data side by side. Low system space or file slots trigger a warning on the Store home page and in Settings.
+
 ## 0.9.62
 
 - Restart head unit, Remove and Undo update say why when they fail, instead of closing with nothing done.
@@ -283,6 +292,7 @@ back by itself. Needs mgu-updater 0.8.7.
 
 The Store is in the head unit's display language: English, or Simplified
 Chinese while the HMI is in Simplified Chinese (translated by
+JackieZ123430), and it follows a change at once, the drawn screens and the
 widget screens alike. Names, versions, sources and errors are shown as they
 are. Each language is one file of words (`locales/<code>.json`); Chinese is
 drawn with Noto Sans SC, its common characters included, loaded only while

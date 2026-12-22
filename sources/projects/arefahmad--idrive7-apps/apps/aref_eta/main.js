@@ -129,7 +129,7 @@ mgu.run({
             const STALE_MS = 90000;
             // traffic colour, guessed from the time and distance left (CarPlay never sends Apple Maps' delay)
             const tg = new R.TrafficGuess();
-            let tgGone = 0, tgLevel = -1;
+            let tgGone = 0, tgLevel = -1, tgParked = false;
             // what the waypoints hold, without places (no names, addresses or coordinates): their count and the last's
             // time, distance and flag fields, so a route that shows no ETA can be read from the log
             const wpSummary = (v) => {
@@ -149,6 +149,12 @@ mgu.run({
                     stripRoute.told = now;
                     note2('route: CarPlay guiding, no ETA: metadata ' + val('cpm.projectedGuidanceMetadataAvailable') + ', waypoints ' + (w ? Math.round((now - w.at) / 1000) + ' s old' : 'none') + ', trip ' + (r0 ? r0.src : 'none') + ', ' + wpSummary(w && w.v));
                 }
+                // in Park the trip starts fresh: time parked isn't traffic (Dec 19, Aref's ETA went red: parked 6:12-6:14 with
+                // the route gone 108 s, under the 120 s that let go of it, and the next leg's 6:26 counted as 16 min slipped)
+                let inPark = false;
+                try { inPark = car.data().stage === 'P'; } catch (e) { /* (not made yet) */ }
+                if (inPark && !tgParked) { tg.reset(); tgLevel = -1; note2('traffic guess: in Park, the trip starts fresh'); }
+                tgParked = inPark;
                 if (!r) { if (!tgGone) tgGone = now; else if (now - tgGone > 120000) { tg.reset(); tgLevel = -1; } return null; }
                 tgGone = 0;
                 const g = tg.apply(r, now);
@@ -208,6 +214,7 @@ mgu.run({
             let lastCover = null;
             let slotSoon = null;
             const skip = { at: 0, title: null, covered: false };
+            const nativeTryAt = new Map();      // title -> when the shared copy was last tried natively (Dec 21)
             const coverFor = (t) => {
                 if (!artwork || !t || !t.title) return null;
                 const e = artwork.get({ title: t.title, artist: t.artist, album: t.album, cover: t.cover });   // cover: the car's own file
@@ -244,7 +251,7 @@ mgu.run({
                     // a skip redraws at once, not at the next half-second tick (Dec 6, Aref: BMW's widget changes in ~1 s)
                     if (np.onChange) np.onChange(() => { if (!skip.at || Date.now() - skip.at > 1500) skip.at = Date.now(); clearTimeout(slotSoon); slotSoon = setTimeout(slotTick, 30); });
                     const net = http.client(ctx.dataDir);
-                    artwork = new ART.Artwork((m, h, p, hd) => net.request(m, h, p, hd), log, undefined, { px: 300, blur: false, cache: 6, dir: path.join(ctx.dataDir, 'covers'),
+                    artwork = new ART.Artwork((m, h, p, hd) => net.request(m, h, p, hd), log, undefined, { px: 300, blur: false, cache: 6, dir: path.join(ctx.dataDir, 'covers'), shared: '/tmp/aref_covers', sliced: true, sliced: true,
                         // (Dec 15) while the cluster draws the cover and backdrop itself, the decode here is only for the HUD
                         // card's 50 px cover: block averages are plenty (a full decode was 0.4-0.9 s a song on the hub)
                         // (only for the song the cluster shows natively now, Dec 15: a song drawn by us, its cover from the pack
@@ -259,6 +266,19 @@ mgu.run({
                         } });
                 }
                 const t = kind === 'music' && np ? np.track() : null;
+                // (Dec 21, Aref: going back to a song, the widget had no cover) the cluster drew that song's cover from the car's
+                // file before, and only a 1/8-size copy was kept here for the HUD card, which the widget never draws big; going
+                // back, no new car file came to draw it natively again: blank. Now the shared copy of the car's picture
+                // (/tmp/aref_covers) goes to the cluster, and the small copy is let go so a full one loads
+                if (t && t.title && artwork && strip.slot && strip.slot.nativeFor !== t.title) {
+                    const kk = ART.Artwork.key({ title: t.title, artist: t.artist, album: t.album }), ee = artwork.cache.get(kk);
+                    if (ee && ee.lowRes) artwork.cache.delete(kk);
+                    if (Date.now() - (nativeTryAt.get(t.title) || 0) > 1500) {
+                        nativeTryAt.set(t.title, Date.now()); if (nativeTryAt.size > 20) nativeTryAt.delete(nativeTryAt.keys().next().value);
+                        const sf = artwork._sharedCar && artwork._sharedCar(t);
+                        if (sf && strip.slot.showCarCover(t.title, sf)) log.info('slot: cover from the shared copy of the car\'s picture ("' + t.title + '")');
+                    }
+                }
                 const cov = coverFor(t), c = SLOT.content(kind, car.data(), Date.now(), t, cov);
                 // the HUD card's song (hudcard.js)
                 strip.hudMusic = t && t.title ? { title: t.title, artist: t.artist || '', cover: cov ? { px: cov.px, n: cov.n } : null, ver: cov ? cov.n + ':' + (t.title) : '' } : null;

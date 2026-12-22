@@ -1,11 +1,11 @@
 {
   "repo": "robertnisipeanu/idrive-apps",
-  "commit": "a687d9c1f899ae68a9314d0d9ffc4329df939525",
-  "files": 762,
-  "size": 7772391,
-  "sha256": "f3cf04c07f01e1c9809ecf2cf7ec5341005d4da59d7333e729d954e721fa8806",
+  "commit": "6289a204ba8a8bb8e26030be3fb8786963638155",
+  "files": 853,
+  "size": 18784404,
+  "sha256": "c21693550fb2052587a4e8ef34382418f912dbbc26d8448d9111ff886fb1bb48",
   "excludedSDK": 0,
-  "upstreamVersion": "0.8.0",
+  "upstreamVersion": "0.11.0",
   "archivePaths": [
     "apps/robertn_waze_cluster"
   ]

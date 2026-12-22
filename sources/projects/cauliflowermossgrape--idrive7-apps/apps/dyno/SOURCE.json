@@ -3,10 +3,10 @@
     "apps/dyno"
   ],
   "repo": "cauliflowermossgrape/idrive7-apps",
-  "commit": "24afb6465027f4b4cb342251ae7ae306c8643086",
-  "files": 834,
-  "size": 34891214,
-  "sha256": "e062fa25a18ca7116e7acbc6bbd78b396cbeaa0fd183a7f55a215d711c50071d",
+  "commit": "568ac70042cf7b05a0362bf5136426ac236cb0cc",
+  "files": 842,
+  "size": 34985140,
+  "sha256": "2d103e46582c2a432bbed2d0b709618d221105a2bf32e938d6796095a9d560cb",
   "excludedSDK": 0,
-  "upstreamVersion": "1.7.0"
+  "upstreamVersion": "1.7.1"
 }

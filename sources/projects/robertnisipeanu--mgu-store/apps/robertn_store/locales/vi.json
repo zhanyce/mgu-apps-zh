@@ -25,8 +25,6 @@
     "Find branch": "Tìm nhánh",
     "Accounts": "Tài khoản",
     "Add source": "Thêm nguồn",
-    "Missing app source. Check Sources.": "Thiếu nguồn ứng dụng. Kiểm tra nguồn.",
-    "Source removed. Select to add again.": "Đã xóa nguồn. Chọn để thêm lại.",
     "Add token": "Thêm token",
     "Add token failed: {0}": "Không thêm được token: {0}",
     "Added {0}": "Đã thêm {0}",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "Mã giấy phép gồm 4 đến 64 chữ cái, chữ số hoặc -",
     "Add licence code failed: {0}": "Không thêm được mã giấy phép: {0}",
     "Pending": "Đang chờ xử lý",
+    "System": "Hệ thống",
+    "Data": "Dữ liệu",
     "Storage": "Bộ nhớ",
     "Low storage": "Sắp hết bộ nhớ",
     "Few file slots": "Còn ít chỗ cho tệp",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "Không thể kết nối với GitHub",
     "Save logs": "Lưu nhật ký",
     "Saving": "Đang lưu",
-    "Logs saved": "Đã lưu nhật ký"
+    "Logs saved": "Đã lưu nhật ký",
+    "Missing app source. Check Sources.": "Thiếu nguồn ứng dụng. Kiểm tra nguồn.",
+    "Source removed. Select to add again.": "Đã xóa nguồn. Chọn để thêm lại."
   }
 }

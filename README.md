@@ -10,7 +10,7 @@
 
 ### 应用源
 
-在「来源 → 添加来源」输入以下地址，并选择 **发布版本（Releases）**。
+在「来源 → 添加来源」输入以下仓库名。若出现渠道选择，请选 **发布版本（Releases）**。如果商店直接添加成功，返回「来源」确认列表里有独立的 `zhanyce/mgu-apps-zh`。
 
 ```text
 zhanyce/mgu-apps-zh
@@ -24,11 +24,13 @@ https://github.com/zhanyce/mgu-apps-zh/releases
 
 ### 运行组件源
 
-部分应用依赖 Python、仪表渲染器或媒体服务。按需添加通用运行组件源。
+部分应用依赖 Python、仪表渲染器或媒体服务。升级 MGU Store 至本源 0.9.65 及以上版本前，请确认通用运行组件源中有「商店语言字体」并安装，确保商店能离线显示中文。
 
 ```text
 https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
 ```
+
+如果列表里只有以 `runtime/catalog.json` 结尾的来源，请再添加上面的应用源。运行组件源只提供工具。
 
 Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运行组件源。详情见 [Cockpit+ 源码目录](sources/projects/Hyperionism--idrive7-cockpit-plus/) 和 [应用目录](APPS.md)。
 
@@ -194,7 +196,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 
 应用源码、运行组件、字体和中文资源分别遵循对应项目的许可证。仓库保留原作者、原项目链接和许可证文件，具体信息见 [licenses](licenses/) 和各项目目录中的 `SOURCE.json`。
 
-部分历史包曾参考小白仓库中的中文适配。本仓库当前的源码同步、翻译、构建和发行均以原项目为准，小白仓库只作为历史参考，不作为下载源或构建输入。当前发布包不保留历史翻译署名。
+部分历史包曾参考小白仓库中的中文适配。本仓库当前的源码同步、翻译、构建和发行均以原项目为准，小白仓库只作为历史参考，不作为下载源或构建输入。应用界面不展示推广署名。许可证文件保留上游版权声明。
 
 本仓库原创的应用目录、构建工具和发布脚本采用 [MIT 许可证](LICENSE)。Cockpit+、仪表布局、Freedoom 等项目继续遵循各自的上游许可证和使用限制。
 

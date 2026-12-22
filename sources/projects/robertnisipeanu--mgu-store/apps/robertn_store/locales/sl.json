@@ -25,8 +25,6 @@
     "Find branch": "Poišči vejo",
     "Accounts": "Računi",
     "Add source": "Dodaj vir",
-    "Missing app source. Check Sources.": "Manjka vir aplikacije. Preverite vire.",
-    "Source removed. Select to add again.": "Vir odstranjen. Izberite za ponovno dodajanje.",
     "Add token": "Dodaj žeton",
     "Add token failed: {0}": "Dodajanje žetona ni uspelo: {0}",
     "Added {0}": "Dodano: {0}",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "Licenčna koda ima od 4 do 64 črk, številk ali -",
     "Add licence code failed: {0}": "Dodajanje licenčne kode ni uspelo: {0}",
     "Pending": "V teku",
+    "System": "Sistem",
+    "Data": "Podatki",
     "Storage": "Shramba",
     "Low storage": "Malo prostora",
     "Few file slots": "Malo mest za datoteke",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "Povezava z GitHubom ni mogoča",
     "Save logs": "Shrani dnevnike",
     "Saving": "Shranjevanje",
-    "Logs saved": "Dnevniki shranjeni"
+    "Logs saved": "Dnevniki shranjeni",
+    "Missing app source. Check Sources.": "Manjka vir aplikacije. Preverite vire.",
+    "Source removed. Select to add again.": "Vir odstranjen. Izberite za ponovno dodajanje."
   }
 }

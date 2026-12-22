@@ -25,8 +25,6 @@
     "Find branch": "Dal bul",
     "Accounts": "Hesaplar",
     "Add source": "Kaynak ekle",
-    "Missing app source. Check Sources.": "Uygulama kaynağı eksik. Kaynakları kontrol edin.",
-    "Source removed. Select to add again.": "Kaynak kaldırıldı. Tekrar eklemek için seçin.",
     "Add token": "Token ekle",
     "Add token failed: {0}": "Token eklenemedi: {0}",
     "Added {0}": "Eklendi: {0}",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "Bir lisans kodu 4 ila 64 harf, rakam veya - içerir",
     "Add licence code failed: {0}": "Lisans kodu eklenemedi: {0}",
     "Pending": "Beklemede",
+    "System": "Sistem",
+    "Data": "Veri",
     "Storage": "Depolama",
     "Low storage": "Az yer kaldı",
     "Few file slots": "Az dosya yuvası kaldı",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "GitHub bağlantısı kurulamadı",
     "Save logs": "Günlükleri kaydet",
     "Saving": "Kaydediliyor",
-    "Logs saved": "Günlükler kaydedildi"
+    "Logs saved": "Günlükler kaydedildi",
+    "Missing app source. Check Sources.": "Uygulama kaynağı eksik. Kaynakları kontrol edin.",
+    "Source removed. Select to add again.": "Kaynak kaldırıldı. Tekrar eklemek için seçin."
   }
 }

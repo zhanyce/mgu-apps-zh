@@ -1,7 +1,7 @@
 {
   "id": "iptv_m3u",
-  "version": "0.1.6",
-  "upstreamVersion": "0.1.5",
+  "version": "1.0.0",
+  "upstreamVersion": "1.0.0",
   "title": "IPTV 播放列表",
   "description": "驻车时观看网络电视，可从手机导入 M3U 列表，查看节目单和收藏频道。内置意大利频道列表。",
   "kit": "sources/projects/giuseppesalatino-boop--mgu-apps/iptv-m3u",

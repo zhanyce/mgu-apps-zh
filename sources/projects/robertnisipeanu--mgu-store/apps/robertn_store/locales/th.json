@@ -25,8 +25,6 @@
     "Find branch": "ค้นหาสาขา",
     "Accounts": "บัญชี",
     "Add source": "เพิ่มแหล่งที่มา",
-    "Missing app source. Check Sources.": "ไม่พบแหล่งที่มาของแอป ตรวจสอบแหล่งที่มา",
-    "Source removed. Select to add again.": "ลบแหล่งที่มาแล้ว เลือกเพื่อเพิ่มอีกครั้ง",
     "Add token": "เพิ่มโทเค็น",
     "Add token failed: {0}": "เพิ่มโทเค็นไม่สำเร็จ: {0}",
     "Added {0}": "เพิ่ม {0} แล้ว",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "รหัสใบอนุญาตมี 4 ถึง 64 ตัวอักษร ตัวเลข หรือ -",
     "Add licence code failed: {0}": "เพิ่มรหัสใบอนุญาตไม่สำเร็จ: {0}",
     "Pending": "รอดำเนินการ",
+    "System": "ระบบ",
+    "Data": "ข้อมูล",
     "Storage": "พื้นที่จัดเก็บ",
     "Low storage": "พื้นที่จัดเก็บเหลือน้อย",
     "Few file slots": "ช่องไฟล์เหลือน้อย",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "ไม่สามารถเชื่อมต่อกับ GitHub ได้",
     "Save logs": "บันทึกล็อก",
     "Saving": "กำลังบันทึก",
-    "Logs saved": "บันทึกล็อกแล้ว"
+    "Logs saved": "บันทึกล็อกแล้ว",
+    "Missing app source. Check Sources.": "ไม่พบแหล่งที่มาของแอป ตรวจสอบแหล่งที่มา",
+    "Source removed. Select to add again.": "ลบแหล่งที่มาแล้ว เลือกเพื่อเพิ่มอีกครั้ง"
   }
 }

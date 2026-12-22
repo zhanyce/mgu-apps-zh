@@ -9,7 +9,15 @@ const {parseSource, missingRepos} = require(path.join(src, 'store_view'));
 const {view} = require(path.join(src, 'store_ui'));
 const i18n = require(path.join(src, 'i18n'));
 i18n.setHmiLanguage('CHINESISCH_SIMPLE');
+// 商店将语言字体作为独立组件安装。源码目录缺少字体时，先验证回退，再检查中文资源。
 i18n.useDrawn(true);
+if (!i18n.languageFonts) {
+    assert.strictEqual(i18n.language(), 'en');
+    i18n.useDrawn(false);
+}
+assert.strictEqual(i18n.language(), 'zh-CN');
+assert.strictEqual(i18n.t('System'), '主机');
+assert.strictEqual(i18n.t('Data'), '应用存储');
 
 const repo = 'zhanyce/mgu-apps-zh';
 const base = 'https://github.com/' + repo;

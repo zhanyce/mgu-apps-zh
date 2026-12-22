@@ -25,8 +25,6 @@
     "Find branch": "Sök gren",
     "Accounts": "Konton",
     "Add source": "Lägg till källa",
-    "Missing app source. Check Sources.": "Appkälla saknas. Kontrollera källor.",
-    "Source removed. Select to add again.": "Källa borttagen. Välj för att lägga till igen.",
     "Add token": "Lägg till token",
     "Add token failed: {0}": "Token kunde inte läggas till: {0}",
     "Added {0}": "Tillagt: {0}",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "En licenskod har 4 till 64 bokstäver, siffror eller -",
     "Add licence code failed: {0}": "Licenskoden kunde inte läggas till: {0}",
     "Pending": "Väntar",
+    "System": "System",
+    "Data": "Data",
     "Storage": "Lagring",
     "Low storage": "Lite lagringsutrymme",
     "Few file slots": "Få filplatser",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "Kan inte ansluta till GitHub",
     "Save logs": "Spara loggar",
     "Saving": "Sparar",
-    "Logs saved": "Loggar sparade"
+    "Logs saved": "Loggar sparade",
+    "Missing app source. Check Sources.": "Appkälla saknas. Kontrollera källor.",
+    "Source removed. Select to add again.": "Källa borttagen. Välj för att lägga till igen."
   }
 }

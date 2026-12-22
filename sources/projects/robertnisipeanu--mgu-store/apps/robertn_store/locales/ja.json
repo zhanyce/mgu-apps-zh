@@ -25,8 +25,6 @@
     "Find branch": "ブランチをさがす",
     "Accounts": "アカウント",
     "Add source": "ソースを追加",
-    "Missing app source. Check Sources.": "アプリの提供元がありません。提供元を確認してください。",
-    "Source removed. Select to add again.": "提供元は削除済みです。選択して再追加できます。",
     "Add token": "トークンを追加",
     "Add token failed: {0}": "トークンを追加できません：{0}",
     "Added {0}": "{0} を追加しました",
@@ -214,6 +212,8 @@
     "A licence code is 4 to 64 letters, digits or -": "ライセンスコードは4〜64文字の英字、数字、-です",
     "Add licence code failed: {0}": "ライセンスコードを追加できません：{0}",
     "Pending": "保留中",
+    "System": "システム",
+    "Data": "データ",
     "Storage": "ストレージ",
     "Low storage": "空き容量不足",
     "Few file slots": "残りファイル数が少ない",
@@ -231,6 +231,8 @@
     "Cannot connect to GitHub": "GitHubに接続できません",
     "Save logs": "ログを保存",
     "Saving": "保存中",
-    "Logs saved": "ログを保存しました"
+    "Logs saved": "ログを保存しました",
+    "Missing app source. Check Sources.": "アプリの提供元がありません。提供元を確認してください。",
+    "Source removed. Select to add again.": "提供元は削除済みです。選択して再追加できます。"
   }
 }
