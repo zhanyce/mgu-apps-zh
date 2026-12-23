@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "1.3.0",
+  "containers": {
+    "1": {
+      "type": "state",
+      "name": "ST_OnlineApps_XuAmapHud",
+      "components": {
+        "10": {
+          "type": "title",
+          "name": "xahTitle",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "SID_XAH_TITLE", "type": "StringId" } }
+          ]
+        },
+        "20": {
+          "type": "label",
+          "name": "xahHeader",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "高德 CarPlay 抬头显示增强 v0.8.0", "type": "Text" } }
+          ]
+        },
+        "21": {
+          "type": "checkBox",
+          "name": "xahEnable",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "启用高德抬头显示增强", "type": "Text" },
+              "eParam_RowSelected": { "value": true, "type": "Bool" }
+            }
+          ]
+        },
+        "22": {
+          "type": "checkBox",
+          "name": "xahTurn",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "在右侧显示转向和车道引导", "type": "Text" },
+              "eParam_RowSelected": { "value": true, "type": "Bool" }
+            }
+          ]
+        },
+        "23": {
+          "type": "checkBox",
+          "name": "xahLight",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "显示路口红绿灯倒计时", "type": "Text" },
+              "eParam_RowSelected": { "value": true, "type": "Bool" }
+            }
+          ]
+        },
+        "24": {
+          "type": "checkBox",
+          "name": "xahCam",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "显示定点测速和区间限速提示", "type": "Text" },
+              "eParam_RowSelected": { "value": true, "type": "Bool" }
+            }
+          ]
+        },
+        "25": {
+          "type": "checkBox",
+          "name": "xahOverspeed",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "距测速点 400 米内且超速超过 10% 时闪烁红光", "type": "Text" },
+              "eParam_RowSelected": { "value": true, "type": "Bool" }
+            }
+          ]
+        },
+        "27": {
+          "type": "checkBox",
+          "name": "xahTach",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "在车速上方显示挡位和发动机转速", "type": "Text" },
+              "eParam_RowSelected": { "value": true, "type": "Bool" }
+            }
+          ]
+        },
+        "28": {
+          "type": "checkBox",
+          "name": "xahPedals",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "显示油门开度和自动驻车状态", "type": "Text" },
+              "eParam_RowSelected": { "value": true, "type": "Bool" }
+            }
+          ]
+        },
+        "34": {
+          "type": "checkBox",
+          "name": "xahTemps",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "在右下角显示油温和水温，暖车后切换为加速度球", "type": "Text" },
+              "eParam_RowSelected": { "value": true, "type": "Bool" }
+            }
+          ]
+        },
+        "29": {
+          "type": "checkBox",
+          "name": "xahAmbient",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "超速超过 20% 时将车内氛围灯切换为红色", "type": "Text" },
+              "eParam_RowSelected": { "value": true, "type": "Bool" }
+            }
+          ]
+        },
+        "26": {
+          "type": "checkBox",
+          "name": "xahDebugLog",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "将诊断日志写入 U 盘（默认开启，关闭后仍会记录行车数据）", "type": "Text" },
+              "eParam_RowSelected": { "value": false, "type": "Bool" }
+            }
+          ]
+        },
+        "30": {
+          "type": "label",
+          "name": "xahState",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "HUD 状态: 连接后台服务中...", "type": "Text" } }
+          ]
+        },
+        "31": {
+          "type": "label",
+          "name": "xahLive",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "实时识别: —", "type": "Text" } }
+          ]
+        },
+        "32": {
+          "type": "label",
+          "name": "xahPerf",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "性能指标: —", "type": "Text" } }
+          ]
+        },
+        "40": {
+          "type": "label",
+          "name": "xahPosHeader",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "前挡 HUD 投射位置实时微调 (原厂车速底部保留，上方双栏叠加)", "type": "Text" } }
+          ]
+        },
+        "41": {
+          "type": "label",
+          "name": "xahPosInfo",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "当前位置偏移: X = 0 px, Y = 0 px", "type": "Text" } }
+          ]
+        },
+        "42": {
+          "type": "button",
+          "name": "xahMoveUp",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "▲ 整体上移 10 px (远离底部居中车速)", "type": "Text" } }
+          ]
+        },
+        "43": {
+          "type": "button",
+          "name": "xahMoveDown",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "▼ 整体下移 10 px", "type": "Text" } }
+          ]
+        },
+        "44": {
+          "type": "button",
+          "name": "xahMoveLeft",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "◀ 整体左移 12 px", "type": "Text" } }
+          ]
+        },
+        "45": {
+          "type": "button",
+          "name": "xahMoveRight",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "▶ 整体右移 12 px", "type": "Text" } }
+          ]
+        },
+        "46": {
+          "type": "button",
+          "name": "xahMoveReset",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "↺ 恢复默认位置 (X=0, Y=0)", "type": "Text" } }
+          ]
+        },
+        "33": {
+          "type": "label",
+          "name": "xahHint",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 0, "type": "UInt" }
+          },
+          "rows": [
+            { "Text": { "value": "说明: 在原厂设置关闭 HUD 路线指导后，原厂车速居中在底部，本系统叠加在其上方两侧互不遮挡。", "type": "Text" } }
+          ]
+        }
+      }
+    }
+  }
+}

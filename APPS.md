@@ -219,6 +219,7 @@
 | [附近见闻](https://github.com/kazdenleo/mgu-car-expenses) | 供乘客查看附近的知识卡片和问答，内置俄罗斯城市示例。默认离线，联网搜索会向维基百科发送坐标，在线朗读会向 Google 发送文字。 | `0.1.4` | [预构建包](sources/projects/kazdenleo--mgu-car-expenses/apps/cabin_nearby/) |
 | [意大利加油站](https://github.com/massilucio97-eng/idrive7-apps) | 查看意大利加油站价格、油耗和行程。手机定位、通知和月报使用 ntfy.sh，默认关闭。 | `0.14.9` | [预构建包](sources/projects/massilucio97-eng--idrive7-apps/apps/mas_carburante/) |
 | [Cockpit+ 全屏驾驶舱（hiawind 版）](https://github.com/hiawind/idrive7-cockpit-plus) | 在 KOMBI4 仪表和抬头显示上显示全屏导航、车道引导和车辆信息。请与其他 Cockpit+ 版本择一安装。 | `1.1.4` | [预构建包](sources/projects/hiawind--idrive7-cockpit-plus/apps/id7_cockpit_plus_fork/) |
+| [高德抬头显示增强](https://github.com/HXYerror/bmw-amap-hud) | 在原厂 HUD 上显示 CarPlay 高德地图的转向、车道和红绿灯倒计时。后台引擎会向可写 U 盘记录行车数据。 | `0.8.0` | [车机构建](sources/projects/HXYerror--bmw-amap-hud/apps/xu_amap_hud/) |
 
 ## 娱乐
 

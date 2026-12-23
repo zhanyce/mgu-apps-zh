@@ -1,0 +1,41 @@
+{
+  "name": "xu_amap_hud",
+  "version": "0.8.0",
+  "description": "在原厂 HUD 上显示 CarPlay 高德地图的转向、车道和红绿灯倒计时。后台引擎会向可写 U 盘记录行车数据。",
+  "private": false,
+  "main": "javascript/runner.js",
+  "oapAppSettings": {
+    "maxDiskUsage": 8388608,
+    "cpuLimit": 25,
+    "memoryThresholdKB": 98304,
+    "priority": "PRIO_LOW",
+    "visibility": "FOREGROUND",
+    "latencyClass": "FOREGROUND",
+    "loggingId": "XAHU",
+    "userLoginRequired": false,
+    "backgroundPriority": 150,
+    "someipManifest": "manifest.json"
+  },
+  "files": [
+    "config",
+    "rhmiData",
+    "package.json",
+    "npm-shrinkwrap.json",
+    "permissions.json",
+    "javascript",
+    "manifest.json"
+  ],
+  "dependencies": {
+    "oap-sdk": "24.10.2"
+  },
+  "engines": {
+    "node": ">=8.7.0"
+  },
+  "author": "Xu",
+  "license": "MIT",
+  "mguLocalOnly": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "mguAppStartType": "autostart"
+}

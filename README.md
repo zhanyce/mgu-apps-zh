@@ -54,7 +54,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 
 ## 收录范围
 
-当前收录 260 款源码应用，来源于多个公开的 ID7、MGU Store 和 BMW 车机应用项目。应用按驾驶、诊断、座舱、出行、娱乐和系统分类，完整版本和功能说明见 [APPS.md](APPS.md)。下方表格列出每个上游仓库及其收录应用。
+当前收录 261 款源码应用，来源于多个公开的 ID7、MGU Store 和 BMW 车机应用项目。应用按驾驶、诊断、座舱、出行、娱乐和系统分类，完整版本和功能说明见 [APPS.md](APPS.md)。下方表格列出每个上游仓库及其收录应用。
 
 ## 上游仓库与收录应用
 
@@ -63,7 +63,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 
 <!-- upstream-table:start -->
 
-下表列出 125 个上游仓库及本合集收录的 260 款应用。
+下表列出 126 个上游仓库及本合集收录的 261 款应用。
 点击仓库名打开原项目，点击应用名查看本合集的源码和构建配置。括号内为应用清单中的原名。
 应用功能和版本见 [应用目录](APPS.md)。
 
@@ -119,6 +119,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 | [hexlay/idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) | 1 | [系统监视器（System Monitor）](sources/projects/hexlay--idrive7-system-monitor/apps/sys_monitor/) |
 | [hiawind/idrive7-cockpit-plus](https://github.com/hiawind/idrive7-cockpit-plus) | 1 | [Cockpit+ 全屏驾驶舱（hiawind 版）](sources/projects/hiawind--idrive7-cockpit-plus/apps/id7_cockpit_plus_fork/) |
 | [hubertpacholek/Bmw-airplay](https://github.com/hubertpacholek/Bmw-airplay) | 1 | [HP AirPlay（AirPlay HP）](sources/projects/hubertpacholek--Bmw-airplay/apps/hp_airplay/) |
+| [HXYerror/bmw-amap-hud](https://github.com/HXYerror/bmw-amap-hud) | 1 | [高德抬头显示增强](sources/projects/HXYerror--bmw-amap-hud/apps/xu_amap_hud/) |
 | [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) | 1 | [Cockpit+ 驾驶舱增强](sources/projects/Hyperionism--idrive7-cockpit-plus/apps/id7_cockpit_plus/) |
 | [iAbadia/idrive-games](https://github.com/iAbadia/idrive-games) | 1 | [M Arcade 驻车游戏](sources/projects/iAbadia--idrive-games/apps/iabadia_m_arcade/) |
 | [inwoodharrison-cpu/Hazway-Cluster-](https://github.com/inwoodharrison-cpu/Hazway-Cluster-) | 2 | [Hazway 仪表（Hazway Cluster）](sources/projects/inwoodharrison-cpu--Hazway-Cluster-/apps/hazway_cluster/)、[Hazway 音乐（Hazway Music）](sources/projects/inwoodharrison-cpu--Hazway-Cluster-/apps/hazway_music/) |
@@ -208,6 +209,8 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 本仓库原创的应用目录、构建工具和发布脚本采用 [MIT 许可证](LICENSE)。Cockpit+、仪表布局、Freedoom 等项目继续遵循各自的上游许可证和使用限制。
 
 ## 兼容性说明
+
+[高德抬头显示增强](sources/projects/HXYerror--bmw-amap-hud/apps/xu_amap_hud/) 适用于配有原厂 HUD 的 ID7 车机，按 1920 × 720 的 CarPlay 画面识别高德地图。安装前请刷新运行组件源，安装「高德 CarPlay HUD 引擎」。引擎默认启用超速氛围灯提醒和诊断日志。即使关闭诊断日志，引擎仍可能将车速、加速度和车辆接口信息写入可写 U 盘的 `bmw_captures/` 目录。
 
 F40 仪表提供手动挡和自动挡两个版本。请根据车辆变速箱选择一个版本安装，停车后再切换仪表样式。
 

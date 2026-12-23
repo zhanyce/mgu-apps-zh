@@ -1,0 +1,18 @@
+{
+  "repo": "HXYerror/bmw-amap-hud",
+  "commit": "5544d54a13a85255d6d18b2ec15472b4f2461a7f",
+  "sha256": "a953f20fcb38ca27e1a306a763375f5d15049fbce2eb9f44f4ef440ac98ddcb6",
+  "size": 1003781,
+  "files": 35,
+  "excludedSDK": 0,
+  "upstreamVersion": "0.8.0",
+  "archivePaths": [
+    "store-packages/xu_amap_hud"
+  ],
+  "releaseAsset": {
+    "name": "xu_amap_hud@0.8.0.tgz",
+    "size": 24683,
+    "sha256": "ff9c56b782f2e4feaf0e3ff24b0d11a8e2af2a524f0c3dbbca5afa623b12974d",
+    "url": "https://github.com/HXYerror/bmw-amap-hud/releases/download/v0.8.0/xu_amap_hud%400.8.0.tgz"
+  }
+}

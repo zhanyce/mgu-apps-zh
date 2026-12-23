@@ -3547,5 +3547,20 @@
       "mgu-python": "1.0.2"
     },
     "sourceOnly": true
+  },
+  {
+    "id": "xu_amap_hud",
+    "category": "出行",
+    "title": "高德抬头显示增强",
+    "description": "在原厂 HUD 上显示 CarPlay 高德地图的转向、车道和红绿灯倒计时。后台引擎会向可写 U 盘记录行车数据。",
+    "version": "0.8.0",
+    "project": "https://github.com/HXYerror/bmw-amap-hud",
+    "source": "https://github.com/HXYerror/bmw-amap-hud/tree/5544d54a13a85255d6d18b2ec15472b4f2461a7f",
+    "requires": {
+      "mgu-deploy": "0.8.0",
+      "xu-amap-hud": "0.8.0",
+      "cluster-render": "0.9.0"
+    },
+    "sourceOnly": true
   }
 ]
