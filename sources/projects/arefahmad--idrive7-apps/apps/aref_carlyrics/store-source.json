@@ -1,7 +1,7 @@
 {
   "id": "aref_carlyrics",
-  "version": "0.25.20",
-  "upstreamVersion": "0.25.19",
+  "version": "0.26.0",
+  "upstreamVersion": "0.26.0",
   "title": "车载歌词",
   "description": "根据当前播放的曲目获取并显示歌词。",
   "translations": {
@@ -48,7 +48,14 @@
     "Media interfaces in the catalog": "目录中的媒体接口",
     "Subscriptions": "订阅",
     "No interface in the catalog names a title or an artist.": "目录中没有提供曲名或艺人信息的接口。",
-    "Finding the lyrics...": "正在查找歌词…"
+    "Finding the lyrics...": "正在查找歌词…",
+    "Lyrics frame rate": "歌词帧率",
+    "Auto (60 while moving, when the car keeps up)": "自动（性能允许时动态显示 60 帧）",
+    "Steady (30 a second, even)": "稳定（每秒 30 帧）",
+    "Fast (60 a second)": "快速（每秒 60 帧）",
+    "Skip animation": "切歌效果",
+    "Flip (the cover turns)": "封面翻转",
+    "Fade (lighter on the car)": "渐变（降低负载）"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
   "displayTemplates": {

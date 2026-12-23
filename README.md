@@ -34,6 +34,8 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
 
 **升级 MGU Store 至本源 0.9.65 及以上版本前**，请先刷新运行组件源并安装「商店语言字体」。缺少字体时，商店的图形界面会回退到英文。
 
+从本源 0.9.66 起，MGU Store 还需要「商店保护」。若其他商店替换了 MGU Store 的更新或部署工具，该组件会在车机下次启动时恢复原版。使用多个商店时，请先确认它们可以共用原版更新工具。
+
 运行组件源只提供工具。如果只看到工具，请检查「来源」里是否有独立的 [应用源](#应用源)。
 
 Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运行组件源。详情见 [Cockpit+ 源码目录](sources/projects/Hyperionism--idrive7-cockpit-plus/) 和 [应用目录](APPS.md)。
@@ -52,7 +54,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 
 ## 收录范围
 
-当前收录 258 款源码应用，来源于多个公开的 ID7、MGU Store 和 BMW 车机应用项目。应用按驾驶、诊断、座舱、出行、娱乐和系统分类，完整版本和功能说明见 [APPS.md](APPS.md)。下方表格列出每个上游仓库及其收录应用。
+当前收录 260 款源码应用，来源于多个公开的 ID7、MGU Store 和 BMW 车机应用项目。应用按驾驶、诊断、座舱、出行、娱乐和系统分类，完整版本和功能说明见 [APPS.md](APPS.md)。下方表格列出每个上游仓库及其收录应用。
 
 ## 上游仓库与收录应用
 
@@ -61,7 +63,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 
 <!-- upstream-table:start -->
 
-下表列出 124 个上游仓库及本合集收录的 258 款应用。
+下表列出 125 个上游仓库及本合集收录的 260 款应用。
 点击仓库名打开原项目，点击应用名查看本合集的源码和构建配置。括号内为应用清单中的原名。
 应用功能和版本见 [应用目录](APPS.md)。
 
@@ -73,6 +75,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 | [acrgroupja/Idrive7-rel](https://github.com/acrgroupja/Idrive7-rel) | 1 | [ACR 性能面板（ACR Performance）](sources/projects/acrgroupja--Idrive7-rel/apps/acrja_performance/) |
 | [ahmad-abuzeineh/x5-mgu-companion](https://github.com/ahmad-abuzeineh/x5-mgu-companion) | 2 | [X5 驾驶与行程（X5 Drive）](sources/projects/ahmad-abuzeineh--x5-mgu-companion/apps/x5_drive/)、[X5 驾驶仪表（X5 Driver Display）](sources/projects/ahmad-abuzeineh--x5-mgu-companion/apps/x5_cluster_themes/) |
 | [alexarghir98/AAR](https://github.com/alexarghir98/AAR) | 1 | [AAR 仪表主题（AAR Cluster Themes）](sources/projects/alexarghir98--AAR/apps/aar_cluster_themes/) |
+| [alexbxl666/f40-cluster-widgets](https://github.com/alexbxl666/f40-cluster-widgets) | 2 | [F40 仪表（手动挡）（F40 Widgets）](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets/)、[F40 仪表（自动挡）（F40 Widgets Auto）](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets_auto/) |
 | [alexp50/bmw-apps](https://github.com/alexp50/bmw-apps) | 18 | [HUD 显示设置（Drive HUD）](sources/projects/alexp50--bmw-apps/apps/drive_hud_full/)、[xDrive 仪表（xDrive Studio）](sources/projects/alexp50--bmw-apps/apps/xdrive_studio/)、[仪表摄像头（Night Vision Cluster）](sources/projects/alexp50--bmw-apps/apps/front_camera_cluster/)、[后排舒适控制（Rear Comfort）](sources/projects/alexp50--bmw-apps/apps/rear_comfort/)、[商店更新日志（Store Update Reader）](sources/projects/alexp50--bmw-apps/revisions/9c407b6be77b/apps/alexp50_store_update_reader/)、[座舱工具（Cockpit Tools）](sources/projects/alexp50--bmw-apps/revisions/30c9cdecf5e9/apps/cluster_light_keeper/)、[柴油颗粒捕集器（DPF Monitor）](sources/projects/alexp50--bmw-apps/apps/dpf_monitor/)、[氛围灯工作室（Ambient Studio）](sources/projects/alexp50--bmw-apps/apps/ambient_studio_full/)、[泊车距离（Parking & Clearance）](sources/projects/alexp50--bmw-apps/apps/parking_clearance/)、[空气悬架（Ride Height Studio）](sources/projects/alexp50--bmw-apps/apps/ride_height/)、[绿灯提醒（Green Light Alert）](sources/projects/alexp50--bmw-apps/apps/green_light_alert/)、[自动启停记录（Start/Stop Insight）](sources/projects/alexp50--bmw-apps/apps/start_stop_insight/)、[行程电脑（Road Trip Computer）](sources/projects/alexp50--bmw-apps/apps/road_trip_computer/)、[车载热点（Hotspot Studio）](sources/projects/alexp50--bmw-apps/apps/hotspot_studio/)、[车载网络（Vehicle Network）](sources/projects/alexp50--bmw-apps/apps/vehicle_network/)、[车辆健康（Vehicle Health Center）](sources/projects/alexp50--bmw-apps/apps/vehicle_health/)、[车辆遥测（Telemetry Studio）](sources/projects/alexp50--bmw-apps/apps/telemetry_studio/)、[驾驶辅助状态（ADAS Feature Probe）](sources/projects/alexp50--bmw-apps/apps/adas_feature_probe/) |
 | [alexpereap/pereaperformance-idrive7-apps](https://github.com/alexpereap/pereaperformance-idrive7-apps) | 2 | [Perea 乙醇燃料数据（Flex Fuel）](sources/projects/alexpereap--pereaperformance-idrive7-apps/apps/perea_mhd_flex/)、[Perea 仪表主题（Cluster Themes）](sources/projects/alexpereap--pereaperformance-idrive7-apps/apps/perea_cluster_themes/) |
 | [ALMSTRA/idv7lol](https://github.com/ALMSTRA/idv7lol) | 1 | [idv7lol 仪表](sources/projects/ALMSTRA--idv7lol/apps/idv7lol/) |
@@ -205,6 +208,8 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 本仓库原创的应用目录、构建工具和发布脚本采用 [MIT 许可证](LICENSE)。Cockpit+、仪表布局、Freedoom 等项目继续遵循各自的上游许可证和使用限制。
 
 ## 兼容性说明
+
+F40 仪表提供手动挡和自动挡两个版本。请根据车辆变速箱选择一个版本安装，停车后再切换仪表样式。
 
 应用是否可用取决于车辆的 iDrive 版本、硬件、固件、地区配置和所需运行组件。抬头显示、空气悬架、柴油颗粒捕集器、发动机诊断等功能需要对应车辆支持。部分应用的手机页面或后台服务仍保留原项目语言。
 

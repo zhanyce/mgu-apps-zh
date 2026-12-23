@@ -1,0 +1,370 @@
+{
+ "cpuLimit": 40,
+ "description": "ID8 Road gratuit pour F40 automatique : hexagone bleu/rouge, carte Waze au centre, rapport P/R/N/D reel seulement, galerie ecran central avec retour BMW d'origine. Lecture seule, aucun VIN, aucune telemetrie.",
+ "iconGlyph": "gauge",
+ "id": "f40_widgets_auto",
+ "loggingId": "F40A",
+ "memoryKB": 131072,
+ "requires": {
+  "cluster-render": "0.8.0",
+  "idrive7-renderd": "2.1.7",
+  "mgu-inputgate": "1.0.0"
+ },
+ "screens": [
+  {
+   "buttons": [
+    [
+     "BTN_APPLY",
+     "Appliquer"
+    ],
+    [
+     "BTN_NEXT",
+     "Suivant"
+    ],
+    [
+     "BTN_DIAG",
+     "Diagnostic"
+    ],
+    [
+     "BTN_SETTINGS",
+     "Reglages"
+    ]
+   ],
+   "kind": "canvas",
+   "name": "MAIN",
+   "title": "F40 Widgets Auto"
+  }
+ ],
+ "settings": [
+  {
+   "default": "on",
+   "key": "show",
+   "label": "Widgets compteur",
+   "options": [
+    [
+     "on",
+     "Affiches"
+    ],
+    [
+     "off",
+     "BMW d'origine (off)"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "id8_road_auto",
+   "key": "preset",
+   "label": "Design actif (change aussi depuis la galerie, a l'arret)",
+   "options": [
+    [
+     "id8_road_auto",
+     "ID8 Road Automatique"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "COMFORT",
+   "key": "driveMode",
+   "label": "Mode affiche si signal voiture absent (repli manuel)",
+   "options": [
+    [
+     "COMFORT",
+     "COMFORT"
+    ],
+    [
+     "SPORT",
+     "SPORT"
+    ],
+    [
+     "ECO PRO",
+     "ECO PRO"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": 42,
+   "key": "tankLitres",
+   "label": "Reservoir essence (42 standard F40, 50 grand reservoir)",
+   "steps": [
+    42,
+    50
+   ],
+   "type": "number",
+   "unit": "L"
+  },
+  {
+   "default": "off",
+   "key": "demo",
+   "label": "Mode demo (uniquement gare, etiquete DEMO)",
+   "options": [
+    [
+     "off",
+     "Off"
+    ],
+    [
+     "on",
+     "On (gare seulement)"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "on",
+   "key": "signs",
+   "label": "Panneaux reconnus",
+   "options": [
+    [
+     "on",
+     "On"
+    ],
+    [
+     "off",
+     "Off"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "on",
+   "key": "light",
+   "label": "Petit feu",
+   "options": [
+    [
+     "on",
+     "On"
+    ],
+    [
+     "off",
+     "Off"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "auto",
+   "key": "lightCodes",
+   "label": "Codes feu camera (auto = appris sur ta voiture)",
+   "options": [
+    [
+     "auto",
+     "Auto (appris, sinon code affiche)"
+    ],
+    [
+     "b",
+     "Force B : 0 rouge / 2 vert"
+    ],
+    [
+     "a",
+     "Force A : 0 aucun / 3 vert"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "on",
+   "key": "lane",
+   "label": "Lignes de voie",
+   "options": [
+    [
+     "on",
+     "On"
+    ],
+    [
+     "off",
+     "Off"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "on",
+   "key": "gap",
+   "label": "Voiture devant + distance",
+   "options": [
+    [
+     "on",
+     "On"
+    ],
+    [
+     "off",
+     "Off"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "off",
+   "key": "shift",
+   "label": "Shift lights (automatique : off par defaut)",
+   "options": [
+    [
+     "on",
+     "On"
+    ],
+    [
+     "off",
+     "Off"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": 5800,
+   "key": "shiftRpm",
+   "label": "Regime de changement de rapport",
+   "steps": [
+    4500,
+    5000,
+    5500,
+    5800,
+    6000,
+    6500
+   ],
+   "type": "number",
+   "unit": "tr/min"
+  },
+  {
+   "default": "m_tricolour",
+   "key": "theme",
+   "label": "Theme ecran central",
+   "options": [
+    [
+     "m_tricolour",
+     "M Tricolour"
+    ],
+    [
+     "m_red",
+     "M Red"
+    ],
+    [
+     "ice",
+     "Ice White"
+    ],
+    [
+     "amber",
+     "Night Amber"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "full",
+   "key": "layout",
+   "label": "Mise en page ecran",
+   "options": [
+    [
+     "full",
+     "Plein ecran"
+    ],
+    [
+     "standard",
+     "Standard"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "auto",
+   "key": "renderer",
+   "label": "Moteur de rendu ecran central",
+   "options": [
+    [
+     "auto",
+     "GPU (defaut)"
+    ],
+    [
+     "software",
+     "Logiciel"
+    ]
+   ],
+   "type": "choice"
+  }
+ ],
+ "signals": {
+  "de.bmw.dass.GapVehicleAhead": {
+   "DataFrontVehicle": "s",
+   "GapVehicleDrivingAhead": "s",
+   "_instances": "1",
+   "_optional": "voiture devant et distance"
+  },
+  "de.bmw.dass.TrafficSignRecognition": {
+   "_broadcasts": [
+    "TrafficSignRecognition"
+   ],
+   "_instances": "1",
+   "_optional": "limitation presente/suivante, fin de limitation, interdiction de depasser"
+  },
+  "de.bmw.dass.driverassistanceapplications.TrafficSignDisplayControl": {
+   "_optional": "feu selon affichage BMW, regulateur/limiteur SET",
+   "displayForesight": "s",
+   "displayDriverAssistanceLongitudinal": "s"
+  },
+  "de.bmw.environmentalmodel.LaneBoundaries": {
+   "_broadcasts": [
+    "LaneBoundaries"
+   ],
+   "_instances": "1",
+   "_optional": "lignes de voie camera"
+  },
+  "de.bmw.environmentalmodel.SignRecognitionFrontCamera": {
+   "_broadcasts": [
+    "TrafficSignRecognitionFrontCamera"
+   ],
+   "_instances": "1",
+   "_optional": "panneaux camera avec distance (STOP, cedez, limitation)"
+  },
+  "de.bmw.environmentalmodel.TrafficLightRecognitionFrontCameraLegacy": {
+   "_broadcasts": [
+    "RecognitionTrafficLightCamera"
+   ],
+   "_instances": "1",
+   "_optional": "feu camera KAFAS (codes appris sur la voiture)"
+  },
+  "de.bmw.infotainment.KombiIF": {
+   "_optional": "carburant et autonomie des jauges",
+   "statusRangeTankStatus": "rs"
+  },
+  "de.bmw.infotainment.vehicle.CDS": {
+   "_optional": "regime et temperatures : sans eux, pas de shift lights",
+   "statusEngineSpeed2": "rs",
+   "statusEngineTemperature": "rs"
+  },
+  "de.bmw.infotainment.vehicle.Vehicle2": {
+   "statusCarSpeed2": "rs"
+  },
+  "de.bmw.infrastructure.VehicleCondition": {
+   "VehicleCondition": "s",
+   "_optional": "etat voiture pour laisser dormir la voiture verrouillee"
+  },
+  "de.bmw.infotainment.fasus.FASuS": {
+   "_optional": "regulateur/limiteur SET (repli)",
+   "displayDriverAssistenceSystemLongitudinalGuidance": "s"
+  },
+  "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+   "_instances": "CarPlayMedia",
+   "_optional": "media texte titre/chanteur CarPlay, sans pochette",
+   "currentItemMetadata": "rs"
+  },
+  "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+   "_instances": "HMI_CID",
+   "_optional": "media texte titre/chanteur toutes sources, sans pochette",
+   "playerMetadata": "rs"
+  },
+  "de.bmw.infotainment.drivingexcitement.FES": {
+   "_optional": "mode conduite reel SPORT/COMFORT/ECO PRO",
+   "statusFESVehicleDynamicSwitchHMI": "rs"
+  },
+  "de.bmw.infrastructure.VehicleInformation": {
+   "statusGearboxDrive": "s",
+   "DataPowerTrain2": "s",
+   "_optional": "rapport automatique reel P/R/N/D, aucun rapport devine"
+  }
+ },
+ "startType": "autostart",
+ "title": "F40 Widgets Auto",
+ "vendor": "Alex",
+ "version": "0.1.1"
+}

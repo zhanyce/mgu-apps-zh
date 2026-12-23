@@ -1,7 +1,7 @@
 {
   "id": "live_adjustments",
-  "version": "0.9.2704",
-  "upstreamVersion": "0.9.29",
+  "version": "0.9.2705",
+  "upstreamVersion": "0.9.30",
   "title": "发动机配置",
   "description": "查看和调整兼容的发动机参数。可选的 xDrive 方向盘快捷键默认关闭。",
   "translations": {
@@ -45,14 +45,22 @@
     "Exhaust flap · hold Cancel 4 s: open / back": "排气阀 · 长按 Cancel 4 秒：打开 / 恢复",
     "exhaust flap open / back": "排气阀打开 / 恢复",
     "Cancel learned · hold Cancel 4 s: ": "Cancel 按键学习完成 · 长按 4 秒：",
-    "Cancel hold waits for: ignition on": "长按 Cancel 等待点火开启",
-    "Cancel hold waits for: ignition on, car stationary": "长按 Cancel 等待点火开启且车辆静止",
+    "Cancel hold waits for: ignition on": "长按取消键需先点火",
+    "Cancel hold waits for: ignition on, car stationary": "长按取消键需先点火并保持停车",
     "Cancel not learned yet · Settings > Steering wheel: Cancel hold 4 s > Learn": "尚未完成 Cancel 按键学习 · 设置 > 方向盘：长按 Cancel 4 秒 > 学习",
     "Hold Cancel 4 s: exhaust flap open / back": "长按 Cancel 4 秒：排气阀打开 / 恢复",
     "Hold Cancel 4 s: xDrive off / back on": "长按 Cancel 4 秒：关闭 / 恢复 xDrive",
     "Cancel held ": "Cancel 已按住 ",
     "Looking for the steering-wheel buttons in the BDC...": "正在 BDC 中查找方向盘按键……",
-    "Learn: hold Cancel about 3 s, then release": "学习：长按 Cancel 约 3 秒后松开"
+    "Learn: hold Cancel about 3 s, then release": "学习：长按 Cancel 约 3 秒后松开",
+    "Steering wheel: hold Cancel": "方向盘：长按取消键",
+    "Steering wheel: how long Cancel is held": "方向盘：取消键长按时长",
+    "xDrive · hold Cancel: xDrive off / on": "长按取消键切换四驱开关",
+    "Exhaust flap · hold Cancel: open / back": "长按取消键开启或恢复排气阀门",
+    "Cancel not learned yet · Settings > Steering wheel: hold Cancel > Learn": "尚未学习取消键，请在设置中选择方向盘长按取消键，再选择学习",
+    "2 s": "2 秒",
+    "3 s": "3 秒",
+    "4 s": "4 秒"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-live",
   "displayTemplates": {
@@ -63,7 +71,12 @@
     "Engine running · {0} rpm": "发动机运行中 · {0} rpm",
     "Engine off · needs over {0} rpm": "发动机已停止，需要高于 {0} rpm",
     "Front axle · requested {0} · actual {1} · peak requested while moving {2}": "前轴扭矩 · 请求 {0} · 实际 {1} · 行驶中请求峰值 {2}",
-    "Front axle · requested {0} · actual {1}": "前轴扭矩 · 请求 {0} · 实际 {1}"
+    "Front axle · requested {0} · actual {1}": "前轴扭矩 · 请求 {0} · 实际 {1}",
+    "Cancel held {0} / {1} s": "已按住取消键 {0}／{1} 秒",
+    "Hold Cancel {0} s: exhaust flap open / back": "长按取消键 {0} 秒：开启或恢复排气阀门",
+    "Hold Cancel {0} s: xDrive off / back on": "长按取消键 {0} 秒：关闭或恢复四驱",
+    "Cancel learned · hold Cancel {0} s: exhaust flap open / back": "已学习取消键，长按 {0} 秒开启或恢复排气阀门",
+    "Cancel learned · hold Cancel {0} s: xDrive off / on": "已学习取消键，长按 {0} 秒切换四驱开关"
   },
   "sharedKit": [
     "063575fea48c62abbe5d",
@@ -131,7 +144,7 @@
     "28e9496b5a447666f311",
     "e8c78bd2e40a7eca52d3",
     "1fc6d0e6ca1853b31050",
-    "0fc8dc487c1699c250fc",
+    "f48b967d2f91aabbf139",
     "df6de9c038dc15276288"
   ]
 }

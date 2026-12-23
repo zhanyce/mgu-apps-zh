@@ -1,7 +1,7 @@
 {
   "id": "redline",
-  "version": "2.2.3",
-  "upstreamVersion": "2.2.3",
+  "version": "2.2.5",
+  "upstreamVersion": "2.2.5",
   "title": "换挡提示",
   "description": "显示当前转速和挡位，在设定转速提示换挡。",
   "translations": {
@@ -218,7 +218,9 @@
     "Always": "始终显示",
     "SPOT ON": "正好",
     "INDICATORS": "指示灯",
-    "TYRES": "轮胎"
+    "TYRES": "轮胎",
+    "Intake air temperature (from the engine unit)": "进气温度（发动机控制单元）",
+    "BOOST": "增压"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe",
   "displayTemplates": {

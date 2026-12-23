@@ -1,0 +1,12 @@
+{
+  "repo": "cauliflowermossgrape/idrive7-apps",
+  "commit": "d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0",
+  "files": 843,
+  "size": 34991486,
+  "sha256": "aa07114175c1304eb689f391c6a8ba23bc3166497128e30adb14161611cbd7c3",
+  "excludedSDK": 0,
+  "upstreamVersion": "1.5.35",
+  "archivePaths": [
+    "apps/brake_test"
+  ]
+}
