@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "V aplikaciji Store posodobite Izris na armaturi. Zemljevid na armaturi je še vedno na voljo.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "V razdelku Android Auto izberite Uveljavi popravek, da nastavite povečavo in kartico zavoja.",
     "These settings need a compatible Android Auto patch. Check the status above.": "Te nastavitve zahtevajo združljiv popravek Android Auto. Zgoraj preverite stanje.",
-    "Shown by the cluster": "Prikazuje armaturna plošča"
+    "Shown by the cluster": "Prikazuje armaturna plošča",
+    "Show the phone map on the cluster to check the M3 tool.": "Za preverjanje orodja M3 na instrumentni plošči prikažite zemljevid telefona.",
+    "Enable Hide BMW turn box to use the M3 tool.": "Za uporabo orodja M3 skrijte napotke BMW za zavijanje.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "M3 ni aktiven. Preverite izrisovalnik 0.11.0 in orodje M3. Znova zaženite iDrive.",
+    "M3 tool active. Waiting for the navigation slot.": "M3 je aktiven. Čakanje na prostor za napotke.",
+    "Waiting for the renderer to confirm the M3 layer.": "Čakanje na potrditev plasti M3 v izrisovalniku.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "Izrisovalnik javlja prikaz plasti M3. Preverite vrh instrumentne plošče.",
+    "M3 layer unavailable. The full-screen layer stays off.": "Plast M3 ni na voljo. Celozaslonski prikaz ostane izklopljen."
   }
 }

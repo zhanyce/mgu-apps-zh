@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "Frissítse a Műszerfal-megjelenítőt a Store-ban. A térkép továbbra is elérhető a műszerfalon.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "A nagyítás és a kártya beállításához válassza az Android Auto alatt a Javítás alkalmazása lehetőséget.",
     "These settings need a compatible Android Auto patch. Check the status above.": "A beállításokhoz kompatibilis Android Auto-javítás kell. Ellenőrizze fent az állapotot.",
-    "Shown by the cluster": "A műszerfal jeleníti meg"
+    "Shown by the cluster": "A műszerfal jeleníti meg",
+    "Show the phone map on the cluster to check the M3 tool.": "Az M3 eszköz ellenőrzéséhez jelenítse meg a telefon térképét a műszerfalon.",
+    "Enable Hide BMW turn box to use the M3 tool.": "Az M3 eszközhöz rejtse el a BMW kanyarodási jelzéseit.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "Az M3 inaktív. Ellenőrizze a 0.11.0 megjelenítőt és az M3 eszközt. Indítsa újra az iDrive-ot.",
+    "M3 tool active. Waiting for the navigation slot.": "Az M3 aktív. Várakozás a kanyarodási jelzések helyére.",
+    "Waiting for the renderer to confirm the M3 layer.": "Várakozás az M3 réteg visszaigazolására.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "A megjelenítő szerint az M3 réteg látható. Ellenőrizze a műszerfal tetejét.",
+    "M3 layer unavailable. The full-screen layer stays off.": "Az M3 réteg nem érhető el. A teljes képernyő kikapcsolva marad."
   }
 }

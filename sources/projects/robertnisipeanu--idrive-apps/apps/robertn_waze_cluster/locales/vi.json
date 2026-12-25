@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "Cập nhật Trình hiển thị bảng đồng hồ trong Store. Bản đồ trên bảng đồng hồ vẫn dùng được.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "Chọn Áp dụng bản vá trong Android Auto để điều chỉnh mức thu phóng và thẻ rẽ.",
     "These settings need a compatible Android Auto patch. Check the status above.": "Các cài đặt này cần bản vá Android Auto tương thích. Kiểm tra trạng thái ở trên.",
-    "Shown by the cluster": "Hiển thị bởi bảng đồng hồ"
+    "Shown by the cluster": "Hiển thị bởi bảng đồng hồ",
+    "Show the phone map on the cluster to check the M3 tool.": "Hiện bản đồ điện thoại trên bảng đồng hồ để kiểm tra công cụ M3.",
+    "Enable Hide BMW turn box to use the M3 tool.": "Ẩn chỉ dẫn rẽ của BMW để dùng công cụ M3.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "M3 chưa hoạt động. Kiểm tra bộ kết xuất 0.11.0 và công cụ M3 rồi khởi động lại iDrive.",
+    "M3 tool active. Waiting for the navigation slot.": "M3 đang hoạt động. Đang chờ vùng chỉ dẫn rẽ.",
+    "Waiting for the renderer to confirm the M3 layer.": "Đang chờ bộ kết xuất xác nhận lớp M3.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "Bộ kết xuất báo đã hiển thị lớp M3. Kiểm tra phía trên bảng đồng hồ.",
+    "M3 layer unavailable. The full-screen layer stays off.": "Lớp M3 không khả dụng. Chế độ toàn màn hình vẫn tắt."
   }
 }

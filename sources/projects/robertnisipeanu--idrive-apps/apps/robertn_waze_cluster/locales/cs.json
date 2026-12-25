@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "V aplikaci Store aktualizujte Renderer přístrojového štítu. Mapa na štítu je dál dostupná.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "Nejprve v části Android Auto zvolte Použít opravu. Pak lze nastavit přiblížení a kartu odbočení.",
     "These settings need a compatible Android Auto patch. Check the status above.": "Nastavení vyžaduje kompatibilní opravu Android Auto. Zkontrolujte stav výše.",
-    "Shown by the cluster": "Zobrazuje přístrojový panel"
+    "Shown by the cluster": "Zobrazuje přístrojový panel",
+    "Show the phone map on the cluster to check the M3 tool.": "Pro kontrolu nástroje M3 zobrazte na přístrojové desce mapu z telefonu.",
+    "Enable Hide BMW turn box to use the M3 tool.": "Chcete-li použít nástroj M3, skryjte pokyny BMW k odbočení.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "M3 není aktivní. Zkontrolujte renderer 0.11.0 a nástroj M3. Restartujte iDrive.",
+    "M3 tool active. Waiting for the navigation slot.": "M3 je aktivní. Čeká se na oblast pro pokyny k odbočení.",
+    "Waiting for the renderer to confirm the M3 layer.": "Čeká se na potvrzení vrstvy M3 rendererem.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "Renderer hlásí zobrazení vrstvy M3. Zkontrolujte horní část přístrojové desky.",
+    "M3 layer unavailable. The full-screen layer stays off.": "Vrstva M3 není dostupná. Celá obrazovka zůstává vypnutá."
   }
 }

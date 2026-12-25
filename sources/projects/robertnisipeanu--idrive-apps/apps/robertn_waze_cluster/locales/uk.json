@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "Оновіть «Рендерер панелі приладів» у Store. Карта на панелі й далі доступна.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "Виберіть «Застосувати патч» у розділі Android Auto, щоб налаштувати масштаб і картку маневру.",
     "These settings need a compatible Android Auto patch. Check the status above.": "Для цих налаштувань потрібен сумісний патч Android Auto. Перевірте стан вище.",
-    "Shown by the cluster": "Показує панель приладів"
+    "Shown by the cluster": "Показує панель приладів",
+    "Show the phone map on the cluster to check the M3 tool.": "Для перевірки M3 відкрийте карту телефона на панелі приладів.",
+    "Enable Hide BMW turn box to use the M3 tool.": "Для роботи M3 приховайте підказки BMW про повороти.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "M3 неактивний. Перевірте рендерер 0.11.0 і модуль M3. Перезапустіть iDrive.",
+    "M3 tool active. Waiting for the navigation slot.": "M3 активний. Очікування області підказок про повороти.",
+    "Waiting for the renderer to confirm the M3 layer.": "Очікування підтвердження шару M3 від рендерера.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "Рендерер повідомив про показ шару M3. Перевірте верх панелі приладів.",
+    "M3 layer unavailable. The full-screen layer stays off.": "Шар M3 недоступний. Повноекранний режим вимкнено."
   }
 }

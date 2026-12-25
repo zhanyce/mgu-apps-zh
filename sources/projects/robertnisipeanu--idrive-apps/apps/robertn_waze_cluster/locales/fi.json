@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "Päivitä Mittariston piirtäjä Store-sovelluksessa. Voit yhä käyttää mittariston karttaa.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "Valitse ensin Android Auto -kohdasta Asenna korjaus. Säädä sitten zoomausta ja käännöskorttia.",
     "These settings need a compatible Android Auto patch. Check the status above.": "Asetukset vaativat yhteensopivan Android Auto -korjauksen. Tarkista tila yllä.",
-    "Shown by the cluster": "Mittaristo näyttää"
+    "Shown by the cluster": "Mittaristo näyttää",
+    "Show the phone map on the cluster to check the M3 tool.": "Tarkista M3-työkalu näyttämällä puhelimen kartta mittaristossa.",
+    "Enable Hide BMW turn box to use the M3 tool.": "Piilota BMW:n kääntymisohjeet M3-työkalua varten.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "M3 ei ole käytössä. Tarkista piirtomoottori 0.11.0 ja M3-työkalu. Käynnistä iDrive uudelleen.",
+    "M3 tool active. Waiting for the navigation slot.": "M3 käytössä. Odotetaan kääntymisohjeiden aluetta.",
+    "Waiting for the renderer to confirm the M3 layer.": "Odotetaan piirtomoottorin vahvistusta M3-tasolle.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "Piirtomoottorin mukaan M3-taso näkyy. Tarkista mittariston yläosa.",
+    "M3 layer unavailable. The full-screen layer stays off.": "M3-taso ei ole käytettävissä. Koko näyttö pysyy poissa käytöstä."
   }
 }

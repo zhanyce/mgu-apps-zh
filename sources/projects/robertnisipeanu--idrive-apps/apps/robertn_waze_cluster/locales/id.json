@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "Perbarui Perender panel instrumen di Store. Peta di panel instrumen tetap dapat digunakan.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "Pilih Terapkan patch di bagian Android Auto untuk mengatur zoom dan kartu belokan.",
     "These settings need a compatible Android Auto patch. Check the status above.": "Pengaturan ini memerlukan patch Android Auto yang sesuai. Periksa status di atas.",
-    "Shown by the cluster": "Ditampilkan oleh panel instrumen"
+    "Shown by the cluster": "Ditampilkan oleh panel instrumen",
+    "Show the phone map on the cluster to check the M3 tool.": "Tampilkan peta ponsel di panel instrumen untuk memeriksa alat M3.",
+    "Enable Hide BMW turn box to use the M3 tool.": "Sembunyikan petunjuk belok BMW untuk menggunakan alat M3.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "M3 tidak aktif. Periksa perender 0.11.0 dan alat M3, lalu mulai ulang iDrive.",
+    "M3 tool active. Waiting for the navigation slot.": "M3 aktif. Menunggu area petunjuk belok.",
+    "Waiting for the renderer to confirm the M3 layer.": "Menunggu konfirmasi lapisan M3 dari perender.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "Perender melaporkan lapisan M3 tampil. Periksa bagian atas panel instrumen.",
+    "M3 layer unavailable. The full-screen layer stays off.": "Lapisan M3 tidak tersedia. Layar penuh tetap nonaktif."
   }
 }

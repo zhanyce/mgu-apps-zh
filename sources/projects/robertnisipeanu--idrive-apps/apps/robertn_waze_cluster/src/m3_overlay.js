@@ -8,11 +8,12 @@ const MODES = ['off', 'panel', 'map', 'guide'];
 const CLIENT = 'robertn_waze_cluster_m3';
 const POLL_MS = 500;
 const MAP_VIDEO = /^layer (\d+) video of waze-on-cluster on map, content z 0: shown\b/m;
+const GUIDE_CAPABILITY = /^  guide_m3: 1920x720, logo 198x88 at 861,52$/m;
 // 仪表原图按 1:1 放置，中心在地图起点（y=134）上方约 38 像素。
 const PANEL = { target: 'panel', x: 861, y: 52, w: 198, h: 88 };
 const GUIDE = Object.assign({}, PANEL, { target: 'm3_guide' });
-// 字标位于原图第 29 至 58 行，外围为阴影。等比缩放后将上方留边移出地图。
-const EDGE = { target: 'map', x: 454, y: -24, w: 180, h: 80 };
+// 保留原图上方的透明留边，让字标从地图第 26 行附近开始，避开上沿的渐暗区域。
+const EDGE = { target: 'map', x: 454, y: 0, w: 180, h: 80 };
 // 上游顶部转向卡片从第 16 行开始，紧凑模式的字标在第 1 至 14 行。
 const COMPACT = { target: 'map', x: 499, y: -12, w: 90, h: 40 };
 
@@ -34,8 +35,7 @@ function placement(text, mode, current, isBottom = bottomCard) {
         !MAP_VIDEO.test(text)) return null;
     const guide = /^target guide_(?:auto|0x10[35]): slot (0x10[35]) scene (\S+) (16x16|1920x720): shown\b/m.exec(text);
     if (!guide) return null;
-    const extended = guide[2] === '0x10004f1' && guide[3] === '1920x720' &&
-        /^  guide_m3: 1920x720, logo 198x88 at 861,52$/m.test(text);
+    const extended = guide[2] === '0x10004f1' && guide[3] === '1920x720' && GUIDE_CAPABILITY.test(text);
     if (guide[3] !== '16x16' && !extended) return null;
     const slot = text.split('\n').find((line) => line.indexOf('slot ' + guide[1] + ' status ') === 0);
     if (!slot || !/ 0x1000310 class \d+ map 3\b/.test(slot) || / 0x1000314 class \d+ map [12]\b/.test(text)) return null;
@@ -60,6 +60,8 @@ class M3Overlay {
     constructor(log, options) {
         const o = options || {};
         this.log = log;
+        this.onGuideState = o.onGuideState;
+        this.guideState = 'map';
         this.file = path.join(o.dir || process.cwd(), 'navigation-m3.json');
         this.createClient = o.createClient || (() => {
             const { ClusterRender } = require('./cluster_render_client.js');
@@ -92,6 +94,12 @@ class M3Overlay {
         this._apply(mode);
     }
 
+    _guideState(state) {
+        if (this.mode !== 'guide' || state === this.guideState) return;
+        this.guideState = state;
+        if (this.onGuideState) this.onGuideState();
+    }
+
     _apply(mode) {
         this.stop();
         if (mode === 'off') return;
@@ -116,6 +124,11 @@ class M3Overlay {
             this.waiting = 0;
             if (cr.quarantine) return;
             const rect = placement(text, this.panelBlocked ? 'map' : mode, this.rect);
+            if (mode === 'guide' && !rect) {
+                // 只认正在提供服务的渲染器。工具即使已安装，版本不匹配时仍会运行标准版。
+                if (!GUIDE_CAPABILITY.test(text)) this._guideState('inactive');
+                else this._guideState(MAP_VIDEO.test(text) ? 'waiting' : 'map');
+            }
             if (!rect) this.panelBlocked = false;
             if (this.rect === PANEL && rect && rect !== PANEL) this.panelBlocked = true;
             // 同级视频重建后会盖住旧图层，地图内的徽标要跟着重建一次。
@@ -130,11 +143,13 @@ class M3Overlay {
             } catch (err) {
                 this.log.warn('加载导航徽标失败：' + err.message);
                 this._pause();
+                this._guideState('blocked');
                 return;
             }
             // 与地图视频同级，后创建的徽标在视频之上，在转向卡片（z 1）之下。
             this.rect = rect;
             this.video = video;
+            if (rect === GUIDE && this.guideState !== 'blocked') this._guideState('pending');
             this.ref = cr.image(Object.assign({ klass: 'content', z: 0, contend: false, exclusive: false,
                 iw: badge.WIDTH, ih: badge.HEIGHT, sampling: 'bilinear' }, rect));
             if (!this.ref || !cr.pixels(this.ref, null, pixels)) this._refused('image');
@@ -143,9 +158,15 @@ class M3Overlay {
             if (ref === this.ref || !ref) this._refused(reason || op);
         });
         cr.on('layer', (ref, state, reason) => {
-            if (ref === this.ref && state === 'error') this._refused(reason || state);
+            if (!ref || ref !== this.ref) return;
+            if (state === 'error') this._refused(reason || state);
+            // shown 是服务端对当前图层的回执。仪表最终如何裁切，仍需实车确认。
+            else if (this.rect === GUIDE) this._guideState(state === 'shown' ? 'shown' : 'pending');
         });
-        cr.on('quarantine', () => this._drop());
+        cr.on('quarantine', () => {
+            this._drop();
+            this._guideState('blocked');
+        });
         cr.on('disconnected', () => this._pause());
         cr.connect();
     }
@@ -154,6 +175,7 @@ class M3Overlay {
         // 同时只发一个请求。超时后重连，丢弃旧连接的迟到应答。
         if (this.waiting) {
             this._drop();
+            this._guideState('pending');
             if (++this.waiting >= 3) {
                 this._pause();
                 this.client.close();
@@ -173,6 +195,7 @@ class M3Overlay {
         } else if (this.rect === GUIDE) {
             // 状态查询和创建图层之间，转向场景可能因告警或结束导航而退出。
             this._drop();
+            this._guideState('blocked');
         } else {
             this._pause();
         }
@@ -191,16 +214,18 @@ class M3Overlay {
         this.waiting = 0;
         this.panelBlocked = false;
         this._drop();
+        this._guideState('map');
     }
 
     stop() {
+        this.mode = 'off';
         this._pause();
         if (this.client) {
             this.client.removeAllListeners();
             this.client.close();
             this.client = null;
         }
-        this.mode = 'off';
+        this.guideState = 'map';
     }
 }
 

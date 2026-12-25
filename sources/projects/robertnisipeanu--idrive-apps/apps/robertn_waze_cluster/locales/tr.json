@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "Store’da Gösterge oluşturucu bileşenini güncelleyin. Gösterge haritası hâlâ kullanılabilir.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "Yakınlaştırma ve dönüş kartını ayarlamak için önce Android Auto altında Yamala seçeneğini belirleyin.",
     "These settings need a compatible Android Auto patch. Check the status above.": "Bu ayarlar uyumlu bir Android Auto yaması gerektirir. Yukarıdaki durumu kontrol edin.",
-    "Shown by the cluster": "Gösterge paneli gösteriyor"
+    "Shown by the cluster": "Gösterge paneli gösteriyor",
+    "Show the phone map on the cluster to check the M3 tool.": "M3 aracını kontrol etmek için telefon haritasını gösterge panelinde açın.",
+    "Enable Hide BMW turn box to use the M3 tool.": "M3 aracını kullanmak için BMW dönüş talimatlarını gizleyin.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "M3 devre dışı. 0.11.0 işleyicisini ve M3 aracını kontrol edip iDrive’ı yeniden başlatın.",
+    "M3 tool active. Waiting for the navigation slot.": "M3 etkin. Dönüş talimatı alanı bekleniyor.",
+    "Waiting for the renderer to confirm the M3 layer.": "İşleyicinin M3 katmanını onaylaması bekleniyor.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "İşleyici M3 katmanının gösterildiğini bildirdi. Panelin üstünü kontrol edin.",
+    "M3 layer unavailable. The full-screen layer stays off.": "M3 katmanı kullanılamıyor. Tam ekran kapalı kalır."
   }
 }

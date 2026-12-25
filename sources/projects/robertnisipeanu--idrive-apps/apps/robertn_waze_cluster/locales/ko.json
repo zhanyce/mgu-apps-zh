@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "Store에서 계기판 렌더러를 업데이트하세요. 계기판 지도는 계속 사용할 수 있습니다.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "Android Auto에서 ‘패치 적용’을 선택하면 줌과 회전 카드를 설정할 수 있습니다.",
     "These settings need a compatible Android Auto patch. Check the status above.": "호환되는 Android Auto 패치가 필요합니다. 위에서 상태를 확인하세요.",
-    "Shown by the cluster": "계기판에서 표시"
+    "Shown by the cluster": "계기판에서 표시",
+    "Show the phone map on the cluster to check the M3 tool.": "M3 도구를 확인하려면 계기판에 휴대폰 지도를 표시하세요.",
+    "Enable Hide BMW turn box to use the M3 tool.": "M3 도구를 사용하려면 BMW 방향 전환 안내를 숨기세요.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "M3 도구가 비활성 상태입니다. 렌더러 0.11.0과 M3 도구를 확인하고 iDrive를 재시작하세요.",
+    "M3 tool active. Waiting for the navigation slot.": "M3 도구가 활성 상태입니다. 방향 안내 영역을 기다리는 중입니다.",
+    "Waiting for the renderer to confirm the M3 layer.": "렌더러의 M3 레이어 확인을 기다리는 중입니다.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "렌더러에서 M3 레이어 표시를 확인했습니다. 계기판 상단을 확인하세요.",
+    "M3 layer unavailable. The full-screen layer stays off.": "M3 레이어를 사용할 수 없습니다. 전체 화면은 꺼져 있습니다."
   }
 }

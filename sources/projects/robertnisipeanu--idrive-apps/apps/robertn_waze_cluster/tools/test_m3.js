@@ -63,7 +63,9 @@ for (const r of [panel, edge, small]) {
     assert(r.y + 29 * r.h / HEIGHT >= 0);
 }
 assert(small.y + 59 * small.h / HEIGHT <= 16);
-assert(edge.y + 59 * edge.h / HEIGHT <= 31);
+assert(edge.y >= 0);
+assert(edge.y + 29 * edge.h / HEIGHT >= 26);
+assert(edge.y + 59 * edge.h / HEIGHT <= 54);
 const pixels = badgePixels();
 assert.strictEqual(pixels.length, WIDTH * HEIGHT * 4);
 // 独立解码原图得到的 RGBA 摘要，覆盖行序、颜色、透明度和阴影。
@@ -127,7 +129,10 @@ class Render extends EventEmitter {
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm3-'));
 const warnings = [];
-const app = new M3Overlay({ warn: (message) => warnings.push(message) }, { dir, createClient: () => new Render() });
+const states = [];
+const app = new M3Overlay({ warn: (message) => warnings.push(message) }, {
+    dir, createClient: () => new Render(), onGuideState: () => states.push(app.guideState)
+});
 try {
     app.start();
     app.select('unknown');
@@ -199,14 +204,43 @@ try {
     app.stop();
     app.start();
     assert.strictEqual(app.mode, 'guide');
+    assert.deepStrictEqual(states, []);
     const trialClient = app.client;
     trialClient.emit('target', 'map', 'shown');
-    for (const status of [route, trial, trial, route, trial, browse]) {
+    function guideStatus(status) {
         if (!app.waiting) app._poll();
         trialClient.emit('status', status);
         assert.strictEqual(trialClient.live, status === trial ? 'm3_guide' : null);
     }
+    guideStatus(route);
+    guideStatus(route);
+    assert.deepStrictEqual(states, ['inactive']);
+    assert.strictEqual(trialClient.images, 0);
+    const ready = trial.replace(', 0x1000310 class 0 map 3', '');
+    guideStatus(ready);
+    guideStatus(trial);
+    guideStatus(trial);
+    assert.deepStrictEqual(states, ['inactive', 'waiting', 'pending']);
+    trialClient.emit('layer', app.ref + 1, 'shown');
+    assert.strictEqual(app.guideState, 'pending');
+    trialClient.emit('layer', app.ref, 'shown');
+    guideStatus(trial);
+    assert.strictEqual(app.guideState, 'shown');
+    trialClient.emit('refused', 'layer', app.ref, 'guide badge unavailable');
+    assert.strictEqual(app.guideState, 'blocked');
+    assert.strictEqual(trialClient.live, null);
+    trialClient.emit('layer', 1, 'shown');
+    assert.strictEqual(app.guideState, 'blocked');
+    guideStatus(trial);
+    trialClient.emit('layer', app.ref, 'shown');
+    assert.strictEqual(app.guideState, 'shown');
+    guideStatus(ready);
+    assert.strictEqual(app.guideState, 'waiting');
+    trialClient.emit('target', 'map', 'parked');
+    assert.strictEqual(app.guideState, 'map');
     assert.strictEqual(trialClient.images, 2);
+    assert(warnings.pop().includes('guide badge unavailable'));
+    console.log('ok   标准版、等待导航、图层回执、拒绝、重试和地图退出的状态提示');
     app.select('off');
     app.start();
     assert.strictEqual(app.client, null);

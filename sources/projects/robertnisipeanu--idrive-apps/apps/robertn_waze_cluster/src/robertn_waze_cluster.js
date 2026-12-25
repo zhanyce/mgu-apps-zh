@@ -145,7 +145,11 @@ class WazeClusterApp extends OnlineApp {
         logger.info(`robertn_waze_cluster ${this.getAppId()} v${pkg.version} starting`);
         this._profiles.start();
         if (!this._id8()) {
-            this._m3 = new M3Overlay(logger);
+            this._m3 = new M3Overlay(logger, {
+                onGuideState: () => {
+                    if (this._visible && this._focus.name === M3_NAME) this._renderPreview();
+                }
+            });
             this._m3.start();
             // 后台启动时须在 initialized() 前报告运行状态，车机才会保留已启用的徽标。
             if (this._m3.client) this.registerActive();
@@ -698,8 +702,13 @@ class WazeClusterApp extends OnlineApp {
         this._renderLogsPreview();
     }
 
-    _hint(name) {
+    _hint(name, choice) {
         const c = this._control;
+        if (name === M3_NAME && this._m3.mode === 'guide' && choice === MAIN.wocM3.choices[M3_MODES.indexOf('guide')]) {
+            if (c.clusterOn() === false) return HINTS.cluster;
+            if (c.hideGuidance() === false || c.guidanceUnavailable()) return HINTS.m3_hide;
+            return HINTS['m3_' + this._m3.guideState];
+        }
         if (name.startsWith('wocHud')) {
             if (c.hudOn() === false) {
                 return HINTS.hud;
@@ -731,7 +740,7 @@ class WazeClusterApp extends OnlineApp {
         // The header's row (UINT_MAX) and the initial highlight share a preview.
         const choice = item.choices && (item.choices[row] || item.choices[this._selectedRow(name)]);
         const { image, text: caption } = choice || item;
-        const text = this._hint(name) || caption;
+        const text = this._hint(name, choice) || caption;
         this._writeCell(PREVIEW_NAME, 'Description', t(text), 'Text', 0);
         this._writeCell(PREVIEW_NAME, 'Illustration', 'preview-' + image + '.png', 'ResourceId', 0);
     }

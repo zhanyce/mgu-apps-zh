@@ -1232,7 +1232,7 @@ async function main() {
         const requests = [render.received.length, patch.received.length];
         const inactive = inactiveReports;
         app._m3.file = PENDING + '.badge';
-        app._m3.createClient = () => Object.assign(new EventEmitter(), { connect() {}, close() {} });
+        app._m3.createClient = () => Object.assign(new EventEmitter(), { connect() {}, close() {}, status() {} });
         try {
             m3.pick(1);
             assert.strictEqual(app._m3.mode, 'panel');
@@ -1250,6 +1250,20 @@ async function main() {
             m3.pick(3);
             assert.strictEqual(m3.shown(), '导航时显示 ///M3: 顶部保留原厂卡片');
             assert.strictEqual(app._m3.mode, 'guide');
+            m3.emit('focus', { row: 0xffffffff });
+            const client = app._m3.client;
+            client.emit('target', 'map', 'shown');
+            client.emit('status', 'target guide_auto: slot 0x105 scene 0x10004f1 16x16: shown (us)');
+            assert(preview['0:Description'].includes('实验工具未生效'), preview['0:Description']);
+            m3.emit('focus', { row: 2 });
+            assert(preview['0:Description'].includes('地图内'));
+            app._m3._poll();
+            client.emit('status', '  guide_m3: 1920x720, logo 198x88 at 861,52\nlayer 1 video of waze-on-cluster on map, content z 0: shown');
+            assert(preview['0:Description'].includes('地图内'));
+            m3.emit('focus', { row: 3 });
+            assert(preview['0:Description'].includes('实验工具已生效'));
+            client.emit('disconnected');
+            assert(preview['0:Description'].includes('仪表显示手机地图'));
             app._lastPress.wocM3 = 0;
             m3.pick(0);
             assert.strictEqual(app._m3.client, null);

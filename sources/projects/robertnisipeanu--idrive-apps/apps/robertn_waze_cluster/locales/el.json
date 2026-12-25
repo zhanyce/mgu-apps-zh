@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "Ενημερώστε τη Μηχανή απόδοσης πίνακα οργάνων στο Store. Ο χάρτης οργάνων παραμένει διαθέσιμος.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "Στο Android Auto επιλέξτε «Εφαρμογή διόρθωσης» για να ρυθμίσετε το ζουμ και την κάρτα στροφής.",
     "These settings need a compatible Android Auto patch. Check the status above.": "Απαιτείται συμβατή διόρθωση Android Auto. Ελέγξτε την κατάσταση πιο πάνω.",
-    "Shown by the cluster": "Εμφανίζεται από τον πίνακα οργάνων"
+    "Shown by the cluster": "Εμφανίζεται από τον πίνακα οργάνων",
+    "Show the phone map on the cluster to check the M3 tool.": "Προβάλετε τον χάρτη του κινητού στον πίνακα οργάνων για έλεγχο του M3.",
+    "Enable Hide BMW turn box to use the M3 tool.": "Κρύψτε τις οδηγίες στροφής BMW για να χρησιμοποιήσετε το M3.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "Ανενεργό M3. Ελέγξτε το σύστημα γραφικών 0.11.0 και το εργαλείο M3. Επανεκκινήστε το iDrive.",
+    "M3 tool active. Waiting for the navigation slot.": "Ενεργό M3. Αναμονή για την περιοχή οδηγιών στροφής.",
+    "Waiting for the renderer to confirm the M3 layer.": "Αναμονή επιβεβαίωσης του επιπέδου M3 από το σύστημα γραφικών.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "Το σύστημα γραφικών αναφέρει προβολή του M3. Ελέγξτε πάνω στον πίνακα οργάνων.",
+    "M3 layer unavailable. The full-screen layer stays off.": "Το επίπεδο M3 δεν είναι διαθέσιμο. Η πλήρης οθόνη παραμένει ανενεργή."
   }
 }

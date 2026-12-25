@@ -170,6 +170,13 @@
     "Update Cluster renderer in the Store. You can still use the map on the cluster.": "Mettez à jour « Rendu du combiné » dans le Store. La carte du combiné reste disponible.",
     "Choose Patch under Android Auto first. You can then adjust zoom and the turn card.": "Dans Android Auto, choisissez « Appliquer le correctif » pour régler le zoom et la carte de manœuvre.",
     "These settings need a compatible Android Auto patch. Check the status above.": "Ces réglages exigent un correctif Android Auto compatible. Vérifiez l’état ci-dessus.",
-    "Shown by the cluster": "Affiché par le tableau de bord"
+    "Shown by the cluster": "Affiché par le tableau de bord",
+    "Show the phone map on the cluster to check the M3 tool.": "Affichez la carte du téléphone au combiné pour vérifier l’outil M3.",
+    "Enable Hide BMW turn box to use the M3 tool.": "Masquez les indications de virage BMW pour utiliser l’outil M3.",
+    "M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.": "Outil M3 inactif. Vérifiez le moteur de rendu 0.11.0 et l’outil M3, puis redémarrez iDrive.",
+    "M3 tool active. Waiting for the navigation slot.": "Outil M3 actif. En attente de la zone de guidage.",
+    "Waiting for the renderer to confirm the M3 layer.": "En attente de la confirmation du calque M3 par le moteur de rendu.",
+    "Renderer reports the M3 layer shown. Check the top of the cluster.": "Le moteur signale le calque M3 visible. Vérifiez le haut du combiné.",
+    "M3 layer unavailable. The full-screen layer stays off.": "Calque M3 indisponible. Le plein écran reste désactivé."
   }
 }

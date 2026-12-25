@@ -79,6 +79,13 @@ const LOGS = {
 };
 
 const HINTS = {
+    m3_map: 'Show the phone map on the cluster to check the M3 tool.',
+    m3_hide: 'Enable Hide BMW turn box to use the M3 tool.',
+    m3_inactive: 'M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.',
+    m3_waiting: 'M3 tool active. Waiting for the navigation slot.',
+    m3_pending: 'Waiting for the renderer to confirm the M3 layer.',
+    m3_shown: 'Renderer reports the M3 layer shown. Check the top of the cluster.',
+    m3_blocked: 'M3 layer unavailable. The full-screen layer stays off.',
     hud: 'To adjust the windscreen map, first select a HUD option under Show on.',
     cluster: 'To use this setting, first select a cluster option under Show on.',
     example: 'Choose a position under Turn card before showing an example.',
