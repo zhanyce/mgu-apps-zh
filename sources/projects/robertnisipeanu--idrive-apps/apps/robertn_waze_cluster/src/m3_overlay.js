@@ -8,10 +8,12 @@ const MODES = ['off', 'panel', 'map'];
 const CLIENT = 'robertn_waze_cluster_m3';
 const POLL_MS = 500;
 const MAP_VIDEO = /^layer (\d+) video of waze-on-cluster on map, content z 0: shown\b/m;
-const PANEL = { target: 'panel', x: 880, y: 62, w: 160, h: 36 };
-const EDGE = { target: 'map', x: 480, y: 2, w: 128, h: 29 };
-// 上游顶部转向卡片从第 16 行开始。
-const COMPACT = { target: 'map', x: 512, y: 1, w: 64, h: 14 };
+// 仪表原图按 1:1 放置，中心在地图起点（y=134）上方约 38 像素。
+const PANEL = { target: 'panel', x: 861, y: 52, w: 198, h: 88 };
+// 字标位于原图第 29 至 58 行，外围为阴影。等比缩放后将上方留边移出地图。
+const EDGE = { target: 'map', x: 454, y: -24, w: 180, h: 80 };
+// 上游顶部转向卡片从第 16 行开始，紧凑模式的字标在第 1 至 14 行。
+const COMPACT = { target: 'map', x: 499, y: -12, w: 90, h: 40 };
 
 function bottomCard() {
     // 地图控制套接字只能连接一个客户端，留给设置页和驾驶员配置。
@@ -114,13 +116,21 @@ class M3Overlay {
             if (rect === this.rect && video === this.video) return;
             this._drop();
             if (!rect) return;
-            const badge = require('./m3_badge.js');
+            let badge, pixels;
+            try {
+                badge = require('./m3_badge.js');
+                pixels = badge.badgePixels();
+            } catch (err) {
+                this.log.warn('加载导航徽标失败：' + err.message);
+                this._pause();
+                return;
+            }
             // 与地图视频同级，后创建的徽标在视频之上，在转向卡片（z 1）之下。
             this.rect = rect;
             this.video = video;
             this.ref = cr.image(Object.assign({ klass: 'content', z: 0, contend: false, exclusive: false,
                 iw: badge.WIDTH, ih: badge.HEIGHT, sampling: 'bilinear' }, rect));
-            if (!this.ref || !cr.pixels(this.ref, null, badge.badgePixels())) this._refused('image');
+            if (!this.ref || !cr.pixels(this.ref, null, pixels)) this._refused('image');
         });
         cr.on('refused', (op, ref, reason) => {
             if (ref === this.ref || !ref) this._refused(reason || op);

@@ -2,6 +2,7 @@
 'use strict';
 
 const assert = require('assert');
+const crypto = require('crypto');
 const EventEmitter = require('events');
 const fs = require('fs');
 const os = require('os');
@@ -42,12 +43,46 @@ assert.strictEqual(placement(route.replace('0x1000400', '0x10004f8'), 'panel'), 
 assert.strictEqual(placement(route + '\nlayer 7 image of another on panel, content z 0: shown', 'panel'), edge);
 assert.strictEqual(placement(route + card, 'map', null, () => true), edge);
 const small = placement(route + card, 'map', null, () => false);
-assert(small.y + small.h <= 16 && small.x * 2 + small.w === 1088);
+assert.strictEqual(small.x * 2 + small.w, 1088);
+assert.deepStrictEqual([panel.w, panel.h], [198, 88]);
+assert.strictEqual(panel.y + panel.h / 2, 96);
+for (const r of [panel, edge, small]) {
+    assert.strictEqual(r.w * HEIGHT, r.h * WIDTH);
+    assert(r.y + 29 * r.h / HEIGHT >= 0);
+}
+assert(small.y + 59 * small.h / HEIGHT <= 16);
+assert(edge.y + 59 * edge.h / HEIGHT <= 31);
 const pixels = badgePixels();
 assert.strictEqual(pixels.length, WIDTH * HEIGHT * 4);
-assert.strictEqual(pixels[3], 0);
-assert.strictEqual(pixels[(WIDTH * 5 + 118) * 4 + 3], 255);
+// 独立解码原图得到的 RGBA 摘要，覆盖行序、颜色、透明度和阴影。
+assert.strictEqual(crypto.createHash('sha256').update(pixels).digest('hex'),
+    '817516786343e785e2a3c151f169020f03ba8abf65a3b2aa89557f647581cb74');
+assert.strictEqual(badgePixels(), pixels);
 console.log('ok   导航识别、告警优先、位置、转向卡片避让及徽标像素');
+
+// 模拟车机链接后的目录。缺失或损坏的贴图不进入渲染器。
+const installed = fs.mkdtempSync(path.join(os.tmpdir(), 'm3-installed-'));
+try {
+    const manifest = require('../mgu-app.json');
+    const pkg = require('../package/package.json');
+    assert(manifest.onDemand.includes('src/m3_badge.js'));
+    assert(pkg.files.includes('assets'));
+    const js = path.join(installed, 'javascript');
+    const assets = path.join(installed, 'assets');
+    const name = 'KI_2D_MLogo_M3_MSPORT.png';
+    fs.mkdirSync(js);
+    fs.mkdirSync(assets);
+    fs.copyFileSync(require.resolve('../src/m3_badge.js'), path.join(js, 'm3_badge.js'));
+    const linked = require(path.join(js, 'm3_badge.js'));
+    assert.throws(() => linked.badgePixels(), /ENOENT/);
+    fs.writeFileSync(path.join(assets, name), Buffer.alloc(32));
+    assert.throws(() => linked.badgePixels(), /校验失败/);
+    fs.copyFileSync(path.join(__dirname, '..', 'package', 'assets', name), path.join(assets, name));
+    assert.deepStrictEqual(linked.badgePixels(), pixels);
+    console.log('ok   车机目录、贴图校验和离线加载');
+} finally {
+    fs.rmSync(installed, { recursive: true, force: true });
+}
 
 class Render extends EventEmitter {
     constructor() {
@@ -63,6 +98,7 @@ class Render extends EventEmitter {
         assert(['panel', 'map'].includes(opts.target));
         assert.strictEqual(opts.contend, false);
         assert.strictEqual(opts.exclusive, false);
+        assert.deepStrictEqual([opts.iw, opts.ih], [198, 88]);
         this.live = opts.target;
         return ++this.images;
     }

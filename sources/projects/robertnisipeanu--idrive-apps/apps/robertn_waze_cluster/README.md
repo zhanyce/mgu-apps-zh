@@ -14,7 +14,7 @@ Android Auto. The app's **Status** for each tells you.
 
 ## 中文源 ID7 版的导航徽标
 
-“导航时显示 ///M3”默认关闭。开启后，应用在仪表显示手机地图且 BMW 转向提示被隐藏时补画徽标。普通浏览和结束导航后由原车显示车标。此项设置在车机上保存，所有驾驶员共用。
+“导航时显示 ///M3”默认关闭。开启后，应用在仪表显示手机地图且 BMW 转向提示被隐藏时叠加标准 M3 原厂贴图。普通浏览和结束导航后由原车显示车标。此项设置在车机上保存，所有驾驶员共用。
 
 1. 在百度地图中保持“CarPlay 仪表盘无图导航信息投屏”开启，让换挡提示（Redline）继续接收转向信息。
 2. 在“地图仪表盘显示 → 常规”勾选“隐藏 BMW 转向提示”。
@@ -22,7 +22,7 @@ Android Auto. The app's **Status** for each tells you.
 
 应用随主机启动，关闭此功能时不连接仪表渲染器。应用只在独立仪表图层上使用顶部位置。该图层被占用、与 HUD 共用场景或不可用时，徽标改在地图内显示。应用不写入 HUD，也不改动手机传来的导航数据。
 
-本功能已在模拟仪表上测试。实车可以停车后依次检查浏览地图、开始导航、结束导航时的车标、HUD 转向提示和右侧媒体卡片。
+应用内置 [BMW KOMBI160 的 M3 纹理](package/assets/NOTICE.md)，无需联网下载。仪表顶部按原图 198 × 88 像素显示，含透明边缘和阴影。位置根据 ID7 实车照片估算，地图上沿模式会等比缩小。已在模拟仪表上测试，实车可停车后依次检查浏览地图、开始导航、结束导航时的车标、HUD 转向提示和右侧媒体卡片。
 
 ## Install
 
@@ -319,7 +319,7 @@ Enter starts or stops a fake CarPlay stream.
 | `src/waze_cluster_control.js` | the render and patch socket clients and the status logic |
 | `src/logs_control.js` | the logs socket client |
 | `src/profile_sync.js` | the driver profile in use and its own map settings |
-| `src/m3_overlay.js`, `src/m3_badge.js` | 中文源 ID7 导航徽标的显示条件、位置和绘制 |
+| `src/m3_overlay.js`, `src/m3_badge.js` | 中文源 ID7 导航徽标的显示条件、位置与纹理解码 |
 | `src/cluster_render_client.js` | [上游仪表渲染客户端](https://github.com/robertnisipeanu/idrive-apps/blob/1c96bd5ed9ee2f55806612e514f4111ed0dfbaf3/native/cluster-render/js/cluster_render_client.js)（MPL-2.0，见 `package/LICENSE-cluster-render.txt`） |
 | `src/qr.js`, `src/qrcodegen.js` | the QR code PNG; Project Nayuki's generator (MIT, `LICENSE-qrcodegen.txt`) |
 | `src/previews.js` | illustrations and captions for settings, choices and Logs |
@@ -329,3 +329,5 @@ Enter starts or stops a fake CarPlay stream.
 ### License
 
 GPL-3.0-or-later (`LICENSE`). Third-party files keep their own licenses.
+
+The BMW M3 texture is a separate asset. See [asset attribution](package/assets/NOTICE.md).
