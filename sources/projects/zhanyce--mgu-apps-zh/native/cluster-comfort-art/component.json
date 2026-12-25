@@ -1,0 +1,47 @@
+{
+  "id": "cluster-comfort-art",
+  "kind": "tool",
+  "version": "0.1.0",
+  "title": "音乐封面背景渲染组件",
+  "description": "随音乐封面背景应用安装，兼容标准 ID7 仪表渲染器 0.11.0 和 M3 导航徽标 0.1.0、0.1.1。安装或移除后请停车重启主机。",
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "cluster-render": "0.11.0"
+  },
+  "optional": true,
+  "uninstallable": true,
+  "files": [
+    {
+      "path": "cluster-render",
+      "from": "files/cluster-render",
+      "mode": "0755"
+    },
+    {
+      "path": "cluster-render-idrive7",
+      "from": "files/cluster-render-idrive7",
+      "mode": "0755"
+    },
+    {
+      "path": "select.js",
+      "from": "files/select.js",
+      "mode": "0644"
+    },
+    {
+      "path": "LICENSE",
+      "from": "files/LICENSE",
+      "mode": "0644"
+    }
+  ],
+  "dropins": [
+    {
+      "unit": "cluster-render.service",
+      "name": "70-comfort-art.conf",
+      "from": "70-comfort-art.conf"
+    }
+  ],
+  "units": [],
+  "restart": [],
+  "author": "zhanyce"
+}

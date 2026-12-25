@@ -18642,6 +18642,85 @@
         ],
         "sdk": "sources/projects/Drake1804--meridian-cluster/oap-sdk"
       }
+    },
+    {
+      "id": "cluster-comfort-art",
+      "kind": "tool",
+      "path": "sources/projects/zhanyce--mgu-apps-zh/native/cluster-comfort-art"
+    },
+    {
+      "id": "zhanyce_comfort_art",
+      "kind": "app",
+      "title": "音乐封面背景",
+      "description": "在 Comfort 模式下，将当前专辑封面淡化显示在右侧原厂音乐卡片后方。默认关闭，仅适用 ID7，首次安装后请停车重启主机。",
+      "author": "zhanyce",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-comfort-art": "0.1.0",
+        "cluster-render": "0.11.0",
+        "mgu-python": "1.0.2"
+      },
+      "uninstallable": true,
+      "path": "sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe/kit/runtime",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe/kit/tools",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe/LICENSE",
+          "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe/NOTICE.zh-CN.md",
+          "sources/shared/063575fea48c62abbe5d",
+          "sources/shared/08dc7ae0dbbcf111bb6c",
+          "sources/shared/11af3d8d34cc91fbc40f",
+          "sources/shared/14b84b9e4e46b765e8f7",
+          "sources/shared/267d9d361d0b2f5092cb",
+          "sources/shared/a35903c25860d6286547",
+          "sources/shared/c7f2523d11a7b464a60d",
+          "sources/shared/34db5b2f8ac7d879e972",
+          "sources/shared/36fd2c46d7eaf06a49b1",
+          "sources/shared/3835530bb7b786bf92e2",
+          "sources/shared/393e0969f933e874c539",
+          "sources/shared/410d40c2a1a81c60930e",
+          "sources/shared/4bbed315ae1d755c29d2",
+          "sources/shared/5a050c080065eb8fbc34",
+          "sources/shared/5e11be10e9f507b80ea7",
+          "sources/shared/642bdb0447a1e805a65a",
+          "sources/shared/65a65889f78ad36510a7",
+          "sources/shared/67b9f6e1e98a06a1d0af",
+          "sources/shared/8da9be6a3608cd7380e3",
+          "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/92c05c4587a94d986684",
+          "sources/shared/a04d9cb4d144f5b47f09",
+          "sources/shared/a35e38e149ff17df96d0",
+          "sources/shared/b32804cfb9237bbbb661",
+          "sources/shared/aa72f65e3d2350fb1ad8",
+          "sources/shared/c02e247e50901d14eb3c",
+          "sources/shared/c54d151be7223d86c7b8",
+          "sources/shared/a36ffd1e27608bba0ccb",
+          "sources/shared/d111e04b26ba042fcd38",
+          "sources/shared/d19141a9cd590270140c",
+          "sources/shared/e29f375606943df67939",
+          "sources/shared/e861baf8cca23621e243",
+          "sources/shared/e9d4c4a9da62bbdf599f",
+          "sources/shared/ee29607e1778c2cc3ae8",
+          "sources/shared/efb31825cb8d37bb7f8c",
+          "sources/shared/f4450ce60feeaf5fed72",
+          "sources/shared/f7a5318e10edb1749a28",
+          "sources/shared/f91caa36434b0805716c",
+          "sources/shared/c95681fd9e61a3f33205"
+        ],
+        "sdk": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe/oap-sdk"
+      }
     }
   ]
 }

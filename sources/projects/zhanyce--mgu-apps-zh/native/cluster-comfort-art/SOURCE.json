@@ -1,0 +1,12 @@
+{
+  "repo": "robertnisipeanu/idrive-apps",
+  "commit": "1c96bd5ed9ee2f55806612e514f4111ed0dfbaf3",
+  "files": 275,
+  "size": 4396151,
+  "sha256": "1c47a32ab95f0be39bfc0023e8fd15c804b9610c820c0cb01125320ce6909a68",
+  "archive": "source/cluster-render-0.11.0.tar.xz",
+  "archivePaths": ["native/cluster-render"],
+  "excludedSDK": 0,
+  "upstreamVersion": "0.11.0",
+  "patch": "source/comfort-art.patch"
+}

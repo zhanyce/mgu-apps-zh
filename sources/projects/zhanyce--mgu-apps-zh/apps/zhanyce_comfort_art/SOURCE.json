@@ -1,0 +1,26 @@
+{
+  "repo": "zhanyce/mgu-apps-zh",
+  "origin": "本仓库原创应用",
+  "dependencies": [
+    {
+      "repo": "cauliflowermossgrape/idrive7-apps",
+      "commit": "1afb5499bccd968316d2d3dd4ce611c4bb9fe83b",
+      "path": "kit"
+    },
+    {
+      "repo": "robertnisipeanu/idrive-apps",
+      "commit": "1c96bd5ed9ee2f55806612e514f4111ed0dfbaf3",
+      "path": "apps/robertn_waze_cluster/src/cluster_render_client.js"
+    },
+    {
+      "repo": "tjmodsss/tjm-apps",
+      "commit": "397d1c5db6fd2770fe6360c3341725389ebd5df8",
+      "path": "apps/zekai_cluster_themes/jpeg-decoder.js"
+    },
+    {
+      "repo": "arefahmad/idrive7-apps",
+      "commit": "54cbce13692710f2cb5a6bd38457acf43ec08171",
+      "path": "kit/runtime/png.js"
+    }
+  ]
+}

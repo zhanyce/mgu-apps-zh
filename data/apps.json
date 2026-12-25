@@ -3578,5 +3578,20 @@
       "mgu-python": "1.0.2"
     },
     "sourceOnly": true
+  },
+  {
+    "id": "zhanyce_comfort_art",
+    "category": "座舱",
+    "title": "音乐封面背景",
+    "description": "在 Comfort 模式下，将当前专辑封面淡化显示在右侧原厂音乐卡片后方。默认关闭，仅适用 ID7，首次安装后请停车重启主机。",
+    "version": "0.1.0",
+    "project": "https://github.com/zhanyce/mgu-apps-zh",
+    "source": "https://github.com/zhanyce/mgu-apps-zh/tree/main/sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art",
+    "requires": {
+      "cluster-comfort-art": "0.1.0",
+      "cluster-render": "0.11.0",
+      "mgu-python": "1.0.2"
+    },
+    "sourceOnly": true
   }
 ]

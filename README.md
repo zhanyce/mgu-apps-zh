@@ -56,7 +56,7 @@ ID7 车主可在[地图仪表盘显示](sources/projects/robertnisipeanu--idrive
 
 ## 收录范围
 
-当前收录 262 款源码应用，来源于多个公开的 ID7、MGU Store 和 BMW 车机应用项目。应用按驾驶、诊断、座舱、出行、娱乐和系统分类，完整版本和功能说明见 [APPS.md](APPS.md)。下方表格列出每个上游仓库及其收录应用。
+当前收录 263 款源码应用，来源于多个公开的 ID7、MGU Store 和 BMW 车机应用项目。应用按驾驶、诊断、座舱、出行、娱乐和系统分类，完整版本和功能说明见 [APPS.md](APPS.md)。下方表格列出每个上游仓库及其收录应用。
 
 ## 上游仓库与收录应用
 
@@ -65,7 +65,7 @@ ID7 车主可在[地图仪表盘显示](sources/projects/robertnisipeanu--idrive
 
 <!-- upstream-table:start -->
 
-下表列出 127 个上游仓库及本合集收录的 262 款应用。
+下表列出 128 个上游仓库及本合集收录的 263 款应用。
 点击仓库名打开原项目，点击应用名查看本合集的源码和构建配置。括号内为应用清单中的原名。
 应用功能和版本见 [应用目录](APPS.md)。
 
@@ -198,6 +198,7 @@ ID7 车主可在[地图仪表盘显示](sources/projects/robertnisipeanu--idrive
 | [Yaz210g/nrp-idrive-apps](https://github.com/Yaz210g/nrp-idrive-apps) | 1 | [NRP 发动机数据（NRP Dashboard）](sources/projects/Yaz210g--nrp-idrive-apps/apps/nrp_dash/) |
 | [ytx9i/over9-sport](https://github.com/ytx9i/over9-sport) | 3 | [OVER 9 反应测试（OVER 9 Reaction）](sources/projects/ytx9i--over9-sport/apps/over9_reaction/)、[OVER 9 放松场景（OVER 9 Relax）](sources/projects/ytx9i--over9-sport/apps/over9_scenes/)、[OVER 9 联系方式](sources/projects/ytx9i--over9-sport/apps/over9/) |
 | [Zakh294/bmw-sugar-apps](https://github.com/Zakh294/bmw-sugar-apps) | 2 | [Samsung DeX 投屏（DeX Drive）](sources/projects/Zakh294--bmw-sugar-apps/apps/dex_drive/)、[道路摄像头提醒（SpeedCam）](sources/projects/Zakh294--bmw-sugar-apps/apps/speedcam_ua/) |
+| [zhanyce/mgu-apps-zh](https://github.com/zhanyce/mgu-apps-zh) | 1 | [音乐封面背景](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/) |
 
 <!-- upstream-table:end -->
 

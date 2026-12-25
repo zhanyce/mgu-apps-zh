@@ -1,0 +1,672 @@
+diff --git a/native/cluster-render/CHANGELOG.md b/native/cluster-render/CHANGELOG.md
+index 08c789f..db05d58 100644
+--- a/native/cluster-render/CHANGELOG.md
++++ b/native/cluster-render/CHANGELOG.md
+@@ -2,6 +2,8 @@
+
+ ## Unreleased
+
++ID7 支持在原有导航场景中显示导航徽标和右侧封面背景。两个功能均默认关闭。
++
+ ## 0.11.0
+
+ An app that hosts the map can name the place for its turn card there, and the
+diff --git a/native/cluster-render/Makefile b/native/cluster-render/Makefile
+index 6d25770..61b0aa7 100644
+--- a/native/cluster-render/Makefile
++++ b/native/cluster-render/Makefile
+@@ -254,2 +254,5 @@ $(H)/host_service: $(O)/test/host_service.o $(CORE_OBJ)
+
++$(H)/guide_host: $(O)/test/guide_host.o $(CORE_OBJ) $(O)/src/settings.o $(O)/src/config.o $(O)/src/holds.o
++	$(CXX) $(CXXFLAGS) -o $@ $^ -lpthread
++
+ $(H)/map_upload_test: $(KO)/test/map_upload_test.o $(KO)/kit/map_geometry.o $(KO)/kit/dirty_tiles.o
+diff --git a/native/cluster-render/cluster-render.conf b/native/cluster-render/cluster-render.conf
+index 4b85acc..0ac278c 100644
+--- a/native/cluster-render/cluster-render.conf
++++ b/native/cluster-render/cluster-render.conf
+@@ -243,6 +243,11 @@ guide_slots = auto
+ guide_scene_id = 0x010004f1
+ guide_content_class = 0
+ guide_take_over = 0x01000310
++# ID7 实验功能。中文源地图应用的“顶部保留原厂卡片”通过 m3_guide 复用转向提示区。
++# 默认关闭。启用时仅使用现有的 0x010004f1 场景，不申请右侧媒体或 HUD 槽位。
++guide_m3 = 0
++# 允许音乐封面背景应用使用受限的右侧图层，只有应用提交有效图片后才显示。
++comfort_art = 0
+
+ # --- iDrive 8 targets ---------------------------------------------------------------
+ # On iDrive 8 a target is a DCSM category of the cluster and the content
+diff --git a/native/cluster-render/src/compositor.cpp b/native/cluster-render/src/compositor.cpp
+index 028daa7..760aca1 100644
+--- a/native/cluster-render/src/compositor.cpp
++++ b/native/cluster-render/src/compositor.cpp
+@@ -2279,6 +2279,10 @@ bool Compositor::arrangement_needed(int64_t now_ms) const
+         const bool kept = slots_->kept((int)ti);
+         if (ts.state != t.last_slot_state || ts.rendering != t.last_rendering || kept != t.last_kept)
+             return true;
++        if (slots_->targets()[ti].comfort_art && t.art_visible != slots_->art_visible((int)ti))
++            return true;
++        if (slots_->targets()[ti].guide_m3 && t.badge_visible != slots_->guide_badge_visible((int)ti))
++            return true;
+         if (fade_ms_ > 0 && t.graph) {
+             const bool on_screen = ts.state == TargetState::Shown || ts.state == TargetState::Lingering || kept;
+             if ((on_screen && t.arr.wanted && t.fade < 1.0f) || (!on_screen && t.fade > 0.0f))
+@@ -2324,6 +2328,11 @@ void Compositor::arrange(int64_t now_ms)
+         Target &t = targets_[ti];
+         const TargetStatus &ts = slots_->status((int)ti);
+         t.last_slot_state = ts.state;
++        const bool badge = slots_->targets()[ti].guide_m3;
++        t.badge_visible = badge && slots_->guide_badge_visible((int)ti);
++        t.art_visible = badge && slots_->art_visible((int)ti);
++        if (slots_->targets()[ti].comfort_art)
++            slots_->art_wanted(false);
+         t.last_rendering = ts.rendering;
+         t.last_kept = slots_->kept((int)ti);
+         std::vector<StackItem> &items = items_[ti];
+@@ -2357,7 +2366,10 @@ void Compositor::arrange(int64_t now_ms)
+             it.klass = p.klass;
+             it.z = p.z;
+             it.seq = l.seq();
+-            it.visible = p.visible && e.error.empty() && !s.refused && !s.aref;
++            const bool usable = p.visible && e.error.empty() && !s.refused && !s.aref;
++            if (p.comfort_art)
++                slots_->art_wanted(usable && s.ready && s.have);
++            it.visible = usable && (!badge || (p.comfort_art ? t.art_visible : t.badge_visible));
+             it.ready = s.ready && s.have;
+             it.exclusive = p.exclusive;
+             it.prewarm = p.prewarm;
+@@ -2387,7 +2399,9 @@ void Compositor::arrange(int64_t now_ms)
+             t.arr.contend = t.arr.contend || scenes_[sc].contend;
+         }
+         fade((int)ti, t, now_ms);
+-        slots_->want((int)ti, t.arr.wanted, t.arr.contend, t.arr.guide_hold, t.arr.yield, t.arr.preload, t.arr.remember);
++        // 徽标只能随转向场景显示，不能申请或延长槽位。保留原有的 follow() 仲裁。
++        if (!slots_->targets()[ti].guide_m3)
++            slots_->want((int)ti, t.arr.wanted, t.arr.contend, t.arr.guide_hold, t.arr.yield, t.arr.preload, t.arr.remember);
+         if (!t.graph)
+             continue;
+         const bool cv = t.composite && t.composite->attached();
+@@ -2537,6 +2551,9 @@ void Compositor::fade(int ti, Target &t, int64_t now_ms)
+         t.fade = 1.0f;
+     } else if (!on_screen) {
+         t.fade = 0.0f;   /* nothing of it is on screen, or the display took it: no fade */
++    } else if (slots_->targets()[ti].guide_m3) {
++        // 与原厂徽标直接交接，第一帧就按原图亮度显示。
++        t.fade = 1.0f;
+     } else if (t.arr.wanted) {
+         t.fade = std::min(1.0f, t.fade + step);
+     } else {
+diff --git a/native/cluster-render/src/compositor.h b/native/cluster-render/src/compositor.h
+index d8c1516..d37478b 100644
+--- a/native/cluster-render/src/compositor.h
++++ b/native/cluster-render/src/compositor.h
+@@ -782,6 +782,7 @@ private:
+         std::vector<uint32_t> touched;
+         /* Cached slot snapshot from the last arrange(). */
+         TargetState last_slot_state = TargetState::Idle;
++        bool badge_visible = false, art_visible = false;
+         Rendering last_rendering = Rendering();
+         bool last_kept = false;
+         /* The occlusion walk's layers above the lowest video, by draw
+diff --git a/native/cluster-render/src/layer.h b/native/cluster-render/src/layer.h
+index 059b0a8..c48685d 100644
+--- a/native/cluster-render/src/layer.h
++++ b/native/cluster-render/src/layer.h
+@@ -50,6 +50,7 @@ struct Shown {
+
+ /* What a client sets on a layer, at any time. */
+ struct LayerParams {
++    bool comfort_art = false;
+     Klass klass = Klass::Content;
+     int z = 0;
+     bool visible = true, exclusive = false, prewarm = false, contend = false;
+diff --git a/native/cluster-render/src/server.cpp b/native/cluster-render/src/server.cpp
+index b81aaf2..8c329eb 100644
+--- a/native/cluster-render/src/server.cpp
++++ b/native/cluster-render/src/server.cpp
+@@ -25,6 +25,10 @@ namespace crs {
+
+ namespace {
+
++const char kM3Client[] = "robertn_waze_cluster_m3";
++const Rect kM3Rect{861, 52, 198, 88};
++const Rect kArtRect{1180, 100, 520, 480};
++
+ /* CLOCK_BOOTTIME, which goes on through a suspend; the loop's clock does
+  * not. */
+ int64_t boot_ms()
+@@ -1122,6 +1126,29 @@ bool Server::apply(Layer *l, const cr::Json &j, std::string *err)
+     return true;
+ }
+
++int Server::guide_for_image(bool prepare, bool art) const
++{
++    for (size_t i = 0; i < slots_->targets().size(); ++i) {
++        const TargetSpec &g = slots_->targets()[i];
++        if (!g.guide_m3)
++            continue;
++        // 地图可见时允许先上传一张固定尺寸的图片，显示时机由合成器逐帧判断。
++        if (art) {
++            if (!g.comfort_art) continue;
++        } else if (prepare) {
++            const int lead = slots_->index(g.follows);
++            if (lead < 0 || slots_->status(lead).state != TargetState::Shown)
++                continue;
++        } else if (!slots_->guide_badge_visible((int)i))
++            continue;
++        for (const Layer *l : comp_->layers())
++            if (l->target() == (int)i && l->params.comfort_art == art)
++                return -1;
++        return (int)i;
++    }
++    return -1;
++}
++
+ void Server::op_layer(Client &c, const cr::Json &j, int64_t now_ms)
+ {
+     double ref_d = 0;
+@@ -1135,8 +1162,18 @@ void Server::op_layer(Client &c, const cr::Json &j, int64_t now_ms)
+         error(c, "layer", ref, "ref in use");
+         return;
+     }
+-    const int target = slots_->index(str(j, "target"));
+-    if (target < 0 || !slots_->targets()[target].follows.empty()) {
++    // 每种图片只允许一个固定位置的图层。其他客户端无法通过场景名直接申请。
++    const std::string name = str(j, "target");
++    const bool prepare = name == "m3_guide_ready";
++    const bool badge = (prepare || name == "m3_guide") && c.app == kM3Client;
++    const bool art = name == "comfort_art" && c.app == "zhanyce_comfort_art";
++    const bool fixed = badge || art;
++    const int target = fixed ? guide_for_image(prepare, art) : slots_->index(name);
++    if (fixed && (target < 0 || str(j, "kind") != "image" || j.count("canvas"))) {
++        error(c, "layer", ref, "guide badge unavailable");
++        return;
++    }
++    if (target < 0 || (!fixed && !slots_->targets()[target].follows.empty())) {
+         error(c, "layer", ref, "unknown target " + str(j, "target"));
+         return;
+     }
+@@ -1208,6 +1245,24 @@ void Server::op_layer(Client &c, const cr::Json &j, int64_t now_ms)
+             error(c, "layer", ref, "sampling must be nearest or bilinear");
+             return;
+         }
++        if (art) {
++            if (lp.rect != kArtRect || iw != 260 || ih != 240 || s != "bilinear") {
++                error(c, "layer", ref, "unexpected cover geometry");
++                return;
++            }
++            lp = LayerParams{};
++            lp.comfort_art = true;
++            lp.rect = kArtRect;
++            lp.opacity = 0.46f;
++            fps = 1;
++        } else if (badge) {
++            if (lp.rect != kM3Rect || iw != kM3Rect.w || ih != kM3Rect.h) {
++                error(c, "layer", ref, "unexpected guide badge size or position");
++                return;
++            }
++            lp = LayerParams{};
++            lp.rect = kM3Rect;
++        }
+         id = comp_->add_image(c.id, target, lp, (uint32_t)iw, (uint32_t)ih, (uint32_t)fps,
+                               s == "nearest" ? Sampling::Nearest : Sampling::Bilinear, now_ms, &err);
+     } else if (kind == "effect") {
+@@ -1278,6 +1333,8 @@ void Server::op_layer(Client &c, const cr::Json &j, int64_t now_ms)
+         return;
+     }
+     c.refs[ref] = id;
++    if (fixed && guard_.on())
++        note(c, target, now_ms);
+     log_info("client %llu (%s): %s layer %u on %s (%s, z %d)", (unsigned long long)c.id, c.app.c_str(), kind.c_str(),
+              id, spec.name.c_str(), klass_name(lp.klass), lp.z);
+ }
+@@ -1473,6 +1530,10 @@ void Server::on_json(Client &c, const std::string &body, int64_t now_ms)
+         c.shm.erase(ref);
+         return;
+     }
++    if (slots_->targets()[l->target()].guide_m3) {
++        error(c, op, ref, "fixed guide badge");
++        return;
++    }
+     op_on_layer(c, op, ref, l, j);
+ }
+
+@@ -2605,6 +2666,13 @@ std::string Server::format_status(int64_t now_ms, bool live) const
+                       st.reason.empty() ? "" : (" " + st.reason).c_str(), alt, rendering.empty() ? "" : "; ",
+                       rendering.c_str());
+         s += line;
++        if (spec.comfort_art) {
++            s += "  comfort_art: 1 ";
++            s += slots_->art_state((int)t);
++            s += "\n";
++        }
++        if (spec.guide_m3)
++            s += "  guide_m3: 1920x720, logo 198x88 at 861,52\n  guide_m3_ready: 1\n";
+         if (const CompositeVideo *cv = comp_->composite((int)t)) {
+             std::snprintf(line, sizeof line, "  videos composed into one %ux%u at %d,%d: ", cv->video().w,
+                           cv->video().h, cv->x(), cv->y());
+diff --git a/native/cluster-render/src/server.h b/native/cluster-render/src/server.h
+index 7b4b280..43d4939 100644
+--- a/native/cluster-render/src/server.h
++++ b/native/cluster-render/src/server.h
+@@ -212,6 +212,7 @@ private:
+     /* The app name of the client with this id; "?" for none. */
+     std::string app_of(uint64_t id) const;
+     std::string format_status(int64_t now_ms, bool live) const;
++    int guide_for_image(bool prepare, bool art) const;
+
+     Compositor *comp_;
+     SlotManager *slots_;
+diff --git a/native/cluster-render/src/settings.cpp b/native/cluster-render/src/settings.cpp
+index a11ad7b..00af466 100644
+--- a/native/cluster-render/src/settings.cpp
++++ b/native/cluster-render/src/settings.cpp
+@@ -202,6 +202,8 @@ void define_keys(cld::Config *cfg)
+     cfg->define("hud_scene_files", "0");
+     cfg->define("dcsm_hmi_client_handle", "1");
+     cfg->define("guide_hold", "1");
++    cfg->define("guide_m3", "0");
++    cfg->define("comfort_art", "0");
+     cfg->define("guide_slots", "auto");
+     cfg->define("guide_scene_id", "0x010004f1");
+     cfg->define("guide_content_class", "0");
+@@ -416,11 +418,25 @@ bool load_targets(const cld::Config &cfg, int generation, std::vector<TargetSpec
+     if (generation == 8)
+         return true;
+     std::string warn;
++    const size_t first_hold = out->size();
+     const bool held = load_holds(HoldSettings{cfg.str("guide_hold"), cfg.str("guide_slots"), cfg.str("guide_scene_id"),
+                                               cfg.str("guide_content_class"), cfg.str("guide_take_over")},
+                                  allowed, out, &warn);
+     if (!warn.empty())
+         log_warn("guide hold%s: %s", held ? "" : " off", warn.c_str());
++    if (cfg.str("guide_m3") != "1")
++        return true;
++    // 只扩大原有的单个导航场景。自定义槽位、额外场景和 ID8 均沿用原配置。
++    if (cfg.str("guide_hold") == "1" && held && out->size() == first_hold + 1) {
++        TargetSpec &t = out->back();
++        if ((t.name == "guide_auto" || t.slot == 0x103 || t.slot == 0x105) && t.scene_id == 0x010004f1 &&
++            t.content_class == 0 && t.take_over_contents == std::vector<uint64_t>{0x01000310}) {
++            t.guide_m3 = true;
++            t.comfort_art = cfg.str("comfort_art") == "1";
++            t.width = 1920;
++            t.height = 720;
++        }
++    }
+     return true;
+ }
+
+diff --git a/native/cluster-render/src/slots.cpp b/native/cluster-render/src/slots.cpp
+index 1e5a6b1..db70647 100644
+--- a/native/cluster-render/src/slots.cpp
++++ b/native/cluster-render/src/slots.cpp
+@@ -297,6 +297,49 @@ bool SlotManager::fall_back(int i, const std::string &why, int64_t now_ms)
+     return true;
+ }
+
++// 0x200 由 BMW 管理。0x220 激活、列表弹出或安全带告警出现时立即撤下背景。
++// 只确认原厂区域在前台，槽位表无法区分该区域内部的每一张 BC 卡片。
++const char *SlotManager::art_state(int i) const
++{
++    const TargetSpec &g = specs_[i];
++    bool media = false;
++    for (const auto &entry : slots_) {
++        for (const SlotInfo &s : entry.second) {
++            if (!s.map_status || s.map_status == 3)
++                continue;
++            if (s.content == kGuideWarning || s.slot == 0x201 || s.slot == 0x202 ||
++                s.slot == 0x203 || s.slot == 0x220)
++                return "blocked";
++            if (s.slot == 0x200) {
++                if (s.content != 0x01000500 || s.status != 2 || s.map_status != 1 ||
++                    (s.klass != 0 && s.klass != 256))
++                    return "card";
++                media = true;
++            }
++        }
++    }
++    if (!media) return "card";
++    if (g.slot != 0x103 && g.slot != 0x105) return "slot";
++    if (locked(i) || slot_status(g.slot) <= 0) return "slot";
++    auto it = slots_.find(g.slot);
++    bool ours = false;
++    for (const SlotInfo &s : it->second) {
++        if (!s.map_status) continue;
++        if (s.content == g.scene_id && s.map_status == 1 && s.status == 2)
++            ours = true;
++        else if (s.map_status != 3 || !takes(i, s.content) || !guide_badge_visible(i))
++            return "busy";
++    }
++    if (ours && t_[i].requested && t_[i].wanted && status(i).state == TargetState::Shown)
++        return "shown";
++    return "waiting";
++}
++
++bool SlotManager::art_visible(int i) const
++{
++    return specs_[i].comfort_art && std::string(art_state(i)) == "shown";
++}
++
+ void SlotManager::follow(int64_t now_ms)
+ {
+     for (size_t k = 0; k < specs_.size(); k++) {
+@@ -314,6 +357,16 @@ void SlotManager::follow(int64_t now_ms)
+         /* The box mapped in the slot, or, while held, within kNotMappedMs of
+          * the last pass it was: a take-over's unmap and the HMI's map again
+          * behind ours are reported apart. */
++        // 非导航时只借用仪表明确报告为空闲的槽位。保留自动跟随转向框的逻辑。
++        const TargetSpec &spec = specs_[i];
++        const bool art = spec.comfort_art && art_wanted_;
++        if (art && !spec.slot) {
++            for (uint64_t id : spec.table_slots)
++                if (slot_status(id) == 1) {
++                    move_hold(i, id, "idle for album art", now_ms);
++                    break;
++                }
++        }
+         const bool mapped = box_mapped(i);
+         if (mapped)
+             t.box_ms = now_ms;
+@@ -359,7 +412,14 @@ void SlotManager::follow(int64_t now_ms)
+             note_loss(i, "yielded to other content", now_ms);
+         if ((y || t.given_up) && (t.requested || t.kept))
+             release(i, now_ms);
+-        want(i, shown && !y && !t.given_up, true);
++        // 只有原有地图逻辑可接管转向框。原车需要该槽位时，单独显示的封面应让出。
++        bool idle = false;
++        if (art && !shown && !boxed) {
++            const std::string state = art_state(i);
++            idle = state == "shown" || (state == "waiting" &&
++                   (slot_status(spec.slot) == 1 || t.requested));
++        }
++        want(i, (shown || idle) && !y && !t.given_up, shown);
+     }
+ }
+
+@@ -369,6 +429,34 @@ bool SlotManager::takes(int i, uint64_t content) const
+     return std::find(c.begin(), c.end(), content) != c.end();
+ }
+
++// 转向框移到后台和退出时，槽位表里都会暂时看不到它。沿用 follow() 的
++// 持有期限，徽标随前台场景一起交接，告警和槽位锁仍立即优先。
++bool SlotManager::guide_badge_visible(int i) const
++{
++    const TargetSpec &g = specs_[i];
++    const Target &t = t_[i];
++    if (!g.guide_m3 || (g.slot != 0x103 && g.slot != 0x105) || locked(i) ||
++        !t.requested || !t.wanted || !t.boxed || status(i).state != TargetState::Shown)
++        return false;
++    const int lead = index(g.follows);
++    if (lead < 0 || status(lead).state != TargetState::Shown || !t_[lead].guide_hold || locked(lead))
++        return false;
++    bool ours = false;
++    for (const auto &entry : slots_) {
++        for (const SlotInfo &s : entry.second) {
++            if (s.content == kGuideWarning && (s.map_status == 1 || s.map_status == 2))
++                return false;
++            if (s.slot != g.slot || !s.map_status)
++                continue;
++            if (s.content == g.scene_id && s.map_status == 1 && s.status == 2)
++                ours = true;
++            else if (s.map_status != 3)
++                return false;
++        }
++    }
++    return ours;
++}
++
+ bool SlotManager::box_mapped(int i) const
+ {
+     auto it = slots_.find(specs_[i].slot);
+diff --git a/native/cluster-render/src/slots.h b/native/cluster-render/src/slots.h
+index ff09c59..407d1f2 100644
+--- a/native/cluster-render/src/slots.h
++++ b/native/cluster-render/src/slots.h
+@@ -337,9 +337,9 @@ struct TargetSpec {
+     /* Parked behind the stock HMI's content while a layer contends: unmap
+      * that content as the HMI (SlotManager, Port::take_over). */
+     bool take_over_stock = false;
+-    /* A hold (SlotManager::follow): the name of the target it follows. Its
+-     * scene is never drawn and takes no client's layers. */
++    /* 转向提示区由 follow() 管理。仅在 ID7 实验中接收固定位置的徽标。 */
+     std::string follows;
++    bool guide_m3 = false, comfort_art = false;
+     /* A hold's: the only contents its take-overs unmap. Any other content
+      * shown in its slot makes it yield; parked, it is left alone. */
+     std::vector<uint64_t> take_over_contents;
+@@ -646,6 +646,10 @@ public:
+     void on_resource_request(const std::string &guid, unsigned resources, int64_t now_ms);
+
+     const TargetStatus &status(int target) const { return t_[target].status; }
++    bool guide_badge_visible(int target) const;
++    const char *art_state(int i) const;
++    bool art_visible(int i) const;
++    void art_wanted(bool active) { art_wanted_ = active; }
+     /* True when the target is requested (Acquiring, Parked, Shown,
+      * Lingering): its layers are staged and flushed. */
+     bool requested(int target) const { return t_[target].requested; }
+@@ -1044,6 +1048,7 @@ private:
+     /* An incident logged as the display service gone (on_display_gone). */
+     bool gone_logged_ = false;
+     Drawing lost_drawing_ = Drawing::None;
++    bool art_wanted_ = false;
+     uint64_t status_gen_ = 0;
+ };
+
+diff --git a/native/cluster-render/test/guide_host.cpp b/native/cluster-render/test/guide_host.cpp
+new file mode 100644
+index 0000000..c2cabc5
+--- /dev/null
++++ b/native/cluster-render/test/guide_host.cpp
+@@ -0,0 +1,177 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later
++ * 仅在主机测试中使用。模拟仪表与图形后端，复用实际服务和套接字协议。 */
++#include <poll.h>
++#include <signal.h>
++#include <unistd.h>
++#include <cstdio>
++#include <fstream>
++#include <sstream>
++#include <string>
++
++#include "../src/service.h"
++#include "../src/settings.h"
++#include "fake_graph.h"
++#include "fake_port.h"
++#include "log.h"
++
++using namespace crs;
++
++namespace {
++// 0x200 是真实槽位。内容 ID 仅是测试标记，右侧卡片由模拟仪表管理。
++uint64_t media = 0x0100a200;
++
++struct Instrument : FakePort {
++    unsigned panel_requests = 0, media_requests = 0, media_losses = 0, hud_requests = 0;
++    bool music_selected = true;
++    bool defer_remap = false;
++    void take_over(const TargetSpec &spec, uint64_t content) override
++    {
++        // 模拟仪表已显示转向场景，BMW 转向框稍后才在后台重新登记。
++        if (defer_remap && content == 0x01000310)
++            stock_unmap(spec.slot, content);
++        else
++            FakePort::take_over(spec, content);
++    }
++    void request(const TargetSpec &spec) override
++    {
++        panel_requests += spec.slot == 0x203;
++        media_requests += spec.slot == 0x200;
++        hud_requests += spec.slot == 0x323;
++        FakePort::request(spec);
++    }
++    // 只复现上游实车记录的 panel 与媒体互斥行为，不预设导航槽位的实际可视范围。
++    void arbitrate()
++    {
++        const SlotInfo *p = row(0x203, 0x010004f8);
++        if (p && p->map_status == 1) {
++            if (row(0x200, media)) {
++                ++media_losses;
++                stock_unmap(0x200, media);
++            }
++        } else if (music_selected && !row(0x200, media)) {
++            stock_map(0x200, media);
++        }
++    }
++};
++
++// 取已提交到模拟图形后端的纹理，供测试逐字节比较。
++bool capture(FakeGpu &gpu, const std::string &name, const std::string &out, bool art = false)
++{
++    const auto it = gpu.live.find(name);
++    if (it == gpu.live.end()) return false;
++    const auto &state = it->second->shown;
++    for (const auto &item : state.quads) {
++        const auto &q = item.second;
++        if (!q.visible || !q.textures.count("u_image"))
++            continue;
++        const float opacity = q.uniforms.at("u_opacity")[0];
++        if (art ? (opacity < 0.45f || opacity > 0.47f) : opacity < 0.99f)
++            continue;
++        const auto &buffer = state.buffers.at(q.textures.at("u_image"));
++        if (name == "hud" && (buffer.w != 200 || buffer.h != 76)) continue;
++        const auto &pixels = buffer.px;
++        std::ofstream(out, std::ios::binary).write(reinterpret_cast<const char *>(pixels.data()), pixels.size());
++        std::printf(" %s=%d,%d,%u,%u", art ? "art" : name.c_str(), q.r.x, q.r.y, q.r.w, q.r.h);
++        return true;
++    }
++    return false;
++}
++}
++
++int main(int argc, char **argv)
++{
++    if (argc < 4 || argc > 5) return 2;
++    const bool art = argc == 5;
++    if (art) media = 0x01000500;
++    signal(SIGPIPE, SIG_IGN);
++    cld::log_name = "guide-lab";
++    Instrument port;
++    FakeGpu gpu;
++    cld::Config cfg;
++    define_keys(&cfg);
++    ServiceConfig sc;
++    std::string err;
++    if (!cfg.load("cluster-render.conf", &err) || !cfg.set_pair(std::string("guide_m3 = ") + argv[2], &err) ||
++        !cfg.set_pair(art ? "comfort_art = 1" : "comfort_art = 0", &err) ||
++        !cfg.set_pair(std::string("guide_slots = ") + argv[3], &err) ||
++        !load_targets(cfg, 7, &sc.targets, &err) || sc.targets.size() != 4) {
++        std::fprintf(stderr, "config: %s\n", err.c_str());
++        return 1;
++    }
++    sc.socket_path = argv[1];
++    sc.backend = "host";
++    Service srv(&gpu, &port, sc);
++    port.m = &srv.slots();
++    if (!srv.start(&err)) {
++        std::fprintf(stderr, "start: %s\n", err.c_str());
++        return 1;
++    }
++    if (art) port.table.push_back({std::string(argv[4]) == "103" ? 0x103u : 0x105u, 1, 0, 0, 0});
++    port.arbitrate();
++    std::puts("ready");
++    std::fflush(stdout);
++    std::string line;
++    for (;;) {
++        std::vector<pollfd> fds{{0, POLLIN, 0}};
++        const size_t first = srv.poll_fds(&fds);
++        poll(fds.data(), fds.size(), srv.timeout_ms(cld::now_ms()));
++        const int64_t now = cld::now_ms();
++        port.tick(now);
++        port.arbitrate();
++        if (fds[0].revents & (POLLIN | POLLHUP)) {
++            char buf[256];
++            const ssize_t n = read(0, buf, sizeof buf);
++            if (n <= 0) break;
++            line.append(buf, (size_t)n);
++            size_t nl;
++            while ((nl = line.find('\n')) != std::string::npos) {
++                std::istringstream in(line.substr(0, nl));
++                line.erase(0, nl + 1);
++                std::string cmd, slot;
++                in >> cmd >> slot;
++                const uint64_t id = slot == "103" ? 0x103 : 0x105;
++                if (cmd == "sport") port.stock_map(0x220, 0x01000501);
++                else if (cmd == "road") port.stock_unmap(0x220, 0x01000501);
++                else if (cmd == "defer") port.defer_remap = true;
++                else if (cmd == "navigate") port.stock_map(id, 0x01000310);
++                else if (cmd == "end") port.stock_unmap(id, 0x01000310);
++                else if (cmd == "warning") port.steal(srv.slots().targets().back(), 0x01000314);
++                else if (cmd == "clear") port.stock_unmap(id, 0x01000314);
++                else if (cmd == "trip") {
++                    port.music_selected = false;
++                    port.stock_unmap(0x200, media);
++                    port.stock_map(0x200, media + 1);
++                } else if (cmd == "music") {
++                    port.stock_unmap(0x200, media + 1);
++                    port.music_selected = true;
++                    port.arbitrate();
++                } else if (cmd == "list") {
++                    port.stock_map(0x202, 0x0100a202);
++                    port.stock_map(0x322, 0x01000251);
++                } else if (cmd == "dismiss") {
++                    port.stock_unmap(0x202, 0x0100a202);
++                    port.stock_unmap(0x322, 0x01000251);
++                } else if (cmd == "capture" || cmd == "measure") {
++                    std::printf("state panel_requests=%u media_requests=%u lost=%u hud_requests=%u", port.panel_requests,
++                                port.media_requests, port.media_losses, port.hud_requests);
++                    const auto &guide = srv.slots().targets().back();
++                    const SlotInfo *row = port.row(guide.slot, guide.scene_id);
++                    const bool held = row && row->map_status == 1 && row->status == 2;
++                    if (cmd == "measure")
++                        std::printf(" held=%d allowed=%d", held ? 1 : 0,
++                                    srv.slots().guide_badge_visible(srv.slots().index(guide.name)) ? 1 : 0);
++                    // 释放槽位后模拟 GPU 仍会保存最后一次提交的纹理，仪表上已不可见。
++                    if (held)
++                        capture(gpu, guide.name, sc.socket_path + ".guide");
++                    if (held && art) capture(gpu, guide.name, sc.socket_path + ".art", true);
++                    capture(gpu, "panel", sc.socket_path + ".panel");
++                    capture(gpu, "hud", sc.socket_path + ".hud");
++                    std::puts("");
++                    std::fflush(stdout);
++                }
++            }
++        }
++        srv.after_poll(fds, first, now);
++    }
++    return 0;
++}
+diff --git a/native/cluster-render/test/settings_test.cpp b/native/cluster-render/test/settings_test.cpp
+index 63f1ff3..a9595ea 100644
+--- a/native/cluster-render/test/settings_test.cpp
++++ b/native/cluster-render/test/settings_test.cpp
+@@ -143,6 +143,28 @@ int main()
+     mkdir((dir + "/b").c_str(), 0755);
+     std::string err;
+
++    {
++        cld::Config c = base();
++        std::vector<TargetSpec> ts;
++        ok("默认使用空转向场景", load_targets(c, 7, &ts, &err) && ts.size() == 4 &&
++           ts.back().width == 16 && !ts.back().guide_m3);
++        ts.clear();
++        ok("实验仅复用原有导航场景", c.set_pair("guide_m3 = 1", &err) && load_targets(c, 7, &ts, &err) &&
++           ts.size() == 4 && ts[2].slot == 0x323 && ts[2].scene_id == 0x01000400 &&
++           ts.back().guide_m3 && ts.back().scene_id == 0x010004f1 && ts.back().width == 1920 &&
++           ts.back().height == 720 && ts.back().follows == "map" && ts.back().table_slots.size() == 2);
++        ts.clear();
++        ok("ID8 不启用实验", load_targets(c, 8, &ts, &err));
++        for (const TargetSpec &t : ts)
++            ok(("保留 ID8 目标 " + t.name).c_str(), !t.guide_m3);
++        ts.clear();
++        ok("非标准槽位不绘制徽标", c.set_pair("guide_slots = 0x106", &err) && load_targets(c, 7, &ts, &err) &&
++           ts.size() == 4 && !ts.back().guide_m3 && ts.back().width == 16);
++        ts.clear();
++        ok("保留 BMW 转向提示时不创建场景", c.set_pair("guide_hold = 0", &err) &&
++           load_targets(c, 7, &ts, &err) && ts.size() == 3);
++    }
++
+     {
+         cld::Config c;
+         define_keys(&c);
