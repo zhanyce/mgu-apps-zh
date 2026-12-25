@@ -1,51 +1,66 @@
 # BMW iDrive 7 中文应用源
 
-我是 [zhanyce](https://github.com/zhanyce)，为 BMW iDrive 7 车主维护这个免费开源的 MGU Store 应用源。**我开发的独立应用是[音乐封面背景](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/)。** 我还给两款社区应用增加了[导航徽标和应用源恢复功能](#我给上游应用增加的功能)。
+适用于 [MGU Store](https://github.com/robertnisipeanu/mgu-store) 的免费开源应用合集。可在车机上直接安装和更新中文仪表、导航、车辆诊断和影音应用。
 
-[在车机中添加来源](#在车机中添加来源) · [应用功能与版本](APPS.md) · [源码索引](#上游仓库与收录应用) · [最新发布](https://github.com/zhanyce/mgu-apps-zh/releases/latest) · [反馈问题](https://github.com/zhanyce/mgu-apps-zh/issues)
+[应用目录](APPS.md) · [应用来源](#应用来源) · [最新发布](https://github.com/zhanyce/mgu-apps-zh/releases/latest) · [问题反馈](https://github.com/zhanyce/mgu-apps-zh/issues)
 
-<a name="收录范围"></a>
+<a name="添加软件源"></a>
+<a name="应用源"></a>
 
-## 应用作者与中文来源
+## 在车机中添加来源
 
-[2026 年 12 月 25 日的应用目录](https://github.com/zhanyce/mgu-apps-zh/blob/cf8a7be86f0f81b787ca734b3f1c5dfe863530a9/APPS.md)共有 **263 款应用**。上游指应用的原项目。下表按收录的源码版本分类，每款只计一次，不计字体、渲染器和后台服务。
+停车后，确认车机能访问 GitHub。在 MGU Store 中打开 **来源 → 添加来源**，输入以下仓库名。
 
-| 开发与汉化分工 | 款数 | 代表应用 |
-| --- | ---: | --- |
-| [我开发的应用](#我开发的应用) | 1 | 音乐封面背景 |
-| [上游开发，我只做汉化](#我只做汉化的应用) | 160 | 车载相册、LocalSend 文件传输、Spotify Connect、F40 仪表、Meridian 地图仪表 |
-| [上游自带简体中文](#上游自带简体中文的应用) | 75 | 换挡提示（Redline）、高德抬头显示增强、HiCar 车机互联、Cockpit+、RideBili |
-| [上游已有部分中文，我补译菜单和提示](#上游已有部分中文的应用) | 15 | 动力仪表、M-Copilot、同步歌词（Testi） |
-| [汉化并调整设置或兼容性](#汉化之外的调整) | 10 | 附近见闻、意大利加油站、TJM F30 仪表 |
-| [上游语言支持待核实](#上游语言支持待核实) | 2 | Retro 复古仪表、CockpitTube |
+```text
+zhanyce/mgu-apps-zh
+```
 
-## 我开发的应用
-
-**[音乐封面背景](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/)** 在 Comfort 模式下把当前曲目的封面淡化后显示在 ID7 M 仪表右侧。歌名、进度条和小封面仍由原车显示。用 CarPlay 听歌时，无需开启导航。
-
-功能默认关闭。安装配套组件后，请停车重启主机。切到 Comfort，用方向盘 BC 键选中音乐卡片，再勾选「在舒适模式显示封面背景」。背景浓度可选柔和、标准或浓郁，显示范围取决于仪表固件。
-
-[安装与排查](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/README.md) · [第三方代码来源](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/SOURCE.json) · [基于 cluster-render 改造的渲染组件](sources/projects/zhanyce--mgu-apps-zh/native/cluster-comfort-art/)
-
-## 我给上游应用增加的功能
-
-这两款应用由 [robertnisipeanu](https://github.com/robertnisipeanu) 开发，上游已提供简体中文，计入下方的 75 款。
-
-| 应用 | 我在本源增加的功能 |
-| --- | --- |
-| [地图仪表盘显示](sources/projects/robertnisipeanu--idrive-apps/apps/robertn_waze_cluster/)（[原项目](https://github.com/robertnisipeanu/idrive-apps)） | 在「常规」中增加「导航时显示 ///M3」开关。开启后，商店按需安装[徽标组件](sources/projects/robertnisipeanu--idrive-apps/native/cluster-guide-m3/)。CarPlay 导航时，仪表顶部显示车标，右侧保留原厂媒体卡片，换挡提示（Redline）继续显示 HUD 转向。 |
-| [MGU Store](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/)（[原项目](https://github.com/robertnisipeanu/mgu-store)） | 删除 GitHub 来源后，商店会提示哪些已安装应用缺少来源，可从「来源」页重新添加。输入以 `/releases` 结尾的仓库地址可直接选择发布版本。 |
-
-## 我只做汉化的应用
-
-我保留原项目的功能，翻译车机菜单、设置和状态提示，并按需调整字体和排版。原项目仅有中文说明书、中文注释或通用按钮译文的应用也归在这里。
-
-例如，车载相册、行车记录仪视频管理和 LocalSend 文件传输都由 [chyiz](https://github.com/chyiz) 开发。可查看[车载相册原版界面代码](https://github.com/chyiz/idrive7-picture-frame/blob/eb5eb9f783312b11090a86cd9531e60b3f7bc5ce/apps/picture_frame/ui_controller.js)和[本源的中文界面代码](sources/projects/chyiz--idrive7-picture-frame/apps/picture_frame/ui_controller.js)。
+如果需要选择渠道，请选 **发布版本（Releases）**。添加后，点击 **设置 → 立即检查**，回到商店即可安装应用。
 
 <details>
-<summary>展开 160 款应用，点击应用名查看本仓库的译文</summary>
+<summary>安装运行组件或升级 MGU Store</summary>
 
-**驾驶（30 款）**
+部分应用依赖 Python、仪表渲染器或媒体服务。在「来源 → 添加来源」中另行添加运行组件源。
+
+```text
+https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
+```
+
+如果商店里只有工具，请检查是否已单独添加 `zhanyce/mgu-apps-zh`。也可以直接输入发布地址添加应用源。
+
+```text
+https://github.com/zhanyce/mgu-apps-zh/releases
+```
+
+升级本源的 MGU Store 前，请刷新运行组件源。
+
+- **0.9.65 起**，先安装「商店语言字体」，否则商店图形界面会回退到英文。
+- **0.9.66 起**，还需要「商店保护」。如果其他商店替换了更新或部署工具，该组件会在下次启动车机时恢复原版。使用多个商店时，请先确认它们能共用原版工具。
+
+</details>
+
+<a name="收录范围"></a>
+<a name="应用作者与中文来源"></a>
+
+## 应用来源
+
+<details>
+<summary><strong>原创应用</strong> · 音乐封面背景（zhanyce）</summary>
+
+[音乐封面背景](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/) 由 [zhanyce](https://github.com/zhanyce) 开发。在 Comfort 模式下，ID7 M 仪表右侧显示当前曲目的淡色封面，原厂音乐卡片、歌名和播放进度保持不变。用 CarPlay 听歌时无需开启导航。
+
+安装后请停车重启主机，切换到 Comfort，用方向盘 BC 键选中音乐卡片，再勾选「在舒适模式显示封面背景」。
+
+[安装与排查](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/README.md) · [渲染组件](sources/projects/zhanyce--mgu-apps-zh/native/cluster-comfort-art/) · [第三方代码来源](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/SOURCE.json)
+
+</details>
+
+<details>
+<summary><strong>社区应用汉化</strong> · 车载相册、LocalSend、Spotify Connect、F40 仪表等</summary>
+
+这些应用由社区开发。本仓库仅做汉化，翻译菜单、设置和提示，按需调整中文字体和排版。点击应用名可查看译文。
+
+**驾驶**
 
 [换挡灯](sources/projects/pinguinooo--idrive7-apps/apps/adam_shiftlights/store-source.json#L7)、[赛道计圈](sources/projects/DimonPrograms--dimonprograms-apps/apps/dimon_track_mode/store-source.json#L7)、[绿灯提醒](sources/projects/alexp50--bmw-apps/apps/green_light_alert/store-source.json#L7)、[泊车距离](sources/projects/alexp50--bmw-apps/apps/parking_clearance/store-source.json#L7)、[节能驾驶教练](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/eco_coach/store-source.json#L8)、[乙醇含量监测](sources/projects/Alvis1337--mgu-ethanol/apps/alvis_ethanol/store-source.json#L8)、[TJM XtraBoost 监控](sources/projects/tjmodsss--tjm-apps/revisions/397d1c5db6fd/apps/xtraboost_guard/store-source.json#L8)、[Aref 行车总览](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_hub/store-source.json#L8)
 
@@ -55,7 +70,7 @@
 
 [车机路况面板（简中）](sources/projects/Paget96--Paget96-Garage/apps/p96_roadconditions/store-source.json#L8)、[驾驶风格教练](sources/projects/Nico1003--better-drive/apps/drive_coach/store-source.json#L10)、[用车记账](sources/projects/kazdenleo--mgu-car-expenses/apps/car_expenses/store-source.json#L8)、[F40 仪表（手动挡）](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets/store-source.json#L35)、[F40 仪表（自动挡）](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets_auto/store-source.json#L35)、[Meridian 地图仪表](sources/projects/Drake1804--meridian-cluster/apps/meridian_cluster/store-source.json#L47)
 
-**诊断（17 款）**
+**诊断**
 
 [驾驶辅助状态](sources/projects/alexp50--bmw-apps/apps/adas_feature_probe/store-source.json#L7)、[车机接口目录](sources/projects/arefahmad--idrive7-apps/apps/aref_explorer/store-source.json#L7)、[轮胎设置](sources/projects/arefahmad--idrive7-apps/apps/aref_tires/store-source.json#L7)、[12 V 电池](sources/projects/DimonPrograms--dimonprograms-apps/apps/dimon_battery/store-source.json#L7)、[柴油颗粒捕集器](sources/projects/alexp50--bmw-apps/apps/dpf_monitor/store-source.json#L7)、[F44 交通标志诊断](sources/projects/benspa900--mon-vitals-idrive7/apps/f44_traffic_diag/store-source.json#L7)、[自动启停记录](sources/projects/alexp50--bmw-apps/apps/start_stop_insight/store-source.json#L7)、[胎压仪表](sources/projects/suhailpatel--id7-apps/apps/tyrewatch/store-source.json#L7)
 
@@ -63,7 +78,7 @@
 
 [汽油颗粒捕集器监测](sources/projects/KalinYorgov--idrive7_opf_app/apps/idrive7_opf_app/store-source.json#L8)
 
-**座舱（56 款）**
+**座舱**
 
 [M Track 仪表](sources/projects/pinguinooo--idrive7-apps/apps/adam_mtrack/store-source.json#L7)、[氛围灯工作室](sources/projects/alexp50--bmw-apps/apps/ambient_studio_full/store-source.json#L7)、[仪表主题](sources/projects/bimmer-lab--apps/apps/cluster_themes/store-source.json#L7)、[HUD 显示设置](sources/projects/alexp50--bmw-apps/apps/drive_hud_full/store-source.json#L7)、[仪表摄像头](sources/projects/alexp50--bmw-apps/apps/front_camera_cluster/store-source.json#L7)、[G21 加热控制](sources/projects/NamelsMissing--mgu-apps/apps/g21_wheelheat/store-source.json#L7)、[HUD 小组件](sources/projects/bimmer-lab--apps/apps/idrive_hud_widgets/store-source.json#L7)、[后排舒适控制](sources/projects/alexp50--bmw-apps/apps/rear_comfort/store-source.json#L7)
 
@@ -79,13 +94,13 @@
 
 [SZS M 徽标](sources/projects/SzymonStach19--m-logo-overlay/apps/szs_mlogo/store-source.json#L8)、[指示灯动画](sources/projects/VladislavPenchev--mgu-indicator-cinema/apps/vgp_indicator_cinema/store-source.json#L8)、[X5 驾驶仪表](sources/projects/ahmad-abuzeineh--x5-mgu-companion/apps/x5_cluster_themes/store-source.json#L8)、[OVER 9 放松场景](sources/projects/ytx9i--over9-sport/apps/over9_scenes/store-source.json#L8)、[Fit Viewer 行车录像](sources/projects/jmwhelan--Fitviewer/apps/fitviewer_dashcam/store-source.json#L8)、[行车温度叠加](sources/projects/metil31--idrive-apps/apps/drive_temps/store-source.json#L10)、[Kluster 飞行仪表主题](sources/projects/kittu5523--id7-cluster/apps/kluster/store-source.json#L10)、[座舱氛围灯](sources/projects/kazdenleo--mgu-car-expenses/apps/cabin_lights/store-source.json#L8)
 
-**出行（11 款）**
+**出行**
 
 [仪表导航卡片](sources/projects/tjmodsss--tjm-apps/apps/cluster_nav_card/store-source.json#L7)、[格鲁吉亚限速提示](sources/projects/hexlay--idrive7-custom-apps/apps/speed_limit/store-source.json#L7)、[Blitzer 道路提醒](sources/projects/vucko-adv--apps/apps/blitzer/store-source.json#L8)、[Blitzer 状态](sources/projects/NamelsMissing--mgu-apps-beta/apps/blitzer_status/store-source.json#L8)、[CarPlay 仪表投影](sources/projects/88994--mgu-apps/apps/carplay_cluster/store-source.json#L8)、[Samsung DeX 投屏](sources/projects/Zakh294--bmw-sugar-apps/apps/dex_drive/store-source.json#L8)、[道路摄像头提醒](sources/projects/Zakh294--bmw-sugar-apps/apps/speedcam_ua/store-source.json#L8)、[HP AirPlay](sources/projects/hubertpacholek--Bmw-airplay/apps/hp_airplay/store-source.json#L8)
 
 [车机天气](sources/projects/chriskilagmail--bmw-weather-idrive7/apps/weather_bmw/store-source.json#L8)、[CarPlay 仪表地图开关](sources/projects/Brusk-eng--carplay-map-cluster/apps/carplay_map_toggle/src/control.js)、[JAP Waze 仪表版](sources/projects/JustAnotherPU--waze-hud/apps/jap_waze_cluster/src/waze_cluster_control.js)
 
-**娱乐（27 款）**
+**娱乐**
 
 [仪表歌词](sources/projects/NamelsMissing--mgu-apps/apps/cluster_lyrics/store-source.json#L7)、[西洋双陆棋](sources/projects/mistergahan--mgu-backgammon/apps/dk_backgammon/src/game.js)、[GIF 首页组件](sources/projects/NamelsMissing--mgu-apps/apps/gif_home/store-source.json#L7)、[Spotify Connect](sources/projects/hexlay--idrive7-custom-apps/apps/spotify/store-source.json#L7)、[Vizualyse 投屏](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_cast/src/hmi-text.js)、[Moonlight 串流](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_moonlight/src/hmi-text.js)、[Steam 客户端](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_steam/src/hmi-text.js)、[音频均衡器](sources/projects/NamelsMissing--mgu-apps/revisions/4f42fe4a1358/apps/equalizer/store-source.json#L8)
 
@@ -95,7 +110,7 @@
 
 [车机驻车视频（简中）](sources/projects/Paget96--Paget96-Garage/apps/p96_video/store-source.json#L8)、[OVER 9 反应测试](sources/projects/ytx9i--over9-sport/apps/over9_reaction/store-source.json#L8)、[车载相册](sources/projects/chyiz--idrive7-picture-frame/apps/picture_frame/locales/zh-CN.json)
 
-**系统（19 款）**
+**系统**
 
 [车载热点](sources/projects/alexp50--bmw-apps/apps/hotspot_studio/store-source.json#L7)、[资源监视器](sources/projects/JustAnotherPU--mgu-apps/apps/jap_sysmon/store-source.json#L7)、[车机浏览器](sources/projects/pllanaio--mgu-browser/apps/mgu_browser/store-source.json#L7)、[车载网络](sources/projects/alexp50--bmw-apps/apps/vehicle_network/store-source.json#L7)、[Vizualyse Chromium](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_chromium/src/hmi-text.js)、[MGU 存储查看器](sources/projects/BMWEnthusiastUK--mgu-storage-monitor/apps/ab_storage/store-source.json#L8)、[车机文件浏览器](sources/projects/kokaonee--MGU-Apps/apps/file_explorer/store-source.json#L8)、[应用管理器](sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_apps/store-source.json#L8)
 
@@ -105,16 +120,12 @@
 
 </details>
 
-## 上游自带简体中文的应用
-
-这些应用的原项目已经提供简体中文界面或针对该应用的中文语言包。例如，[高德抬头显示增强](https://github.com/HXYerror/bmw-amap-hud)和 [RideBili](https://github.com/SleepyK911/RideBili) 直接用中文编写界面，[换挡提示（Redline）](https://github.com/cauliflowermossgrape/idrive7-apps)等应用在构建时加载中文词库。
-
-我负责整理和发布，按需校对术语、补译新增提示。部分版本需要在应用设置中选择简体中文。
-
 <details>
-<summary>展开 75 款应用，点击应用名查看上游中文资源</summary>
+<summary><strong>上游自带简体中文</strong> · 换挡提示（Redline）、高德抬头显示增强、Cockpit+、RideBili 等</summary>
 
-**驾驶（22 款）**
+这些应用自带简体中文界面或语言包，部分需要在设置中切换语言。点击应用名可查看原项目的中文资源。
+
+**驾驶**
 
 [制动测试](https://github.com/cauliflowermossgrape/idrive7-apps/blob/d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0/kit/runtime/locales/zh-CN.json#L5)、[加速计时](https://github.com/cauliflowermossgrape/idrive7-apps/blob/d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0/kit/runtime/locales/zh-CN.json#L6)、[虚拟马力机](https://github.com/cauliflowermossgrape/idrive7-apps/blob/d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0/kit/runtime/locales/zh-CN.json#L4)、[加速度仪](https://github.com/cauliflowermossgrape/idrive7-apps/blob/d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0/kit/runtime/locales/zh-CN.json#L7)、[换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps/blob/1afb5499bccd968316d2d3dd4ce611c4bb9fe83b/kit/runtime/locales/zh-CN.json#L3)、[加减速计时](https://github.com/giuseppesalatino-boop/mgu-apps/blob/1099eb25939b9f995f408ce3e110c30df263cad7/true-time/app/locales/zh-CN.json)、[暖机助手](https://github.com/cauliflowermossgrape/idrive7-apps/blob/d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0/kit/runtime/locales/zh-CN.json#L8)、[Dimon 制动测试](https://github.com/DimonPrograms/dimonprograms-apps/blob/5031c0287c4e90e7c8bdff076b594bbfd3897dee/kit/runtime/locales/zh-CN.json#L5)
 
@@ -122,7 +133,7 @@
 
 [Perea 乙醇燃料数据](https://github.com/alexpereap/pereaperformance-idrive7-apps/blob/d78239a80e047dbdf02331c13efeae89b9d4b2f9/kit/runtime/locales/zh-CN.json#L119)、[Woody 行程记录](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/zh-CN.json#L411)、[Woody 起步计时](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/apps/woodr_launch/zh-CN.json)、[Woody 暖机 HUD](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/apps/woodr_warmhud/zh-CN.json)、[车机电驱数据（简中）](https://github.com/Paget96/Paget96-Garage/blob/a44da7e55c53f94507679e6f7edabcb776209d34/kit/runtime/locales/apps/p96_electric/zh-CN.json)、[xDrive 四驱数据](https://github.com/giuseppesalatino-boop/mgu-apps/blob/540a150fc0a9eb401e8c545ee6c18e931dd61033/xdrive-live-data/app/locales/zh-CN.json)
 
-**诊断（18 款）**
+**诊断**
 
 [行车监测](https://github.com/arefahmad/idrive7-apps/blob/54cbce13692710f2cb5a6bd38457acf43ec08171/kit/runtime/locales/zh-CN.json#L757)、[增压仪表](https://github.com/giuseppesalatino-boop/mgu-apps/blob/540a150fc0a9eb401e8c545ee6c18e931dd61033/ecu-live-data/app/locales/zh-CN.json)、[车辆仪表](https://github.com/cauliflowermossgrape/idrive7-apps/blob/d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0/kit/runtime/locales/zh-CN.json#L2)、[DPF 仪表](https://github.com/giuseppesalatino-boop/mgu-apps/blob/540a150fc0a9eb401e8c545ee6c18e931dd61033/dpf-monitoring/app/locales/zh-CN.json)、[故障码](https://github.com/cauliflowermossgrape/idrive7-apps/blob/d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0/kit/runtime/locales/zh-CN.json#L9)、[eDrive 仪表](https://github.com/cauliflowermossgrape/idrive7-apps/blob/d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0/kit/runtime/locales/zh-CN.json#L10)、[发动机配置](https://github.com/cauliflowermossgrape/idrive7-apps/blob/d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0/kit/runtime/locales/zh-CN.json#L839)、[实时数据](https://github.com/cauliflowermossgrape/idrive7-apps/blob/1afb5499bccd968316d2d3dd4ce611c4bb9fe83b/kit/runtime/locales/zh-CN.json#L1280)
 
@@ -130,60 +141,64 @@
 
 [车机数据记录（简中）](https://github.com/Paget96/Paget96-Garage/blob/04c993f7d3fdfee0e2962ebe6d6fc95542b2151d/kit/runtime/locales/apps/p96_datalog/zh-CN.json)、[车机健康面板（简中）](https://github.com/Paget96/Paget96-Garage/blob/a44da7e55c53f94507679e6f7edabcb776209d34/kit/runtime/locales/apps/p96_health/zh-CN.json)
 
-**座舱（11 款）**
+**座舱**
 
 [氛围灯设置](https://github.com/cauliflowermossgrape/idrive7-apps/blob/1afb5499bccd968316d2d3dd4ce611c4bb9fe83b/kit/runtime/locales/zh-CN.json#L1654)、[Cluster+ 仪表与抬头显示](https://github.com/chyiz/idrive7-cluster-plus/blob/d2a700aae3b8bf53efccd1226e72e15563c6177e/apps/cluster_metrics/locales/zh-CN.json)、[idv7lol 仪表](https://github.com/ALMSTRA/idv7lol/blob/1479c8feadf72d731c6b34781174ef741a1628a4/kit/runtime/locales/zh-CN.json#L1619)、[Shadow 仪表](https://github.com/leochao1212/eva-hud/blob/e276bdfa72b61c9aa05f4a482c0627c26840ede4/kit/runtime/locales/zh-CN.json#L1239)、[Woody 氛围灯](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/apps/woodr_ambient/zh-CN.json)、[Woody 行车录像](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/zh-CN.json#L366)、[Woody 智能家居](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/zh-CN.json#L642)、[Woody 抬头显示](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/apps/woodr_hud/zh-CN.json)
 
 [车机抬头显示（简中）](https://github.com/Paget96/Paget96-Garage/blob/04c993f7d3fdfee0e2962ebe6d6fc95542b2151d/kit/runtime/locales/apps/p96_hud/zh-CN.json)、[车机灯光面板（简中）](https://github.com/Paget96/Paget96-Garage/blob/a44da7e55c53f94507679e6f7edabcb776209d34/kit/runtime/locales/apps/p96_lights/zh-CN.json)、[车机待机面板（简中）](https://github.com/Paget96/Paget96-Garage/blob/a44da7e55c53f94507679e6f7edabcb776209d34/kit/runtime/locales/apps/p96_standby/zh-CN.json)
 
-**出行（10 款）**
+**出行**
 
 [养护记录](https://github.com/arefahmad/idrive7-apps/blob/54cbce13692710f2cb5a6bd38457acf43ec08171/kit/runtime/locales/zh-CN.json#L756)、[预计到达时间](https://github.com/arefahmad/idrive7-apps/blob/51fc48560f77fe0e51e3030c3ab1a5c69cd0ed4e/kit/runtime/locales/zh-CN.json#L867)、[加油记录](https://github.com/dzooky/bmrmodz/blob/02081e0039c389e9cbaaee531c73e0bb3702f823/apps/spritmonitor/additional-locales.js#L6)、[Cockpit+ 驾驶舱增强](https://github.com/Hyperionism/idrive7-cockpit-plus/blob/8459ae5f1b70a024cd96aac607f3f5432899b3e4/vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/locales/zh-CN.json#L3)、[地图仪表盘显示](https://github.com/robertnisipeanu/idrive-apps/blob/1c96bd5ed9ee2f55806612e514f4111ed0dfbaf3/apps/robertn_waze_cluster/locales/zh-CN.json)、[BMW HUD 路线提示](https://github.com/bigfu-99/bmw-hud-nav/blob/e4eb1d2c5ff5b577db54862b6438ed7f4d614d31/src/hud_nav_app.js#L480)、[HiCar 车机互联](https://github.com/1031527554/id7HC/blob/3e1e43eab45cfa49bf9bf872a3ab4e8c1f7287a1/apps/hicar7_app/src/strings.zh.json)、[地区测速提示](https://github.com/istt1899/bmw-kaluga-cameras/blob/c3ce3e72c1b45c26f6af19fdc703f94631996d7b/apps/marku_kaluga_cameras/locales/zh-CN.json)
 
 [Cockpit+ 全屏驾驶舱（hiawind 版）](https://github.com/hiawind/idrive7-cockpit-plus/blob/0d8d55b0a1a41bad7e12f825c2920089291d1568/vendor/cauliflowermossgrape-idrive7-apps/kit/runtime/locales/zh-CN.json#L3)、[高德抬头显示增强](https://github.com/HXYerror/bmw-amap-hud/blob/8df504f2fd54da0d226929eac375745c3ee92aa9/store-packages/xu_amap_hud/src/xu_amap_hud.js#L1418)
 
-**娱乐（6 款）**
+**娱乐**
 
 [车载歌词](https://github.com/arefahmad/idrive7-apps/blob/51fc48560f77fe0e51e3030c3ab1a5c69cd0ed4e/kit/runtime/locales/zh-CN.json#L758)、[Freedoom](https://github.com/cauliflowermossgrape/idrive7-apps/blob/d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0/kit/runtime/locales/zh-CN.json#L12)、[RideTube](https://github.com/JustAnotherPU/ridetube/blob/f84f2f4ddfc35680cebf9b2ad86dba14eb54b3e6/kit/runtime/locales/zh-CN.json#L3)、[Jellyfin 媒体客户端](https://github.com/leschi/mgu-media-client/blob/1bb0b898137baeff6ddde3280ce3a27295879bf1/kit/runtime/locales/zh-CN.json#L819)、[RideBili](https://github.com/SleepyK911/RideBili/blob/d6e849b1efa702b9f13380511bee271030efb129/apps/ride_bili/main.js#L294)、[IPTV 播放列表](https://github.com/giuseppesalatino-boop/mgu-apps/blob/6c764d97d6c5613ab0c06f55791bbabe98685f8e/iptv-m3u/apps/iptv_m3u/locales/zh-CN.json)
 
-**系统（8 款）**
+**系统**
 
 [MGU Store](https://github.com/robertnisipeanu/mgu-store/blob/5b367ff8b33caca82a00715eb9af537aa19e228d/apps/robertn_store/locales/zh-CN.json)、[系统监视器](https://github.com/hexlay/idrive7-system-monitor/blob/145ca1f72b1e3e13ea9b2fb33ab3300700378077/kit/runtime/locales/zh-CN.json#L1210)、[驾驶员配置管理](https://github.com/glnulled/bmw-apps/blob/5c528968bb133d6b6f3e228f3c198cd9684ecb8c/kit/runtime/locales/apps/glnulled_driver_profiles/zh-CN.json)、[Woody 开发 HUD](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/apps/woodr_devhud/zh-CN.json)、[输入事件查看器](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/apps/woodr_inputlab/zh-CN.json)、[Woody Link](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/apps/woodr_link/zh-CN.json)、[屏幕校准工具](https://github.com/WoodyCode23/woody-apps/blob/fa4674a184c9a41b6acafb89aaf269bf336a6343/kit/runtime/locales/zh-CN.json#L1181)、[BCS Asia 商店](https://github.com/bcs-asia/app-store/blob/e12b47367e77f5c975b3bdbe8aee6637aa18a3d1/apps/bcs_store/locales/zh-CN.json)
 
 </details>
 
-## 上游已有部分中文的应用
-
-上游共用词库里已有部分中文提示，例如动力仪表的发动机读数说明、同步歌词（Testi）的播放状态。我在此基础上补译了各应用的菜单和提示。
-
 <details>
-<summary>展开 15 款应用，点击应用名查看上游已有的译文</summary>
+<summary><strong>补充翻译</strong> · 动力仪表、M-Copilot、同步歌词（Testi）等</summary>
 
-**驾驶（9 款）**
+原项目已有部分中文提示，本仓库补译了菜单和状态信息。点击应用名可查看上游已有的译文。
+
+**驾驶**
 
 [M-Copilot](https://github.com/hexlay/idrive7-custom-apps/blob/190168b5c6b6d1ef4c8ed7d566c3fda9abc0fe01/kit/runtime/locales/zh-CN.json#L664)、[行程电脑](https://github.com/alexp50/bmw-apps/blob/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19/kit/runtime/locales/zh-CN.json#L503)、[ACR 性能面板](https://github.com/acrgroupja/Idrive7-rel/blob/7385622993fb2183e51a3beea682c10b8794eee9/kit/runtime/locales/zh-CN.json#L1724)、[Advokat 发动机设置](https://github.com/mlurker/bmw-idrive7-advokat/blob/a59dca42cddbba1f898195d904240f337264eed0/kit/runtime/locales/zh-CN.json#L988)、[M Drive 驾驶面板](https://github.com/ENJATZ/idrive7-apps/blob/aebd7039052945459aeb3da23e9544622d78475b/kit/runtime/locales/zh-CN.json#L989)、[NRP 发动机数据](https://github.com/Yaz210g/nrp-idrive-apps/blob/6f9dc9960a3f10a71936fba083abbafe554bfb31/kit/runtime/locales/zh-CN.json#L989)、[Proven 实时仪表](https://github.com/Provenperformancesolutions/proven-apps/blob/0241dca0f8c1d7dd7f38fb97a04c1b924ae1fa12/kit/runtime/locales/zh-CN.json#L81)、[QM Motorsport 赛道仪表](https://github.com/schnimo/qm-apps/blob/744941f926235fcbfe47e16be1e668b95e77bd47/kit/runtime/locales/zh-CN.json#L268)
 
 [Smiley 性能仪表](https://github.com/dmyat/smiley/blob/00fe6037aab098ac0b8accbe795da099f2391516/kit/runtime/locales/zh-CN.json#L665)
 
-**诊断（4 款）**
+**诊断**
 
 [动力仪表](https://github.com/pinguinooo/idrive7-apps/blob/660d132592dd32afcca9ee9325d7e481bfd39f06/kit/runtime/locales/zh-CN.json#L268)、[Mon Vitals](https://github.com/benspa900/mon-vitals-idrive7/blob/c4866d566e73f8a9778dcbb2c04467bbb0da7ac0/kit/runtime/locales/zh-CN.json#L269)、[elDrive 充电仪表](https://github.com/beele/eldrive/blob/64d66ce6e0c89567b443c8715bab3675a0286a65/kit/runtime/locales/zh-CN.json#L808)、[车辆遥测](https://github.com/alexp50/bmw-apps/blob/4fb5a5dba1ec7c6a57545ae935a14cb91a194d19/kit/runtime/locales/zh-CN.json#L267)
 
-**座舱（1 款）**
+**座舱**
 
 [Cockpit 综合面板](https://github.com/snorkmitzumi/idrive-apps/blob/37f6dc4a82a42117ef9d9a693b196c21b5b96586/kit/runtime/locales/zh-CN.json#L81)
 
-**娱乐（1 款）**
+**娱乐**
 
 [同步歌词（Testi）](https://github.com/massilucio97-eng/idrive7-apps/blob/d7f72eea57bc730275db7f4ff2e4a17aebb5ee67/lyrics/kit/runtime/locales/zh-CN.json#L838)
 
 </details>
 
-## 汉化之外的调整
+<details>
+<summary><strong>功能扩展与适配</strong> · 地图仪表盘显示、MGU Store、TJM 仪表等</summary>
 
-这 10 款应用由上游开发。除了翻译界面，我还调整了默认设置，或修复了特定版本的启动问题。
+[地图仪表盘显示](https://github.com/robertnisipeanu/idrive-apps)和 [MGU Store](https://github.com/robertnisipeanu/mgu-store) 由 [robertnisipeanu](https://github.com/robertnisipeanu) 开发，均自带简体中文。本仓库另加了两项功能。
 
-| 应用 | 本源的调整 |
+- [地图仪表盘显示](sources/projects/robertnisipeanu--idrive-apps/apps/robertn_waze_cluster/)可在「常规」中开启「导航时显示 ///M3」。使用 CarPlay 导航时，仪表顶部显示 [///M3 徽标](sources/projects/robertnisipeanu--idrive-apps/native/cluster-guide-m3/)，保留原厂媒体卡片和 Redline 的 HUD 转向提示。
+- [MGU Store](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/)可在「来源」页恢复已移除的 GitHub 应用源，也支持直接输入以 `/releases` 结尾的地址。
+
+以下应用除了汉化，还调整了默认设置或修复了兼容性问题。
+
+| 应用 | 本仓库的调整 |
 | --- | --- |
 | [附近见闻](sources/projects/kazdenleo--mgu-car-expenses/apps/cabin_nearby/) | 使用中文百科和中文朗读。联网搜索和在线朗读默认关闭。 |
 | [意大利加油站](sources/projects/massilucio97-eng--idrive7-apps/apps/mas_carburante/) | 默认关闭手机定位、手机通知、氛围灯闪烁提醒和月报。 |
@@ -192,70 +207,29 @@
 | [Chepa 赛道仪表](sources/projects/bord-web--chepa-racing/apps/chepa_racing/) | 兼容旧版运行库的「全部停止」操作。 |
 | [电动车充电曲线](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_charge/)、[电动车能效助手](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_coach/)、[电池预调节状态](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_precond/)、[能量回收数据](sources/projects/Freeway6--BMWeDriveApps/apps/i4ev_regen/) | 打包时补齐启动所需的上游公共模块。 |
 
-此外，[DPF 仪表](sources/projects/giuseppesalatino-boop--mgu-apps/dpf-monitoring/app/) 和 [车机数据记录（简中）](sources/projects/Paget96--Paget96-Garage/apps/p96_datalog/) 也移除了随主机自动启动的设置。这两款上游已有简体中文，计入上方的 75 款。
+[DPF 仪表](sources/projects/giuseppesalatino-boop--mgu-apps/dpf-monitoring/app/)和[车机数据记录（简中）](sources/projects/Paget96--Paget96-Garage/apps/p96_datalog/)自带简体中文，本仓库取消了这两款应用的自动启动。
 
-## 上游语言支持待核实
+[Retro 复古仪表](sources/projects/m1abramyan--m1cluster/apps/manuk_retro_cluster/store-source.json#L8) 和 [CockpitTube](sources/projects/onurciner--bmw-id-cockpit-tube/apps/onur_bmw_id_cockpit_tube/store-source.json#L8) 的链接指向本仓库的译文。暂时无法访问对应的上游提交，尚未确认原版是否自带简体中文。
 
-[Retro 复古仪表](sources/projects/m1abramyan--m1cluster/apps/manuk_retro_cluster/store-source.json#L8) 和 [CockpitTube](sources/projects/onurciner--bmw-id-cockpit-tube/apps/onur_bmw_id_cockpit_tube/store-source.json#L8) 都保留了本源的翻译文件。两个原项目的对应提交目前无法访问，暂时无法确认原版提供了哪些简体中文界面。
-
-<a name="添加软件源"></a>
-
-## 在车机中添加来源
-
-请先确认车机已安装 [MGU Store](https://github.com/robertnisipeanu/mgu-store) 并能访问 GitHub。以下操作请在停车后进行。
-
-### 应用源
-
-在 MGU Store 打开「来源 → 添加来源」，输入仓库名。
-
-```text
-zhanyce/mgu-apps-zh
-```
-
-出现渠道选择时，选 **发布版本（Releases）**。也可以直接输入发布地址。
-
-```text
-https://github.com/zhanyce/mgu-apps-zh/releases
-```
-
-如果商店直接添加成功，返回「来源」，确认列表里有独立的 `zhanyce/mgu-apps-zh`。
-
-### 运行组件源
-
-部分应用还需要 Python、仪表渲染器或媒体服务。在「来源 → 添加来源」中另加下面的地址。
-
-```text
-https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
-```
-
-如果商店里只能看到工具，请检查是否已单独添加[应用源](#应用源)。
-
-### 安装和更新
-
-1. 打开「设置 → 立即检查」，刷新来源。
-2. 在商店中确认应用名称、来源和版本，安装或更新应用及所需组件。
-3. 如果商店提示重启，请在停车后重启主机。
-
-升级本源的 MGU Store 前，请先检查以下组件。
-
-- **0.9.65 及以上版本**需要先刷新运行组件源并安装「商店语言字体」，否则商店图形界面会回退到英文。
-- **0.9.66 及以上版本**还需要「商店保护」。若其他商店替换了 MGU Store 的更新或部署工具，该组件会在车机下次启动时恢复原版。使用多个商店时，请先确认它们能共用原版工具。
+</details>
 
 ## 兼容性说明
 
-- **音乐封面背景与导航徽标**需要标准版 ID7 仪表盘渲染器 `cluster-render` 0.11.0。首次安装配套组件后，请停车重启主机。导航徽标的设置步骤见 [M3 导航徽标说明](sources/projects/robertnisipeanu--idrive-apps/native/cluster-guide-m3/)。
+- **音乐封面背景与导航徽标**需要标准版 ID7 仪表盘渲染器 `cluster-render` 0.11.0。首次安装配套组件后，请停车重启主机。详见[封面背景设置](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/README.md)和[导航徽标设置](sources/projects/robertnisipeanu--idrive-apps/native/cluster-guide-m3/)。
 - **Cockpit+** 使用专用渲染器。请在 [Hyperionism 版](sources/projects/Hyperionism--idrive7-cockpit-plus/)和 [hiawind 版](sources/projects/hiawind--idrive7-cockpit-plus/)中选一个，并添加 [Cockpit+ 专用运行组件源](https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/catalog.json)。
-- **高德抬头显示增强**适用于配有原厂 HUD 的 ID7，支持 CarPlay 高德地图全屏和分屏。先从运行组件源安装「高德 CarPlay HUD 引擎」0.8.3。引擎随车机启动，超速氛围灯提醒默认开启。截图和诊断日志默认关闭，开启任一项都可能将行车数据写入可写 U 盘。旧版 0.8.0 即使关闭诊断日志也可能记录行车数据。
-- **F40 仪表**分为[手动挡](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets/)和[自动挡](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets_auto/)。请按变速箱类型选择一个版本，停车后再切换仪表样式。
+- **F40 仪表**请按变速箱选择[手动挡](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets/)或[自动挡](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets_auto/)版本，停车后再切换仪表样式。
+- **高德抬头显示增强**需要原厂 HUD。请先从运行组件源安装「高德 CarPlay HUD 引擎」0.8.3。引擎随车机启动，默认开启超速氛围灯提醒。截图和诊断日志默认关闭，开启任一项都可能将行车数据写入 U 盘。旧版 0.8.0 即使关闭诊断日志也可能记录行车数据。
 
-车辆的 iDrive 版本、固件、硬件和地区配置都会影响实际可用功能。部分应用的手机页面和后台服务仍使用原项目语言。
+<a name="上游仓库与收录应用"></a>
 
-## 上游仓库与收录应用
+## 社区与贡献
 
-索引按[应用清单](data/apps.json)中的项目地址分组，包含 127 个外部仓库和本仓库。展开后可按应用名或仓库所有者查找源码。
+欢迎通过 [Issues](https://github.com/zhanyce/mgu-apps-zh/issues) 推荐开源应用、纠正翻译或反馈兼容性问题。推荐应用请附原项目链接。反馈问题时，请注明车机型号、应用名称和版本，翻译问题可直接附菜单截图。
 
 <details>
-<summary>按仓库查看完整源码索引</summary>
+<summary>按原项目查找应用源码</summary>
+
+[应用清单](data/apps.json)中的 `project` 指向原仓库，`source` 指向收录的具体版本。
 
 <!-- upstream-table:start -->
 
@@ -398,25 +372,10 @@ https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
 
 </details>
 
-## 来源与许可
+<details>
+<summary>本地检查与发布</summary>
 
-原作者、许可证和第三方声明随源码保留。[应用清单](data/apps.json)中的 `project` 指向原仓库，`source` 指向收录版本。各应用或项目目录下的 `SOURCE.json` 记录了代码来源。
-
-- [音乐封面背景](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/)采用 [GPL-3.0-or-later](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/LICENSE)，所用第三方代码见 [NOTICE](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/NOTICE)。
-- 其他应用、运行组件、字体及翻译资源沿用各自的许可证，详见[许可文件](licenses/)及项目目录。
-- 本仓库的应用目录、构建工具和发布脚本采用 [MIT 许可证](LICENSE)。
-
-早期部分中文适配参考过小白仓库。现在从原项目同步源码，构建和下载均不依赖该仓库。应用界面不展示推广署名。
-
-## 发布方式
-
-日常安装推荐 **Releases**。GitHub Actions 构建并校验安装包，发布批次按 `vYYYY.MM.DD.N` 编号，同一天的批次依次递增。选择 **main** 分支时，车机根据源码和配置进行构建。
-
-标为 `build: unit` 的应用由车机使用本地环境构建。仓库和发布包均不包含 BMW 私有的 `oap-sdk`，依赖该 SDK 的应用需要车机已有的授权环境。
-
-## 参与维护
-
-推荐应用时请提供原项目地址、许可证、支持的 iDrive 版本和运行依赖。新增应用或升级上游版本时，请核对原版界面、语言资源和本源改动，更新本页的分类与数量。下方命令会刷新源码索引和 [APPS.md](APPS.md)，保留人工整理的分类。
+构建环境和发布流程见[维护指南](docs/releases.md)和[目录构建说明](tools/catalog/README.md)。应用目录和源码索引由脚本生成，中文来源清单随应用变更手动更新。
 
 ```sh
 python3 tools/build.py index
@@ -428,8 +387,14 @@ python3 tools/catalog/test_catalog.py
 python3 tools/catalog/test_someip.py
 ```
 
-构建环境、发布流程和恢复步骤见[维护指南](docs/releases.md)和[目录构建说明](tools/catalog/README.md)。
+Releases 提供预构建包。选择 `main` 分支或安装标记为 `build: unit` 的应用时，由车机本地构建。依赖 BMW 私有 `oap-sdk` 的应用需要车机已有授权环境，仓库和发行包均不包含该 SDK。
 
-## 反馈
+</details>
 
-请在 [Issues](https://github.com/zhanyce/mgu-apps-zh/issues) 提供应用名称、版本、车机型号、应用来源和报错信息。反馈翻译问题时，请附上菜单路径或截图。更正作者或中文来源时，请附上对应的原项目链接。
+## 致谢与许可
+
+感谢各位开发者开源车机应用。早期的部分中文适配参考了小白仓库。
+
+- [音乐封面背景](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/)采用 [GPL-3.0-or-later](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/LICENSE)，所用第三方代码见 [NOTICE](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/NOTICE)。
+- 其他应用、运行组件、字体及翻译资源沿用各自的许可证，详见[许可文件](licenses/)及项目目录。
+- 本仓库的应用目录、构建工具和发布脚本采用 [MIT 许可证](LICENSE)。
