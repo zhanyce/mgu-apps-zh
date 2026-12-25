@@ -15,6 +15,8 @@
     "///M3 during navigation": "///M3 under navigation",
     "Above the map": "Over kortet",
     "Top edge of map": "Kortets øverste kant",
+    "Top with BMW card": "Øverst med BMW-kort",
+    "Install the M3 guide tool and hide the BMW turn box. Experimental.": "Installer M3-værktøjet, og skjul BMW’s svingfelt. Testfunktion.",
     "Let BMW control the badge.": "BMW styrer logoet.",
     "Hide the BMW turn box first. The media panel may disappear.": "Skjul først BMW's drejeboks. Mediepanelet kan forsvinde.",
     "Hide the BMW turn box first. The badge stays inside the map.": "Skjul først BMW's drejeboks. Logoet bliver på kortet.",

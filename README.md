@@ -44,6 +44,8 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 
 添加来源后，在 MGU Store 中执行「设置 → 立即检查」，再从应用商店安装或更新应用。应用显示的版本和来源以车机刷新后的结果为准。
 
+ID7 车主如需测试导航时同时显示顶部 ///M3、原厂音乐卡片和换挡提示的 HUD 转向，请查看[安装和测试步骤](sources/projects/robertnisipeanu--idrive-apps/native/cluster-guide-m3/)。实验工具需单独安装，常规更新不会启用它。
+
 ## 发布方式
 
 - **Releases** 提供经过 GitHub Actions 构建和校验的预构建包，适合日常安装和更新。

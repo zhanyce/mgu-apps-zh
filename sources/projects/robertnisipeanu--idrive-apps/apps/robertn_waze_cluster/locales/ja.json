@@ -15,6 +15,8 @@
     "///M3 during navigation": "ナビ中の ///M3 表示",
     "Above the map": "地図の外側上部",
     "Top edge of map": "地図の上端",
+    "Top with BMW card": "上部で純正カードを維持",
+    "Install the M3 guide tool and hide the BMW turn box. Experimental.": "M3 ツールをインストールし、BMW の右左折案内を非表示にしてください。試験機能です。",
     "Let BMW control the badge.": "標準のエンブレム表示に戻します。",
     "Hide the BMW turn box first. The media panel may disappear.": "先に BMW の右左折案内を非表示にしてください。メディア欄が消える場合があります。",
     "Hide the BMW turn box first. The badge stays inside the map.": "先に BMW の右左折案内を非表示にしてください。地図内にエンブレムを表示します。",

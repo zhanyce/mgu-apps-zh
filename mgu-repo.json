@@ -5037,6 +5037,13 @@
       "runtimeCatalog": "runtime/cockpit-plus/catalog.json"
     },
     {
+      "id": "cluster-guide-m3",
+      "kind": "tool",
+      "path": "sources/projects/robertnisipeanu--idrive-apps/native/cluster-guide-m3",
+      "optional": true,
+      "uninstallable": true
+    },
+    {
       "id": "robertn_waze_cluster",
       "kind": "app",
       "title": "地图仪表盘显示",

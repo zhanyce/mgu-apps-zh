@@ -278,6 +278,16 @@
                 "value": "Top edge of map",
                 "type": "Text"
               }
+            },
+            {
+              "ItemText": {
+                "value": "Top with BMW card",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Top with BMW card",
+                "type": "Text"
+              }
             }
           ]
         },

@@ -24,6 +24,18 @@ const browse = route.replace(', 0x1000310 class 0 map 3', '');
 const card = '\nlayer 4 image of waze-on-cluster on map, content z 1: shown';
 const panel = placement(route, 'panel');
 const edge = placement(route, 'map');
+const trial = route.replace('16x16: shown (us)', '1920x720: shown (us)\n  guide_m3: 1920x720, logo 198x88 at 861,52');
+const guide = placement(trial, 'guide');
+assert.deepStrictEqual(guide, Object.assign({}, panel, { target: 'm3_guide' }));
+assert.strictEqual(placement(trial.replace(/0x105/g, '0x103').replace('guide_auto', 'guide_0x103'), 'guide'), guide);
+assert.strictEqual(placement(trial.replace('0x10004f8', '0x1000400'), 'guide'), guide);
+assert.strictEqual(placement(trial, 'map'), edge);
+assert.strictEqual(placement(trial, 'panel'), panel);
+for (const status of [route, trial.replace('guide_m3:', 'other:'), trial.replace('0x10004f1', '0x1000400'),
+    trial.replace('map 3', 'map 1'), trial.replace('map 3', 'map 3, 0x1000314 class 0 map 2'),
+    trial.replace('1920x720: shown', '1920x720: parked'), trial.replace('video of waze-on-cluster', 'video of other')]) {
+    assert.strictEqual(placement(status, 'guide'), null);
+}
 assert.strictEqual(panel.target, 'panel');
 assert.strictEqual(panel.x * 2 + panel.w, 1920);
 assert.strictEqual(edge.target, 'map');
@@ -95,7 +107,7 @@ class Render extends EventEmitter {
     status() { this.requests++; }
     image(opts) {
         assert.strictEqual(this.live, null);
-        assert(['panel', 'map'].includes(opts.target));
+        assert(['panel', 'map', 'm3_guide'].includes(opts.target));
         assert.strictEqual(opts.contend, false);
         assert.strictEqual(opts.exclusive, false);
         assert.deepStrictEqual([opts.iw, opts.ih], [198, 88]);
@@ -181,9 +193,21 @@ try {
     next.emit('target', 'map', 'shown');
     next.emit('status', route);
     assert.strictEqual(next.live, 'map');
-    app.select('off');
+    app.select('guide');
     assert.strictEqual(next.live, null);
     assert.strictEqual(next.closed, 1);
+    app.stop();
+    app.start();
+    assert.strictEqual(app.mode, 'guide');
+    const trialClient = app.client;
+    trialClient.emit('target', 'map', 'shown');
+    for (const status of [route, trial, trial, route, trial, browse]) {
+        if (!app.waiting) app._poll();
+        trialClient.emit('status', status);
+        assert.strictEqual(trialClient.live, status === trial ? 'm3_guide' : null);
+    }
+    assert.strictEqual(trialClient.images, 2);
+    app.select('off');
     app.start();
     assert.strictEqual(app.client, null);
     assert.strictEqual(warnings.length, 1);

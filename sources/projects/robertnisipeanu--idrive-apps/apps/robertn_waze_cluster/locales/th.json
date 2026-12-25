@@ -15,6 +15,8 @@
     "///M3 during navigation": "///M3 ขณะนำทาง",
     "Above the map": "เหนือแผนที่",
     "Top edge of map": "ขอบบนของแผนที่",
+    "Top with BMW card": "ด้านบนพร้อมการ์ด BMW",
+    "Install the M3 guide tool and hide the BMW turn box. Experimental.": "ติดตั้งเครื่องมือ M3 แล้วซ่อนคำแนะนำการเลี้ยวของ BMW ฟังก์ชันทดลอง",
     "Let BMW control the badge.": "ให้ BMW ควบคุมตราสัญลักษณ์",
     "Hide the BMW turn box first. The media panel may disappear.": "ซ่อนคำแนะนำการเลี้ยวของ BMW ก่อน แผงสื่ออาจหายไป",
     "Hide the BMW turn box first. The badge stays inside the map.": "ซ่อนคำแนะนำการเลี้ยวของ BMW ก่อน โลโก้จะอยู่ในแผนที่",

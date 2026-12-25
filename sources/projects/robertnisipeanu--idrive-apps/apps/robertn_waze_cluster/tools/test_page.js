@@ -342,7 +342,8 @@ async function main() {
         const m3 = byName.wocM3;
         assert.strictEqual(m3.shown(), '///M3 during navigation: Off');
         assert.strictEqual(OnlineApp.instance._m3.client, null);
-        assert.deepStrictEqual([0, 1, 2].map((row) => m3.cells[row + ':ItemText']), ['Off', 'Above the map', 'Top edge of map']);
+        assert.deepStrictEqual([0, 1, 2, 3].map((row) => m3.cells[row + ':ItemText']),
+            ['Off', 'Above the map', 'Top edge of map', 'Top with BMW card']);
         const preview = byName.wocPreview.cells;
         const logsPreview = byName.wocLogsPreview.cells;
         const images = path.join(PKG, 'rhmiData', 'variantGroups', 'Common', 'images');
@@ -1245,6 +1246,10 @@ async function main() {
             m3.pick(2);
             assert.strictEqual(m3.shown(), '导航时显示 ///M3: 地图上沿');
             assert.strictEqual(app._m3.mode, 'map');
+            app._lastPress.wocM3 = 0;
+            m3.pick(3);
+            assert.strictEqual(m3.shown(), '导航时显示 ///M3: 顶部保留原厂卡片');
+            assert.strictEqual(app._m3.mode, 'guide');
             app._lastPress.wocM3 = 0;
             m3.pick(0);
             assert.strictEqual(app._m3.client, null);

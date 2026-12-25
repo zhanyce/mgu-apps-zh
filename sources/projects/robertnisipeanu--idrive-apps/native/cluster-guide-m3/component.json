@@ -1,0 +1,22 @@
+{
+  "id": "cluster-guide-m3",
+  "kind": "tool",
+  "version": "0.1.0",
+  "title": "M3 导航徽标实验工具",
+  "description": "仅适用 ID7 标准仪表盘渲染器 0.11.0。安装或移除后重启主机。配合地图仪表盘显示 0.11.303 的“顶部保留原厂卡片”使用。未在实车验证。",
+  "mguHmi": ["ID7"],
+  "requires": { "cluster-render": "0.11.0" },
+  "optional": true,
+  "uninstallable": true,
+  "files": [
+    { "path": "cluster-render", "from": "files/cluster-render", "mode": "0755" },
+    { "path": "cluster-render-idrive7", "from": "files/cluster-render-idrive7", "mode": "0755" },
+    { "path": "select.js", "from": "files/select.js", "mode": "0644" },
+    { "path": "LICENSE", "from": "files/LICENSE", "mode": "0644" }
+  ],
+  "dropins": [
+    { "unit": "cluster-render.service", "name": "60-m3-guide.conf", "from": "60-m3-guide.conf" }
+  ],
+  "units": [],
+  "restart": []
+}

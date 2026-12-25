@@ -4,12 +4,13 @@
 const fs = require('fs');
 const path = require('path');
 
-const MODES = ['off', 'panel', 'map'];
+const MODES = ['off', 'panel', 'map', 'guide'];
 const CLIENT = 'robertn_waze_cluster_m3';
 const POLL_MS = 500;
 const MAP_VIDEO = /^layer (\d+) video of waze-on-cluster on map, content z 0: shown\b/m;
 // 仪表原图按 1:1 放置，中心在地图起点（y=134）上方约 38 像素。
 const PANEL = { target: 'panel', x: 861, y: 52, w: 198, h: 88 };
+const GUIDE = Object.assign({}, PANEL, { target: 'm3_guide' });
 // 字标位于原图第 29 至 58 行，外围为阴影。等比缩放后将上方留边移出地图。
 const EDGE = { target: 'map', x: 454, y: -24, w: 180, h: 80 };
 // 上游顶部转向卡片从第 16 行开始，紧凑模式的字标在第 1 至 14 行。
@@ -28,13 +29,19 @@ function bottomCard() {
 // 只在手机地图可见、渲染器已用空场景隐藏 BMW 转向框时补画。导航结束后
 // 空场景可能保留 3 秒，还要核实同一槽位中仍有被遮住的转向框（map 3）。
 function placement(text, mode, current, isBottom = bottomCard) {
-    if ((mode !== 'panel' && mode !== 'map') || typeof text !== 'string') return null;
+    if (MODES.indexOf(mode) <= 0 || typeof text !== 'string') return null;
     if (!/^target map: slot 0x100 scene \S+ 1088x480: shown\b/m.test(text) ||
         !MAP_VIDEO.test(text)) return null;
-    const guide = /^target guide_(?:auto|0x10[35]): slot (0x10[35]) scene \S+ 16x16: shown\b/m.exec(text);
+    const guide = /^target guide_(?:auto|0x10[35]): slot (0x10[35]) scene (\S+) (16x16|1920x720): shown\b/m.exec(text);
     if (!guide) return null;
+    const extended = guide[2] === '0x10004f1' && guide[3] === '1920x720' &&
+        /^  guide_m3: 1920x720, logo 198x88 at 861,52$/m.test(text);
+    if (guide[3] !== '16x16' && !extended) return null;
     const slot = text.split('\n').find((line) => line.indexOf('slot ' + guide[1] + ' status ') === 0);
     if (!slot || !/ 0x1000310 class \d+ map 3\b/.test(slot) || / 0x1000314 class \d+ map [12]\b/.test(text)) return null;
+
+    // 工具缺失或停用时等待下一次状态更新，禁止回退到会收起原厂卡片的全屏层。
+    if (mode === 'guide') return extended ? GUIDE : null;
 
     // 部分 KOMBI 会把 panel 换成 HUD 的场景 0x1000400。只使用独立场景，
     // 其他仪表应用、原车内容和 HUD 均优先，绝不申请或改写 HUD 图层。
@@ -162,6 +169,9 @@ class M3Overlay {
         this.log.warn('仪表渲染器拒绝导航徽标：' + reason);
         if (this.rect === PANEL) {
             this.panelBlocked = true;
+            this._drop();
+        } else if (this.rect === GUIDE) {
+            // 状态查询和创建图层之间，转向场景可能因告警或结束导航而退出。
             this._drop();
         } else {
             this._pause();

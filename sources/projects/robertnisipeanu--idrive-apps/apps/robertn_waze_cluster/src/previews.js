@@ -31,7 +31,8 @@ const MAIN = {
         choices: [
             { label: 'Off', image: 'cluster', text: 'Let BMW control the badge.' },
             { label: 'Above the map', image: 'cluster', text: 'Hide the BMW turn box first. The media panel may disappear.' },
-            { label: 'Top edge of map', image: 'card-bottom', text: 'Hide the BMW turn box first. The badge stays inside the map.' }
+            { label: 'Top edge of map', image: 'card-bottom', text: 'Hide the BMW turn box first. The badge stays inside the map.' },
+            { label: 'Top with BMW card', image: 'cluster', text: 'Install the M3 guide tool and hide the BMW turn box. Experimental.' }
         ]
     },
     wocTurnCard: TURN_CARD,
