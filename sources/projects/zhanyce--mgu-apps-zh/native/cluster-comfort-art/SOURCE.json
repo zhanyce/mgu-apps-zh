@@ -8,5 +8,15 @@
   "archivePaths": ["native/cluster-render"],
   "excludedSDK": 0,
   "upstreamVersion": "0.11.0",
-  "patch": "source/comfort-art.patch"
+  "patch": "source/comfort-art.patch",
+  "dependencies": [
+    {
+      "repo": "arefahmad/idrive7-apps",
+      "commit": "51fc48560f77fe0e51e3030c3ab1a5c69cd0ed4e",
+      "path": "kit/runtime/hmi_widgets.js",
+      "sha256": "622c7d425f0aed6f9bb170596d35e41a8928eb1a498264fdb7bd6dc41926e218",
+      "derived": "files/widgets.js",
+      "license": "files/LICENSE-Aref.txt"
+    }
+  ]
 }

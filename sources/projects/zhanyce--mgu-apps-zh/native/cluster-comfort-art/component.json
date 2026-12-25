@@ -1,14 +1,15 @@
 {
   "id": "cluster-comfort-art",
   "kind": "tool",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "title": "音乐封面背景渲染组件",
-  "description": "随音乐封面背景应用安装，兼容标准 ID7 仪表渲染器 0.11.0 和 M3 导航徽标 0.1.0、0.1.1。安装、更新或移除后请停车重启主机。",
+  "description": "随音乐封面背景安装，支持按需读取 ID7 原厂音乐卡片布局。兼容仪表渲染器 0.11.0 和 M3 导航徽标 0.1.0、0.1.1。更新后请停车重启主机。",
   "mguHmi": [
     "ID7"
   ],
   "requires": {
-    "cluster-render": "0.11.0"
+    "cluster-render": "0.11.0",
+    "mgu-deploy": "0.7.11"
   },
   "optional": true,
   "uninstallable": true,
@@ -32,6 +33,21 @@
       "path": "LICENSE",
       "from": "files/LICENSE",
       "mode": "0644"
+    },
+    {
+      "path": "inspect.js",
+      "from": "files/inspect.js",
+      "mode": "0644"
+    },
+    {
+      "path": "widgets.js",
+      "from": "files/widgets.js",
+      "mode": "0644"
+    },
+    {
+      "path": "LICENSE-Aref.txt",
+      "from": "files/LICENSE-Aref.txt",
+      "mode": "0644"
     }
   ],
   "dropins": [
@@ -41,7 +57,26 @@
       "from": "70-comfort-art.conf"
     }
   ],
-  "units": [],
+  "units": [
+    {
+      "name": "cluster-comfort-art.socket",
+      "from": "systemd/cluster-comfort-art.socket"
+    },
+    {
+      "name": "cluster-comfort-art@.service",
+      "from": "systemd/cluster-comfort-art@.service"
+    }
+  ],
   "restart": [],
-  "author": "zhanyce"
+  "author": "zhanyce",
+  "enable": [
+    {
+      "unit": "cluster-comfort-art.socket",
+      "target": "sockets.target"
+    }
+  ],
+  "recmgr": [
+    "cluster-comfort-art",
+    "cluster-comfort-art@"
+  ]
 }

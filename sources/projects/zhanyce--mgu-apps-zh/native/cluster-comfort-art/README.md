@@ -2,6 +2,14 @@
 
 从中文源安装[音乐封面背景](../../apps/zhanyce_comfort_art/README.md)时由 MGU Store 解析依赖。渲染组件使用原服务的用户和套接字，安装和移除都不会主动重启服务。
 
+## 原厂布局检查
+
+点击应用中的「检查原厂布局」后，systemd 通过本机套接字 /run/cluster-comfort-art/layout.sock 启动一次检查。检查进程以 hmi_5000 运行，使用系统自带的 Node.js。它不接收文件路径或指令，每次只返回一行结构摘要，退出后不驻留。安装需要 mgu-deploy 0.7.11 或更高版本，以登记组件的服务和套接字。
+
+[检查程序](files/inspect.js) 从 /mnt/dataro/data/hmi 或 /mnt/dataro/dataro1/hmi 中选用一套资源。[解析器](files/widgets.js) 从 /usr/bin/HmiMain3D 按页读取标识表，再解析 PBW 文件中从仪表媒体卡片到图片控件的参数引用。PBA 只用于核对文件摘要。同名定义冲突或缺少子控件时显示不确定项。该检查不读取实时开关值，不直接访问 DKOMBI4。
+
+解析器节选自 [Aref 的 hmi_widgets.js](https://github.com/arefahmad/idrive7-apps/blob/51fc48560f77fe0e51e3030c3ab1a5c69cd0ed4e/kit/runtime/hmi_widgets.js)，随组件提供 [MIT 许可](files/LICENSE-Aref.txt)。在本目录运行 `node ../../test/layout.js` 可用合成布局和本地套接字复核。
+
 ## 兼容范围
 
 启动配置先运行 [select.js](files/select.js)，校验 ID7 环境、标准渲染器 0.11.0 的程序与配置、当前安装的文件摘要，以及可选的 M3 导航徽标组件版本。支持徽标组件 0.1.0 和 0.1.1。校验失败时优先使用原有的徽标组件，若其检查也未通过则启动标准版。安装本组件的主机在下次启动时使用共享渲染器，应用开关仅控制封面功能。

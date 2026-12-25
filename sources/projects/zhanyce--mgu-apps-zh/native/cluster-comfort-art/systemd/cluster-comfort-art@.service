@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Read ID7 media layout once
+RequiresMountsFor=/var/opt
+
+[Service]
+User=hmi_5000
+Group=hmi_5000
+ExecStart=/usr/bin/node --max-old-space-size=112 /var/opt/cluster-comfort-art/current/inspect.js
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+NoNewPrivileges=yes
+Nice=10
+RuntimeMaxSec=35
+LimitCORE=1

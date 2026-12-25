@@ -2,6 +2,7 @@
 'use strict';
 
 const { Diagnostics, clip } = require('./diagnostics');
+const { bindLayout } = require('./layout');
 const { Media } = require('./media');
 const { CarPlay, playing } = require('./carplay');
 const { Display } = require('./display');
@@ -20,6 +21,7 @@ function start(ctx, create, readFile) {
     const { ui, settings, signals, log } = ctx;
     const diag = new Diagnostics(ctx);
     diag.bind(ui);
+    bindLayout(ui);
     let current, panic = false, status, detail;
     function guide(text) {
         if (text === detail) return;
