@@ -12,6 +12,7 @@ const i18n = require('./i18n.js');
 const { WazeClusterControl, SHOWN_ON, SHOWN_ON_ID8, MAP_COLOURS, TURN_CARD_MODES } = require('./waze_cluster_control.js');
 const { LogsControl, ROWS: LOGS_ROWS } = require('./logs_control.js');
 const { M3Overlay, MODES: M3_MODES } = require('./m3_overlay.js');
+const { GuideInstaller } = require('./m3_install.js');
 const { MAIN, LOGS, HINTS } = require('./previews.js');
 const { ProfileSync, sessionReader } = require('./profile_sync.js');
 
@@ -145,9 +146,14 @@ class WazeClusterApp extends OnlineApp {
         logger.info(`robertn_waze_cluster ${this.getAppId()} v${pkg.version} starting`);
         this._profiles.start();
         if (!this._id8()) {
+            const updatePreview = () => {
+                if (this._visible && this._focus.name === M3_NAME) this._renderPreview();
+            };
+            this._m3Tool = new GuideInstaller(updatePreview);
             this._m3 = new M3Overlay(logger, {
                 onGuideState: () => {
-                    if (this._visible && this._focus.name === M3_NAME) this._renderPreview();
+                    if (this._m3.guideState === 'waiting' || this._m3.guideState === 'shown') this._m3Tool.stop();
+                    updatePreview();
                 }
             });
             this._m3.start();
@@ -245,7 +251,7 @@ class WazeClusterApp extends OnlineApp {
         // The SDK selects the item before the control can accept or refuse it.
         [[SHOW_ON_NAME, this._shownOnChoices(), (v) => this._control.showOn(v)], [TURN_CARD_NAME, TURN_CARD_MODES, (v) => this._control.setTurnCard(v)],
             [CP_TURN_CARD_NAME, TURN_CARD_MODES, (v) => this._control.setTurnCard(v)],
-            [M3_NAME, M3_MODES, (v) => this._m3.select(v)],
+            [M3_NAME, M3_MODES, (v) => this._selectM3(v)],
             [CP_COLOURS_NAME, MAP_COLOURS, (v) => this._control.setMapColours(v)]]
             .filter(([name]) => !this._id8() || (name !== CP_TURN_CARD_NAME && name !== M3_NAME))
             .forEach(([name, values, set]) => this._components[name].on('action', (ev) => this._press(name, () => {
@@ -702,12 +708,26 @@ class WazeClusterApp extends OnlineApp {
         this._renderLogsPreview();
     }
 
+    _selectM3(mode) {
+        if (!this._visible || !M3_MODES.includes(mode)) return;
+        this._m3.select(mode);
+        // 升级前已经选过这一项的车主可再次点选。恢复设置和移动光标不会调用这里。
+        if (mode !== 'guide') this._m3Tool.stop();
+        else if (['map', 'inactive'].includes(this._m3.guideState)) this._m3Tool.start();
+    }
+
     _hint(name, choice) {
         const c = this._control;
         if (name === M3_NAME && this._m3.mode === 'guide' && choice === MAIN.wocM3.choices[M3_MODES.indexOf('guide')]) {
+            const tool = this._m3Tool.state;
+            const guide = this._m3.guideState;
+            if (tool && (guide === 'map' || guide === 'inactive')) {
+                if (tool !== 'installed') return HINTS['m3_' + tool];
+                if (guide === 'inactive') return HINTS.m3_restart;
+            }
             if (c.clusterOn() === false) return HINTS.cluster;
             if (c.hideGuidance() === false || c.guidanceUnavailable()) return HINTS.m3_hide;
-            return HINTS['m3_' + this._m3.guideState];
+            return HINTS['m3_' + guide];
         }
         if (name.startsWith('wocHud')) {
             if (c.hudOn() === false) {
@@ -875,6 +895,7 @@ class WazeClusterApp extends OnlineApp {
         clearTimeout(this._hideTimer);
         this._control.close();
         this._logs.close();
+        if (this._m3Tool) this._m3Tool.stop();
         if (this._m3) this._m3.stop();
         this._profiles.stop();
         this._shutdownPromise = this._qr.chain

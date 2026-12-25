@@ -1173,7 +1173,7 @@
     "category": "出行",
     "title": "地图仪表盘显示",
     "description": "把 CarPlay 或 Android Auto 地图投到仪表盘，显示转向卡片和预计到达时间。可选在 CarPlay 导航时显示 ///M3 徽标。",
-    "version": "0.11.305",
+    "version": "0.11.306",
     "project": "https://github.com/robertnisipeanu/idrive-apps",
     "source": "https://github.com/robertnisipeanu/idrive-apps/tree/1c96bd5ed9ee2f55806612e514f4111ed0dfbaf3",
     "requires": {

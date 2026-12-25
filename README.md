@@ -44,7 +44,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 
 添加来源后，在 MGU Store 中执行「设置 → 立即检查」，再从应用商店安装或更新应用。应用显示的版本和来源以车机刷新后的结果为准。
 
-ID7 车主如需测试导航时同时显示顶部 ///M3、原厂音乐卡片和换挡提示的 HUD 转向，请查看[安装和测试步骤](sources/projects/robertnisipeanu--idrive-apps/native/cluster-guide-m3/)。实验工具需单独安装，常规更新不会启用它。
+ID7 车主可在[地图仪表盘显示](sources/projects/robertnisipeanu--idrive-apps/apps/robertn_waze_cluster/)的“导航时显示 ///M3”中选择“顶部保留原厂卡片”，测试顶部徽标、原厂音乐卡片和 HUD 转向同时显示。地图 0.11.306 起，选中此项会通过 MGU Store 安装实验工具。需原版仪表盘渲染器 0.11.0，首次安装完成后请停车重启主机。常规更新不会触发安装。
 
 ## 发布方式
 

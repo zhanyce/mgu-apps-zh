@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "robertn_waze_cluster",
-  "version": "0.11.305",
+  "version": "0.11.306",
   "tree": "package",
   "modules": [
     "src/robertn_waze_cluster.js",
@@ -13,6 +13,7 @@
     "src/qrcodegen.js",
     "src/profile_sync.js",
     "src/previews.js",
+    "src/m3_install.js",
     "src/m3_overlay.js",
     "src/m3_badge.js",
     "src/cluster_render_client.js"

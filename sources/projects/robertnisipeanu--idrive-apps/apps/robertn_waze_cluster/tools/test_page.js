@@ -1233,6 +1233,13 @@ async function main() {
         const inactive = inactiveReports;
         app._m3.file = PENDING + '.badge';
         app._m3.createClient = () => Object.assign(new EventEmitter(), { connect() {}, close() {}, status() {} });
+        const requestsToStore = [];
+        const makeStore = () => Object.assign(new EventEmitter(), {
+            setEncoding() {}, destroy() {},
+            write(line) { requestsToStore.push(JSON.parse(line)); }
+        });
+        let opens = 0, store;
+        app._m3Tool.connect = () => { opens++; store = makeStore(); return store; };
         try {
             m3.pick(1);
             assert.strictEqual(app._m3.mode, 'panel');
@@ -1246,6 +1253,9 @@ async function main() {
             m3.pick(2);
             assert.strictEqual(m3.shown(), '导航时显示 ///M3: 地图上沿');
             assert.strictEqual(app._m3.mode, 'map');
+            m3.emit('focus', { row: 3 });
+            assert(preview['0:Description'].includes('自动安装'));
+            assert.strictEqual(opens, 0);
             app._lastPress.wocM3 = 0;
             m3.pick(3);
             assert.strictEqual(m3.shown(), '导航时显示 ///M3: 顶部保留原厂卡片');
@@ -1254,7 +1264,31 @@ async function main() {
             const client = app._m3.client;
             client.emit('target', 'map', 'shown');
             client.emit('status', 'target guide_auto: slot 0x105 scene 0x10004f1 16x16: shown (us)');
-            assert(preview['0:Description'].includes('实验工具未生效'), preview['0:Description']);
+            assert(preview['0:Description'].includes('检查 M3'), preview['0:Description']);
+            store.emit('connect');
+            assert.deepStrictEqual(requestsToStore, [{ op: 'status' }]);
+            store.emit('close');
+            assert(preview['0:Description'].includes('检查网络'));
+            app._lastPress.wocM3 = 0;
+            m3.pick(3);
+            assert.strictEqual(opens, 2);
+            store.emit('connect');
+            const state = {
+                type: 'state', unit: { hmi: 'ID7' }, online: true,
+                sources: [{ id: 'zh', type: 'github', label: 'zhanyce/mgu-apps-zh', status: 'ok' }],
+                components: [
+                    { id: 'cluster-guide-m3', kind: 'tool', version: '0.1.0', status: 'available',
+                        source: 'zh', from: 'zhanyce/mgu-apps-zh', compat: 'yes' },
+                    { id: 'cluster-render', kind: 'tool', installed: '0.11.0', from: 'robertnisipeanu/idrive-apps' }
+                ]
+            };
+            store.emit('data', JSON.stringify(state) + '\n');
+            assert(preview['0:Description'].includes('正在安装 M3'));
+            assert.deepStrictEqual(requestsToStore, [{ op: 'status' }, { op: 'status' },
+                { op: 'install', id: 'cluster-guide-m3' }]);
+            state.components[0].installed = '0.1.0';
+            store.emit('data', JSON.stringify(state) + '\n');
+            assert(preview['0:Description'].includes('实验工具已安装'));
             m3.emit('focus', { row: 2 });
             assert(preview['0:Description'].includes('地图内'));
             app._m3._poll();
@@ -1262,11 +1296,15 @@ async function main() {
             assert(preview['0:Description'].includes('地图内'));
             m3.emit('focus', { row: 3 });
             assert(preview['0:Description'].includes('实验工具已生效'));
+            app._lastPress.wocM3 = 0;
+            m3.pick(3);
+            assert.strictEqual(opens, 2);
             client.emit('disconnected');
             assert(preview['0:Description'].includes('仪表显示手机地图'));
             app._lastPress.wocM3 = 0;
             m3.pick(0);
             assert.strictEqual(app._m3.client, null);
+            assert.strictEqual(app._m3Tool.state, '');
             app._setVisible(false);
             assert.strictEqual(inactiveReports, inactive + 1);
             console.log('ok   中文徽标菜单可切换位置，启用时退出设置页保留后台显示');

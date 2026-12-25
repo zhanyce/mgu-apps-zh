@@ -32,7 +32,7 @@ const MAIN = {
             { label: 'Off', image: 'cluster', text: 'Let BMW control the badge.' },
             { label: 'Above the map', image: 'cluster', text: 'Hide the BMW turn box first. The media panel may disappear.' },
             { label: 'Top edge of map', image: 'card-bottom', text: 'Hide the BMW turn box first. The badge stays inside the map.' },
-            { label: 'Top with BMW card', image: 'cluster', text: 'Install the M3 guide tool and hide the BMW turn box. Experimental.' }
+            { label: 'Top with BMW card', image: 'cluster', text: 'Select to install the experimental M3 tool from the Store. Restart iDrive once after installation.' }
         ]
     },
     wocTurnCard: TURN_CARD,
@@ -81,7 +81,12 @@ const LOGS = {
 const HINTS = {
     m3_map: 'Show the phone map on the cluster to check the M3 tool.',
     m3_hide: 'Enable Hide BMW turn box to use the M3 tool.',
-    m3_inactive: 'M3 tool inactive. Check renderer 0.11.0 and the M3 tool, then restart iDrive.',
+    m3_inactive: 'M3 tool inactive. Select this option again to check and install it.',
+    m3_checking: 'Checking the M3 tool in the Store.',
+    m3_installing: 'Installing the M3 tool. Wait for installation to finish before restarting.',
+    m3_restart: 'M3 tool installed. Restart iDrive once while parked. Check renderer 0.11.0 if still inactive.',
+    m3_renderer: 'Requires the original cluster renderer 0.11.0. Check the version in the Store.',
+    m3_store: 'Check the Store, network and zhanyce source. Then select this option again.',
     m3_waiting: 'M3 tool active. Waiting for the navigation slot.',
     m3_pending: 'Waiting for the renderer to confirm the M3 layer.',
     m3_shown: 'Renderer reports the M3 layer shown. Check the top of the cluster.',
