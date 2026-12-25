@@ -77,12 +77,18 @@ def check_contents(files, row):
 def check_modules(files, ident):
     """Follow local imports from the actual entry point after SDK removal."""
     modules = None
+    on_demand = []
     if "mgu-app.json" in files:
         # oap_link exposes unit modules by basename, entry first.
-        paths = json.loads(files["mgu-app.json"][0])["modules"]
+        manifest = json.loads(files["mgu-app.json"][0])
+        paths = manifest["modules"]
         modules = [PurePosixPath(path).name for path in paths]
         if not modules or len(set(modules)) != len(modules):
             raise ValueError(f"{ident}: missing or ambiguous unit modules")
+        for path in manifest.get("onDemand", []):
+            if path not in paths[1:]:
+                raise ValueError(f"{ident}: invalid onDemand module {path}")
+            on_demand.append(PurePosixPath(path).name)
         sources = {name: files[path][0].decode("utf-8-sig") for name, path in zip(modules, paths)}
         main = modules[0]
     else:
@@ -91,7 +97,8 @@ def check_modules(files, ident):
         sources = {name[len(prefix):]: data.decode("utf-8-sig") if name.endswith((".js", ".json", ".cjs")) else None
                    for name, (data, _) in files.items() if name.startswith(prefix)}
     result = subprocess.run(["node", str(HERE / "check_modules.js")],
-                            input=json.dumps(dict(main=main, modules=modules, files=sources), ensure_ascii=False).encode(),
+                            input=json.dumps(dict(main=main, modules=modules, files=sources,
+                                                  onDemand=on_demand), ensure_ascii=False).encode(),
                             stderr=subprocess.PIPE, timeout=60)
     if result.returncode:
         raise ValueError(f"{ident}: {result.stderr.decode(errors='replace')[:500]}")

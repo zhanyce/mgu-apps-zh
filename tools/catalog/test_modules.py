@@ -46,6 +46,19 @@ class Modules(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tools.js:1 missing ./gone"):
             check_modules(files, "unit")
 
+    def test_unit_on_demand(self):
+        spec = {"modules": ["src/main.js", "lib/client.js"], "onDemand": ["lib/client.js"]}
+        files = {"mgu-app.json": (json.dumps(spec).encode(), 0o644),
+                 "src/main.js": (b"function start() { return require('./client.js'); }", 0o644),
+                 "lib/client.js": (b"require('net'); require('events');", 0o644)}
+        check_modules(files, "unit")
+        for source in (b"/* example: require('./client.js') */",
+                       b"function load() { return require('./main.js'); }",
+                       b"require('third-party');"):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "client.js:1 onDemand"):
+                files["lib/client.js"] = (source, 0o644)
+                check_modules(files, "unit")
+
 
 if __name__ == "__main__":
     unittest.main()

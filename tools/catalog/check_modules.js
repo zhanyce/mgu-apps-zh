@@ -3,6 +3,7 @@
 const acorn = require('acorn');
 const path = require('path').posix;
 const fs = require('fs');
+const builtins = new Set(require('module').builtinModules);
 
 function dependencies(source) {
     const refs = [];
@@ -31,8 +32,20 @@ function dependencies(source) {
     return refs;
 }
 
-function check({main, files, modules}) {
+// mgu-deploy 0.8.53 的 oap_link.js 在链接前用正则扫描完整源码，包含注释。
+// 按需加载的模块放在主包旁边，只能引用 Node 内置模块。
+function checkOnDemand(file, source) {
+    for (const match of source.matchAll(/require\('([^']+)'\)/g)) {
+        if (!builtins.has(match[1])) {
+            const line = source.slice(0, match.index).split('\n').length;
+            throw Error(file + ':' + line + ' onDemand requires "' + match[1] + '": only Node builtins load beside the bundle');
+        }
+    }
+}
+
+function check({main, files, modules, onDemand = []}) {
     const names = new Map(Object.entries(files));
+    for (const file of onDemand) checkOnDemand(file, names.get(file));
     const seen = new Set();
     function resolve(file) {
         const name = path.normalize(file);

@@ -6,7 +6,7 @@
  * src/ and bundle it like any other module; it needs only the `net` and
  * `events` builtins.
  *
- *   const { ClusterRender } = require('./cluster_render_client.js');
+ *   // 在主程序中导入 ClusterRender。车机打包器也会扫描注释中的依赖声明。
  *   const cr = new ClusterRender('robertn_myapp');
  *   const badge = cr.image({ target: 'panel', klass: 'overlay', x: 1700, y: 40, w: 160, h: 64, iw: 160, ih: 64 });
  *   cr.on('layer', (ref, state, reason) => { ... });   // shown, waiting, suspended, stalled, hidden, error
