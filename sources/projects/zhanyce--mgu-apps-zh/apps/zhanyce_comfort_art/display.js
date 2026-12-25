@@ -20,12 +20,21 @@ function slotLabel(text, id) {
     return id + ' 占用';
 }
 
-function renderStatus(text, state) {
+function trialStatus(text) {
+    const match = /^  comfort_art_104: (\w+)$/m.exec(text);
+    return match && match[1];
+}
+
+function renderStatus(text, state, trial) {
     const slot = /^  comfort_art_slot: 0x([0-9a-f]+)$/m.exec(text);
     if (!slot && state === 'slot') return '请更新渲染组件并停车重启主机';
-    if (state === 'slot' || state === 'busy')
-        return '等待图层 · ' + slotLabel(text, '103') + ' · ' + slotLabel(text, '105');
-    const selected = slot && (slot[1] === '103' || slot[1] === '105');
+    if (state === 'slot' || state === 'busy') {
+        const labels = [slotLabel(text, '103'), slotLabel(text, '105')];
+        const status = { refused: '被拒', missing: '未上报', disabled: '停用', free: '空闲', busy: '占用' };
+        if (trial) labels.splice(1, 0, '104 ' + (status[trialStatus(text)] || '不支持'));
+        return '等待图层 · ' + labels.join(' · ');
+    }
+    const selected = slot && (slot[1] === '103' || slot[1] === '105' || (trial && slot[1] === '104'));
     const message = messages[state] || messages.waiting;
     return selected && (state === 'shown' || state === 'waiting') ? message + ' · ' + slot[1] : message;
 }
@@ -47,7 +56,13 @@ class Display {
         }
     }
 
-    show(pixels, now) {
+    show(pixels, now, trial) {
+        // 申请类型属于当前连接。切换时先撤销旧图层，避免继续占用 104。
+        if (this.trial !== (trial === true)) {
+            this.stop();
+            this.failedAt = 0;
+            this.trial = trial === true;
+        }
         if (this.failedAt && now - this.failedAt < 60000) return;
         this.pixels = pixels;
         if (this.client) {
@@ -78,11 +93,15 @@ class Display {
             }
             this.state = match[1];
             if (this.sent !== this.pixels || !this.ref) {
-                this.ref = this.ref || c.image(RECT);
+                // 旧组件只支持常规图层，不向它发送未知目标。
+                const use104 = this.trial && trialStatus(text);
+                this.ref = this.ref || c.image(use104 ? Object.assign({}, RECT, { target: 'comfort_art_104' }) : RECT);
                 if (!this.ref || !c.pixels(this.ref, null, this.pixels)) return this.fail();
                 this.sent = this.pixels;
             }
-            this.report(renderStatus(text, this.state));
+            if (this.trial && !trialStatus(text) && this.state !== 'shown')
+                this.report('试用 104 请更新渲染组件至 0.1.3 并重启主机');
+            else this.report(renderStatus(text, this.state, this.trial));
         });
         c.on('layer', (ref, state) => {
             if (ref !== this.ref) return;

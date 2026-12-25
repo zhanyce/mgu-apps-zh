@@ -37,7 +37,7 @@ function request() {
 function lines(r) {
     if (r.state === 'SOCKET' || r.state === 'ERROR') {
         return ['检查未完成', '检查组件 · ' + (r.issue || 'ERROR'),
-            '请确认渲染组件已更新至 0.1.2', '停车重启主机后再试', '如仍失败，请拍下此页'];
+            '请确认渲染组件已更新至 0.1.3', '停车重启主机后再试', '如仍失败，请拍下此页'];
     }
     const limit = (s, n) => !s ? '-' : s.length > n ? s.slice(0, n - 1) + '…' : s;
     const states = {
@@ -53,15 +53,19 @@ function lines(r) {
         else if (r.small && r.large && !r.missing && !r.issue) result = '小图与背景引用不同参数';
         else if (r.missing || r.issue) result = '仅解析了部分布局';
         else if (r.large) result = '识别到背景图片绑定';
+        else if (!r.small) result = '未确认卡片图片来源';
         else result = '未识别到背景图片绑定';
     }
     const status = r.issue ? (warnings[r.issue] || r.issue) + ' ' + r.issue : '';
     const hint = r.missing ? '未解析 ' + limit(r.missing, 20) :
         r.control ? '显示参数 ' + limit(r.control, 20) : r.linked ? '有背景控件，未识别控制参数' : '';
+    const small = r.small ? limit(r.small, 16) : r.coverNode ? '仅控件' : '未识别';
+    const large = r.large ? limit(r.large, 16) : r.linked ? '仅控件' : '未识别';
+    const skipped = r.skipped ? ' · 跳过 ' + r.skipped : '';
     return [
         result,
-        (r.card ? limit(r.card, 22) + (r.cards > 1 ? ' 等' + r.cards + '个' : '') : '卡片 -') + ' · 已读布局 ' + r.count,
-        '小图 ' + limit(r.small, 16) + '    背景 ' + limit(r.large, 16),
+        (r.card ? limit(r.card, 22) + (r.cards > 1 ? ' 等' + r.cards + '个' : '') : '卡片 -') + ' · 已读 ' + r.count + skipped,
+        '小图 ' + small + '    背景 ' + large,
         status && hint ? hint + ' · ' + r.issue : status || hint || '请拍下此页供分析',
         'PBW ' + (r.pbw || '-') + '    PBA ' + (r.pba || '-')
     ];

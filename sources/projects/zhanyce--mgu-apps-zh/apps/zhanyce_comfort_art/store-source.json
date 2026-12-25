@@ -1,9 +1,9 @@
 {
   "id": "zhanyce_comfort_art",
-  "version": "0.1.3",
-  "upstreamVersion": "0.1.3",
+  "version": "0.1.4",
+  "upstreamVersion": "0.1.4",
   "title": "音乐封面背景",
-  "description": "在 Comfort 模式下为原厂音乐卡片显示淡色封面背景，支持只读检查原厂布局。默认关闭，仅适用 ID7。更新渲染组件后请停车重启主机。",
+  "description": "在 ID7 舒适模式为原厂音乐卡片添加封面背景。纯听歌可手动试用图层 104，需仪表报告空闲。两个开关默认关闭。更新组件后请停车重启主机。",
   "translations": {},
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe",
   "displayTemplates": {},

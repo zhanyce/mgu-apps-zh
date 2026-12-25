@@ -23,7 +23,7 @@ const denied = e => e.code === 'EACCES' || e.code === 'EPERM';
 function trace(name, defs, nm) {
     const small = new Set(), large = new Set(), controls = new Set();
     const stack = new Set(), children = new Map();
-    let visits = 0, missing = '', linked = false;
+    let visits = 0, missing = '', linked = false, coverNode = false;
     function walk(type, parent, inArt, inBg) {
         if (stack.size >= 16 || stack.has(type) || ++visits > 1500 || !defs.get(type)) {
             missing = missing || brief(type);
@@ -38,6 +38,7 @@ function trace(name, defs, nm) {
             const background = inBg || bg.test(label);
             const cover = inArt || art.test(label);
             if (background) linked = true;
+            else if (cover) coverNode = true;
             const next = new Map();
             for (const p of child.params) {
                 if (!p.param || !p.bound) continue;
@@ -63,7 +64,7 @@ function trace(name, defs, nm) {
     const shared = Array.from(small).find(s => large.has(s));
     return {
         small: shared ? brief(shared) : first(small), large: shared ? brief(shared) : first(large),
-        shared: !!shared, control: first(controls), linked, missing
+        shared: !!shared, control: first(controls), linked, coverNode, missing
     };
 }
 
@@ -116,7 +117,8 @@ async function inspect(dirs, binary) {
     report.issue = group.issue;
     const priority = f => /^(?:spec_ic|spec_label|.*cover.*)\.pbw$/i.test(path.basename(f)) ? 0 : 1;
     const files = group.files.sort((a, b) => priority(a) - priority(b));
-    const defs = new Map();
+    const defs = new Map(), cardFiles = new Set();
+    report.skipped = 0;
     let budget = 48 * 1024 * 1024;
     function read(file, key) {
         try {
@@ -151,7 +153,12 @@ async function inspect(dirs, binary) {
         if (!buf) continue;
         const list = widgets.definitions(buf, nm);
         if (list.length) report.count++;
-        else if (ic || !report.issue) report.issue = 'PBW';
+        else {
+            report.skipped++;
+            if (ic && !report.issue) report.issue = 'PBW';
+        }
+        // 同一目录可包含多份 Spec_IC。优先标识实际声明音乐卡片的文件。
+        if (list.some(d => media.test(d.name))) cardFiles.add(digest(buf));
         for (const d of list) {
             if (defs.size >= 32000) { report.issue = 'LIMIT'; break; }
             // 同名定义内容不同，停止使用这个定义，避免猜测原厂选择的版本。
@@ -161,6 +168,9 @@ async function inspect(dirs, binary) {
     }
     const cards = Array.from(defs.keys()).filter(n => media.test(n));
     report.cards = cards.length;
+    if (cardFiles.size) {
+        report.pbw = Array.from(cardFiles).slice(0, 2).join('/') + (cardFiles.size > 2 ? '+' : '');
+    }
     if (!cards.length) { report.state = 'CARD'; return report; }
     const name = cards[0];
     report.card = brief(name).replace(/^LT_(?:Table_)?IC_/, '');

@@ -38,7 +38,7 @@ index 4b85acc..0ac278c 100644
  # --- iDrive 8 targets ---------------------------------------------------------------
  # On iDrive 8 a target is a DCSM category of the cluster and the content
 diff --git a/native/cluster-render/src/compositor.cpp b/native/cluster-render/src/compositor.cpp
-index 028daa7..760aca1 100644
+index 028daa7..eed6d5d 100644
 --- a/native/cluster-render/src/compositor.cpp
 +++ b/native/cluster-render/src/compositor.cpp
 @@ -2279,6 +2279,10 @@ bool Compositor::arrangement_needed(int64_t now_ms) const
@@ -71,7 +71,7 @@ index 028daa7..760aca1 100644
 -            it.visible = p.visible && e.error.empty() && !s.refused && !s.aref;
 +            const bool usable = p.visible && e.error.empty() && !s.refused && !s.aref;
 +            if (p.comfort_art)
-+                slots_->art_wanted(usable && s.ready && s.have);
++                slots_->art_wanted(usable && s.ready && s.have, p.comfort_art_104);
 +            it.visible = usable && (!badge || (p.comfort_art ? t.art_visible : t.badge_visible));
              it.ready = s.ready && s.have;
              it.exclusive = p.exclusive;
@@ -110,19 +110,20 @@ index d8c1516..d37478b 100644
          bool last_kept = false;
          /* The occlusion walk's layers above the lowest video, by draw
 diff --git a/native/cluster-render/src/layer.h b/native/cluster-render/src/layer.h
-index 059b0a8..c48685d 100644
+index 059b0a8..a804f84 100644
 --- a/native/cluster-render/src/layer.h
 +++ b/native/cluster-render/src/layer.h
-@@ -50,6 +50,7 @@ struct Shown {
+@@ -50,6 +50,8 @@ struct Shown {
 
  /* What a client sets on a layer, at any time. */
  struct LayerParams {
 +    bool comfort_art = false;
++    bool comfort_art_104 = false;
      Klass klass = Klass::Content;
      int z = 0;
      bool visible = true, exclusive = false, prewarm = false, contend = false;
 diff --git a/native/cluster-render/src/server.cpp b/native/cluster-render/src/server.cpp
-index b81aaf2..42e8c4f 100644
+index b81aaf2..01978fc 100644
 --- a/native/cluster-render/src/server.cpp
 +++ b/native/cluster-render/src/server.cpp
 @@ -25,6 +25,10 @@ namespace crs {
@@ -176,7 +177,7 @@ index b81aaf2..42e8c4f 100644
 +    const std::string name = str(j, "target");
 +    const bool prepare = name == "m3_guide_ready";
 +    const bool badge = (prepare || name == "m3_guide") && c.app == kM3Client;
-+    const bool art = name == "comfort_art" && c.app == "zhanyce_comfort_art";
++    const bool art = (name == "comfort_art" || name == "comfort_art_104") && c.app == "zhanyce_comfort_art";
 +    const bool fixed = badge || art;
 +    const int target = fixed ? guide_for_image(prepare, art) : slots_->index(name);
 +    if (fixed && (target < 0 || str(j, "kind") != "image" || j.count("canvas"))) {
@@ -187,7 +188,7 @@ index b81aaf2..42e8c4f 100644
          error(c, "layer", ref, "unknown target " + str(j, "target"));
          return;
      }
-@@ -1208,6 +1245,24 @@ void Server::op_layer(Client &c, const cr::Json &j, int64_t now_ms)
+@@ -1208,6 +1245,25 @@ void Server::op_layer(Client &c, const cr::Json &j, int64_t now_ms)
              error(c, "layer", ref, "sampling must be nearest or bilinear");
              return;
          }
@@ -198,6 +199,7 @@ index b81aaf2..42e8c4f 100644
 +            }
 +            lp = LayerParams{};
 +            lp.comfort_art = true;
++            lp.comfort_art_104 = name == "comfort_art_104";
 +            lp.rect = kArtRect;
 +            lp.opacity = 0.46f;
 +            fps = 1;
@@ -212,7 +214,7 @@ index b81aaf2..42e8c4f 100644
          id = comp_->add_image(c.id, target, lp, (uint32_t)iw, (uint32_t)ih, (uint32_t)fps,
                                s == "nearest" ? Sampling::Nearest : Sampling::Bilinear, now_ms, &err);
      } else if (kind == "effect") {
-@@ -1278,6 +1333,8 @@ void Server::op_layer(Client &c, const cr::Json &j, int64_t now_ms)
+@@ -1278,6 +1334,8 @@ void Server::op_layer(Client &c, const cr::Json &j, int64_t now_ms)
          return;
      }
      c.refs[ref] = id;
@@ -221,7 +223,7 @@ index b81aaf2..42e8c4f 100644
      log_info("client %llu (%s): %s layer %u on %s (%s, z %d)", (unsigned long long)c.id, c.app.c_str(), kind.c_str(),
               id, spec.name.c_str(), klass_name(lp.klass), lp.z);
  }
-@@ -1473,6 +1530,10 @@ void Server::on_json(Client &c, const std::string &body, int64_t now_ms)
+@@ -1473,6 +1531,10 @@ void Server::on_json(Client &c, const std::string &body, int64_t now_ms)
          c.shm.erase(ref);
          return;
      }
@@ -232,7 +234,7 @@ index b81aaf2..42e8c4f 100644
      op_on_layer(c, op, ref, l, j);
  }
 
-@@ -2605,6 +2666,14 @@ std::string Server::format_status(int64_t now_ms, bool live) const
+@@ -2605,6 +2667,19 @@ std::string Server::format_status(int64_t now_ms, bool live) const
                        st.reason.empty() ? "" : (" " + st.reason).c_str(), alt, rendering.empty() ? "" : "; ",
                        rendering.c_str());
          s += line;
@@ -241,6 +243,11 @@ index b81aaf2..42e8c4f 100644
 +            s += slots_->art_state((int)t);
 +            std::snprintf(line, sizeof line, "\n  comfort_art_slot: 0x%llx\n", (unsigned long long)spec.slot);
 +            s += line;
++            if (!spec.table_slots.empty()) {
++                s += "  comfort_art_104: ";
++                s += slots_->art_104_status();
++                s += "\n";
++            }
 +        }
 +        if (spec.guide_m3)
 +            s += "  guide_m3: 1920x720, logo 198x88 at 861,52\n  guide_m3_ready: 1\n";
@@ -299,10 +306,10 @@ index a11ad7b..00af466 100644
  }
 
 diff --git a/native/cluster-render/src/slots.cpp b/native/cluster-render/src/slots.cpp
-index 1e5a6b1..05b907c 100644
+index 1e5a6b1..0fa5526 100644
 --- a/native/cluster-render/src/slots.cpp
 +++ b/native/cluster-render/src/slots.cpp
-@@ -297,8 +297,62 @@ bool SlotManager::fall_back(int i, const std::string &why, int64_t now_ms)
+@@ -297,8 +297,73 @@ bool SlotManager::fall_back(int i, const std::string &why, int64_t now_ms)
      return true;
  }
 
@@ -328,7 +335,9 @@ index 1e5a6b1..05b907c 100644
 +        }
 +    }
 +    if (!media) return "card";
-+    if (g.slot != 0x103 && g.slot != 0x105) return "slot";
++    if (g.slot == 0x104) {
++        if (!art_104_ || art_104_refused_ || !art_104_reported_ || g.table_slots.empty()) return "slot";
++    } else if (g.slot != 0x103 && g.slot != 0x105) return "slot";
 +    if (locked(i) || slot_status(g.slot) <= 0) return "slot";
 +    auto it = slots_.find(g.slot);
 +    bool ours = false;
@@ -336,9 +345,10 @@ index 1e5a6b1..05b907c 100644
 +        if (!s.map_status) continue;
 +        if (s.content == g.scene_id && s.map_status == 1 && s.status == 2)
 +            ours = true;
-+        else if (s.map_status != 3 || !takes(i, s.content) || !guide_badge_visible(i))
++        else if (g.slot == 0x104 || s.map_status != 3 || !takes(i, s.content) || !guide_badge_visible(i))
 +            return "busy";
 +    }
++    if (g.slot == 0x104 && !ours && !art_slot_free(g.slot)) return "busy";
 +    if (ours && t_[i].requested && t_[i].wanted && status(i).state == TargetState::Shown)
 +        return "shown";
 +    return "waiting";
@@ -359,19 +369,36 @@ index 1e5a6b1..05b907c 100644
 +    return true;
 +}
 +
++const char *SlotManager::art_104_status() const
++{
++    if (art_104_refused_) return "refused";
++    if (!art_104_reported_ || slots_.count(0x104) == 0) return "missing";
++    if (slot_status(0x104) <= 0) return "disabled";
++    return art_slot_free(0x104) ? "free" : "busy";
++}
++
  void SlotManager::follow(int64_t now_ms)
  {
 +    poll_art_slots_ = false;
      for (size_t k = 0; k < specs_.size(); k++) {
          const int i = (int)k;
          Target &t = t_[i];
-@@ -314,6 +368,17 @@ void SlotManager::follow(int64_t now_ms)
+@@ -314,7 +379,28 @@ void SlotManager::follow(int64_t now_ms)
          /* The box mapped in the slot, or, while held, within kNotMappedMs of
           * the last pass it was: a take-over's unmap and the HMI's map again
           * behind ours are reported apart. */
+-        const bool mapped = box_mapped(i);
 +        const TargetSpec &spec = specs_[i];
 +        const bool art = spec.comfort_art && art_wanted_;
-+        // 原厂转向框仍按映射位置跟随。纯听歌时，旧槽位停用后可以换到另一个空闲槽位。
++        // 104 仅供手动开启的封面试用。地图、提示或其他内容出现时，先释放再恢复导航选择。
++        const bool trial = art && art_104_ && art_104_reported_ && !art_104_refused_ &&
++                           !spec.table_slots.empty() && lead >= 0 && !t_[lead].wanted && !t_[lead].requested;
++        if (spec.comfort_art && spec.slot == 0x104) {
++            const std::string state = art_state(i);
++            if (!trial || (state != "shown" && !(state == "waiting" && (art_slot_free(0x104) || t.requested))))
++                move_hold(i, 0, "release trial art", now_ms, true);
++        }
++        // 正常导航槽位优先。104 不加入转向框的候选列表，也不接管其他场景。
 +        if (art && !t.requested && !t.kept && !t.given_up && !t.boxed && !box_mapped(i) &&
 +            !spec.table_slots.empty() && !art_slot_free(spec.slot) && std::string(art_state(i)) == "slot") {
 +            for (uint64_t id : spec.table_slots) {
@@ -379,11 +406,23 @@ index 1e5a6b1..05b907c 100644
 +                move_hold(i, id, "idle for album art", now_ms, true);
 +                break;
 +            }
++            if (trial && !art_slot_free(spec.slot) && art_slot_free(0x104))
++                move_hold(i, 0x104, "idle for trial art", now_ms, true);
 +        }
-         const bool mapped = box_mapped(i);
++        const bool mapped = !(spec.comfort_art && spec.slot == 0x104) && box_mapped(i);
          if (mapped)
              t.box_ms = now_ms;
-@@ -359,7 +424,18 @@ void SlotManager::follow(int64_t now_ms)
+         /* Kept through a lock: the lock unmapped the box with ours. */
+@@ -334,7 +420,7 @@ void SlotManager::follow(int64_t now_ms)
+             t.lock_hold = true;
+         const bool lead_on = lead >= 0 && (t_[lead].status.state == TargetState::Shown ||
+                                            (lead_kept && (t.kept || (t.requested && (t.lock_hold || locked(i))))));
+-        const bool shown = lead_on && !declined && boxed;
++        const bool shown = lead_on && !declined && boxed && !(spec.comfort_art && spec.slot == 0x104);
+
+         SlotInfo row;
+         const uint64_t y = yield_to(i, &row);
+@@ -359,7 +445,18 @@ void SlotManager::follow(int64_t now_ms)
              note_loss(i, "yielded to other content", now_ms);
          if ((y || t.given_up) && (t.requested || t.kept))
              release(i, now_ms);
@@ -403,7 +442,7 @@ index 1e5a6b1..05b907c 100644
      }
  }
 
-@@ -369,6 +445,34 @@ bool SlotManager::takes(int i, uint64_t content) const
+@@ -369,6 +466,34 @@ bool SlotManager::takes(int i, uint64_t content) const
      return std::find(c.begin(), c.end(), content) != c.end();
  }
 
@@ -438,7 +477,15 @@ index 1e5a6b1..05b907c 100644
  bool SlotManager::box_mapped(int i) const
  {
      auto it = slots_.find(specs_[i].slot);
-@@ -443,7 +547,7 @@ uint64_t SlotManager::reported_slot(int i, const std::map<uint64_t, std::vector<
+@@ -397,6 +522,7 @@ uint64_t SlotManager::yield_to(int i, SlotInfo *row) const
+ void SlotManager::note_loss(int i, const char *how, int64_t now_ms, bool move)
+ {
+     Target &t = t_[i];
++    if (specs_[i].comfort_art && specs_[i].slot == 0x104) return;
+     if (specs_[i].follows.empty() || (locked(i) && !move) || t.given_up)
+         return;
+     t.losses.push_back(now_ms);
+@@ -443,7 +569,7 @@ uint64_t SlotManager::reported_slot(int i, const std::map<uint64_t, std::vector<
      return 0;
  }
 
@@ -447,7 +494,7 @@ index 1e5a6b1..05b907c 100644
  {
      Target &t = t_[i];
      TargetSpec &spec = specs_[i];
-@@ -454,7 +558,8 @@ void SlotManager::move_hold(int i, uint64_t slot, const std::string &why, int64_
+@@ -454,7 +580,8 @@ void SlotManager::move_hold(int i, uint64_t slot, const std::string &why, int64_
      log_info("target %s: hold moves to slot 0x%llx, %s (%s); ours 0x%llx; slot 0x%llx %s", spec.name.c_str(),
               (unsigned long long)slot, why.c_str(), was, (unsigned long long)spec.scene_id, (unsigned long long)slot,
               rows_text(slot).c_str());
@@ -457,7 +504,42 @@ index 1e5a6b1..05b907c 100644
          note_loss(i, "moved with the box to another slot", now_ms, true);
      take_down(i, now_ms);
      spec.slot = slot;
-@@ -1816,7 +1921,7 @@ void SlotManager::tick(int64_t now_ms)
+@@ -1184,6 +1311,7 @@ void SlotManager::on_availability(bool up, int64_t now_ms)
+     if (!slots_.empty())
+         status_gen_++;
+     slots_.clear();
++    art_104_reported_ = false;
+     away_.clear();
+     disabled_.clear();
+     for (Target &t : t_)
+@@ -1412,6 +1540,14 @@ void SlotManager::on_refused(uint64_t scene_id, Refusal r, const std::string &wh
+     int i = by_scene(scene_id);
+     if (i < 0 || (t_[i].status.state != TargetState::Acquiring && t_[i].status.state != TargetState::Loading))
+         return;
++    // 试用被拒后本次运行不再请求 104，保留原有导航和封面槽位的请求能力。
++    if (specs_[i].comfort_art && specs_[i].slot == 0x104) {
++        art_104_refused_ = true;
++        log_warn("art 104 refused: %s", why.c_str());
++        want(i, false, false);
++        move_hold(i, 0, "trial refused", now_ms, true);
++        return;
++    }
+     /* Who holds the slot, read while our scene still counts as ours. */
+     Target &t = t_[i];
+     const bool loading = t.status.state == TargetState::Loading;
+@@ -1594,6 +1730,11 @@ void SlotManager::on_slots(const std::vector<SlotInfo> &slots, int64_t now_ms)
+     std::map<uint64_t, std::vector<SlotInfo>> rows;
+     for (const SlotInfo &s : slots)
+         rows[s.slot].push_back(s);
++    // 试用只依据最新表，缺行时不能按上一次的空闲状态申请。
++    if (art_104_reported_ != (rows.count(0x104) != 0)) {
++        art_104_reported_ = rows.count(0x104) != 0;
++        status_gen_++;
++    }
+     /* The boot hold ends with the stock HMI's content mapped: none of our
+      * scene ids, which share its range. */
+     for (const SlotInfo &s : slots) {
+@@ -1816,7 +1957,7 @@ void SlotManager::tick(int64_t now_ms)
      const bool holding = up && boot_holds(now_ms);
      const bool settling = available_since_ms_ >= 0 && (now_ms - available_since_ms_ < kSettleMs || holding);
      settling_ = settling;
@@ -466,7 +548,7 @@ index 1e5a6b1..05b907c 100644
 
      for (size_t k = 0; k < specs_.size(); k++) {
          const int i = (int)k;
-@@ -2081,6 +2186,7 @@ int64_t SlotManager::wake_in_ms(int64_t now_ms) const
+@@ -2081,6 +2222,7 @@ int64_t SlotManager::wake_in_ms(int64_t now_ms) const
      };
      if (available_since_ms_ >= 0) {
          at(available_since_ms_ + kSettleMs);
@@ -475,7 +557,7 @@ index 1e5a6b1..05b907c 100644
              at(available_since_ms_ + kBootHoldMs);
      }
 diff --git a/native/cluster-render/src/slots.h b/native/cluster-render/src/slots.h
-index ff09c59..2612484 100644
+index ff09c59..33d2505 100644
 --- a/native/cluster-render/src/slots.h
 +++ b/native/cluster-render/src/slots.h
 @@ -337,9 +337,9 @@ struct TargetSpec {
@@ -490,18 +572,23 @@ index ff09c59..2612484 100644
      /* A hold's: the only contents its take-overs unmap. Any other content
       * shown in its slot makes it yield; parked, it is left alone. */
      std::vector<uint64_t> take_over_contents;
-@@ -646,6 +646,10 @@ public:
+@@ -646,6 +646,15 @@ public:
      void on_resource_request(const std::string &guid, unsigned resources, int64_t now_ms);
 
      const TargetStatus &status(int target) const { return t_[target].status; }
 +    bool guide_badge_visible(int target) const;
 +    const char *art_state(int i) const;
 +    bool art_visible(int i) const;
-+    void art_wanted(bool active) { art_wanted_ = active; }
++    void art_wanted(bool active, bool trial = false)
++    {
++        art_wanted_ = active;
++        art_104_ = active && trial;
++    }
++    const char *art_104_status() const;
      /* True when the target is requested (Acquiring, Parked, Shown,
       * Lingering): its layers are staged and flushed. */
      bool requested(int target) const { return t_[target].requested; }
-@@ -998,7 +1002,7 @@ private:
+@@ -998,7 +1007,7 @@ private:
      /* The hold to slot: a loss when it had one, released
       * there first if requested; still waiting on the ladder until the same
       * time if it was, else idle. */
@@ -510,11 +597,14 @@ index ff09c59..2612484 100644
      /* A target with a fallback scene id over to it (Fallback, above): out
       * of its slot, its scene unpublished, the id the fallback's. False,
       * nothing done, for a target without one. The caller sets its state. */
-@@ -1044,6 +1048,9 @@ private:
+@@ -1044,6 +1053,12 @@ private:
      /* An incident logged as the display service gone (on_display_gone). */
      bool gone_logged_ = false;
      Drawing lost_drawing_ = Drawing::None;
 +    bool art_wanted_ = false;
++    bool art_104_ = false;
++    bool art_104_reported_ = false;
++    bool art_104_refused_ = false;
 +    bool poll_art_slots_ = false;
 +    bool art_slot_free(uint64_t id) const;
      uint64_t status_gen_ = 0;
@@ -522,10 +612,10 @@ index ff09c59..2612484 100644
 
 diff --git a/native/cluster-render/test/guide_host.cpp b/native/cluster-render/test/guide_host.cpp
 new file mode 100644
-index 0000000..d7e9795
+index 0000000..a857983
 --- /dev/null
 +++ b/native/cluster-render/test/guide_host.cpp
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,235 @@
 +/* SPDX-License-Identifier: GPL-3.0-or-later
 + * 仅在主机测试中使用。模拟仪表与图形后端，复用实际服务和套接字协议。 */
 +#include <poll.h>
@@ -564,11 +654,22 @@ index 0000000..d7e9795
 +    void idle_rows(const std::string &mode)
 +    {
 +        for (size_t n = table.size(); n-- > 0;)
-+            if (table[n].slot == 0x103 || table[n].slot == 0x105)
++            if (table[n].slot == 0x103 || table[n].slot == 0x105 || table[n].slot == 0x104)
 +                table.erase(table.begin() + n);
 +        if (mode == "none") return;
++        if (mode == "free104" || mode == "both" || mode == "reject104" || mode == "only104")
++            table.push_back({0x104, 1, 0, 0, 0});
++        else if (mode == "busy104")
++            table.push_back({0x104, 2, 0x01000310, 0, 1});
++        else if (mode == "parked104") {
++            table.push_back({0x104, 1, 0, 0, 0});
++            table.push_back({0x104, 1, 0x01000311, 0, 3});
++        } else if (mode == "off104")
++            table.push_back({0x104, 0, 0, 0, 0});
++        reject104 = mode == "reject104";
++        if (mode == "only104") return;
 +        for (uint64_t id : {0x103u, 0x105u}) {
-+            const bool available = mode == (id == 0x103 ? "free103" : "free105");
++            const bool available = mode == (id == 0x103 ? "free103" : "free105") || (mode == "both" && id == 0x103);
 +            if (id == 0x103 && mode == "occupied")
 +                table.push_back({id, 2, 0x01000311u, 0, 1});
 +            else if (id == 0x103 && mode == "parked")
@@ -578,11 +679,13 @@ index 0000000..d7e9795
 +        }
 +    }
 +    unsigned panel_requests = 0, media_requests = 0, media_losses = 0, hud_requests = 0;
-+    bool music_selected = true;
++    bool music_selected = true, reject104 = false;
++    unsigned trial_requests = 0, trial_takeovers = 0;
 +    bool defer_remap = false;
 +    void take_over(const TargetSpec &spec, uint64_t content) override
 +    {
 +        // 模拟仪表已显示转向场景，BMW 转向框稍后才在后台重新登记。
++        trial_takeovers += spec.slot == 0x104;
 +        if (defer_remap && content == 0x01000310)
 +            stock_unmap(spec.slot, content);
 +        else
@@ -593,6 +696,7 @@ index 0000000..d7e9795
 +        panel_requests += spec.slot == 0x203;
 +        media_requests += spec.slot == 0x200;
 +        hud_requests += spec.slot == 0x323;
++        trial_requests += spec.slot == 0x104;
 +        FakePort::request(spec);
 +    }
 +    // 只复现上游实车记录的 panel 与媒体互斥行为，不预设导航槽位的实际可视范围。
@@ -662,7 +766,9 @@ index 0000000..d7e9795
 +        std::fprintf(stderr, "start: %s\n", err.c_str());
 +        return 1;
 +    }
-+    if (art && std::string(argv[4]) == "late") port.on_refresh = 0x105;
++    if (art && std::string(argv[4]) == "switch") port.idle_rows("only104");
++    else if (art && std::string(argv[4]) == "trial") port.idle_rows("free104");
++    else if (art && std::string(argv[4]) == "late") port.on_refresh = 0x105;
 +    else if (art && std::string(argv[4]) != "none")
 +        port.table.push_back({std::string(argv[4]) == "103" ? 0x103u : 0x105u, 1, 0, 0, 0});
 +    port.arbitrate();
@@ -674,6 +780,11 @@ index 0000000..d7e9795
 +        const size_t first = srv.poll_fds(&fds);
 +        poll(fds.data(), fds.size(), srv.timeout_ms(cld::now_ms()));
 +        const int64_t now = cld::now_ms();
++        if (port.reject104 && !port.pending.empty()) {
++            const auto &g = srv.slots().targets().back();
++            if (g.slot == 0x104 && port.pending.count(g.scene_id))
++                srv.slots().on_refused(g.scene_id, Refusal::NoSlot, "trial", now);
++        }
 +        port.tick(now);
 +        port.arbitrate();
 +        if (fds[0].revents & (POLLIN | POLLHUP)) {
@@ -724,6 +835,8 @@ index 0000000..d7e9795
 +                    // 释放槽位后模拟 GPU 仍会保存最后一次提交的纹理，仪表上已不可见。
 +                    if (art)
 +                        std::printf(" selected=%llx polls=%u", (unsigned long long)guide.slot, port.refreshes);
++                    if (art)
++                        std::printf(" trial=%u takeovers=%u", port.trial_requests, port.trial_takeovers);
 +                    if (held)
 +                        capture(gpu, guide.name, sc.socket_path + ".guide");
 +                    if (held && art) capture(gpu, guide.name, sc.socket_path + ".art", true);

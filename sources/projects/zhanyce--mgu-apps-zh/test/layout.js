@@ -86,6 +86,21 @@ async function layouts(root) {
     assert.equal((await sample(def(media, small), def(media, bg('track')))).state, 'MULTI');
     assert((await sample(def(media, child('CoverBackground', media, bind('image', 'track'))))).missing);
     assert((await sample(def(media, child('CoverBackground', 'LT_Unknown')))).missing);
+    // 多个同名文件时保留实际卡片文件的摘要。非卡片文件缺少定义单独计数。
+    const extra = path.join(root, 'common/widget/Spec_IC.pbw');
+    const skipped = path.join(root, 'common/widget/Extra.pbw');
+    fs.writeFileSync(extra, def('LT_CID', bg('track')));
+    fs.writeFileSync(skipped, Buffer.from([10, 30, 1]));
+    fs.writeFileSync(main, program());
+    const selected = await sample(def(media, small, bg('track')));
+    assert.equal(selected.pbw, same.pbw);
+    assert.equal(selected.skipped, 1);
+    assert(!selected.issue && selected.shared && lines(selected)[1].includes('跳过 1'));
+    const unbound = await sample(def(media, child('CoverArt', 'LT_Label_CoverArt46476'), staticMask));
+    assert(unbound.coverNode && unbound.linked && !unbound.shared && !unbound.small && !unbound.large);
+    assert(lines(unbound)[2].includes('小图 仅控件') && lines(unbound)[2].includes('背景 仅控件'));
+    fs.unlinkSync(extra);
+    fs.unlinkSync(skipped);
     const broken = await sample(Buffer.from([10, 30, 1]));
     assert(broken.state === 'CARD' && broken.issue === 'PBW');
     console.log('PASS 原厂布局解析、同源和独立参数、静态遮罩、文件缺失、冲突和循环引用');
@@ -127,7 +142,7 @@ async function screen(root, result) {
         assert.equal(opens, 1);
         await new Promise(resolve => server.close(resolve));
         await handlers.INSPECT();
-        assert(rows.LAY_CARD.includes('ENOENT') && rows.LAY_IMAGES.includes('0.1.2'));
+        assert(rows.LAY_CARD.includes('ENOENT') && rows.LAY_IMAGES.includes('0.1.3'));
         assert(!rows.STATUS && !rows.GUIDE);
         console.log('PASS 手动启动、结果页、防重复、分段传输、重查、无组件和异常响应');
     } finally {

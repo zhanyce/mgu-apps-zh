@@ -48,6 +48,7 @@ async function run(slot) {
             console.log('PASS', slot, label, state);
             return;
         }
+        if (!map.ready) throw Error(label + ' ' + state);
         const reply = once(map, 'status');
         map.status();
         throw Error(label + ' ' + state + '\n' + (await reply)[0]);
@@ -65,6 +66,87 @@ async function run(slot) {
     }
     try {
         assert.equal((await ready)[0], 'ready');
+        if (slot === 'switch') {
+            // 开机只报告 104。告警、地图投影和原厂转向先后出现，均应优先。
+            display.show(art, Date.now(), true);
+            await check('未报告 103 和 105 时单独使用 104', true, false, false, true);
+            assert(state.includes('selected=104'));
+            cmd('warning');
+            await check('104 遇到告警释放', false, false, false, false);
+            cmd('rows free104');
+            await check('告警结束后允许恢复', true, false, false, true);
+            map.connect();
+            await once(map, 'ready');
+            const v = map.video({ target: 'map', contend: true, stall_ms: 1600 });
+            const px = Buffer.alloc(map.frameBytes(v), 127);
+            video = setInterval(() => map.frame(v, px, Date.now()), 100);
+            await check('地图启动时释放 104', false, false, false, false);
+            assert(state.includes('selected=0'));
+            badge.start();
+            badge.select('guide');
+            cmd('navigate');
+            await check('切回原有导航槽位', true, true, false, true);
+            assert(state.includes('selected=105') && state.includes('takeovers=0'));
+            return;
+        }
+        if (slot === 'trial') {
+            // 只连接封面应用。103 和 105 停用，104 只有手动开启时可以借用。
+            await refuse('other', Object.assign({}, RECT, { target: 'comfort_art_104' }));
+            display.show(art, Date.now());
+            await wait(650);
+            await check('104 默认关闭', false, false, false, false);
+            assert(state.includes('trial=0'));
+            cmd('rows off104');
+            await wait(150);
+            display.show(art, Date.now(), true);
+            for (const rows of ['off104', 'busy104', 'parked104', 'none']) {
+                cmd('rows ' + rows);
+                await wait(250);
+                await check(rows, false, false, false, false);
+                assert(state.includes('trial=0'));
+            }
+            cmd('rows free104');
+            await check('无地图，只有 104 空闲', true, false, false, true);
+            assert(state.includes('selected=104') && state.includes('hud_requests=0'));
+            display.show(art, Date.now(), false);
+            await check('关掉试用立即释放 104', false, false, false, false);
+            display.show(art, Date.now(), true);
+            await check('重新启用 104', true, false, false, true);
+            for (const [hide, show] of [['trip', 'music'], ['sport', 'road'], ['list', 'dismiss']]) {
+                cmd(hide);
+                await check('104 让出 ' + hide, false, false, false, false);
+                cmd(show);
+                await check('104 恢复 ' + show, true, false, false, true);
+            }
+            for (const rows of ['busy104', 'parked104', 'off104', 'none']) {
+                cmd('rows ' + rows);
+                await wait(170);
+                await check('撤下 104 ' + rows, false, false, false, false);
+                assert(state.includes('takeovers=0'));
+                cmd('rows free104');
+                await check('恢复 104 ' + rows, true, false, false, true);
+            }
+            cmd('navigate');
+            await check('原厂转向优先于 104', false, false, false, false);
+            assert(state.includes('selected=105'));
+            cmd('end');
+            cmd('rows both');
+            await wait(350);
+            await check('常规槽位优先', true, false, false, true);
+            assert(state.includes('selected=103'));
+            display.stop();
+            await check('释放常规槽位', false, false, false, false);
+            const before = Number(/trial=(\d+)/.exec(state)[1]);
+            cmd('rows reject104');
+            display.show(art, Date.now(), true);
+            await wait(1000);
+            await check('104 被拒后停止申请', false, false, false, false);
+            assert(state.includes('trial=' + (before + 1) + ' takeovers=0'));
+            cmd('rows free105');
+            await check('拒绝 104 后仍可用 105', true, false, false, true);
+            assert(state.includes('selected=105'));
+            return;
+        }
         if (slot === 'none' || slot === 'late') {
             // 仅连接封面客户端。模拟开机没有导航记录，随后仪表补报或切换空闲槽位。
             display.show(art, Date.now());
@@ -158,5 +240,5 @@ async function run(slot) {
     }
 }
 (async () => {
-    for (const slot of ['none', 'late', '105', '103']) await run(slot);
+    for (const slot of ['switch', 'trial', 'none', 'late', '105', '103']) await run(slot);
 })().catch(e => { console.error(e); process.exitCode = 1; });

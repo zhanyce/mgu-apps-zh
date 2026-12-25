@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const root = process.env.APP_JS || path.join(__dirname, '../apps/zhanyce_comfort_art');
 const { Media } = require(root + '/media');
-const { renderStatus } = require(root + '/display');
+const { Display, renderStatus } = require(root + '/display');
 const ready = '  comfort_art_slot: 0x103\n';
 const locked = 'slot 0x105 status 0: 0x0 class 0 map 0\n';
 const other = 'slot 0x103 status 2: 0x1000311 class 0 map 1\n';
@@ -15,6 +15,11 @@ assert.equal(renderStatus(ready + locked, 'slot'), '等待图层 · 103 未上�
 assert.equal(renderStatus(ready + locked + other, 'busy'), '等待图层 · 103 占用 · 105 停用');
 assert.equal(renderStatus(ready, 'shown'), '封面已提交到仪表 · 103');
 assert(renderStatus('', 'slot').includes('重启主机'));
+const trialReady = '  comfort_art_slot: 0x104\n  comfort_art_104: busy\n';
+assert.equal(renderStatus(trialReady, 'shown', true), '封面已提交到仪表 · 104');
+assert.equal(renderStatus(trialReady + locked, 'busy', true), '等待图层 · 103 未上报 · 104 占用 · 105 停用');
+assert(renderStatus(trialReady.replace('busy', 'refused'), 'slot', true).includes('104 被拒'));
+assert(renderStatus(trialReady.replace('busy', 'missing'), 'slot', true).includes('104 未上报'));
 assert(renderStatus(ready + 'slot 0x103 status 1: 0x0 class 0 map 0\n', 'slot').includes('103 空闲'));
 assert(renderStatus(ready + 'slot 0x103 status 1: 0x1000311 class 0 map 3\n', 'slot').includes('103 占用'));
 const { start, comfort } = require(root + '/controller');
@@ -61,11 +66,28 @@ async function main() {
     assert.equal(pixels.length, 260 * 240 * 4);
     assert(pixels.some((v, i) => i % 4 === 3 && v > 50));
     assert.equal(mask(1440, 245), 0);
-    assert.equal(mask(1460, 507), 0);
-    assert.equal(mask(1685, 310), 0);
+    assert.equal(mask(1460, 518), 0);
+    // 小图外缘、标题和进度条两侧的背景必须连续，避免横向黑带。
+    for (const y of [150, 190, 260, 340, 397, 440, 507, 530]) {
+        assert(mask(1500, y) > 0.7);
+    }
+    for (let y = 203; y <= 508; y++) assert(Math.abs(mask(1510, y) - mask(1510, y - 1)) < 0.02);
+    assert.equal(mask(1697, 310), 0);
     assert.equal(mask(1280, 404), 0);
     assert(mask(1585, 292) > 0.65);
-    assert(mask(1450, 415) < 0.26);
+    assert(mask(1450, 415) >= 0.70 && mask(1450, 415) < 0.8);
+    // 检查小图、单像素和透明封面，以及文字区、内弧和仪表外侧的最终透明度。
+    const solid = { w: 1, h: 1, data: Buffer.from([240, 80, 30, 255]) };
+    const normal = backdrop(solid, 'normal');
+    const offset = (x, y) => 4 * (((y - 101) / 2) * RECT.iw + (x - 1181) / 2);
+    const j = offset(1531, 279);
+    assert(normal[j + 3] >= 230 && normal[j] - normal[j + 2] < 32);
+    assert(normal[offset(1441, 415) + 3] < normal[j + 3]);
+    assert.equal(normal[offset(1291, 351) + 3], 0);
+    assert(backdrop(solid, 'strong')[j + 3] > normal[j + 3]);
+    assert(backdrop(solid, 'soft')[j + 3] < normal[j + 3]);
+    solid.data[3] = 0;
+    assert(backdrop(solid, 'normal').every((v, i) => i % 4 !== 3 || v === 0));
     assert(!backdrop(img, 'soft').equals(pixels));
     for (const bad of [png.slice(0, 12), png.slice(0, -15), Buffer.from([255, 216, 0])]) {
         let rejected = false;
@@ -106,8 +128,31 @@ async function main() {
         pixels(ref, unused, data) { sent++; assert(data.equals(pixels)); return true; }
         close() { closes++; }
     }
+    // 已安装新应用但尚未重启旧渲染器时，继续使用旧协议并提示车主。
+    let target = '', notice = '', version = '';
+    class Renderer extends EventEmitter {
+        connect() { this.emit('ready'); }
+        status() { this.emit('status', '  comfort_art: 1 slot\n  comfort_art_slot: 0x0\n' + version); }
+        image(rect) { target = rect.target; return 1; }
+        pixels() { return true; }
+        close() { target = ''; }
+    }
+    const display = new Display(msg => { notice = msg; }, () => new Renderer());
+    display.show(pixels, Date.now(), true);
+    assert.equal(target, 'comfort_art');
+    assert(notice.includes('重启主机'));
+    display.stop();
+    version = '  comfort_art_104: free\n';
+    display.show(pixels, Date.now(), true);
+    assert.equal(target, 'comfort_art_104');
+    assert(notice.includes('104 空闲'));
+    display.show(pixels, Date.now(), false);
+    assert.equal(target, 'comfort_art');
+    assert(!notice.includes('104'));
+    display.stop();
     start(ctx, () => new Fake());
     assert.strictEqual(config.enabled, false);
+    assert.strictEqual(config.trial104, false);
     assert(!subs && !opens);
     ctx.settings.set('enabled', true);
     assert.equal(subs, 5);

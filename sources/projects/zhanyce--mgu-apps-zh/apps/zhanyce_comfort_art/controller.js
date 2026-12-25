@@ -125,7 +125,7 @@ function start(ctx, create, readFile) {
                 pixels = source = null;
                 if (reason) return report(reason);
             }
-            if (pixels) return display.show(pixels, now);
+            if (pixels) return display.show(pixels, now, settings.get('trial104') === true);
             if (decoding) return;
             report('正在处理封面');
             source = art;
