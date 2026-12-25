@@ -65,6 +65,44 @@ async function run(slot) {
     }
     try {
         assert.equal((await ready)[0], 'ready');
+        if (slot === 'none' || slot === 'late') {
+            // 仅连接封面客户端。模拟开机没有导航记录，随后仪表补报或切换空闲槽位。
+            display.show(art, Date.now());
+            if (slot === 'late') {
+                await check('主动读取后显示封面', true, false, false, true);
+                assert(state.includes('selected=105 polls=1'));
+            } else {
+                await wait(650);
+                await check('没有槽位信息时不申请', false, false, false, false);
+                assert(state.includes('selected=0 polls=1'));
+                for (const rows of ['disabled', 'occupied', 'parked']) {
+                    cmd('rows ' + rows);
+                    await wait(220);
+                    await check(rows, false, false, false, false);
+                    assert(state.includes('selected=0 polls=1'));
+                }
+                await wait(4500);
+                await check('持续等待时按间隔查询', false, false, false, false);
+                assert(state.includes('selected=0 polls=2'));
+                cmd('rows free105');
+                await check('补报空闲槽位', true, false, false, true);
+                assert(state.includes('selected=105'));
+            }
+            cmd('rows free103');
+            await wait(400);
+            await check('播放中自动切换图层', true, false, false, true);
+            assert(state.includes('selected=103'));
+            for (const id of ['105', '103', '105', '103']) {
+                display.stop();
+                await check('应用暂停释放槽位', false, false, false, false);
+                cmd('rows free' + id);
+                display.show(art, Date.now());
+                await check('原槽位停用后换到 ' + id, true, false, false, true);
+                assert(state.includes('selected=' + id));
+                assert(state.includes('hud_requests=0'));
+            }
+            return;
+        }
         map.connect();
         await once(map, 'ready');
         await check('默认关闭', false, false, false, false);
@@ -120,5 +158,5 @@ async function run(slot) {
     }
 }
 (async () => {
-    for (const slot of ['105', '103']) await run(slot);
+    for (const slot of ['none', 'late', '105', '103']) await run(slot);
 })().catch(e => { console.error(e); process.exitCode = 1; });

@@ -3,11 +3,11 @@
   "title": "音乐封面背景",
   "description": "在 Comfort 模式下为右侧原厂音乐卡片添加当前专辑的淡色背景。",
   "vendor": "zhanyce",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "loggingId": "ZCA1",
   "autostart": true,
   "mguHmi": ["ID7"],
-  "requires": { "cluster-comfort-art": "0.1.0", "cluster-render": "0.11.0" },
+  "requires": { "cluster-comfort-art": "0.1.1", "cluster-render": "0.11.0" },
   "signals": {
     "de.bmw.infotainment.drivingexcitement.FES": {
       "statusFESVehicleDynamicSwitchHMI": "rs"

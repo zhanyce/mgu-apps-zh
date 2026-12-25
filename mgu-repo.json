@@ -18652,13 +18652,13 @@
       "id": "zhanyce_comfort_art",
       "kind": "app",
       "title": "音乐封面背景",
-      "description": "在 Comfort 模式下，将当前专辑封面淡化显示在右侧原厂音乐卡片后方。默认关闭，仅适用 ID7，首次安装后请停车重启主机。",
+      "description": "在 Comfort 模式下为原厂音乐卡片显示淡色封面背景，自动选择空闲图层。默认关闭，仅适用 ID7。安装或更新渲染组件后请停车重启主机。",
       "author": "zhanyce",
       "mguHmi": [
         "ID7"
       ],
       "requires": {
-        "cluster-comfort-art": "0.1.0",
+        "cluster-comfort-art": "0.1.1",
         "cluster-render": "0.11.0",
         "mgu-python": "1.0.2"
       },
