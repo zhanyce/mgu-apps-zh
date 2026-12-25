@@ -37,7 +37,7 @@ class GuideInstaller {
         this._set(state);
     }
 
-    // 仅在车主主动选择第 4 项时连接。启动恢复设置、浏览选项和状态轮询都不会安装。
+    // 仅在车主主动开启徽标时连接，开机和状态轮询都不安装。
     start() {
         if (this.socket) return;
         this._set('checking');

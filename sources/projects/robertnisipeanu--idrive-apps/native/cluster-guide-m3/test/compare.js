@@ -49,6 +49,8 @@ async function run(trial, slot, fixed = false) {
     const cmd = action => srv.stdin.write(action + ' ' + slot + '\n');
     const map = new ClusterRender('waze-on-cluster', sock);
     const hud = new Redline('redline', sock);
+    // 对照组直接模拟全屏客户端，地图应用本身只允许使用转向区域。
+    const control = trial ? null : new ClusterRender(name, sock);
     const badge = new M3Overlay(console, { dir, createClient: () => new ClusterRender(name, sock) });
     const turn = turns();
     const hudLost = [];
@@ -125,7 +127,12 @@ async function run(trial, slot, fixed = false) {
         hud.on('layer', (ref, state) => {
             if (ref === nav && state !== 'shown' && !listOpen) hudLost.push(state);
         });
-        badge.select(trial ? 'guide' : 'panel');
+        if (trial) badge.select('guide');
+        else {
+            const ready = once(control, 'ready');
+            control.connect();
+            await ready;
+        }
         await wait(620);
         await check('浏览地图不补画车标', () => normal() && (trial ? cached() : clear()));
         if (trial) {
@@ -134,6 +141,11 @@ async function run(trial, slot, fixed = false) {
         }
         if (trial && fixed) await rejectImage({}, 'guide badge unavailable');
         cmd('navigate');
+        if (control) {
+            const ref = control.image({ target: 'panel', klass: 'content', x: 861, y: 52,
+                w: 198, h: 88, iw: 198, ih: 88, contend: false, exclusive: false });
+            assert(control.pixels(ref, null, badgePixels()));
+        }
         await check(trial ? '导航时媒体在前台，未申请全屏层' : '原方案申请全屏层，模拟媒体随后被收起', together);
         console.log(status.split('\n').filter(l => /^(target|layer|slot 0x(10[35]|200)|  guide_m3:)/.test(l)).join('\n'));
         await pixels(left);
@@ -175,12 +187,14 @@ async function run(trial, slot, fixed = false) {
             await check('保留 BMW 转向提示时隐藏徽标', () => normal() && cached());
             map.set(v, { guide_hold: true });
             await check('重新隐藏转向提示后恢复徽标', together);
-            badge.select('map');
-            await check('地图上沿选项保持原行为', () => shown(badgeLine + 'map') && normal());
-            badge.select(trial ? 'guide' : 'panel');
-            await check('返回顶部无全屏层', together);
+            badge.select('off');
+            await check('关闭后车标退出，原厂媒体和 HUD 保留', () =>
+                clear() && normal() && shown('image of redline on hud'));
+            badge.select('guide');
+            await check('再次开启后在顶部显示，未请求全屏层', together);
         }
         cmd('end');
+        if (control) control.close();
         await check('结束导航释放车标', () => (trial ? cached() && !status.includes('0x10004f1 class 0 map 1') : clear()) &&
             normal() && shown('image of redline on hud'), 6500);
         if (trial) {
@@ -202,6 +216,7 @@ async function run(trial, slot, fixed = false) {
         console.log('PASS HUD 没有意外中断');
     } finally {
         clearInterval(timer);
+        if (control) control.close();
         badge.stop();
         hud.close();
         map.close();

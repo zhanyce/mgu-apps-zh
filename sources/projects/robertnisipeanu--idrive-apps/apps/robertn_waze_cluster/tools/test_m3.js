@@ -20,68 +20,40 @@ const route = [
     'layer 2 image of redline on hud, overlay z 0: shown',
     'layer 1 video of waze-on-cluster on map, content z 0: shown'
 ].join('\n');
-const browse = route.replace(', 0x1000310 class 0 map 3', '');
-const card = '\nlayer 4 image of waze-on-cluster on map, content z 1: shown';
-const panel = placement(route, 'panel');
-const edge = placement(route, 'map');
+const rect = { x: 861, y: 52, w: 198, h: 88 };
 const trial = route.replace('16x16: shown (us)', '1920x720: shown (us)\n  guide_m3: 1920x720, logo 198x88 at 861,52');
 const guide = placement(trial, 'guide');
 const prepared = trial + '\n  guide_m3_ready: 1';
 const idle = prepared.replace(/^target guide_.*$\n|^slot 0x105.*$\n/gm, '');
 const cache = placement(idle, 'guide');
-assert.deepStrictEqual(cache, Object.assign({}, panel, { target: 'm3_guide_ready' }));
+assert.deepStrictEqual(cache, Object.assign({}, rect, { target: 'm3_guide_ready' }));
 for (const mode of ['off', 'panel', 'map']) assert.strictEqual(placement(idle, mode), null);
 for (const text of [idle.replace('1088x480: shown', '1088x480: parked'), idle.replace('waze-on-cluster', 'other'),
     idle.replace('guide_m3_ready: 1', 'guide_m3_ready: 0'), idle.replace('guide_m3:', 'other:')]) {
     assert.strictEqual(placement(text, 'guide'), null);
 }
-assert.deepStrictEqual(guide, Object.assign({}, panel, { target: 'm3_guide' }));
+assert.deepStrictEqual(guide, Object.assign({}, rect, { target: 'm3_guide' }));
 assert.strictEqual(placement(trial.replace(/0x105/g, '0x103').replace('guide_auto', 'guide_0x103'), 'guide'), guide);
 assert.strictEqual(placement(trial.replace('0x10004f8', '0x1000400'), 'guide'), guide);
-assert.strictEqual(placement(trial, 'map'), edge);
-assert.strictEqual(placement(trial, 'panel'), panel);
+assert.strictEqual(placement(trial, 'map'), null);
+assert.strictEqual(placement(trial, 'panel'), null);
 for (const status of [route, trial.replace('guide_m3:', 'other:'), trial.replace('0x10004f1', '0x1000400'),
     trial.replace('map 3', 'map 1'), trial.replace('map 3', 'map 3, 0x1000314 class 0 map 2'),
     trial.replace('1920x720: shown', '1920x720: parked'), trial.replace('video of waze-on-cluster', 'video of other')]) {
     assert.strictEqual(placement(status, 'guide'), null);
 }
-assert.strictEqual(panel.target, 'panel');
-assert.strictEqual(panel.x * 2 + panel.w, 1920);
-assert.strictEqual(edge.target, 'map');
-assert.strictEqual(edge.x * 2 + edge.w, 1088);
-assert.strictEqual(placement(route, 'off'), null);
-assert.strictEqual(placement(browse + card, 'panel'), null);
-assert.strictEqual(placement(route.replace('16x16: shown', '16x16: parked'), 'map'), null);
-assert.strictEqual(placement(route.replace('1088x480: shown', '1088x480: idle'), 'panel'), null);
-assert.strictEqual(placement(route.replace('video of waze-on-cluster', 'video of other'), 'panel'), null);
-assert.strictEqual(placement(route.replace('0x105 status', '0x103 status'), 'panel'), null);
-assert.strictEqual(placement(route.replace('map 3', 'map 1'), 'panel'), null);
-assert.strictEqual(placement(route.replace(/0x105/g, '0x103').replace('guide_auto', 'guide_0x103'), 'panel'), panel);
-assert.strictEqual(placement(route.replace('map 3', 'map 3, 0x1000314 class 0 map 1'), 'panel'), null);
-assert.strictEqual(placement(route.replace('map 3', 'map 3, 0x1000314 class 0 map 3'), 'panel'), panel);
-assert.strictEqual(placement(route.replace('0x10004f8', '0x1000400'), 'panel'), edge);
-assert.strictEqual(placement(route.replace('0x1000400', '0x10004f8'), 'panel'), edge);
-assert.strictEqual(placement(route + '\nlayer 7 image of another on panel, content z 0: shown', 'panel'), edge);
-assert.strictEqual(placement(route + card, 'map', null, () => true), edge);
-const small = placement(route + card, 'map', null, () => false);
-assert.strictEqual(small.x * 2 + small.w, 1088);
-assert.deepStrictEqual([panel.w, panel.h], [198, 88]);
-assert.strictEqual(panel.y + panel.h / 2, 96);
-for (const r of [panel, edge, small]) {
-    assert.strictEqual(r.w * HEIGHT, r.h * WIDTH);
-    assert(r.y + 29 * r.h / HEIGHT >= 0);
-}
-assert(small.y + 59 * small.h / HEIGHT <= 16);
-assert(edge.y >= 0);
-assert(edge.y + 29 * edge.h / HEIGHT >= 26);
-assert(edge.y + 59 * edge.h / HEIGHT <= 54);
+assert.strictEqual(placement(trial.replace('0x105 status', '0x103 status'), 'guide'), null);
+assert.strictEqual(placement(trial, 'off'), null);
+assert.strictEqual(guide.x * 2 + guide.w, 1920);
+assert.strictEqual(guide.y + guide.h / 2, 96);
+assert.strictEqual(guide.w * HEIGHT, guide.h * WIDTH);
 const pixels = badgePixels();
 assert.strictEqual(pixels.length, WIDTH * HEIGHT * 4);
 // 独立解码原图得到的 RGBA 摘要，覆盖行序、颜色、透明度和阴影。
 assert.strictEqual(crypto.createHash('sha256').update(pixels).digest('hex'),
     '817516786343e785e2a3c151f169020f03ba8abf65a3b2aa89557f647581cb74');
 assert.strictEqual(badgePixels(), pixels);
-console.log('ok   导航识别、告警优先、位置、转向卡片避让及徽标像素');
+console.log('ok   导航识别、告警优先、原厂位置及徽标像素');
 
 // 模拟车机链接后的目录。缺失或损坏的贴图不进入渲染器。
 const installed = fs.mkdtempSync(path.join(os.tmpdir(), 'm3-installed-'));
@@ -118,7 +90,7 @@ class Render extends EventEmitter {
     status() { this.requests++; }
     image(opts) {
         assert.strictEqual(this.live, null);
-        assert(['panel', 'map', 'm3_guide', 'm3_guide_ready'].includes(opts.target));
+        assert(['m3_guide', 'm3_guide_ready'].includes(opts.target));
         assert.strictEqual(opts.contend, false);
         assert.strictEqual(opts.exclusive, false);
         assert.deepStrictEqual([opts.iw, opts.ih], [198, 88]);
@@ -148,72 +120,19 @@ try {
     assert.strictEqual(app.client, null);
     assert.strictEqual(app.timer, null);
     assert(!fs.existsSync(app.file));
-    app.select('panel');
-    const cr = app.client;
-    assert.strictEqual(cr.requests, 0);
-    cr.emit('target', 'map', 'shown');
-    cr.emit('status', browse);
-    assert.strictEqual(cr.live, null);
-    function refresh(status) {
-        app._poll();
-        cr.emit('status', status);
+    for (const mode of ['off', 'map', 'panel', 'unknown']) {
+        fs.writeFileSync(app.file, JSON.stringify({ mode }));
+        app.start();
+        app.select(mode);
+        assert.strictEqual(app.mode, 'off');
+        assert.strictEqual(app.client, null);
+        assert.strictEqual(app.timer, null);
     }
-    refresh(route);
-    refresh(route.replace('720: idle', '720: shown') +
-        '\nlayer 3 image of robertn_waze_cluster_m3 on panel, content z 0: shown');
-    assert.strictEqual(cr.images, 1);
-    assert.strictEqual(cr.live, 'panel');
-    cr.emit('refused', 'layer', 1, 'unavailable');
-    refresh(route);
-    refresh(route);
-    assert.strictEqual(cr.live, 'map');
-    assert.strictEqual(cr.images, 2);
-    refresh(route.replace('layer 1 video', 'layer 5 video'));
-    assert.strictEqual(cr.images, 3);
-    refresh(browse);
-    assert.strictEqual(cr.live, null);
-    refresh(route);
-    assert.strictEqual(cr.live, 'panel');
-    cr.emit('target', 'panel', 'waiting');
-    assert.strictEqual(cr.live, null);
-    refresh(route);
-    assert.strictEqual(cr.live, 'map');
-    cr.emit('disconnected');
-    assert.strictEqual(cr.live, null);
-    assert.strictEqual(app.timer, null);
-    cr.emit('target', 'map', 'shown');
-    cr.emit('status', route);
-    assert.strictEqual(cr.live, 'panel');
-    app._poll();
-    app._poll();
-    assert.strictEqual(cr.live, null);
-    app._poll();
-    assert.strictEqual(cr.connections, 2);
-    cr.emit('status', route);
-    assert.strictEqual(cr.live, null);
-    cr.emit('target', 'map', 'shown');
-    cr.emit('status', route);
-    cr.emit('target', 'map', 'parked');
-    assert.strictEqual(cr.live, null);
-    assert.strictEqual(app.timer, null);
-    app.stop();
-    app.start();
-    assert.strictEqual(app.mode, 'panel');
-    app.select('map');
-    app.stop();
-    app.start();
-    assert.strictEqual(app.mode, 'map');
-    const next = app.client;
-    next.emit('target', 'map', 'shown');
-    next.emit('status', route);
-    assert.strictEqual(next.live, 'map');
-    app.select('guide');
-    assert.strictEqual(next.live, null);
-    assert.strictEqual(next.closed, 1);
-    app.stop();
+    fs.writeFileSync(app.file, JSON.stringify({ mode: 'guide' }));
     app.start();
     assert.strictEqual(app.mode, 'guide');
     assert.deepStrictEqual(states, []);
+    console.log('ok   原厂卡片模式保持开启，原关闭和旧位置选项均不连接渲染器');
     const trialClient = app.client;
     trialClient.emit('target', 'map', 'shown');
     function guideStatus(status) {
@@ -275,14 +194,39 @@ try {
     trialClient.emit('target', 'map', 'parked');
     assert.strictEqual(trialClient.live, null);
     console.log('ok   导航前缓存原图，切换时复用，视频或地图退出时释放');
+    trialClient.emit('target', 'map', 'shown');
+    trialClient.emit('status', prepared);
+    trialClient.emit('disconnected');
+    assert.strictEqual(trialClient.live, null);
+    assert.strictEqual(app.timer, null);
+    trialClient.emit('target', 'map', 'shown');
+    trialClient.emit('status', prepared);
+    app._poll();
+    app._poll();
+    assert.strictEqual(trialClient.live, 'm3_guide_ready');
+    app._poll();
+    assert.strictEqual(trialClient.live, null);
+    assert.strictEqual(trialClient.connections, 2);
+    trialClient.emit('status', prepared);
+    assert.strictEqual(trialClient.live, null);
+    trialClient.emit('target', 'map', 'shown');
+    trialClient.emit('status', prepared);
+    trialClient.emit('quarantine');
+    assert.strictEqual(app.guideState, 'blocked');
+    assert.strictEqual(trialClient.live, null);
     app.select('off');
     app.start();
     assert.strictEqual(app.client, null);
-    assert.strictEqual(warnings.length, 1);
+    assert.strictEqual(warnings.length, 0);
+    app.select('guide');
+    app.stop();
+    app.start();
+    assert.strictEqual(app.mode, 'guide');
+    app.select('off');
     fs.writeFileSync(app.file, '{');
     app.start();
     assert.strictEqual(app.client, null);
-    assert.strictEqual(warnings.length, 2);
+    assert.strictEqual(warnings.length, 1);
     console.log('ok   默认关闭、状态保存、拒绝显示、超时重连、关闭和异常设置');
 } finally {
     app.stop();

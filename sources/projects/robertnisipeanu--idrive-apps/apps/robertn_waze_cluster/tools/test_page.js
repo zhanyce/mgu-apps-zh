@@ -243,7 +243,7 @@ async function main() {
     const main = xmlIds('1').filter(([, type]) => type !== 'preview' && type !== 'separator').map(([id]) => [id, components[id].type, components[id].name, shipped(components[id])]);
     assert.deepStrictEqual(main.map(([id, type, name, text]) => (type === 'title' ? name : `${name} ${text}`)), [
         'wocTitle',
-        'wocHeadGeneral General', 'wocShowOn Show on: Cluster', 'wocProfile Own settings for this driver', 'wocProfileStatus ', 'wocMap Cluster map: Off', 'wocLayoutsPending ', "wocGuide Hide BMW's turn box", 'wocM3 ///M3 during navigation: Off', 'wocTurnCard Turn card: Off', 'wocTurnCardCp Turn card: Off', 'wocTurnCardSize Size: —', 'wocTurnCardShow Show an example', 'wocTurnCardHint ', 'wocLogs Logs',
+        'wocHeadGeneral General', 'wocShowOn Show on: Cluster', 'wocProfile Own settings for this driver', 'wocProfileStatus ', 'wocMap Cluster map: Off', 'wocLayoutsPending ', "wocGuide Hide BMW's turn box", 'wocM3 ///M3 during navigation', 'wocTurnCard Turn card: Off', 'wocTurnCardCp Turn card: Off', 'wocTurnCardSize Size: —', 'wocTurnCardShow Show an example', 'wocTurnCardHint ', 'wocLogs Logs',
         'wocHeadHud Head-up display', 'wocHud HUD map: \u2014', "wocHudKeep Keep HUD map over BMW's pop-ups", 'wocHudSize Size: \u2014', 'wocHudPos Position: \u2014', 'wocHudLeft Move left',
         'wocHudRight Move right', 'wocHudUp Move up', 'wocHudDown Move down', 'wocHudCentre Centre',
         'wocHeadCarPlay CarPlay', 'wocStatus Status: Connecting…', 'wocEnable Patch', 'wocDisable Remove patch', 'wocCpColours Cluster map colours: Auto',
@@ -266,11 +266,11 @@ async function main() {
         .find((id) => components[id].name === n)].properties.Focusable.value]), Array(4).fill(['0', 0]), 'the section headers take no focus');
     assert.strictEqual(main.find(([, , name]) => focus[name] === '3')[2], 'wocShowOn', 'the first row the controller stops on: Show on');
     assert(!main.some(([, , name]) => /^wocRow|^wocSetup|^wocCapture/.test(name)), 'no log rows, setup line or capture on the main page');
-    assert.deepStrictEqual([widgets.wocGuide, widgets.wocProfile], Array(2).fill('LT_CheckBox_2Row_1TextDyn'));
+    assert.deepStrictEqual([widgets.wocGuide, widgets.wocProfile, widgets.wocM3], Array(3).fill('LT_CheckBox_2Row_1TextDyn'));
     assert.deepStrictEqual([widgets.wocAaCard, widgets.wocHudKeep, widgets.wocCpSameView], Array(3).fill('LT_CheckBox_3Row_1TextDyn'),
         'room for long translations and pending changes');
     // A native value list can hide the state's preview unless it names the pane itself.
-    for (const id of ['62', '40', '65', '74', '95']) {
+    for (const id of ['62', '40', '74', '95']) {
         const list = components[id];
         assert.strictEqual(widgets[list.name], 'LT_ValueList_Regular');
         assert.deepStrictEqual(list.properties.Preview, { value: 70, type: 'UInt' });
@@ -340,10 +340,12 @@ async function main() {
         await until('page shows the map', () => byName.wocMap.text === `Cluster map: Showing ${RENDER_PAGE} — ${RENDER_FPS}` && status.text === 'Status: Patched');
         assert(!logs.some((l) => /^error/.test(l)), logs.filter((l) => /^error/.test(l)).join('\n'));
         const m3 = byName.wocM3;
-        assert.strictEqual(m3.shown(), '///M3 during navigation: Off');
+        assert.strictEqual(m3.text, '///M3 during navigation');
+        assert.strictEqual(m3.selected, false);
+        assert.strictEqual(m3.desc.type, 'checkBox');
+        assert.strictEqual(m3.desc.rows.length, 1);
+        assert.strictEqual(MAIN.wocM3.choices, undefined);
         assert.strictEqual(OnlineApp.instance._m3.client, null);
-        assert.deepStrictEqual([0, 1, 2, 3].map((row) => m3.cells[row + ':ItemText']),
-            ['Off', 'Above the map', 'Top edge of map', 'Top with BMW card']);
         const preview = byName.wocPreview.cells;
         const logsPreview = byName.wocLogsPreview.cells;
         const images = path.join(PKG, 'rhmiData', 'variantGroups', 'Common', 'images');
@@ -398,7 +400,7 @@ async function main() {
         assert.strictEqual(logsPreview['0:Description'], LOGS.capture, 'layout events are not focus');
         const bound = logs.filter((l) => l.startsWith('info: BIND OK: ')).map((l) => l.split(' ')[3]).sort();
         assert.deepStrictEqual(bound, ['wocAaCard', 'wocAaDisable', 'wocAaEnable', 'wocCapture', 'wocCpSameView', 'wocDisable', 'wocEnable',
-            'wocGuide', 'wocHudCentre', 'wocHudDown', 'wocHudKeep', 'wocHudLeft', 'wocHudRight', 'wocHudUp', 'wocLogs', 'wocLogsSave', 'wocProfile',
+            'wocGuide', 'wocHudCentre', 'wocHudDown', 'wocHudKeep', 'wocHudLeft', 'wocHudRight', 'wocHudUp', 'wocLogs', 'wocLogsSave', 'wocM3', 'wocProfile',
             'wocRestart', 'wocTurnCardShow'],
             'bound buttons and checkbox');
         assert.strictEqual(byName.wocRestart.visible, false, 'restart button hidden while the map shows');
@@ -1227,7 +1229,7 @@ async function main() {
         de.words = deWords;
         console.log('ok   a display language change writes every row again in its words, English for a word it lacks');
         displayLanguage('CHINESISCH_SIMPLE');
-        await until('简体中文徽标菜单', () => m3.shown() === '导航时显示 ///M3: 关闭');
+        await until('简体中文徽标菜单', () => m3.text === '导航时显示 ///M3' && !m3.selected);
         const app = OnlineApp.instance;
         const requests = [render.received.length, patch.received.length];
         const inactive = inactiveReports;
@@ -1243,43 +1245,40 @@ async function main() {
         let opens = 0, store;
         app._m3Tool.connect = () => { opens++; store = makeStore(); return store; };
         try {
-            m3.pick(1);
-            assert.strictEqual(app._m3.mode, 'panel');
-            assert.strictEqual(m3.shown(), '导航时显示 ///M3: 仪表顶部');
+            function toggle(enabled) {
+                app._lastPress.wocM3 = 0;
+                m3.press();
+                assert.strictEqual(m3.selected, enabled);
+                assert.strictEqual(app._m3.mode, enabled ? 'guide' : 'off');
+            }
+            m3.emit('focus', { row: 0, value: 1 });
+            assert(preview['0:Description'].includes('自动安装'));
+            assert.strictEqual(opens, 0);
+            toggle(true);
             app._setVisible(false);
             assert(app._m3.client);
             assert.strictEqual(inactiveReports, inactive);
             assert.deepStrictEqual([render.received.length, patch.received.length], requests);
             app._setVisible(true);
-            app._lastPress.wocM3 = 0;
-            m3.pick(2);
-            assert.strictEqual(m3.shown(), '导航时显示 ///M3: 地图上沿');
-            assert.strictEqual(app._m3.mode, 'map');
-            m3.emit('focus', { row: 3 });
-            assert(preview['0:Description'].includes('自动安装'));
-            assert.strictEqual(opens, 0);
-            app._lastPress.wocM3 = 0;
-            m3.pick(3);
-            assert.strictEqual(m3.shown(), '导航时显示 ///M3: 顶部保留原厂卡片');
-            assert.strictEqual(app._m3.mode, 'guide');
-            m3.emit('focus', { row: 0xffffffff });
-            const client = app._m3.client;
-            client.emit('target', 'map', 'shown');
-            client.emit('status', 'target guide_auto: slot 0x105 scene 0x10004f1 16x16: shown (us)');
-            assert(preview['0:Description'].includes('检查 M3'), preview['0:Description']);
+            m3.emit('focus', { row: 0, value: 1 });
+            app._m3.client.emit('target', 'map', 'shown');
+            app._m3.client.emit('status', 'target guide_auto: slot 0x105 scene 0x10004f1 16x16: shown (us)');
+            assert(preview['0:Description'].includes('正在检查'), preview['0:Description']);
             store.emit('connect');
             assert.deepStrictEqual(requestsToStore, [{ op: 'status' }]);
             store.emit('close');
             assert(preview['0:Description'].includes('检查网络'));
+            toggle(false);
+            assert.strictEqual(app._m3.client, null);
+            assert.strictEqual(opens, 1);
+            toggle(true);
+            const client = app._m3.client;
             const oldGuide = '  guide_m3: 1920x720, logo 198x88 at 861,52\n' +
                 'target map: slot 0x100 scene 0x10004f0 1088x480: shown\n' +
                 'layer 1 video of waze-on-cluster on map, content z 0: shown';
-            app._m3._poll();
+            client.emit('target', 'map', 'shown');
             client.emit('status', oldGuide);
             assert.strictEqual(app._m3.guideState, 'waiting');
-            assert.strictEqual(opens, 1);
-            app._lastPress.wocM3 = 0;
-            m3.pick(3);
             assert.strictEqual(opens, 2);
             store.emit('connect');
             const state = {
@@ -1292,32 +1291,33 @@ async function main() {
                 ]
             };
             store.emit('data', JSON.stringify(state) + '\n');
-            assert(preview['0:Description'].includes('正在安装 M3'));
+            assert(preview['0:Description'].includes('正在安装'));
             assert.deepStrictEqual(requestsToStore, [{ op: 'status' }, { op: 'status' },
                 { op: 'install', id: 'cluster-guide-m3' }]);
             state.components[0].installed = '0.1.1';
             store.emit('data', JSON.stringify(state) + '\n');
-            assert(preview['0:Description'].includes('实验工具已安装'));
-            m3.emit('focus', { row: 2 });
-            assert(preview['0:Description'].includes('地图内'));
+            assert(preview['0:Description'].includes('徽标组件已安装'));
+            byName.wocGuide.emit('focus', { row: 0, value: 1 });
+            const otherHint = preview['0:Description'];
             client.emit('disconnected');
             client.emit('target', 'map', 'shown');
             client.emit('status', oldGuide + '\n  guide_m3_ready: 1');
-            assert(preview['0:Description'].includes('地图内'));
-            m3.emit('focus', { row: 3 });
-            assert(preview['0:Description'].includes('实验工具已生效'));
-            app._lastPress.wocM3 = 0;
-            m3.pick(3);
+            assert.strictEqual(preview['0:Description'], otherHint);
+            m3.emit('focus', { row: 0, value: 1 });
+            assert(preview['0:Description'].includes('已就绪'), preview['0:Description']);
+            rhmi.emit('restoreHmi');
+            assert.strictEqual(m3.selected, true);
             assert.strictEqual(opens, 2);
             client.emit('disconnected');
             assert(preview['0:Description'].includes('仪表显示手机地图'));
-            app._lastPress.wocM3 = 0;
-            m3.pick(0);
+            toggle(false);
             assert.strictEqual(app._m3.client, null);
+            assert.strictEqual(opens, 2);
+            assert.deepStrictEqual([render.received.length, patch.received.length], requests);
             assert.strictEqual(app._m3Tool.state, '');
             app._setVisible(false);
             assert.strictEqual(inactiveReports, inactive + 1);
-            console.log('ok   中文徽标菜单可切换位置，启用时退出设置页保留后台显示');
+            console.log('ok   徽标开关按需安装和升级组件，离开页面后保留显示，关闭后释放图层');
         } finally {
             app._m3.stop();
             if (fs.existsSync(app._m3.file)) fs.unlinkSync(app._m3.file);

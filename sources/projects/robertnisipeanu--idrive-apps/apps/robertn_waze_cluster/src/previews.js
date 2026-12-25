@@ -26,15 +26,7 @@ const MAIN = {
     },
     wocProfile: { image: 'profile', text: 'Save the display choice and HUD map settings separately for this driver.' },
     wocGuide: { image: 'turn-box', text: "Hide BMW's turn box over the map. The app's turn card stays available." },
-    wocM3: {
-        image: 'cluster', text: 'Let BMW control the badge.',
-        choices: [
-            { label: 'Off', image: 'cluster', text: 'Let BMW control the badge.' },
-            { label: 'Above the map', image: 'cluster', text: 'Hide the BMW turn box first. The media panel may disappear.' },
-            { label: 'Top edge of map', image: 'card-bottom', text: 'Hide the BMW turn box first. The badge stays inside the map.' },
-            { label: 'Top with BMW card', image: 'cluster', text: 'Select to install the experimental M3 tool from the Store. Restart iDrive once after installation.' }
-        ]
-    },
+    wocM3: { image: 'cluster', text: 'Select to install the experimental M3 tool from the Store. Restart iDrive once after installation.' },
     wocTurnCard: TURN_CARD,
     wocTurnCardSize: { image: TURN_CARD.image, text: 'Resize our turn card. When no directions are active, an example appears for 10 seconds.' },
     wocTurnCardCp: Object.assign({}, TURN_CARD, {

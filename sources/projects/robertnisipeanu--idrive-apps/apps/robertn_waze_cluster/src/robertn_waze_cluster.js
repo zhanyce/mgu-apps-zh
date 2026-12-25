@@ -11,7 +11,7 @@ const someipBuilders = require('oap-sdk/src/someip/someipBuilders');
 const i18n = require('./i18n.js');
 const { WazeClusterControl, SHOWN_ON, SHOWN_ON_ID8, MAP_COLOURS, TURN_CARD_MODES } = require('./waze_cluster_control.js');
 const { LogsControl, ROWS: LOGS_ROWS } = require('./logs_control.js');
-const { M3Overlay, MODES: M3_MODES } = require('./m3_overlay.js');
+const { M3Overlay } = require('./m3_overlay.js');
 const { GuideInstaller } = require('./m3_install.js');
 const { MAIN, LOGS, HINTS } = require('./previews.js');
 const { ProfileSync, sessionReader } = require('./profile_sync.js');
@@ -235,6 +235,16 @@ class WazeClusterApp extends OnlineApp {
             delete this._written[`selected:${GUIDE_NAME}`];
             this._control.toggleGuidance();
         });
+        if (!this._id8()) this._bind(M3_NAME, () => {
+            if (!this._visible) return;
+            delete this._written[`selected:${M3_NAME}`];
+            const enable = this._m3.mode === 'off';
+            this._m3.select(enable ? 'guide' : 'off');
+            // 只有主动勾选才会检查组件。恢复设置、移动光标和取消勾选都不安装。
+            if (enable && !this._m3.preparedGuide) this._m3Tool.start();
+            else this._m3Tool.stop();
+            this._render();
+        });
         this._bind(TURN_CARD_SHOW_NAME, () => this._control.showTurnCardExample());
         this._bind(HUD_KEEP_NAME, () => {
             /* as for the turn box: the render's answer decides the tick */
@@ -251,9 +261,8 @@ class WazeClusterApp extends OnlineApp {
         // The SDK selects the item before the control can accept or refuse it.
         [[SHOW_ON_NAME, this._shownOnChoices(), (v) => this._control.showOn(v)], [TURN_CARD_NAME, TURN_CARD_MODES, (v) => this._control.setTurnCard(v)],
             [CP_TURN_CARD_NAME, TURN_CARD_MODES, (v) => this._control.setTurnCard(v)],
-            [M3_NAME, M3_MODES, (v) => this._selectM3(v)],
             [CP_COLOURS_NAME, MAP_COLOURS, (v) => this._control.setMapColours(v)]]
-            .filter(([name]) => !this._id8() || (name !== CP_TURN_CARD_NAME && name !== M3_NAME))
+            .filter(([name]) => !this._id8() || name !== CP_TURN_CARD_NAME)
             .forEach(([name, values, set]) => this._components[name].on('action', (ev) => this._press(name, () => {
                 delete this._written[`cell:${name}:SelectedItem`];
                 set(values[ev && ev.row]);
@@ -534,7 +543,6 @@ class WazeClusterApp extends OnlineApp {
 
     _selectedRow(name) {
         const c = this._control;
-        if (name === M3_NAME) return M3_MODES.indexOf(this._m3.mode);
         if (name === SHOW_ON_NAME) return this._shownOnChoices().indexOf(c.shownOn());
         if (name === CP_COLOURS_NAME) return MAP_COLOURS.indexOf(c.mapColours());
         return TURN_CARD_MODES.indexOf(c.turnCard());
@@ -675,7 +683,8 @@ class WazeClusterApp extends OnlineApp {
             [GUIDE_NAME, HUD_KEEP_NAME, TURN_CARD_NAME, CP_COLOURS_NAME, CP_SAME_VIEW_NAME, AA_ENABLE_NAME, AA_DISABLE_NAME, AA_ZOOM_NAME, AA_CARD_NAME]
                 .forEach((name) => this._setVisibleComp(name, false));
         } else {
-            this._writeValueList(M3_NAME, t('///M3 during navigation'));
+            this._write(M3_NAME, t('///M3 during navigation'));
+            this._setSelected(M3_NAME, this._m3.mode === 'guide');
             this._writeTurnCard();
             this._writeCell(TURN_CARD_SIZE_NAME, 'TextDescription', c.turnCardSizeText(), 'Text', 0);
             const sizeStep = c.turnCardSizeStep();
@@ -708,17 +717,9 @@ class WazeClusterApp extends OnlineApp {
         this._renderLogsPreview();
     }
 
-    _selectM3(mode) {
-        if (!this._visible || !M3_MODES.includes(mode)) return;
-        this._m3.select(mode);
-        // 升级前已经选过这一项的车主可再次点选。恢复设置和移动光标不会调用这里。
-        if (mode !== 'guide') this._m3Tool.stop();
-        else if (!this._m3.preparedGuide) this._m3Tool.start();
-    }
-
-    _hint(name, choice) {
+    _hint(name) {
         const c = this._control;
-        if (name === M3_NAME && this._m3.mode === 'guide' && choice === MAIN.wocM3.choices[M3_MODES.indexOf('guide')]) {
+        if (name === M3_NAME && this._m3.mode === 'guide') {
             const tool = this._m3Tool.state;
             const guide = this._m3.guideState;
             if (tool && !this._m3.preparedGuide) {
@@ -760,7 +761,7 @@ class WazeClusterApp extends OnlineApp {
         // The header's row (UINT_MAX) and the initial highlight share a preview.
         const choice = item.choices && (item.choices[row] || item.choices[this._selectedRow(name)]);
         const { image, text: caption } = choice || item;
-        const text = this._hint(name, choice) || caption;
+        const text = this._hint(name) || caption;
         this._writeCell(PREVIEW_NAME, 'Description', t(text), 'Text', 0);
         this._writeCell(PREVIEW_NAME, 'Illustration', 'preview-' + image + '.png', 'ResourceId', 0);
     }
