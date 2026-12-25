@@ -28,6 +28,7 @@ const RESTART_STATUS_NAME = 'wocRestartStatus';
 const WIFI_NAME = 'wocWifi';
 const WIFI_HINT_NAME = 'wocWifiHint';
 const CP_COLOURS_NAME = 'wocCpColours';
+const CP_SINGLE_NAME = 'wocCpSingle';
 const CP_SAME_VIEW_NAME = 'wocCpSameView';
 const CP_SAME_VIEW_OFF_NAME = 'wocCpSameViewOff';
 const LAYOUTS_PENDING_NAME = 'wocLayoutsPending';
@@ -208,7 +209,7 @@ class WazeClusterApp extends OnlineApp {
             HEAD_GENERAL_NAME, HEAD_HUD_NAME, SHOW_ON_NAME, PROFILE_NAME, PROFILE_STATUS_NAME, HUD_NAME, HUD_KEEP_NAME, HUD_SIZE_NAME, HUD_POS_NAME]
             .concat(Object.values(HUD_MOVE_NAMES), [HUD_CENTRE_NAME, CAPTURE_NAME, CAPTURE_STATUS,
                 LOGS_NAME, LOGS_SAVE, LOGS_STATUS, LOGS_PREVIEW, LOGS_URL], LOGS_ROW_NAMES);
-        if (!this._id8()) names.push(PREVIEW_NAME, CP_TURN_CARD_NAME, TURN_CARD_SIZE_NAME, M3_NAME);
+        if (!this._id8()) names.push(PREVIEW_NAME, CP_TURN_CARD_NAME, TURN_CARD_SIZE_NAME, M3_NAME, CP_SINGLE_NAME);
         names.forEach((name) => { this._components[name] = rhmi.getByName(name); });
         const missing = names.filter((name) => !this._components[name]);
         if (missing.length) {
@@ -222,6 +223,12 @@ class WazeClusterApp extends OnlineApp {
             /* as for the turn box: patchd's answer decides the tick */
             delete this._written[`selected:${AA_CARD_NAME}`];
             this._control.toggleCard();
+        });
+        if (!this._id8()) this._bind(CP_SINGLE_NAME, () => {
+            // 仅按组件确认的值勾选。旋钮重复点击时恢复车机自行翻转的复选框。
+            delete this._written['selected:' + CP_SINGLE_NAME];
+            this._control.toggleSingleLayout();
+            this._render();
         });
         this._bind(CP_SAME_VIEW_NAME, () => {
             /* as for the turn box: patchd's answer decides the tick */
@@ -641,6 +648,11 @@ class WazeClusterApp extends OnlineApp {
         if (!this._id8()) this._writeValueList(CP_COLOURS_NAME, t('Cluster map colours'));
         this._write(CP_SAME_VIEW_NAME, c.sameViewText());
         this._setSelected(CP_SAME_VIEW_NAME, c.sameView() === true);
+        if (!this._id8()) {
+            this._write(CP_SINGLE_NAME, c.singleLayoutText());
+            this._setSelected(CP_SINGLE_NAME, c.singleLayout() === true);
+            this._setEnabled(CP_SINGLE_NAME, c.canToggleSingleLayout());
+        }
         const sameViewOff = c.sameViewDroppedText();
         this._write(CP_SAME_VIEW_OFF_NAME, sameViewOff);
         this._setVisibleComp(CP_SAME_VIEW_OFF_NAME, sameViewOff !== '');
@@ -719,6 +731,7 @@ class WazeClusterApp extends OnlineApp {
 
     _hint(name) {
         const c = this._control;
+        if (name === CP_SINGLE_NAME) return HINTS[c.singleLayoutHint()];
         if (name === M3_NAME && this._m3.mode === 'guide') {
             const tool = this._m3Tool.state;
             const guide = this._m3.guideState;

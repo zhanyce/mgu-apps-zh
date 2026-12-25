@@ -6,6 +6,16 @@
     "fi_FI"
   ],
   "words": {
+    "Baidu Maps single layout": "Baidu Mapsin yksi näkymä",
+    "Requires Chinese tool 0.21.101": "Vaatii zhanyce 0.21.101",
+    "Waiting for confirmation": "Odottaa vahvistusta",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Yksi alue kaikille CarPlay-kartoille. Yhdistä puhelin uudelleen muutoksen jälkeen.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Vaatii zhanyce-karttamoduulin 0.21.101. Tarkista lähde kaupasta.",
+    "Saving the CarPlay layout.": "Tallennetaan CarPlay-näkymää.",
+    "Could not confirm the setting. Check the map tool and try again.": "Tallennusta ei vahvistettu. Tarkista karttamoduuli ja yritä uudelleen.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Tallennettu. Katkaise CarPlay-yhteys ja yhdistä uudelleen.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Yksi alue käytössä kaikille kartoille. Puhelimen kääntymiskortit eivät ole käytettävissä.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Tallennettu. Yhdistä CarPlay uudelleen. Jos vahvistus puuttuu, käynnistä iDrive pysäköitynä uudelleen.",
     "Patch": "Asenna korjaus",
     "Remove patch": "Poista korjaus",
     "General": "Yleiset",

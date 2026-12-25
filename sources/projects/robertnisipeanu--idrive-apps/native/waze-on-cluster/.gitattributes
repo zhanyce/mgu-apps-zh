@@ -1,0 +1,7 @@
+# 上游文件需与发布包逐字节一致，统一差异格式的空白上下文行带有前导空格。
+files/** -text
+units/** -text
+dropins/** -text
+files/LICENSE-OFL-1.1.txt whitespace=-blank-at-eol
+files/THIRD_PARTY_NOTICES whitespace=-blank-at-eof
+source/*.patch -text whitespace=-blank-at-eol

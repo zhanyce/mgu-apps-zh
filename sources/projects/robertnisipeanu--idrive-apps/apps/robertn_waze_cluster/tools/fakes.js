@@ -359,6 +359,10 @@ class FakePatch extends LineServer {
             restart: this.restart, wifi: this.wifi, own_settings: this._ownSettings(),
             ...(this.carplayView !== undefined ? { carplay_view: this.carplayView } : {}) };
         /* undefined: a tool before map layouts (no field) */
+        if (this.singleLayout !== undefined) {
+            s.single_layout = this.singleLayout;
+            s.single_active = this.singleActive;
+        }
         if (this.layoutsPending !== undefined) s.layouts_pending = this.layoutsPending;
         return s;
     }
@@ -450,6 +454,12 @@ class FakePatch extends LineServer {
             if (this.profileDrop) socket.destroy();
             else if (this.profileRefuse) this._send(socket, { ev: 'refused', cmd: msg.cmd, reason: 'not now' });
             else if (!this.profileMute) this._profile(msg, socket);
+            return;
+        }
+        if (msg.cmd === 'single-layout') {
+            if (!this.singleRefused) this.singleLayout = msg.on;
+            this._send(socket, { ev: 'single-layout-reply', ok: !this.singleRefused, on: msg.on });
+            this._broadcast(this._status());
             return;
         }
         if (msg.cmd === 'carplay-view') {

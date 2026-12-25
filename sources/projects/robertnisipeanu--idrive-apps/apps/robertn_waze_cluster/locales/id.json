@@ -6,6 +6,16 @@
     "id_ID"
   ],
   "words": {
+    "Baidu Maps single layout": "Tampilan tunggal Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Perlu zhanyce 0.21.101",
+    "Waiting for confirmation": "Menunggu konfirmasi",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Satu area untuk semua peta CarPlay. Sambungkan ulang ponsel setelah perubahan.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Perlu modul peta zhanyce 0.21.101. Periksa sumber di toko.",
+    "Saving the CarPlay layout.": "Menyimpan tampilan CarPlay.",
+    "Could not confirm the setting. Check the map tool and try again.": "Penyimpanan belum dikonfirmasi. Periksa modul peta dan coba lagi.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Tersimpan. Putuskan dan sambungkan kembali CarPlay.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Tampilan tunggal aktif untuk semua peta. Kartu belokan dari ponsel tidak tersedia.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Sambungkan ulang CarPlay. Jika belum dikonfirmasi, mulai ulang iDrive saat parkir.",
     "Patch": "Terapkan patch",
     "Remove patch": "Hapus patch",
     "General": "Umum",

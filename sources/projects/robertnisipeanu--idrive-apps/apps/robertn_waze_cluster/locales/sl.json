@@ -6,6 +6,16 @@
     "sl_SI"
   ],
   "words": {
+    "Baidu Maps single layout": "En prikaz za Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Potreben je zhanyce 0.21.101",
+    "Waiting for confirmation": "Čakanje na potrditev",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Eno območje za vse zemljevide CarPlay. Po spremembi znova povežite telefon.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Potreben je modul zemljevidov zhanyce 0.21.101. Preverite vir v trgovini.",
+    "Saving the CarPlay layout.": "Shranjevanje prikaza CarPlay.",
+    "Could not confirm the setting. Check the map tool and try again.": "Shranjevanje ni potrjeno. Preverite modul zemljevidov in poskusite znova.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Shranjeno. Prekinite povezavo s CarPlay in jo znova vzpostavite.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "En prikaz za vse zemljevide je aktiven. Kartice zavojev iz telefona niso na voljo.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Znova povežite CarPlay. Če ni potrditve, po parkiranju znova zaženite iDrive.",
     "Patch": "Uveljavi popravek",
     "Remove patch": "Odstrani popravek",
     "General": "Splošno",

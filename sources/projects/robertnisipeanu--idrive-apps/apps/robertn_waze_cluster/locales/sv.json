@@ -6,6 +6,16 @@
     "sv_SE"
   ],
   "words": {
+    "Baidu Maps single layout": "En vy för Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Kräver zhanyce 0.21.101",
+    "Waiting for confirmation": "Väntar på bekräftelse",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "En yta för alla CarPlay-kartor. Anslut telefonen på nytt efter ändring.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Kräver kartmodulen zhanyce 0.21.101. Kontrollera källan i butiken.",
+    "Saving the CarPlay layout.": "Sparar CarPlay-vyn.",
+    "Could not confirm the setting. Check the map tool and try again.": "Kunde inte bekräfta att vyn sparats. Kontrollera kartmodulen och försök igen.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Sparat. Koppla från och återanslut CarPlay för att byta vy.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "En vy för alla kartor är aktiv. Telefonens svängkort är inte tillgängliga.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Återanslut CarPlay. Starta om iDrive när bilen är parkerad om bekräftelsen uteblir.",
     "Patch": "Patcha",
     "Remove patch": "Ta bort patch",
     "General": "Allmänt",

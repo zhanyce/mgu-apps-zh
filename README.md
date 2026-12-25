@@ -191,9 +191,10 @@ https://github.com/zhanyce/mgu-apps-zh/releases
 <details>
 <summary><strong>功能扩展与适配</strong> · 地图仪表盘显示、MGU Store、TJM 仪表等</summary>
 
-[地图仪表盘显示](https://github.com/robertnisipeanu/idrive-apps)和 [MGU Store](https://github.com/robertnisipeanu/mgu-store) 由 [robertnisipeanu](https://github.com/robertnisipeanu) 开发，均自带简体中文。本仓库另加了两项功能。
+[地图仪表盘显示](https://github.com/robertnisipeanu/idrive-apps)和 [MGU Store](https://github.com/robertnisipeanu/mgu-store) 由 [robertnisipeanu](https://github.com/robertnisipeanu) 开发，均自带简体中文。本仓库扩展了以下功能。
 
 - [地图仪表盘显示](sources/projects/robertnisipeanu--idrive-apps/apps/robertn_waze_cluster/)可在「常规」中开启「导航时显示 ///M3」。使用 CarPlay 导航时，仪表顶部显示 [///M3 徽标](sources/projects/robertnisipeanu--idrive-apps/native/cluster-guide-m3/)，保留原厂媒体卡片和 Redline 的 HUD 转向提示。
+- 当百度地图在巡航时看不到车辆位置，可在「地图仪表盘显示」的 CarPlay 设置中试用[单布局兼容模式](sources/projects/robertnisipeanu--idrive-apps/native/waze-on-cluster/)。默认关闭，开启后所有 CarPlay 地图使用同一画幅。
 - [MGU Store](sources/projects/robertnisipeanu--mgu-store/apps/robertn_store/)可在「来源」页恢复已移除的 GitHub 应用源，也支持直接输入以 `/releases` 结尾的地址。
 
 以下应用除了汉化，还调整了默认设置或修复了兼容性问题。

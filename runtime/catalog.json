@@ -600,27 +600,6 @@
       }
     },
     {
-      "id": "waze-on-cluster",
-      "kind": "tool",
-      "title": "仪表地图组件",
-      "description": "在后台运行仪表盘地图。随“地图仪表盘显示”应用一起安装，在应用中进行控制。",
-      "version": "0.21.1",
-      "mguHmi": [
-        "ID7"
-      ],
-      "uninstallable": true,
-      "requires": {
-        "mgu-deploy": "0.8.35",
-        "cluster-render": "0.9.2"
-      },
-      "artifact": {
-        "name": "waze-on-cluster@0.21.1.tgz",
-        "size": 4396448,
-        "sha256": "ad7b96c3b44eb135852531ca2fbf977b5f248d6de5b934eb0572ec1489edc0ab",
-        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/waze-on-cluster%400.21.1/waze-on-cluster%400.21.1.tgz"
-      }
-    },
-    {
       "id": "xu-amap-hud",
       "kind": "tool",
       "title": "高德 CarPlay HUD 引擎",

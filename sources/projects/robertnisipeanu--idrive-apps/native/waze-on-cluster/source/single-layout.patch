@@ -1,0 +1,229 @@
+--- a/native/waze-on-cluster/patch/patchd.js
++++ b/native/waze-on-cluster/patch/patchd.js
+@@ -1424,7 +1424,11 @@
+         var vs = readViewState(), dropped = viewDrop(vs);
+         msg.carplay_view = viewMsg(vs);
+         if (layouts) {
+-            msg.layouts_pending = layoutsList().pending;
++            var layoutState = layoutsList();
++            msg.layouts_pending = layoutState.pending;
++            msg.single_layout = readText(SINGLE_FILE) === '1\n' ? 1 : 0;
++            msg.single_active = singleActive(layoutState.session);
++            if (!sock || dropped) lastSingleActive = msg.single_active;
+             /* what every client was told: a status to one new client tells the others nothing */
+             if (!sock || dropped) layoutsPendingNow = msg.layouts_pending;
+         }
+@@ -3058,13 +3062,38 @@
+ /* The cluster map layouts (layouts.js, layout_claims.js); null outside the
+  * daemon. */
+ var layouts = null, claims = null, layoutsPendingNow = false;
++// 与布局目录分开保存。只在车主点击开关时写入，颜色和驾驶员配置互不影响。
++var SINGLE_FILE = path.join(process.env.WOC_LAYOUT_ROOT || STATE_DIR, 'layouts.single');
++var lastSingleActive = null;
++function singleActive(session) {
++    if (!session || !session.exists || session.stale) return null;
++    if (session.off === 'single-1088x480') return 1;
++    return session.declared ? 0 : null;
++}
++function singleCmd(msg, sock) {
++    if (!layouts || (msg.on !== 0 && msg.on !== 1)) {
++        reply(sock, { ev: 'single-layout-reply', ok: false });
++        return;
++    }
++    try {
++        saveFile(SINGLE_FILE, msg.on + '\n');
++    } catch (e) {
++        log('CarPlay single layout: ' + e.message);
++        reply(sock, { ev: 'single-layout-reply', ok: false });
++        return;
++    }
++    reply(sock, { ev: 'single-layout-reply', ok: true, on: msg.on });
++    status();
++}
+ var CLAIMS_GROUP = process.env.WOC_CLAIMS_GROUP || SOCK_GROUP;
+ function sessionUp(name) { return sessionApp === name && monoMs() - sessionSeen < SESSION_END_MS; }
+ function layoutsList() { return layouts.list(sessionUp('carplay'), sessionUp('aapd')); }
+ /* a status to every client when the app's "applies at next phone
+  * connection" line comes or goes */
+ function layoutsFollow() {
+-    if (layouts && clients.length && layoutsList().pending !== layoutsPendingNow) status();
++    if (!layouts || !clients.length) return;
++    var state = layoutsList();
++    if (state.pending !== layoutsPendingNow || singleActive(state.session) !== lastSingleActive) status();
+ }
+ function startLayouts() {
+     var dir = path.dirname(SOCK);
+@@ -3193,6 +3222,7 @@
+     }
+     /* CarPlay's cluster map view: not an operation on carplay either. */
+     if (msg.cmd === 'carplay-view') { carplayViewCmd(msg, sock); return; }
++    if (msg.cmd === 'single-layout') { singleCmd(msg, sock); return; }
+     /* The cluster map layouts: not operations on carplay either. */
+     if (/^layout(s|-set|-clear|-claimed)$/.test(msg.cmd)) { layoutCmd(msg, sock); return; }
+     /* The driver profile and its own settings: not operations on carplay either. */
+--- a/native/waze-on-cluster/preload/wocpatch.c
++++ b/native/waze-on-cluster/preload/wocpatch.c
+@@ -2458,6 +2458,18 @@
+     lay_busy_armed = kf_g_timeout(LAY_BUSY_MS, lay_busy_again, NULL) != 0;
+ }
+ 
++/* 单布局只决定下一次 CarPlay 连接的仪表画幅。沿用当前会话已协商的尺寸。 */
++#define SINGLE_LAYOUT "single-1088x480"
++static int lay_single_active;
++static int lay_single_wanted(void) {
++    if (lay_session) return lay_single_active;
++    if (lp.g[LG_W] != 1088 || lp.g[LG_H] != 480) return 0;
++    char path[PATH_MAX_ + 8], buf[3];
++    size_t n;
++    snprintf(path, sizeof path, "%s.single", lp.catalogue);
++    return read_file(path, buf, sizeof buf, &n) == 0 && n == 2 && memcmp(buf, "1\n", 2) == 0;
++}
++
+ /* Hands Cinemo carplay's info, with the layouts' areas where they are on
+  * and check (carplay: carplay's own call, whose result it gets). With
+  * `ours`, only when the areas wanted are not the ones declared. */
+@@ -2473,22 +2485,32 @@
+     else if (lay_builtins_refused) snprintf(why, sizeof why, "the phone refused the built-in layouts: carplay's one area");
+     else if (!__atomic_load_n(&lay_cb_hooked, __ATOMIC_ACQUIRE)) snprintf(why, sizeof why, "the session callbacks are not hooked");
+     else if (access(lp.run, W_OK) != 0) snprintf(why, sizeof why, "%s cannot be written (%s)", lp.run, strerror(errno));
+-    else if (lay_gate(why, sizeof why) && lay_cluster(info, &disp, &nd, &at, uuid, why, sizeof why) == 0 &&
+-             !(t = lay_session && lay_n && lay_available() == lay_n &&
++    else if (lay_gate(why, sizeof why) && lay_cluster(info, &disp, &nd, &at, uuid, why, sizeof why) == 0) {
++        if (lay_single_wanted()) snprintf(why, sizeof why, SINGLE_LAYOUT);
++        else if (!(t = lay_session && lay_n && lay_available() == lay_n &&
+                     !(lay_kind == 2 && strcmp(lay_gen, lay_refused_gen) == 0) ? lay_copy(&n, &kind, gen, sizeof gen)
+                                                                                                    : lay_build(&n, &kind, gen, sizeof gen)))
+-        snprintf(why, sizeof why, "no memory for the areas");
++            snprintf(why, sizeof why, "no memory for the areas");
++    }
+     if (!t) {
+         static char said[240];
+         free(disp);
++        const int single = strcmp(why, SINGLE_LAYOUT) == 0;
+         if (ours && !lay_n) {                          /* carplay's own already */
++            if (lay_single_active != single) {
++                lay_single_active = single;
++                lay_session_file(why);
++            }
+             if (strcmp(said, why) != 0) { snprintf(said, sizeof said, "%s", why); lay_say("carplay's one area: %s", why); }
+             return 0;
+         }
+         snprintf(said, sizeof said, "%s", why);
+         int r = sir(self, info);
++        if (single && ours && r == 0xd) { lay_busy(); return r; }
+         if (r == 0 || !ours) {
+             lay_drop_table();
++            lay_single_active = single && r == 0;
++            if (single && r) snprintf(why, sizeof why, "single layout refused");
+             lay_say("carplay's one area (%s)%s", why, r ? "; Cinemo refused it too" : "");
+             lay_session_file(why);
+         }
+@@ -2556,12 +2578,14 @@
+         if (r == 0xd && rr != 0) { lay_say("Cinemo is busy with a session (0xd): carplay's info gave 0x%x", (unsigned)rr); return rr; }
+         if (r != 0xd) lay_cinemo_refused = 1;
+         lay_drop_table();
++        lay_single_active = 0;
+         if (r == 0xd) snprintf(why, sizeof why, "Cinemo was busy with a session (0xd) and took carplay's info");
+         else snprintf(why, sizeof why, "Cinemo refused the built-ins' %d areas (0x%x): carplay's one area from now on", n, (unsigned)r);
+         lay_say("%s; carplay's info alone gave 0x%x", why, (unsigned)rr);
+         lay_session_file(why);
+         return rr;
+     }
++    lay_single_active = 0;
+     if (kind != lay_kind || strcmp(gen, lay_gen) != 0) lay_refusals = 0;
+     lay_free(lay_tab, lay_n);
+     lay_tab = t;
+@@ -2839,6 +2863,8 @@
+     char buf[2048] __attribute__((aligned(8)));
+     int req = 0, settle = 0;
+     const char *vb = strrchr(lp.view, '/') + 1, *cb = strrchr(lp.catalogue, '/') + 1;
++    char preference[PATH_MAX_ + 8];
++    snprintf(preference, sizeof preference, "%s.single", cb);
+     (void)chan;
+     (void)data;
+     if (!lay_on_main()) return 0;
+@@ -2852,7 +2878,8 @@
+                 settle = req = 1;
+             } else if (e->len) {
+                 if (e->wd == lay_wd_run && strcmp(e->name, "request") == 0) req = 1;
+-                if ((e->wd == lay_wd_view && strcmp(e->name, vb) == 0) || (e->wd == lay_wd_cat && strcmp(e->name, cb) == 0)) settle = 1;
++                if ((e->wd == lay_wd_view && strcmp(e->name, vb) == 0) || (e->wd == lay_wd_cat &&
++                    (strcmp(e->name, cb) == 0 || strcmp(e->name, preference) == 0))) settle = 1;
+             }
+             i += (ssize_t)(sizeof *e + e->len);
+         }
+--- a/native/waze-on-cluster/preload/test/layouts.c
++++ b/native/waze-on-cluster/preload/test/layouts.c
+@@ -91,9 +91,9 @@
+     }
+     else if (strcmp(s->text, "bind") == 0) bind_view();
+     else if (strcmp(s->text, "unbind") == 0) { close(vfd); vfd = -1; unlink(sock_path); }
+-    else if (strncmp(s->text, "req=", 4) == 0 || strncmp(s->text, "cat=", 4) == 0) {
++    else if (strncmp(s->text, "req=", 4) == 0 || strncmp(s->text, "cat=", 4) == 0 || strncmp(s->text, "one=", 4) == 0) {
+         int req = s->text[0] == 'r';
+-        snprintf(path, sizeof path, "%s/%s", dir, req ? "run/request" : "cat/layouts");
++        snprintf(path, sizeof path, "%s/%s", dir, req ? "run/request" : s->text[0] == 'o' ? "cat/layouts.single" : "cat/layouts");
+         snprintf(tmp, sizeof tmp, "%s.tmp", path);
+         if (!req && strcmp(s->text + 4, "-") == 0) { unlink(path); return 0; }
+         FILE *f = fopen(tmp, "w");
+--- a/native/waze-on-cluster/preload/test/preload_test.sh
++++ b/native/waze-on-cluster/preload/test/preload_test.sh
+@@ -424,6 +424,7 @@
+ lrun() {    # lrun <plan> <layouts.c's args after its folder>
+     p=$1; shift
+     rm -rf "$LW"; mkdir -p "$LW/cat" "$W/kf"; [ -n "${LNORUN:-}" ] || mkdir "$LW/run"
++    if [ -n "${SINGLE_MAP:-}" ]; then printf '%s\n' "$SINGLE_MAP" > "$LW/cat/layouts.single"; fi
+     : > "$W/result"
+     keydir=$W/kf; [ -z "${LNOKEY:-}" ] || keydir=disabled
+     WOC_PATCH_PLAN=$p WOC_PATCH_RESULT=$W/result WOC_KEYFRAME_DIR=$keydir LD_PRELOAD=$LIB "$LAY" "$LW" "$@" 2> "$W/err"
+@@ -432,6 +433,23 @@
+ MAPA="[1088x480+0+0 safe 8x368+534+72]" PANA="[1920x720+0+0 safe 1920x720+0+0]" PHONEA="[1088x480+0+0 safe 504x368+286+72]"
+ CAT='woclayouts 1\ngen 0123456789abcdef\nlayout zed.app/wide 1632 720 1000 560 316 80\nlayout acme/tall 960 720 400 600 280 60\nlayout acme/same 1632 720 1000 560 316 80\nlayout acme/map 1088 480 8 368 534 72\nend\n'
+ CAT2='woclayouts 1\ngen fedcba9876543210\nlayout acme/tall 960 720 400 600 280 60\nend\n'
++
++# 用上游的 CarPlay 模拟器检查实际声明给手机的画幅及会话回执。
++out=$(SINGLE_MAP=1 lrun "$W/pl" 300)
++case "$out" in *"sir 1 areas 1 px 1088x480"*) grep -qx 'off single-1088x480' "$LW/run/carplay.session" && ok "single: 1088x480, one area" || bad "single session";;
++    *) bad "single start: $out";; esac
++out=$(SINGLE_MAP=11 lrun "$W/pl" 300)
++case "$out" in *"sir 1 areas 3 px 1920x720"*) ok "single: ignore invalid preference";; *) bad "single invalid: $out";; esac
++out=$(lrun "$W/pl" 500 30:ev=i 70:ev=s '120:one=1\n' 260:sir)
++case "$out" in *"sir 2 areas 3 px 1920x720"*) ok "single: keep active multi-area session";; *) bad "single deferred: $out";; esac
++out=$(lrun "$W/pl" 700 30:ev=i 70:ev=s '120:one=1\n' 330:ev=f)
++case "$out" in *"sir 2 areas 1 px 1088x480"*) grep -qx 'off single-1088x480' "$LW/run/carplay.session" && ok "single: enabled on disconnect" || bad "single ack";; *) bad "single on: $out";; esac
++out=$(SINGLE_MAP=1 lrun "$W/pl" 500 30:ev=i 70:ev=s '120:one=0\n' 260:sir)
++case "$out" in *"sir 2 areas 1 px 1088x480"*) ok "single: keep active single-area session";; *) bad "single deferred off: $out";; esac
++out=$(SINGLE_MAP=1 lrun "$W/pl" 700 30:ev=i 70:ev=s '120:one=0\n' 330:ev=f)
++case "$out" in *"sir 2 areas 3 px 1920x720"*) grep -q 'woc/phone' "$LW/run/carplay.session" && ok "single: restore phone card on disconnect" || bad "missing phone card";; *) bad "single off: $out";; esac
++out=$(lrun "$W/pl" 600 '80:one=1\n' '300:one=0\n')
++case "$out" in *"sir 3 areas 3 px 1920x720"*) ok "single: switch twice without phone";; *) bad "single idle: $out";; esac
+ 
+ out=$(lrun "$W/pl" 300)
+ case "$out" in "ret 0 cb 0 0 0 sir 1 areas 3 px 1920x720 mm 244x92 init 0 adj 2 $MAPA $PANA $PHONEA uva 0 index 0 others 0 uuid -"*) ok "layouts: the built-ins declared as specified: woc/map as Edit 4 has it, woc/panel whole, woc/phone wide, 1920x720 at the same pitch, every other area adjacent";;
+--- a/native/waze-on-cluster/patch/test/patchd_view_test.js
++++ b/native/waze-on-cluster/patch/test/patchd_view_test.js
+@@ -102,7 +102,7 @@
+     c.ask = async function (obj) {
+         var n = c.msgs.length;
+         c.s.write(JSON.stringify(obj) + '\n');
+-        var r = await c.wait(obj.cmd + ' reply', function (m) { return m.ev === 'carplay-view-reply' || (m.ev === 'refused' && m.cmd === obj.cmd); }, n);
++        var r = await c.wait(obj.cmd + ' reply', function (m) { return m.ev === obj.cmd + '-reply' || (m.ev === 'refused' && m.cmd === obj.cmd); }, n);
+         var at = c.msgs.indexOf(r);
+         if (r.ok) await c.wait('the status after the reply', function (m) { return m.ev === 'status'; }, at + 1);
+         return r;
+@@ -138,6 +138,15 @@
+     ok('the status: night, not the same view, the preload\'s hooks not known', viewIs(s.carplay_view,
+         { colours: 'night', same_view: 0, dropped: false, supported: null, hooks_why: null, panels_info: null }));
+ 
++    var pref = path.join(dir, 'layouts.single');
++    ok('single: off by default, no fake confirmation', s.single_layout === 0 && s.single_active === null && !fs.existsSync(pref));
++    ok('single: invalid value refused', !(await c.ask({ cmd: 'single-layout', on: '1' })).ok && !fs.existsSync(pref));
++    ok('single: persist on', (await c.ask({ cmd: 'single-layout', on: 1 })).ok && read(pref) === '1\n' && mode(pref) === 0o644);
++    ok('single: on does not imply negotiated', (await c.status()).single_layout === 1 && (await c.status()).single_active === null);
++    ok('single: persist off', (await c.ask({ cmd: 'single-layout', on: 0 })).ok && read(pref) === '0\n' && (await c.status()).single_layout === 0);
++    fs.mkdirSync(pref + '.tmp');
++    ok('single: failed write preserves choice', !(await c.ask({ cmd: 'single-layout', on: 1 })).ok && read(pref) === '0\n');
++    fs.rmdirSync(pref + '.tmp');
+     var r0 = await c.ask({ cmd: 'carplay-view', colours: 'auto' });
+     ok('auto: the reply carries it', r0.ok === true && r0.carplay_view.colours === 'auto');
+     var r = await c.ask({ cmd: 'carplay-view', colours: 'night' });

@@ -8,6 +8,16 @@
     "nl_BE"
   ],
   "words": {
+    "Baidu Maps single layout": "Eén weergave voor Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Vereist zhanyce 0.21.101",
+    "Waiting for confirmation": "Wacht op bevestiging",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Eén vlak voor alle CarPlay-kaarten. Verbind de telefoon opnieuw na een wijziging.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Kaartmodule van zhanyce 0.21.101 vereist. Controleer de bron in de winkel.",
+    "Saving the CarPlay layout.": "CarPlay-indeling opslaan.",
+    "Could not confirm the setting. Check the map tool and try again.": "Opslaan niet bevestigd. Controleer de kaartmodule en probeer het opnieuw.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Opgeslagen. Verbreek de verbinding met CarPlay en maak opnieuw verbinding.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Eén vlak actief voor alle kaarten. Afslagkaarten van de telefoon zijn niet beschikbaar.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Verbind CarPlay opnieuw. Start iDrive bij uitblijven van bevestiging na het parkeren opnieuw.",
     "Patch": "Patchen",
     "Remove patch": "Patch verwijderen",
     "General": "Algemeen",

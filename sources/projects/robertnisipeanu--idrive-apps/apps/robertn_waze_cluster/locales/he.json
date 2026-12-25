@@ -6,6 +6,16 @@
     "he_IL"
   ],
   "words": {
+    "Baidu Maps single layout": "תצוגה יחידה למפות Baidu",
+    "Requires Chinese tool 0.21.101": "נדרש zhanyce 0.21.101",
+    "Waiting for confirmation": "ממתין לאישור",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "אזור אחד לכל מפות CarPlay. יש לחבר מחדש את הטלפון לאחר השינוי.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "נדרשת גרסה 0.21.101 של מודול המפות מ־zhanyce. יש לבדוק את המקור בחנות.",
+    "Saving the CarPlay layout.": "שומר את תצוגת CarPlay.",
+    "Could not confirm the setting. Check the map tool and try again.": "השמירה לא אושרה. יש לבדוק את מודול המפות ולנסות שוב.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "נשמר. יש לנתק ולחבר מחדש את CarPlay כדי להחיל את השינוי.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "תצוגה יחידה פעילה לכל המפות. כרטיסי הפניות מהטלפון אינם זמינים.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "נשמר. יש לחבר מחדש את CarPlay. אם אין אישור, יש להפעיל מחדש את iDrive בחניה.",
     "Patch": "החלת תיקון",
     "Remove patch": "הסרת תיקון",
     "General": "כללי",

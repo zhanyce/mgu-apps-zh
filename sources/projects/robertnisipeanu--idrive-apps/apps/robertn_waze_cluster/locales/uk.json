@@ -6,6 +6,16 @@
     "uk_UA"
   ],
   "words": {
+    "Baidu Maps single layout": "Одне вікно Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Потрібен zhanyce 0.21.101",
+    "Waiting for confirmation": "Очікується підтвердження",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Одне вікно для всіх карт CarPlay. Після зміни під’єднайте телефон знову.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Потрібен модуль карт zhanyce 0.21.101. Перевірте джерело в магазині.",
+    "Saving the CarPlay layout.": "Збереження вигляду CarPlay.",
+    "Could not confirm the setting. Check the map tool and try again.": "Збереження не підтверджено. Перевірте модуль карт і повторіть спробу.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Збережено. Від’єднайте CarPlay і під’єднайте знову.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Одне вікно активне для всіх карт. Картки поворотів із телефона недоступні.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Під’єднайте CarPlay знову. Без підтвердження перезапустіть iDrive після паркування.",
     "Patch": "Застосувати патч",
     "Remove patch": "Видалити патч",
     "General": "Загальне",

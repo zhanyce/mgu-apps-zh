@@ -5044,10 +5044,17 @@
       "uninstallable": true
     },
     {
+      "id": "waze-on-cluster",
+      "kind": "tool",
+      "path": "sources/projects/robertnisipeanu--idrive-apps/native/waze-on-cluster",
+      "optional": true,
+      "uninstallable": true
+    },
+    {
       "id": "robertn_waze_cluster",
       "kind": "app",
       "title": "地图仪表盘显示",
-      "description": "把 CarPlay 或 Android Auto 地图投到仪表盘，显示转向卡片和预计到达时间。可选在 CarPlay 导航时显示 ///M3 徽标。",
+      "description": "把 CarPlay 或 Android Auto 地图投到仪表盘，显示转向卡片和预计到达时间。可选导航时显示 ///M3，百度地图巡航偏移时可试用单布局。",
       "author": "Robert Nisipeanu",
       "mguHmi": [
         "ID7"

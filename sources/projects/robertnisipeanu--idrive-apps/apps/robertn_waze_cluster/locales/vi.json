@@ -6,6 +6,16 @@
     "vi_VN"
   ],
   "words": {
+    "Baidu Maps single layout": "Bố cục đơn cho Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Cần zhanyce 0.21.101",
+    "Waiting for confirmation": "Đang chờ xác nhận",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Dùng một vùng cho mọi bản đồ CarPlay. Kết nối lại điện thoại sau khi đổi.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Cần mô-đun bản đồ zhanyce 0.21.101. Kiểm tra nguồn trong cửa hàng.",
+    "Saving the CarPlay layout.": "Đang lưu bố cục CarPlay.",
+    "Could not confirm the setting. Check the map tool and try again.": "Chưa xác nhận lưu. Kiểm tra mô-đun bản đồ rồi thử lại.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Đã lưu. Ngắt và kết nối lại CarPlay để đổi bố cục.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Đã bật bố cục đơn cho mọi bản đồ. Không dùng được thẻ báo rẽ từ điện thoại.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Kết nối lại CarPlay. Nếu vẫn chưa xác nhận, hãy đỗ xe rồi khởi động lại iDrive.",
     "Patch": "Áp dụng bản vá",
     "Remove patch": "Gỡ bản vá",
     "General": "Chung",

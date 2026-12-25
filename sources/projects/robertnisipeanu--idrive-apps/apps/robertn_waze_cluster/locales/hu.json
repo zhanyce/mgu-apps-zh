@@ -6,6 +6,16 @@
     "hu_HU"
   ],
   "words": {
+    "Baidu Maps single layout": "Baidu Maps egy nézetben",
+    "Requires Chinese tool 0.21.101": "zhanyce 0.21.101 szükséges",
+    "Waiting for confirmation": "Megerősítésre vár",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Közös terület minden CarPlay-térképhez. Módosítás után csatlakoztassa újra a telefont.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "A zhanyce 0.21.101 térképmodul szükséges. Ellenőrizze a forrást az áruházban.",
+    "Saving the CarPlay layout.": "CarPlay-nézet mentése.",
+    "Could not confirm the setting. Check the map tool and try again.": "A mentés nincs megerősítve. Ellenőrizze a térképmodult, és próbálja újra.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Mentve. A váltáshoz válassza le, majd csatlakoztassa újra a CarPlayt.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Az összes térkép egy nézetet használ. A telefon irányjelző kártyái nem érhetők el.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Csatlakoztassa újra a CarPlayt. Ha nincs megerősítés, parkolás után indítsa újra az iDrive-ot.",
     "Patch": "Javítás alkalmazása",
     "Remove patch": "Javítás eltávolítása",
     "General": "Általános",

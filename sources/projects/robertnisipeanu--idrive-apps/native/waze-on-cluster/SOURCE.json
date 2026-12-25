@@ -1,0 +1,21 @@
+{
+  "repo": "robertnisipeanu/idrive-apps",
+  "commit": "1c96bd5ed9ee2f55806612e514f4111ed0dfbaf3",
+  "files": 596,
+  "size": 3393584,
+  "sha256": "b8998cee005160028cfb73d588402ea8ac40b2e6c13170f8b510780bb2701ad9",
+  "archive": "source/idrive-1c96bd5e.tar.xz",
+  "archivePaths": [
+    "native/waze-on-cluster",
+    "native/cluster-render"
+  ],
+  "excludedSDK": 0,
+  "upstreamVersion": "0.21.1",
+  "patch": "source/single-layout.patch",
+  "upstreamArtifact": {
+    "name": "waze-on-cluster@0.21.1.tgz",
+    "size": 4396448,
+    "sha256": "ad7b96c3b44eb135852531ca2fbf977b5f248d6de5b934eb0572ec1489edc0ab",
+    "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/waze-on-cluster%400.21.1/waze-on-cluster%400.21.1.tgz"
+  }
+}

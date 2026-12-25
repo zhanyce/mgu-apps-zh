@@ -6,6 +6,16 @@
     "es_ES"
   ],
   "words": {
+    "Baidu Maps single layout": "Vista única para Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Requiere zhanyce 0.21.101",
+    "Waiting for confirmation": "Pendiente de confirmación",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Un área para todos los mapas de CarPlay. Vuelve a conectar el teléfono tras el cambio.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Se necesita el módulo de mapas zhanyce 0.21.101. Revisa la fuente en la tienda.",
+    "Saving the CarPlay layout.": "Guardando la vista de CarPlay.",
+    "Could not confirm the setting. Check the map tool and try again.": "No se confirmó el guardado. Revisa el módulo de mapas e inténtalo de nuevo.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Guardado. Desconecta y vuelve a conectar CarPlay para aplicar el cambio.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Vista única activa para todos los mapas. No hay tarjetas de giro del teléfono.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Guardado. Reconecta CarPlay. Si no se confirma, reinicia iDrive con el vehículo estacionado.",
     "Patch": "Aplicar parche",
     "Remove patch": "Eliminar parche",
     "General": "General",

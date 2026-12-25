@@ -6,6 +6,16 @@
     "no_NO"
   ],
   "words": {
+    "Baidu Maps single layout": "Én visning for Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Krever zhanyce 0.21.101",
+    "Waiting for confirmation": "Venter på bekreftelse",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Ett felt for alle CarPlay-kart. Koble til telefonen på nytt etter endringen.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Krever kartmodulen zhanyce 0.21.101. Sjekk kilden i butikken.",
+    "Saving the CarPlay layout.": "Lagrer CarPlay-visningen.",
+    "Could not confirm the setting. Check the map tool and try again.": "Lagring ikke bekreftet. Sjekk kartmodulen og prøv igjen.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Lagret. Koble fra og til CarPlay for å bytte visning.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Ett felt er aktivt for alle kart. Telefonens svingkort er ikke tilgjengelige.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Koble til CarPlay på nytt. Hvis bekreftelsen uteblir, start iDrive på nytt når bilen er parkert.",
     "Patch": "Bruk patch",
     "Remove patch": "Fjern patch",
     "General": "Generelt",

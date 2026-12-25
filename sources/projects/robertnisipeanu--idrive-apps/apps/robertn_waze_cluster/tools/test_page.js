@@ -247,7 +247,7 @@ async function main() {
         'wocHeadHud Head-up display', 'wocHud HUD map: \u2014', "wocHudKeep Keep HUD map over BMW's pop-ups", 'wocHudSize Size: \u2014', 'wocHudPos Position: \u2014', 'wocHudLeft Move left',
         'wocHudRight Move right', 'wocHudUp Move up', 'wocHudDown Move down', 'wocHudCentre Centre',
         'wocHeadCarPlay CarPlay', 'wocStatus Status: Connecting…', 'wocEnable Patch', 'wocDisable Remove patch', 'wocCpColours Cluster map colours: Auto',
-        'wocCpSameView Same Apple Maps view on both screens', 'wocCpSameViewOff ', 'wocWifi ', 'wocWifiHint ',
+        'wocCpSameView Same Apple Maps view on both screens', 'wocCpSameViewOff ', 'wocCpSingle Baidu Maps single layout', 'wocWifi ', 'wocWifiHint ',
         'wocHeadAa Android Auto', 'wocAaStatus Status: Connecting…', 'wocAaEnable Patch', 'wocAaDisable Remove patch',
         'wocAaZoom Zoom: —', "wocAaCard Hide phone's turn card",
         'wocRestart Restart head unit', 'wocRestartStatus '],
@@ -267,7 +267,7 @@ async function main() {
     assert.strictEqual(main.find(([, , name]) => focus[name] === '3')[2], 'wocShowOn', 'the first row the controller stops on: Show on');
     assert(!main.some(([, , name]) => /^wocRow|^wocSetup|^wocCapture/.test(name)), 'no log rows, setup line or capture on the main page');
     assert.deepStrictEqual([widgets.wocGuide, widgets.wocProfile, widgets.wocM3], Array(3).fill('LT_CheckBox_2Row_1TextDyn'));
-    assert.deepStrictEqual([widgets.wocAaCard, widgets.wocHudKeep, widgets.wocCpSameView], Array(3).fill('LT_CheckBox_3Row_1TextDyn'),
+    assert.deepStrictEqual([widgets.wocAaCard, widgets.wocHudKeep, widgets.wocCpSameView, widgets.wocCpSingle], Array(4).fill('LT_CheckBox_3Row_1TextDyn'),
         'room for long translations and pending changes');
     // A native value list can hide the state's preview unless it names the pane itself.
     for (const id of ['62', '40', '74', '95']) {
@@ -364,6 +364,7 @@ async function main() {
             if (!row.visible) continue;
             const selection = item.choices ? item.choices[row.cells.SelectedItem] : item;
             const caption = name.startsWith('wocHud') ? HINTS.hud
+                : name === 'wocCpSingle' ? HINTS.single_tool
                 : name.startsWith('wocCp') ? HINTS.carplay
                 : ['wocAaZoom', 'wocAaCard'].includes(name) ? HINTS.aaPatch : selection.text;
             row.emit('focus', item.choices ? { row: 0xffffffff } : { value: 1 });
@@ -399,7 +400,7 @@ async function main() {
         byName.wocLogsRow5.emit('focus', { row: 0 });
         assert.strictEqual(logsPreview['0:Description'], LOGS.capture, 'layout events are not focus');
         const bound = logs.filter((l) => l.startsWith('info: BIND OK: ')).map((l) => l.split(' ')[3]).sort();
-        assert.deepStrictEqual(bound, ['wocAaCard', 'wocAaDisable', 'wocAaEnable', 'wocCapture', 'wocCpSameView', 'wocDisable', 'wocEnable',
+        assert.deepStrictEqual(bound, ['wocAaCard', 'wocAaDisable', 'wocAaEnable', 'wocCapture', 'wocCpSameView', 'wocCpSingle', 'wocDisable', 'wocEnable',
             'wocGuide', 'wocHudCentre', 'wocHudDown', 'wocHudKeep', 'wocHudLeft', 'wocHudRight', 'wocHudUp', 'wocLogs', 'wocLogsSave', 'wocM3', 'wocProfile',
             'wocRestart', 'wocTurnCardShow'],
             'bound buttons and checkbox');
@@ -413,6 +414,42 @@ async function main() {
 
         await until('patched: CarPlay\'s Remove patch button enabled, CarPlay\'s Patch button greyed', () => byName.wocDisable.enabled === true &&
             byName.wocEnable.enabled === false);
+        const single = byName.wocCpSingle;
+        single.emit('focus', { value: 1 });
+        expectPreview(MAIN.wocCpSingle, HINTS.single_tool);
+        assert(!single.enabled && !single.selected);
+        assert(!patch.received.some(m => m.cmd === 'single-layout'));
+        patch.singleLayout = 0;
+        patch.singleActive = 0;
+        patch._broadcast(patch._status());
+        await until('单布局默认关闭', () => single.enabled && !single.selected);
+        single.press();
+        await until('已保存，尚未切换', () => single.selected && single.text.includes('next connection'));
+        expectPreview(MAIN.wocCpSingle, HINTS.single_pending);
+        patch.singleActive = null;
+        patch._broadcast(patch._status());
+        await until('尚未确认', () => single.text.includes('Waiting for confirmation'));
+        patch.singleActive = 1;
+        patch._broadcast(patch._status());
+        await until('已确认画幅', () => single.text.includes('1088×480'));
+        expectPreview(MAIN.wocCpSingle, HINTS.single_active);
+        patch.singleRefused = true;
+        OnlineApp.instance._lastPress.wocCpSingle = 0;
+        single.press();
+        await until('保存失败保留原值', () => single.selected && single.text.includes('Save failed'));
+        patch.singleRefused = false;
+        OnlineApp.instance._lastPress.wocCpSingle = 0;
+        single.press();
+        await until('关闭单布局，等待重连', () => !single.selected && single.text.includes('next connection'));
+        patch.singleActive = 0;
+        patch._broadcast(patch._status());
+        await until('恢复多布局', () => single.text === 'Baidu Maps single layout');
+        assert.deepStrictEqual(patch.received.filter(m => m.cmd === 'single-layout').map(m => m.on), [1, 0, 0]);
+        patch.singleLayout = undefined;
+        patch._broadcast(patch._status());
+        await until('不支持的组件禁用开关', () => !single.enabled);
+        console.log('ok   百度地图单布局开关、回执、写入失败、恢复多布局和旧版兼容');
+
         byName.wocDisable.emit('action');
         await until('reverted', () => patch.count('revert') === 1 && !patch.busy && patch.state === 'original');
         await until('original: CarPlay\'s Patch button enabled, CarPlay\'s Remove patch button greyed', () => byName.wocEnable.enabled === true &&

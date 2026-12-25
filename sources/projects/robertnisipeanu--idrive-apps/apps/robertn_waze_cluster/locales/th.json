@@ -6,6 +6,16 @@
     "th_TH"
   ],
   "words": {
+    "Baidu Maps single layout": "แผนที่ Baidu แบบพื้นที่เดียว",
+    "Requires Chinese tool 0.21.101": "ต้องใช้ zhanyce 0.21.101",
+    "Waiting for confirmation": "รอการยืนยัน",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "ใช้พื้นที่เดียวสำหรับทุกแผนที่ CarPlay หลังเปลี่ยนให้เชื่อมต่อโทรศัพท์อีกครั้ง",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "ต้องใช้โมดูลแผนที่ zhanyce 0.21.101 ตรวจสอบแหล่งที่มาในร้านค้า",
+    "Saving the CarPlay layout.": "กำลังบันทึกเค้าโครง CarPlay",
+    "Could not confirm the setting. Check the map tool and try again.": "ยังไม่ยืนยันการบันทึก ตรวจสอบโมดูลแผนที่แล้วลองอีกครั้ง",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "บันทึกแล้ว ตัดการเชื่อมต่อแล้วเชื่อมต่อ CarPlay อีกครั้ง",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "ทุกแผนที่ใช้พื้นที่เดียวแล้ว ไม่สามารถใช้การ์ดบอกทางเลี้ยวจากโทรศัพท์",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "เชื่อมต่อ CarPlay อีกครั้ง หากยังไม่ยืนยัน ให้จอดรถแล้วเริ่ม iDrive ใหม่",
     "Patch": "ใช้แพตช์",
     "Remove patch": "ลบแพตช์",
     "General": "ทั่วไป",

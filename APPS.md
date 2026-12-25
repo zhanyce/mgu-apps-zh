@@ -205,7 +205,7 @@
 | [格鲁吉亚限速提示](https://github.com/hexlay/idrive7-custom-apps) | 使用格鲁吉亚地区的数据提示道路限速。 | `1.0.1008` | [预构建包](sources/projects/hexlay--idrive7-custom-apps/apps/speed_limit/) |
 | [加油记录](https://github.com/dzooky/bmrmodz) | 记录燃油与 AdBlue 加注量，可同步到 Spritmonitor。 | `0.1.4508` | [预构建包](sources/projects/dzooky--bmrmodz/apps/spritmonitor/) |
 | [Cockpit+ 驾驶舱增强](https://github.com/Hyperionism/idrive7-cockpit-plus) | 在兼容的 ID7 仪表和 HUD 上显示全屏导航、转向提示和车辆数据。 | `0.9.29` | [预构建包](sources/projects/Hyperionism--idrive7-cockpit-plus/apps/id7_cockpit_plus/) |
-| [地图仪表盘显示](https://github.com/robertnisipeanu/idrive-apps) | 把 CarPlay 或 Android Auto 地图投到仪表盘，显示转向卡片和预计到达时间。可选在 CarPlay 导航时显示 ///M3 徽标。 | `0.11.308` | [车机构建](sources/projects/robertnisipeanu--idrive-apps/apps/robertn_waze_cluster/) |
+| [地图仪表盘显示](https://github.com/robertnisipeanu/idrive-apps) | 把 CarPlay 或 Android Auto 地图投到仪表盘，显示转向卡片和预计到达时间。可选导航时显示 ///M3，百度地图巡航偏移时可试用单布局。 | `0.11.309` | [车机构建](sources/projects/robertnisipeanu--idrive-apps/apps/robertn_waze_cluster/) |
 | [Blitzer 道路提醒](https://github.com/vucko-adv/apps) | 在兼容仪表上显示测速摄像头等道路提醒。 | `0.9.2` | [预构建包](sources/projects/vucko-adv--apps/apps/blitzer/) |
 | [Blitzer 状态](https://github.com/NamelsMissing/mgu-apps-beta) | 显示由 iPhone 快捷指令上报的 Blitzer 启用状态。 | `0.1.2` | [预构建包](sources/projects/NamelsMissing--mgu-apps-beta/apps/blitzer_status/) |
 | [CarPlay 仪表投影](https://github.com/88994/mgu-apps) | 配置手机导航地图在组合仪表上的投影。 | `0.1.2` | [预构建包](sources/projects/88994--mgu-apps/apps/carplay_cluster/) |

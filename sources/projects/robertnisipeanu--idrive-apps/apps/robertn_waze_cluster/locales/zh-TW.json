@@ -8,6 +8,16 @@
     "zh_yue_Hant_CN"
   ],
   "words": {
+    "Baidu Maps single layout": "百度地圖單一配置相容模式",
+    "Requires Chinese tool 0.21.101": "需中文來源元件 0.21.101",
+    "Waiting for confirmation": "待確認",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "百度地圖巡航偏移時可試用。影響所有 CarPlay 地圖，變更後請重新連線。",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "需要中文來源「儀表地圖元件」0.21.101。請在商店檢查元件來源。",
+    "Saving the CarPlay layout.": "正在儲存 CarPlay 配置。",
+    "Could not confirm the setting. Check the map tool and try again.": "未確認設定已儲存。請檢查儀表地圖元件後重試。",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "設定已儲存。請中斷並重新連接 CarPlay 以切換配置。",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "已確認單一配置。所有 CarPlay 地圖共用此畫幅，暫不支援手機轉向卡片。",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "設定已儲存。重新連線後若仍待確認，請停車重新啟動主機。",
     "Patch": "套用修補",
     "Remove patch": "移除修補",
     "General": "一般",

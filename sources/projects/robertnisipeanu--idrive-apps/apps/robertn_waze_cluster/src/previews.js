@@ -53,6 +53,7 @@ const MAIN = {
             { label: 'Dark', image: 'night', text: 'Keep a dark background on the cluster map, even in daylight.' }
         ]
     },
+    wocCpSingle: { image: 'cluster', text: 'Use one map area for all CarPlay maps. Reconnect your phone after changing this option.' },
     wocCpSameView: { image: 'same-view', text: 'Match Apple Maps to the centre screen when your iPhone next connects.' },
     wocAaEnable: { image: 'phone-patch', text: 'Enable the Android Auto map. Set zoom and turn card preferences before restarting iDrive.' },
     wocAaDisable: { image: 'phone-unpatch', text: 'The Android Auto map stays off after updates until you choose Patch again.' },
@@ -71,6 +72,12 @@ const LOGS = {
 };
 
 const HINTS = {
+    single_tool: 'Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.',
+    single_saving: 'Saving the CarPlay layout.',
+    single_failed: 'Could not confirm the setting. Check the map tool and try again.',
+    single_pending: 'Saved. Disconnect and reconnect CarPlay to switch layouts.',
+    single_active: 'Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.',
+    single_unknown: 'Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.',
     m3_map: 'Show the phone map on the cluster to check the M3 tool.',
     m3_hide: 'Enable Hide BMW turn box to use the M3 tool.',
     m3_inactive: 'M3 tool inactive. Select this option again to check and install it.',

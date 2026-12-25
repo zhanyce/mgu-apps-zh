@@ -6,6 +6,16 @@
     "ar_AE"
   ],
   "words": {
+    "Baidu Maps single layout": "عرض واحد لخرائط Baidu",
+    "Requires Chinese tool 0.21.101": "يلزم إصدار zhanyce 0.21.101",
+    "Waiting for confirmation": "بانتظار التأكيد",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "منطقة عرض واحدة لكل خرائط CarPlay. أعد توصيل الهاتف بعد التغيير.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "يلزم مكوّن الخرائط من zhanyce 0.21.101. تحقق من المصدر في المتجر.",
+    "Saving the CarPlay layout.": "جارٍ حفظ تخطيط CarPlay.",
+    "Could not confirm the setting. Check the map tool and try again.": "تعذر تأكيد الحفظ. تحقق من مكوّن الخرائط وحاول مجددًا.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "تم الحفظ. افصل CarPlay وأعد توصيله لتطبيق التغيير.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "تم تأكيد العرض الواحد لكل الخرائط. بطاقات الانعطاف من الهاتف غير متاحة.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "تم الحفظ. أعد توصيل CarPlay. إن لم يتأكد العرض، أعد تشغيل iDrive بعد الوقوف.",
     "Patch": "تطبيق التصحيح",
     "Remove patch": "إزالة التصحيح",
     "General": "عام",

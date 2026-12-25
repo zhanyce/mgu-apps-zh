@@ -6,6 +6,16 @@
     "tr_TR"
   ],
   "words": {
+    "Baidu Maps single layout": "Baidu Maps tek görünüm",
+    "Requires Chinese tool 0.21.101": "zhanyce 0.21.101 gerekli",
+    "Waiting for confirmation": "Onay bekleniyor",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Tüm CarPlay haritalarında tek alan kullanılır. Değişiklikten sonra telefonu yeniden bağlayın.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "zhanyce 0.21.101 harita modülü gerekir. Mağazadan kaynağı kontrol edin.",
+    "Saving the CarPlay layout.": "CarPlay düzeni kaydediliyor.",
+    "Could not confirm the setting. Check the map tool and try again.": "Kayıt doğrulanamadı. Harita modülünü kontrol edip yeniden deneyin.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Kaydedildi. CarPlay bağlantısını kesip yeniden bağlayın.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Tek alan tüm haritalarda etkin. Telefonun dönüş kartları kullanılamaz.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "CarPlay’i yeniden bağlayın. Onay yoksa park ettikten sonra iDrive’ı yeniden başlatın.",
     "Patch": "Yamala",
     "Remove patch": "Yamayı kaldır",
     "General": "Genel",

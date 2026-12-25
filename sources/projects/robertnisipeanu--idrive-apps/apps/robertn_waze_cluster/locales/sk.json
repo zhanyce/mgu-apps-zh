@@ -6,6 +6,16 @@
     "sk_SK"
   ],
   "words": {
+    "Baidu Maps single layout": "Jedna plocha pre Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Vyžaduje zhanyce 0.21.101",
+    "Waiting for confirmation": "Čaká sa na potvrdenie",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Jedna plocha pre všetky mapy CarPlay. Po zmene znova pripojte telefón.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Vyžaduje modul máp zhanyce 0.21.101. Skontrolujte zdroj v obchode.",
+    "Saving the CarPlay layout.": "Ukladá sa rozloženie CarPlay.",
+    "Could not confirm the setting. Check the map tool and try again.": "Uloženie sa nepotvrdilo. Skontrolujte modul máp a skúste to znova.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Uložené. Odpojte a znova pripojte CarPlay.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Jedna plocha pre všetky mapy je aktívna. Karty odbočení z telefónu nie sú k dispozícii.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Znova pripojte CarPlay. Ak sa zmena nepotvrdí, po zaparkovaní reštartujte iDrive.",
     "Patch": "Použiť opravu",
     "Remove patch": "Odstrániť opravu",
     "General": "Všeobecné",

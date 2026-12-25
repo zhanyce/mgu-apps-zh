@@ -6,6 +6,16 @@
     "ro_RO"
   ],
   "words": {
+    "Baidu Maps single layout": "O singură zonă Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Necesită zhanyce 0.21.101",
+    "Waiting for confirmation": "Se așteaptă confirmarea",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "O zonă pentru toate hărțile CarPlay. Reconectați telefonul după modificare.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Necesită modulul de hărți zhanyce 0.21.101. Verificați sursa în magazin.",
+    "Saving the CarPlay layout.": "Se salvează aspectul CarPlay.",
+    "Could not confirm the setting. Check the map tool and try again.": "Salvarea nu a fost confirmată. Verificați modulul de hărți și reîncercați.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Salvat. Deconectați și reconectați CarPlay pentru a schimba aspectul.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "O zonă activă pentru toate hărțile. Cardurile de viraj ale telefonului nu sunt disponibile.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Reconectați CarPlay. Dacă lipsește confirmarea, reporniți iDrive după parcare.",
     "Patch": "Aplicare patch",
     "Remove patch": "Eliminare patch",
     "General": "General",

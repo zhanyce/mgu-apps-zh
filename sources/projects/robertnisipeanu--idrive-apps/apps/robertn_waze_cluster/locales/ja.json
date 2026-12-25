@@ -6,6 +6,16 @@
     "ja_JP"
   ],
   "words": {
+    "Baidu Maps single layout": "百度地図の単一レイアウト",
+    "Requires Chinese tool 0.21.101": "zhanyce 0.21.101 が必要です",
+    "Waiting for confirmation": "確認待ち",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "すべての CarPlay 地図を 1 つの領域に表示します。変更後は iPhone を再接続してください。",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "zhanyce の地図モジュール 0.21.101 が必要です。ストアで提供元を確認してください。",
+    "Saving the CarPlay layout.": "CarPlay のレイアウトを保存中です。",
+    "Could not confirm the setting. Check the map tool and try again.": "保存を確認できません。地図モジュールを確認して再試行してください。",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "保存しました。CarPlay を切断して再接続すると切り替わります。",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "単一レイアウトを確認しました。すべての地図でスマホの右左折カードは使えません。",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "保存しました。CarPlay を再接続し、未確認のままなら駐車中に iDrive を再起動してください。",
     "Patch": "パッチを適用",
     "Remove patch": "パッチを解除",
     "General": "一般",

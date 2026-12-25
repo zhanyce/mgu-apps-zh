@@ -1120,6 +1120,53 @@ class WazeClusterControl extends EventEmitter {
         }
     }
 
+    // 设置由仪表地图组件保存。未报告此字段的组件不接收单布局请求。
+    singleLayout() {
+        const v = this.connectedPatch() && this.patchStatus && this.patchStatus.single_layout;
+        return v === 1 || v === 0 ? v === 1 : null;
+    }
+
+    canToggleSingleLayout() {
+        return this.singleLayout() !== null && !this._singleTimer && !this.native() && !this.busy();
+    }
+
+    singleLayoutHint() {
+        const selected = this.singleLayout();
+        if (selected === null) return 'single_tool';
+        if (this._singleFailed) return 'single_failed';
+        if (this._singleTimer) return 'single_saving';
+        const active = this.patchStatus.single_active;
+        if (selected && active === 1) return 'single_active';
+        if (selected && active !== 0) return 'single_unknown';
+        if (selected || active === 1) return 'single_pending';
+        return null;
+    }
+
+    singleLayoutText() {
+        const title = t('Baidu Maps single layout');
+        switch (this.singleLayoutHint()) {
+        case 'single_tool': return title + ' · ' + t('Requires Chinese tool 0.21.101');
+        case 'single_pending': return title + fromNextConnection(true);
+        case 'single_active': return title + ' · 1088×480';
+        case 'single_unknown': return title + ' · ' + t('Waiting for confirmation');
+        case 'single_failed': return title + ' · ' + t('Save failed');
+        default: return title;
+        }
+    }
+
+    toggleSingleLayout() {
+        if (!this.canToggleSingleLayout()) return;
+        this._singleFailed = false;
+        this._singleTimer = setTimeout(() => {
+            this._singleTimer = null;
+            this._singleFailed = true;
+            this.patch.send({ cmd: 'status' });
+            this.emit('change');
+        }, 5000);
+        this.patch.send({ cmd: 'single-layout', on: this.singleLayout() ? 0 : 1 });
+        this.emit('change');
+    }
+
     /* Same Apple Maps view on both screens, ticked: the one asked while patchd
      * has not answered, else patchd's; null while it cannot be set. */
     sameView() {
@@ -1551,6 +1598,9 @@ class WazeClusterControl extends EventEmitter {
         this._clearZoomAsked();
         this._coloursAsked = null;   /* the map colours a carplay-view change asked for, while it runs */
         this._sameViewAsked = null;  /* the same view a carplay-view change asked for, while it runs */
+        clearTimeout(this._singleTimer);
+        this._singleTimer = null;
+        this._singleFailed = false;
         this._viewInFlight = 0;      /* carplay-view changes sent and not yet answered */
     }
 
@@ -1645,6 +1695,12 @@ class WazeClusterControl extends EventEmitter {
             if (refused) {
                 this.emit('refused');
             }
+            this.emit('change');
+        } else if (msg.ev === 'single-layout-reply' || (msg.ev === 'refused' && msg.cmd === 'single-layout')) {
+            clearTimeout(this._singleTimer);
+            this._singleTimer = null;
+            this._singleFailed = !(msg.ok === true && (msg.on === 0 || msg.on === 1));
+            if (!this._singleFailed && this.patchStatus) this.patchStatus.single_layout = msg.on;
             this.emit('change');
         } else if (msg.ev === 'carplay-view-reply') {
             if (!msg.ok) {

@@ -6,6 +6,16 @@
     "el_GR"
   ],
   "words": {
+    "Baidu Maps single layout": "Ενιαία προβολή Baidu Maps",
+    "Requires Chinese tool 0.21.101": "Απαιτεί zhanyce 0.21.101",
+    "Waiting for confirmation": "Αναμονή επιβεβαίωσης",
+    "Use one map area for all CarPlay maps. Reconnect your phone after changing this option.": "Μία περιοχή για όλους τους χάρτες CarPlay. Συνδέστε ξανά το τηλέφωνο μετά την αλλαγή.",
+    "Requires the zhanyce Maps tool 0.21.101. Check the source in the Store.": "Απαιτείται η μονάδα χαρτών zhanyce 0.21.101. Ελέγξτε την πηγή στο κατάστημα.",
+    "Saving the CarPlay layout.": "Αποθήκευση διάταξης CarPlay.",
+    "Could not confirm the setting. Check the map tool and try again.": "Δεν επιβεβαιώθηκε η αποθήκευση. Ελέγξτε τη μονάδα χαρτών και δοκιμάστε ξανά.",
+    "Saved. Disconnect and reconnect CarPlay to switch layouts.": "Αποθηκεύτηκε. Αποσυνδέστε και συνδέστε ξανά το CarPlay.",
+    "Single layout confirmed. All CarPlay maps share one area. Phone turn cards are unavailable.": "Ενιαία προβολή για όλους τους χάρτες. Οι κάρτες στροφών του τηλεφώνου δεν διατίθενται.",
+    "Saved. Reconnect CarPlay. If still unconfirmed, restart iDrive while parked.": "Συνδέστε ξανά το CarPlay. Αν δεν επιβεβαιωθεί, επανεκκινήστε το iDrive με το όχημα σταθμευμένο.",
     "Patch": "Εφαρμογή διόρθωσης",
     "Remove patch": "Κατάργηση διόρθωσης",
     "General": "Γενικά",
