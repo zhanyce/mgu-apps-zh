@@ -1,7 +1,7 @@
 {
   "id": "gear_overlay",
-  "version": "1.0.5",
-  "upstreamVersion": "1.0.4",
+  "version": "1.1.2",
+  "upstreamVersion": "1.1.2",
   "title": "仪表挡位叠加",
   "description": "在原车仪表中央叠加可调位置、大小和样式的挡位显示。",
   "translations": {
@@ -74,7 +74,12 @@
     "X +": "右移",
     "Y -": "上移",
     "Y +": "下移",
-    "Always on": "始终开启"
+    "Always on": "始终开启",
+    "Cluster render target": "仪表显示区域",
+    "panel (1920x720 above gauges)": "仪表上方（1920 × 720）",
+    "map (1088x480 center map, keeps BC)": "中央地图区（1088 × 480，保留行车电脑）",
+    "map": "地图",
+    "panel": "仪表"
   },
   "displayTemplates": {
     "Overlay box: x={0} y={1} ({2}x{3})": "叠加区域 x={0} y={1}（{2} × {3}）",
@@ -85,7 +90,9 @@
     "ready ({0})": "已连接（{0}）",
     "hold (cond={0})": "保持（车辆状态 {0}）",
     "allowed (cond={0})": "允许显示（车辆状态 {0}）",
-    "dropped (cond={0})": "已撤下（车辆状态 {0}）"
+    "dropped (cond={0})": "已撤下（车辆状态 {0}）",
+    "Target: {0}": "区域 {0}",
+    "Target [{0}]": "显示区域 [{0}]"
   },
   "kit": "sources/projects/openringlabs--m-apps",
   "sharedKit": [

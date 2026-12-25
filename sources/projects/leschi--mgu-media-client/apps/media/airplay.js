@@ -56,7 +56,7 @@ class AirPlay extends EventEmitter {
     _set(st) {
         const f = st.frame && st.frame.w >= 16 && st.frame.h >= 16 && FILE.test(st.file) ? st.frame : null;
         const was = JSON.stringify(this.state);
-        this.state = { phase: String(st.phase), mode: String(st.mode || ''), connected: !!st.connected, code: String(st.code || ''), file: f ? st.file : '', frame: f, error: String(st.error || ''),
+        this.state = { phase: String(st.phase), mode: String(st.mode || ''), connected: !!st.connected, code: String(st.code || ''), file: f ? st.file : '', frame: f, error: String(st.error || ''), paused: !!st.paused,
             log: (Array.isArray(st.log) ? st.log : []).slice(-7).map((l) => String(l).slice(0, 120)) };
         if (JSON.stringify(this.state) !== was) this.emit('state', this.state);
     }
@@ -70,6 +70,8 @@ class AirPlay extends EventEmitter {
     here() { return !!this.sock && this.state.phase !== 'off'; }
     sound(op, o) { this._send(Object.assign({ command: 'sound', op }, o)); }
     endVideo() { this._send({ command: 'endVideo' }); }
+    /** pause (true) or play the phone's video here; the phone learns it when it asks how far it is */
+    pauseVideo(on) { this._send({ command: 'pauseVideo', on: !!on }); }
     stop() { this.on_ = false; this._send({ command: 'stop' }); }
     close() { this.closed = true; clearTimeout(this.retry); if (this.sock) this.sock.destroy(); }
 

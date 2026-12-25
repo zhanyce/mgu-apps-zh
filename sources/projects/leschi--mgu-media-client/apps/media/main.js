@@ -429,14 +429,28 @@ mgu.run({
         const airSize = () => (settings.get('target') === 'cid' ? [1280, 720] : settings.get('quality') === 'sharp' ? [640, 360] : [480, 270]);
         const airFull = () => page === 'air' && !!(airVideo && airVideo.screen());
         /** the app's source on the speakers while AirPlay plays (one change at a time) */
-        let airChain = Promise.resolve();
+        let airChain = Promise.resolve(), airNote = '', airTry = 0;
         function airAudio(on) {
             airChain = airChain.then(async () => {
-                if (on && !airSound && air.active()) airSound = await require('./oapmedia').connectSource(sig, (l) => log.info(l));
-                else if (!on && airSound) { const s = airSound; airSound = null; await s.release(); }
-            }).catch((e) => log.warn('AirPlay sound: ' + e.message));
+                if (on && !airSound && air.active()) {
+                    airTry = Date.now();
+                    airSound = await require('./oapmedia').connectSource(sig, (l) => log.info(l));
+                    airNote = (await airSound.problem()) || 'sound connection ' + airSound.conn + ' stands';
+                } else if (!on && airSound) { const s = airSound; airSound = null; airNote = ''; await s.release(); }
+            }).catch((e) => { airNote = 'sound connection: ' + e.message; log.warn('AirPlay sound: ' + e.message); });
             return airChain;
         }
+        // while AirPlay plays, a connection the car did not give is asked for again. One that stands is never
+        // released here: releasing gives the speakers back to the previous source (the phone's Bluetooth), and the
+        // phone then takes its sound away from AirPlay
+        setInterval(() => {
+            if (!airMedia || !air.active() || Date.now() - airTry < 4000) return;
+            airChain = airChain.then(async () => {
+                if (airSound && airSound.conn != null) { airNote = (await airSound.problem()) || 'sound connection ' + airSound.conn + ' stands'; return; }
+                airSound = null;
+            }).catch((e) => { airNote = 'sound connection: ' + e.message; });
+            airAudio(true);
+        }, 2000);
         async function airPicture() {
             const v = airVideo;
             airVideo = null;
@@ -602,7 +616,9 @@ mgu.run({
                 const i = c.top + Math.floor((y - LIST_Y) / ROW_H);
                 if (y >= LIST_Y && i >= 0 && i < c.items.length && i < c.top + ROWS) { if (c.sel === i) choose(); else { c.sel = i; touch(); } }
             } else if (airFull()) {
-                showControls();                     // (the tabs a while longer)
+                // as the films: the first tap shows the tabs, a tap while they show pauses or plays the phone's video
+                if (overlay() && air.state.mode === 'video') air.pauseVideo(!air.state.paused);
+                showControls();
             } else if (fullScreen()) {
                 // full screen: a tap shows title, time and tabs; while they show, the bar seeks and elsewhere pauses
                 if (overlay()) { if (!seekBarHit(x, y, 40, H - 60, W - 80)) togglePause(); }
@@ -822,7 +838,8 @@ mgu.run({
                 say('The phone asks for this code:', 190, 22, t.dim);
                 cv.text(st.code, 40, 300, 96, t.text, { font: 'bold', spacing: 12, literal: true });
             }
-            if (st.error) say(st.error, 356, 20, t.warn || t.accent);
+            if (st.error) say(st.error + (airNote && /sound/.test(st.error) ? '  (car: ' + airNote + ')' : ''), 356, 20, t.warn || t.accent);
+            else if (airNote && !/stands/.test(airNote)) say(airNote, 356, 20, t.warn || t.accent);
             const hint = airVideo && airVideo.hint();
             if (hint) { say(hint.slice(0, hint.indexOf(' - ') + 1), 420, 18, t.warn || t.accent); say(hint.slice(hint.indexOf(' - ') + 3), 446, 18, t.warn || t.accent); }
             if (debug() && airVideo) airVideo.events.slice(-3).forEach((l, i) => say(l.slice(0, 130), 474 + i * 20, 15, t.dim));
@@ -874,7 +891,7 @@ mgu.run({
                 cv.fillRect(W - 760, 92, 720, 56, withAlpha('#000000', 0.8));
                 cv.text(notice.text.slice(0, 64), W - 740, 128, 22, '#ffffff', lit);
             }
-            if (!(fullScreen() || airFull()) || overlay()) G.frame(cv, t, TABS(), PAGES().indexOf(page), [(video || (airVideo && air.state.frame)) && !gate.parked() && { text: 'NOT PARKED' }, (video || music) && { text: isPaused() ? 'PAUSED' : 'PLAYING' }]);
+            if (!(fullScreen() || airFull()) || overlay()) G.frame(cv, t, TABS(), PAGES().indexOf(page), [(video || (airVideo && air.state.frame)) && !gate.parked() && { text: 'NOT PARKED' }, (video || music) && { text: isPaused() ? 'PAUSED' : 'PLAYING' }, !video && !music && airVideo && air.state.mode === 'video' && { text: air.state.paused ? 'PAUSED' : 'PLAYING' }]);
             return ui.image('MAIN_GFX', cv);
         }
         ctx.loop('MAIN', 4, render);

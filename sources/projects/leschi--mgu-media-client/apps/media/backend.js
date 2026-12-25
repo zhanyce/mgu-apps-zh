@@ -86,10 +86,12 @@ function line(l) {
     else if (m[1] === 'connected') update({ connected: m[2] === '1' });
     else if (m[1] === 'mode') {
         hideOld();
-        if (m[2] === 'none') update({ mode: '', phase: 'waiting', frame: null });
-        else update({ mode: m[2], phase: m[2] === 'audio' ? 'playing' : 'loading', frame: null, error: '' });
+        if (m[2] === 'none') update({ mode: '', phase: 'waiting', frame: null, paused: false });
+        else update({ mode: m[2], phase: m[2] === 'audio' ? 'playing' : 'loading', frame: null, error: '', paused: false });
     } else if (m[1] === 'loading') update({ phase: 'loading', error: '' });
     else if (m[1] === 'error') update({ error: m[2].slice(0, 120) });
+    else if (m[1] === 'paused') update({ paused: m[2] === '1' });
+    else if (m[1] === 'soundon' && /^no sound/.test(state.error)) update({ error: '' });
 }
 
 function run(keepCode) {
@@ -201,6 +203,7 @@ function command(r) {
         run(false);                        // (one still stopping: run again by its close)
     } else if (r.command === 'viewport') viewport(r.w, r.h);
     else if (r.command === 'endVideo') { if (state.mode === 'video') tell('end'); }
+    else if (r.command === 'pauseVideo') { if (state.mode === 'video') tell(r.on ? 'pause' : 'play'); }
     else if (r.command === 'stop') stop();
     else if (r.command === 'sound') sound(r);
 }

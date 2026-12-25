@@ -1,7 +1,7 @@
 {
   "id": "redline",
-  "version": "2.2.5",
-  "upstreamVersion": "2.2.5",
+  "version": "2.2.8",
+  "upstreamVersion": "2.2.8",
   "title": "换挡提示",
   "description": "显示当前转速和挡位，在设定转速提示换挡。",
   "translations": {
@@ -109,9 +109,9 @@
     "A sample: the left turn signal and Auto Hold holding": "示例：左转向灯亮起，自动驻车已保持",
     "Off: not shown on the HUD (Show: On)": "当前关闭，打开「显示」后即可在 HUD 上看到",
     "The turn signals and Auto Hold, under the tach unless moved; Left / Right, Up / Down from there": "显示转向灯与中央内容。默认在转速条下方，可调整左右和上下位置。",
-    "Time on the HUD": "HUD 时间格式",
+    "Time on the HUD": "HUD 时间制式",
     "Indicators: between the arrows": "指示灯中央显示",
-    "Indicators: colour of the time": "指示灯时钟颜色",
+    "Indicators: colour of the time": "转向提示中的时间颜色",
     "Middle": "中央内容",
     "Time": "时间",
     "Frost": "结冰提示",
@@ -220,7 +220,13 @@
     "INDICATORS": "指示灯",
     "TYRES": "轮胎",
     "Intake air temperature (from the engine unit)": "进气温度（发动机控制单元）",
-    "BOOST": "增压"
+    "BOOST": "增压",
+    "Time and outside temperature": "时间和车外温度",
+    "Time + °": "时间+温度",
+    "the time and the outside temperature": "时间和车外温度",
+    "24 h": "24 小时",
+    "12 h": "12 小时",
+    "mirror lamps": "后视镜指示灯"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe",
   "displayTemplates": {
@@ -238,7 +244,7 @@
     "11af3d8d34cc91fbc40f",
     "14b84b9e4e46b765e8f7",
     "267d9d361d0b2f5092cb",
-    "c3c7655e1fe959df2c63",
+    "a35903c25860d6286547",
     "c7f2523d11a7b464a60d",
     "34db5b2f8ac7d879e972",
     "36fd2c46d7eaf06a49b1",
@@ -270,6 +276,7 @@
     "efb31825cb8d37bb7f8c",
     "f4450ce60feeaf5fed72",
     "f7a5318e10edb1749a28",
-    "f91caa36434b0805716c"
+    "f91caa36434b0805716c",
+    "c95681fd9e61a3f33205"
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "g21_wheelheat",
-  "version": "0.6.2",
-  "upstreamVersion": "0.6.1",
+  "version": "0.6.7",
+  "upstreamVersion": "0.6.7",
   "title": "G21 加热控制",
   "description": "设置座椅、方向盘和车窗自动加热，可查看控制单元识别结果和工作记录。",
   "translations": {
@@ -105,7 +105,18 @@
     "OFF unconfirmed": "未确认关闭",
     "WINDOW STOP UNCONFIRMED": "未确认车窗加热关闭",
     ": state unreadable; use the button": "无法读取状态，请使用实体按键",
-    "WINDOW OFF": "已关闭车窗加热"
+    "WINDOW OFF": "已关闭车窗加热",
+    "Windscreen defrost (air)": "前风挡送风除冰",
+    "Windscreen defrost duration": "前风挡送风时长",
+    "Windscreen defrost": "前风挡送风除冰",
+    "WINDOW KEY HELD": "车窗按键尚未松开",
+    "WINDOW KEY RELEASED": "车窗按键已松开",
+    "WINDOW IHKA": "车窗空调控制",
+    "IHKA identity unreadable": "无法读取空调控制单元型号",
+    "control units not detected": "未检测到控制单元",
+    "control units not verified this drive": "本次行程尚未确认控制单元",
+    "no BDC seat heating": "车身模块不支持座椅加热",
+    "coding unknown": "编码未知"
   },
   "kit": "sources/projects/NamelsMissing--mgu-apps/revisions/e2e9104c952e",
   "startType": "autostart",

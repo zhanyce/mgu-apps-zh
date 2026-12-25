@@ -1,7 +1,7 @@
 {
   "id": "aref_hub",
-  "version": "0.1.4104",
-  "upstreamVersion": "0.1.57",
+  "version": "0.1.4105",
+  "upstreamVersion": "0.1.58",
   "title": "Aref 行车总览",
   "description": "集中显示 Aref 应用的行车、维护和导航信息。",
   "license": "MIT",

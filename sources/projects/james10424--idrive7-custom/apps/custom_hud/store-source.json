@@ -1,7 +1,7 @@
 {
   "id": "custom_hud",
-  "version": "0.1.8203",
-  "upstreamVersion": "0.1.83",
+  "version": "0.1.8204",
+  "upstreamVersion": "0.1.84",
   "title": "自定义 HUD",
   "description": "在抬头显示查看车速、挡位、增压与温度，并可切换风格。",
   "license": "MIT",

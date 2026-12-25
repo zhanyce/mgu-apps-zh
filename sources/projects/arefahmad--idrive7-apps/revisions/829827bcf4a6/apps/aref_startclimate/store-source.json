@@ -1,7 +1,7 @@
 {
   "id": "aref_startclimate",
-  "version": "0.6.303",
-  "upstreamVersion": "0.6.4",
+  "version": "0.7.0",
+  "upstreamVersion": "0.7.0",
   "title": "远程启动空调设置",
   "description": "设置远程启动后的座舱温度、前排座椅和方向盘加热。",
   "license": "MIT",
@@ -21,7 +21,7 @@
     "Leave as is": "保持不变",
     "Put these back every time I park": "每次停车后恢复设置",
     "Turn the seats and wheel on at the start": "启动时开启座椅和方向盘加热",
-    "When it's cold inside": "车内温度较低时",
+    "When it's cold inside": "车内较冷时",
     "Always": "始终",
     "Never": "从不",
     "Cold means inside below": "车内低温阈值",
@@ -48,7 +48,13 @@
     "Cold": "低温时",
     "The climate unit isn't connected yet.": "尚未连接空调控制单元。",
     "Only while stopped.": "仅可在停车时操作。",
-    "Saved for the next remote start.": "已保存，下次远程启动时生效。"
+    "Saved for the next remote start.": "已保存，下次远程启动时生效。",
+    "Turn the seats and wheel on when you get in after a remote start": "远程启动后上车时开启座椅和方向盘加热",
+    "After remote start": "远程启动后",
+    "Seats and wheel after a remote start": "远程启动后的座椅和方向盘加热",
+    "When you get in, every time": "每次上车时",
+    "manual start": "手动启动",
+    "remote start": "远程启动"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6",
   "startType": "autostart",
@@ -82,6 +88,7 @@
     "{0} of {1} taken by the car.": "车辆已接受 {0}/{1} 项设置。",
     "Then {0}° when you drive": "起步后调至 {0}°",
     "Heat {0}": "加热 {0} 挡",
-    "When it's below {0}° inside": "车内温度低于 {0}° 时"
+    "When it's below {0}° inside": "车内温度低于 {0}° 时",
+    "When you get in, if below {0}": "上车时低于 {0}"
   }
 }

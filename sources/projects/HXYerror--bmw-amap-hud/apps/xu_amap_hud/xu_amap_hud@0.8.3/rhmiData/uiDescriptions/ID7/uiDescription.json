@@ -23,7 +23,7 @@
             "Focusable": { "value": 0, "type": "UInt" }
           },
           "rows": [
-            { "Text": { "value": "高德 CarPlay 抬头显示增强 v0.8.0", "type": "Text" } }
+            { "Text": { "value": "高德 CarPlay 抬头显示增强 v0.8.3", "type": "Text" } }
           ]
         },
         "21": {
@@ -152,6 +152,20 @@
             }
           ]
         },
+        "35": {
+          "type": "checkBox",
+          "name": "xahScreenshots",
+          "properties": {
+            "Visible": { "value": 1, "type": "UInt" },
+            "Focusable": { "value": 3, "type": "UInt" }
+          },
+          "rows": [
+            {
+              "Text": { "value": "每秒保存 1 张中控截图到 U 盘（默认关闭，开启后会记录行车数据）", "type": "Text" },
+              "eParam_RowSelected": { "value": false, "type": "Bool" }
+            }
+          ]
+        },
         "26": {
           "type": "checkBox",
           "name": "xahDebugLog",
@@ -161,7 +175,7 @@
           },
           "rows": [
             {
-              "Text": { "value": "将诊断日志写入 U 盘（默认开启，关闭后仍会记录行车数据）", "type": "Text" },
+              "Text": { "value": "将诊断日志写入 U 盘（默认关闭，开启后会记录行车数据）", "type": "Text" },
               "eParam_RowSelected": { "value": false, "type": "Bool" }
             }
           ]

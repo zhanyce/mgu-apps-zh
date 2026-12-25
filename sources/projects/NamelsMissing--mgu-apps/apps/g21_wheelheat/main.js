@@ -79,8 +79,10 @@ mgu.run({
         const stopAttempts = new Map();
         const alreadyOnSeen = new Map();
         const windows = new W.WindowHeat({
+            readIdentity: () => ctl.readIhkaIdentity(),
             readStatus: () => ctl.readIhkaStatus(),
-            press: key => ctl.pressIhkaKey(key),
+            press: (key, opts) => ctl.pressIhkaKey(key, opts),
+            release: key => ctl.releaseIhkaKey(key),
             record: (kind, message) => record(kind, message),
         });
         let firstUiAt = 0, uiOpenCount = 0, cancelGeneration = 0;
@@ -321,8 +323,6 @@ mgu.run({
             wheelMins: Number(ctx.settings.get('wheelMins')),
             seatDriver: ctx.settings.get('seatDriver') === true,
             seatPassenger: ctx.settings.get('seatPassenger') === true,
-            smfaDriverAuto: ctx.settings.get('smfaDriverAuto') === true,
-            smbfPassengerAuto: ctx.settings.get('smbfPassengerAuto') === true,
             seatLevel: Number(ctx.settings.get('seatLevel')),
             seatMins: Number(ctx.settings.get('seatMins')),
             rearWindowAuto: ctx.settings.get('rearWindowAuto') === true,
@@ -1186,11 +1186,17 @@ mgu.run({
             // configured -> skipped (route) -> pending -> ECU ACK. An ACK is not
             // proof of physical heating.
             const blocked = key => !viaSeatModule(c, key) && !E.allows(ecuProfile, key);
+            // With a seat module installed, say which condition is missing.
+            const skipLabel = key => {
+                const module = E.SEAT_MODULES[key];
+                const why = module && E.seatModuleInstalled(ecuProfile, key) ? E.seatModuleBlocker(ecuProfile, c, key) : null;
+                return why ? module.id + ': ' + why : E.routeLabel(ecuProfile, key);
+            };
             const planText = (key, on, value) => {
                 if (!on) return 'Off';
                 if (!blocked(key)) return value;
                 return key !== 'wheel' && seatRoutePending(c, key) ?
-                    'Waiting for control unit' : 'Skipped: ' + E.routeLabel(ecuProfile, key);
+                    'Waiting for control unit' : 'Skipped: ' + skipLabel(key);
             };
             const confirmText = (device, key, on) => {
                 if (!on) return 'Off';
@@ -1198,7 +1204,7 @@ mgu.run({
                 const a = auto.active.get(device);
                 if (a && a.pending && key !== 'wheel' && seatRoutePending(c, key))
                     return 'waiting for control unit';
-                if (blocked(key)) return 'skipped (' + E.routeLabel(ecuProfile, key) + ')';
+                if (blocked(key)) return 'skipped (' + skipLabel(key) + ')';
                 if (key === 'wheel' && acknowledged.has(device)) {
                     const entry = ctl.readbacks[B.DID_HEAT];
                     const fresh = wheelCheck && entry && entry.at > wheelCheck.sentAt && now - entry.at <= 30000;
@@ -1233,7 +1239,7 @@ mgu.run({
                 text(cv, 'Rear window', 54, 409, 25, t.text);
                 text(cv, windowText('rear', c.rearWindowAuto, c.rearWindowMins), 693, 409, 24,
                     c.autoEnabled && c.rearWindowAuto ? t.accent : t.dim, { align: 'right' });
-                text(cv, 'Windscreen', 54, 449, 25, t.text);
+                text(cv, 'Windscreen defrost', 54, 449, 25, t.text);
                 text(cv, windowText('front', c.frontWindowAuto, c.frontWindowMins), 693, 449, 24,
                     c.autoEnabled && c.frontWindowAuto ? t.accent : t.dim, { align: 'right' });
                 if (cycle.testBypass)

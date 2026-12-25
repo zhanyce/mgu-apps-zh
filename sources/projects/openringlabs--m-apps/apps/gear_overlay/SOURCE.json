@@ -1,12 +1,12 @@
 {
   "repo": "openringlabs/m-apps",
-  "commit": "61f08c8b4f756882598346748c3f101283b1df83",
-  "files": 98,
-  "size": 3233320,
-  "sha256": "37d87b76c53b0daffb16b2e4579661e8a032f301d95f5394b222076677f6326d",
+  "commit": "434abaa422491d2cf77d928eef7ead52c7349a80",
+  "files": 102,
+  "size": 6242298,
+  "sha256": "e8770222823104241cf0ab7e0c94ace82664d26903ca3a697c6ac70a752eaa6e",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/gear_overlay"
   ],
-  "upstreamVersion": "1.0.4"
+  "upstreamVersion": "1.1.2"
 }

@@ -2,7 +2,7 @@
 
 **Status: Stable** · **Platform: BMW MGU / iDrive 7**
 
-Automatically control the seat, steering-wheel, rear-window and windscreen heating on a compatible BMW. The app also provides manual controls and a diagnostics view.
+Automatically control the seat, steering-wheel, rear-window heating and windscreen defrost on a compatible BMW. The app also provides manual controls and a diagnostics view.
 
 ## Features
 
@@ -11,19 +11,19 @@ Automatically control the seat, steering-wheel, rear-window and windscreen heati
 | Automatic heating | Starts a heating cycle when the saved settings and vehicle conditions allow it. |
 | Temperature settings | Choose when automatic heating should activate. |
 | Heating duration | Configure the heating period and repeat-cycle delay. |
-| Window heating | Rear window (default 6 min) and windscreen, if fitted (default 3 min), switched by the climate panel's own buttons (0.6.0). |
+| Window heating | Rear window heating (default 6 min) and windscreen defrost (air, default 3 min, since 0.6.7), switched by the climate panel's own buttons. |
 | Manual stop | Stop the app's active heating cycle. |
 | Diagnostics | View heating commands, ECU responses and session logs in a scrollable console. |
 
-## Control-unit detection (0.5.x, experimental)
+## Control-unit detection
 
 Heating Comfort no longer assumes the G21 layout (background: issue #2, a G05 with separate seat modules). Once the diagnostic connection is up, it reads
 the standard BMW identification `22 F150` (read-only, no VIN, no serial numbers) from these addresses:
 
 | Address | Control unit | Used for |
 | --- | --- | --- |
-| `0x40` | BDC | steering wheel `D074`, seat heating `E432` / `E430` on cars without seat modules |
-| `0x6D` / `0x6E` | SMFA / SMBF (seat modules) | detection, seat level and experimental heating control via `D714` |
+| `0x40` | BDC | steering wheel `D074`, seat heating `E432` / `E430` on cars without seat modules (BDC_G11: `D737` / `D72A`, read only) |
+| `0x6D` / `0x6E` | SMFA / SMBF (seat modules) | detection, seat level and heating control via `D714` |
 | `0x78` | IHKA | detection and read-only seat level `D8DB` (cross-check) |
 
 Route per channel:
@@ -31,7 +31,7 @@ Route per channel:
 | Route | When | Automatic heating |
 | --- | --- | --- |
 | **BDC** | BDC seat DID readable **and** the matching seat module confirmed absent | yes (normal BDC readback gate) |
-| **Seat module** | seat module answers | levels 1–3 with the matching experimental setting and verified FAS_G11 or BFS_G11 configuration. Other variants provide diagnostics. |
+| **Seat module** | seat module answers | levels 1–3 when the seat's heating setting is on and the FAS_G11 or BFS_G11 configuration is verified. Other variants provide diagnostics. |
 | **Conflict** | BDC seat DID readable **and** seat module answers | no (architecture not confirmed) |
 | **Unresolved** | seat module not identified yet, or BDC seat DID not readable | no, detection retries |
 | **Not available** | NRC 0x31 | no |
@@ -73,13 +73,16 @@ and [the diagnostic definitions](../../docs/sgbd-seat-heating.md).
 The "Test next ignition ON" switch also works while the app is already running, and it applies
 to exactly one ignition.
 
-## Experimental seat-module heating
+## Seat-module heating
 
-For the driver, enable **Driver seat heating** and **Experimental SMFA driver heating**.
-For the passenger, enable **Passenger seat heating** and **Experimental SMBF passenger heating**.
-Both experimental switches default to off. Select the desired **Seat heating level** (1–3) and
-duration. Each seat requires a verified BDC_G05 profile with NRC 0x22 for its BDC seat path and
-the matching module (`FAS_G11` for the driver or `BFS_G11` for the passenger) with 2-circuit heating coded.
+Cars with separate seat modules (SMFA driver, SMBF passenger) need no extra setting: **Driver seat heating**
+and **Passenger seat heating** use the seat module automatically when detection finds one
+(no separate switch since 0.6.5). Select the desired **Seat heating level** (1–3) and
+duration. Each seat requires a verified BDC_G05 or BDC_G11 profile (BDC_G11 since 0.6.2, G30, issue #28;
+not yet tested on that car) whose BDC seat path answers NRC 0x22 or 0x31 (BDC_G05: `E432` / `E430`;
+BDC_G11 since 0.6.4: `D737` / `D72A`, or its own seat heating reported as not fitted, `D726` / `D727` = 0), and the matching module
+(`FAS_G11` for the driver or `BFS_G11` for the passenger) with 2-circuit heating coded. If a condition is
+missing, the Comfort tab and the `SKIP` log line name it, for example `SMFA: BDC variant … not verified`.
 
 The first request requires a fresh, valid OFF reading. The app renews the same acknowledged level
 about once per minute when the remaining duration needs it. Every renewal and OFF checks the module's
@@ -93,22 +96,24 @@ Grot's vehicle test confirmed the driver's level-2 command. The passenger's cont
 behavior still need a vehicle test.
 
 The app requests OFF when its configured duration ends, when the user presses STOP or when the
-setting is disabled. OFF requires fresh vehicle speed and an active ignition. If the app cannot
+seat's heating setting is turned off. OFF requires fresh vehicle speed and an active ignition. If the app cannot
 send OFF, shutdown depends on the module. Grot observed an approximately 120-second timeout at
 the driver's SMFA.
 
-## Rear window and windscreen heating (0.6.0)
+## Rear window heating and windscreen defrost
 
 Settings: **Rear window heating** / **Rear window duration** (default 6 min) and
-**Windscreen heating (if fitted)** / **Windscreen duration** (default 3 min). Both are off
+**Windscreen defrost (air)** / **Windscreen defrost duration** (default 3 min). Both are off
 until switched on and need **Automatic heating on cold startup**. They start in the same
 cold start as the seats and wheel (temperature limit, parking time, start window).
 
-How it works (IHKA_G05.prg, address `0x78`):
+How it works (IHKA_G05.prg / IHKA_G11.prg, address `0x78`):
 
-- Status: `22 D8DB` byte 5 (`STAT_KLIMA_VORN_PRG_HHS_EIN`) and byte 6 (`..._HFS_EIN`):
-  0 off, 1 on, 2 pulsed, 255 invalid.
-- Switching: routine `31 01 A126` (`TASTEN_KLIMA_BT`) with key `0x02` (HHS) or `0x1A` (HFS):
+- Status: `22 D8DB` byte 5 (`STAT_KLIMA_VORN_PRG_HHS_EIN`: 0 off, 1 on, 2 pulsed, 255 invalid)
+  and byte 7 (`STAT_KLIMA_VORN_PRG_DEFROST_EIN`: 0 off, 1 on).
+- Switching: routine `31 01 A126` (`TASTEN_KLIMA_BT`) with key `0x02` (HHS) or `0x03`
+  (`ENTFROSTUNG`, defrost program). Until 0.6.6 the windscreen option pressed `0x1A`, the
+  heated-windscreen key; on cars without an electrically heated windscreen nothing happened:
   first *pressed* (1), then always *released* (0). This is a virtual press of the climate
   panel button, so it **toggles** the heater through the normal vehicle logic and the
   physical buttons keep working.
@@ -118,8 +123,11 @@ How it works (IHKA_G05.prg, address `0x78`):
   notices it (status read every 30 s) and does not press again.
 - The timer runs in the app. When it ends, or on **STOP**, the app reads the status and presses
   once more to switch off. The vehicle may also switch the heaters off by itself earlier.
-- If the press reply reports the windscreen button as *not installed*, the windscreen is
-  skipped for that drive.
+- If the press reply reports the defrost button as *not installed*, it is skipped for that drive.
+- If the IHKA does not confirm a key release, the release is repeated before any other press.
+- Only IHKA_G05 (index `0F2830`) and IHKA_G11 (`0F21B0`, G30/G11; identical tables, 0.6.3) are used:
+  the app reads `22 F150` once per drive before the first press. Other variants (IHKA_G09, unknown)
+  are skipped, because their status bytes and button codes are not verified.
 
 Log entries start with `WINDOW` (`WINDOW PRESS`, `WINDOW ON`, `WINDOW OFF`, `WINDOW SKIP`, ...)
 and carry the raw IHKA replies. Not yet tested on the car: whether the IHKA accepts the

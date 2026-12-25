@@ -123,6 +123,21 @@ class SafeDiag {
             return await this.diag.physical(addr, 0x22, data, 1500, replyTo(0x22, data), { maxRetries: 0 });
         } finally { this.busy = false; }
     }
+    /** IHKA 22 F150 identification for the window heaters. Read-only. */
+    async readIhkaIdentity() {
+        if (!this.online) return { ok: false, error: 'TASU unavailable' };
+        if (this.busy) return { ok: false, error: 'diagnostic channel busy' };
+        this.busy = true;
+        const data = [W.DID_ID >> 8, W.DID_ID & 255];
+        try {
+            const u = await this.diag.physical(W.IHKA, 0x22, data, 2300, W.acceptRead(W.DID_ID),
+                { maxRetries: 0, callTimeoutMs: 2300, hardTimeoutMs: 3000 });
+            const index = u && u[0] === 0x62 ? W.indexOf(Array.from(u).slice(3)) : null;
+            if (index) return { ok: true, index, raw: bytes(u) };
+            return { ok: false, raw: u ? bytes(u) : 'Timeout', error: errorFor(u) };
+        } catch (e) { return { ok: false, raw: '', error: String(e.message || e) }; }
+        finally { this.busy = false; }
+    }
     /** IHKA 22 D8DB for the window heaters. Read-only; never verifies a BDC DID. */
     async readIhkaStatus() {
         if (!this.online) return { ok: false, error: 'TASU unavailable' };
@@ -140,24 +155,52 @@ class SafeDiag {
     }
     /** Virtual climate-panel button: 31 01 A126 KEY 01, then always KEY 00.
      * Requires the AutoHeat opt-in. Returns the key states of the press reply. */
-    async pressIhkaKey(key) {
-        if (this.ctx.settings.get('autoEnabled') !== true) return { ok: false, error: 'Automatic heating disabled in Settings' };
+    async pressIhkaKey(key, mode = {}) {
+        // Switching OFF is always allowed, also after AutoHeat was disabled.
+        if (!mode.off && this.ctx.settings.get('autoEnabled') !== true)
+            return { ok: false, error: 'Automatic heating disabled in Settings' };
         if (!this.online) return { ok: false, error: 'TASU unavailable' };
         if (this.busy) return { ok: false, error: 'diagnostic channel busy' };
         if (![W.WINDOWS.rear.key, W.WINDOWS.front.key].includes(key)) throw new RangeError('Unsupported climate key');
         this.busy = true;
         const opts = { maxRetries: 0, callTimeoutMs: 2300, hardTimeoutMs: 3000 };
         const send = pressed => this.diag.physical(W.IHKA, 0x31, W.pressRequest(key, pressed), 2300, W.acceptRoutine, opts);
-        let pressed = null, released = null, error = '';
+        let pressed = null, released = null, error = '', attempts = 0;
         try {
             try { pressed = await send(true); } catch (e) { error = String(e.message || e); }
-            await new Promise(r => setTimeout(r, 250));
-            try { released = await send(false); } catch (e) { error = error || String(e.message || e); }
+            // A key that is never released stays "held" in the IHKA and blocks the
+            // physical button too: release up to three times until it is confirmed.
+            for (const gap of [250, 500, 1000]) {
+                await new Promise(r => setTimeout(r, gap));
+                attempts++;
+                try { released = await send(false); } catch (e) { released = null; error = error || String(e.message || e); }
+                if (released && released[0] === 0x71) break;
+            }
         } finally { this.busy = false; }
         const ok = !!(pressed && pressed[0] === 0x71);
-        const raw = 'press ' + (pressed ? bytes(pressed) : 'Timeout') + ' / release ' + (released ? bytes(released) : 'Timeout');
-        if (!ok) return { ok: false, raw, error: error || errorFor(pressed) };
-        return { ok: true, raw, keyStates: Array.from(pressed).slice(4) };
+        const releaseOk = !!(released && released[0] === 0x71);
+        // Release first: the press reply is long and the log line is capped.
+        const raw = 'release ' + (released ? bytes(released.slice(0, 4)) : 'Timeout') +
+            (attempts > 1 ? ' (' + attempts + ' attempts)' : '') + ' / press ' + (pressed ? bytes(pressed) : 'Timeout');
+        if (!ok) return { ok: false, raw, releaseOk, error: error || errorFor(pressed) };
+        return { ok: true, raw, releaseOk, keyStates: Array.from(pressed).slice(4) };
+    }
+
+    /** Release a climate key (AKTION 0) without pressing it. Always allowed:
+     * it only ends a virtual key press. ok only with a positive 71 reply. */
+    async releaseIhkaKey(key) {
+        if (!this.online) return { ok: false, error: 'TASU unavailable' };
+        if (this.busy) return { ok: false, error: 'diagnostic channel busy' };
+        if (![W.WINDOWS.rear.key, W.WINDOWS.front.key].includes(key)) throw new RangeError('Unsupported climate key');
+        this.busy = true;
+        let reply = null, error = '';
+        try {
+            reply = await this.diag.physical(W.IHKA, 0x31, W.pressRequest(key, false), 2300, W.acceptRoutine,
+                { maxRetries: 0, callTimeoutMs: 2300, hardTimeoutMs: 3000 });
+        } catch (e) { error = String(e.message || e); }
+        finally { this.busy = false; }
+        const raw = 'release ' + (reply ? bytes(reply) : 'Timeout');
+        return reply && reply[0] === 0x71 ? { ok: true, raw } : { ok: false, raw, error: error || errorFor(reply) };
     }
     async write(data, label) {
         if (this.busy) { this.info = 'Diagnostics busy'; return; }
@@ -226,7 +269,7 @@ class SafeDiag {
         if (!module || !valid) throw new RangeError('Unsupported seat module, action or readback level');
         const starting = action !== 0 && expectedLevel === 0;
         const ready = () => this.online && this.motionKnown && allowed() &&
-            (action === 0 || this.ctx.settings.get(module.enableSetting) === true &&
+            (action === 0 || this.ctx.settings.get(module.seatSetting) === true &&
                 this.ctx.settings.get('autoEnabled') === true) &&
             Date.now() - this.lastWriteAt >= 3000;
         if (this.busy || !ready()) return { state: 'blocked', detail: 'Diagnostic guards not ready' };

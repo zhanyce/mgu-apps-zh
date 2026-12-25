@@ -1,7 +1,7 @@
 {
   "id": "ambient_config",
-  "version": "2.8.33",
-  "upstreamVersion": "2.8.33",
+  "version": "2.8.34",
+  "upstreamVersion": "2.8.34",
   "title": "氛围灯设置",
   "description": "按驾驶模式选择车内氛围灯颜色和效果。",
   "translations": {
@@ -68,7 +68,10 @@
     "Strobe not started: Controller detected, lamp control unverified": "未启动频闪：尚未确认灯光控制功能",
     "The driving mode's colour": "跟随驾驶模式",
     "Choose colour": "选择颜色",
-    "Original colour": "原厂颜色"
+    "Original colour": "原厂颜色",
+    "body module": "车身控制模块",
+    "engine unit": "发动机控制单元",
+    "an unknown speed": "未知车速"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/add1c9c39db2-ambient",
   "displayTemplates": {
@@ -95,7 +98,7 @@
     "11af3d8d34cc91fbc40f",
     "14b84b9e4e46b765e8f7",
     "267d9d361d0b2f5092cb",
-    "c3c7655e1fe959df2c63",
+    "a35903c25860d6286547",
     "df6de9c038dc15276288",
     "c7f2523d11a7b464a60d",
     "34db5b2f8ac7d879e972",
@@ -135,6 +138,7 @@
     "efb31825cb8d37bb7f8c",
     "f4450ce60feeaf5fed72",
     "f7a5318e10edb1749a28",
-    "f91caa36434b0805716c"
+    "f91caa36434b0805716c",
+    "c95681fd9e61a3f33205"
   ]
 }

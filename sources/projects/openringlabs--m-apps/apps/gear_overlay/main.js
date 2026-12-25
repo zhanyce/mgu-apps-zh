@@ -8,7 +8,7 @@ const { t: localize } = require('./kit/i18n');
 const Car = require('./kit/car');
 const { Canvas, withAlpha } = require('./kit/canvas');
 const { ClusterRender } = require('./cluster_render_client');
-const { CLUSTER_W, CLUSTER_H, drawGearBadge, ClusterGearOverlay } = require('./overlay');
+const { CLUSTER_W, CLUSTER_H, toPanelCoords, drawGearBadge, ClusterGearOverlay } = require('./overlay');
 
 const W = 1600, H = 520;
 const MODE_NAMES = { 1: 'COMFORT', 2: 'SPORT', 3: 'ECO PRO', 4: 'ADAPTIVE', 5: 'SPORT+', 6: 'ECO+',
@@ -56,6 +56,7 @@ function createOverlayService(ctx) {
     function currentCfg() {
         return {
             overlayEnabled: settings.get('overlayEnabled') !== false,
+            target: settings.get('target') || 'panel',
             layerClass: settings.get('layerClass') || 'overlay',
             offsetX: settings.get('offsetX') === undefined ? 0 : (Number(settings.get('offsetX')) || 0),
             offsetY: settings.get('offsetY') === undefined ? -170 : Number(settings.get('offsetY')),
@@ -93,7 +94,7 @@ function createOverlayService(ctx) {
 mgu.run({
     async background(ctx) {
         const svc = createOverlayService(ctx);
-        ctx.log.info('Center Gear Overlay v1.0.4 background active');
+        ctx.log.info('Center Gear Overlay v1.1.2 background active');
         return svc;
     },
     async start(ctx) {
@@ -116,7 +117,9 @@ mgu.run({
         function cycle(key, opts) {
             const cur = String(settings.get(key));
             const idx = opts.indexOf(cur);
-            settings.set(key, opts[(idx + 1) % opts.length]);
+            const next = opts[(idx + 1) % opts.length];
+            settings.set(key, next);
+            log.info('UI setting ' + key + ' -> ' + next);
             tickOverlay();
             render().catch(() => {});
         }
@@ -150,10 +153,11 @@ mgu.run({
             cv.line(cx, cy - 14, cx, cy + 14, 1, withAlpha('#ffffff', 0.2));
 
             // Render actual gear badge inside preview using a cached Recorder layer
-            const bw = Math.max(32, Math.round(res.rect.w * sc));
-            const bh = Math.max(32, Math.round(res.rect.h * sc));
-            const bx = px + Math.round(res.rect.x * sc);
-            const by = py + Math.round(res.rect.y * sc);
+            const panelRect = toPanelCoords(res.rect, cfg.target);
+            const bw = Math.max(32, Math.round(panelRect.w * sc));
+            const bh = Math.max(32, Math.round(panelRect.h * sc));
+            const bx = px + Math.round(panelRect.x * sc);
+            const by = py + Math.round(panelRect.y * sc);
             if (cfg.overlayEnabled && res.disp.visible) {
                 const badgeKey = ['gear-badge', bw, bh, res.disp.label, res.disp.sub, cfg.bgStyle, cfg.colorScheme,
                     res.disp.hot ? 1 : 0, res.disp.shiftWarn ? 1 : 0].join('|');
@@ -164,7 +168,7 @@ mgu.run({
             } else {
                 cv.strokeRoundRect(bx, by, bw, bh, 6, 1.5, withAlpha('#f59e0b', 0.6));
             }
-            cv.text('Overlay box: x=' + res.rect.x + ' y=' + res.rect.y + ' (' + res.rect.w + 'x' + res.rect.h + ')',
+            cv.text('Target ' + cfg.target + ': x=' + res.rect.x + ' y=' + res.rect.y + ' (' + res.rect.w + 'x' + res.rect.h + ')',
                 px, py + ph + 28, 19, t.dim);
 
             // Quick position/style buttons under preview
@@ -189,8 +193,8 @@ mgu.run({
             const st = overlay.status;
             const rows = [
                 ['cluster-render', st.conn, st.conn.indexOf('ready') === 0 ? '#22c55e' : t.warn],
-                ['Panel target', st.targetState + (st.holder && st.holder !== '-' ? ' (' + st.holder + ')' : ''), t.text],
-                ['Layer state', localize(st.layerState) + ' [' + localize(cfg.layerClass) + ']', t.text],
+                ['Target [' + localize(st.target) + ']', st.targetState + (st.holder && st.holder !== '-' ? ' (' + st.holder + ')' : ''), t.text],
+                ['Layer state', localize(st.layerState) + ' [' + localize(cfg.target) + '/' + localize(cfg.layerClass) + ']', t.text],
                 ['Guard / state', st.guard, t.text],
                 ['Gear signal', res.disp.label + (res.disp.sub ? ' (' + localize(res.disp.sub) + ')' : '') + (d.demo ? ' [' + localize('DEMO') + ']' : ''), t.accent],
                 ['Last note', st.reason || 'OK (waiting for MGU cluster-render)', st.reason ? t.warn : t.dim],
@@ -203,9 +207,11 @@ mgu.run({
             }
             if (cv.own) {
                 const r2 = top + panelH - 58;
-                G.button(cv, t, 848, r2, 220, 44, 'Class: ' + localize(cfg.layerClass), () => cycle('layerClass', ['overlay', 'content']));
-                G.button(cv, t, 1080, r2, 210, 44, 'Size: ' + cfg.scalePct + '%', () => cycle('scalePct', ['75', '100', '125', '150']));
-                G.button(cv, t, 1302, r2, 250, 44, 'Colour: ' + localize(cfg.colorScheme), () => cycle('colorScheme', ['white', 'bmw_blue', 'm_red', 'amber']));
+                G.button(cv, t, 848, r2, 174, 44, 'Target: ' + localize(cfg.target), () => cycle('target', ['panel', 'map']),
+                    { primary: cfg.target === 'map', color: '#38bdf8' });
+                G.button(cv, t, 1032, r2, 176, 44, 'Class: ' + localize(cfg.layerClass), () => cycle('layerClass', ['overlay', 'content']));
+                G.button(cv, t, 1218, r2, 152, 44, 'Size: ' + cfg.scalePct + '%', () => cycle('scalePct', ['75', '100', '125', '150']));
+                G.button(cv, t, 1380, r2, 172, 44, 'Colour: ' + localize(cfg.colorScheme), () => cycle('colorScheme', ['white', 'bmw_blue', 'm_red', 'amber']));
             }
 
             const badges = [];
@@ -223,7 +229,7 @@ mgu.run({
         });
 
         ctx.loop('MAIN', 10, render);
-        log.info('Center Gear Overlay v1.0.3 screen started');
+        log.info('Center Gear Overlay v1.1.2 screen started');
         render().catch((e) => log.warn('render: ' + e));
     },
 });

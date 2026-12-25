@@ -1,5 +1,38 @@
 # Heating Comfort changelog
 
+## 0.6.7
+
+- **Windscreen now means defrost (air).** The option pressed the climate panel's heated-windscreen key (`0x1A`, HFS). Cars without an electrically heated windscreen, like the G21 in the logs of 22 and 23 December, accepted the press and did nothing (`WINDOW START FAILED Windscreen: still OFF after 2 button presses`). The setting **Windscreen defrost (air)** now presses the defrost key (`0x03`, `ENTFROSTUNG`) and reads its state from `D8DB` byte 7 (`STAT_KLIMA_VORN_PRG_DEFROST_EIN`), identical in IHKA_G05 and IHKA_G11. Same rules as before: press only after a fresh read showing the opposite state, app timer (default 3 min), OFF by a second press.
+- The precautionary release of both keys at every app start (0.6.6) is removed. The logs showed every release confirmed by the IHKA; a release is repeated only when it was not confirmed.
+- Rear window on 23 December: the IHKA reported it OFF at 11:58:20, 27 s before the app timer, so the app pressed nothing more (`WINDOW MANUAL OFF`). No held key was found in the logs.
+
+## 0.6.6
+
+- Fix (report of 23 December: rear window stayed ON and could be switched off neither with the button nor in the app): the app presses the climate panel key virtually (`31 01 A126`, press then release). The release was sent only once and never checked; if it got lost, the key stayed *held* in the IHKA and the physical button no longer worked either. The release is now repeated up to three times until the IHKA confirms it; a still unconfirmed release is retried every 3 s and blocks every further press (`WINDOW KEY HELD` / `WINDOW KEY RELEASED`). As a precaution both keys (rear window, windscreen) are released once at every app start when window heating is enabled, which also frees a key left held by 0.6.0–0.6.5.
+- Fix: switching OFF is always allowed. Before, the OFF press was refused once *Automatic heating* had been turned off in Settings, so disabling it left the window ON.
+- Fix (windscreen did not switch ON): a press refused because the diagnostic channel was busy (seat or steering-wheel command at the same moment) counted as one of the two press attempts, so the windscreen could be given up for the drive without any press reaching the car. A busy channel is now retried and no longer counts.
+- The `WINDOW PRESS` log line starts with the release result, because the line is capped and the long press reply used to hide it.
+
+## 0.6.5
+
+- The settings **Experimental SMFA driver heating** and **Experimental SMBF passenger heating** are gone. Seat modules are detected and used automatically: **Driver seat heating** and **Passenger seat heating** heat through SMFA/SMBF whenever detection finds a verified seat module (FAS_G11/BFS_G11 with 2-circuit heating, BDC_G05 or BDC_G11 not driving the seat itself). All safety checks stay: live identity and coding, a fresh OFF reading before the first ON, no write over a level set by hand. Turning a seat's heating setting off sends OFF for an app-owned activation. If a seat module is installed but a condition is missing, the Comfort tab and the `SKIP` line name it (`SMFA: …`, `SMBF: …`). The route label no longer says *read-only*.
+- Checked against the reporter's G30 screenshots from issue #28 (0.6.1): the real IHKA_G11 `D8DB` reply has the 28-byte IHKA_G05 layout (seat levels 0/0 like both `D714` readings, rear window and windscreen OFF); it is now a test case.
+
+## 0.6.4
+
+- BDC_G11 (G30/G11): `bdc_g11.prg` has **no** `E432`/`E430`/`E434`. Its own seat heating (for seats without a seat module) is `D737` driver / `D72A` passenger (level 0-3 plus seconds, like `E432`), with `D726`/`D727` "seat heating fitted" (0/1). The NRC 0x31 that 0.6.2 accepted on `E432`/`E430` therefore proved nothing on a BDC_G11. Detection now reads `D737`/`D72A` and `D726`/`D727` there (read only, never written), and experimental seat-module heating runs only if the BDC answers NRC 0x22/0x31 on `D737`/`D72A` or reports its own seat heating as not fitted (`D726`/`D727` = 0). If `D737` is readable and `D726` is not 0, the seat stays skipped with the reason, e.g. `SMFA: BDC D737 readable, D726 = 1, needs D726 = 0`. Stored BDC_G11 profiles from 0.6.2/0.6.3 are detected again once. `E432`/`E430`/`E434` are no longer read on a BDC_G11. A G30 without seat modules stays without automatic seat heating (no write path for `D737`/`D72A`). Steering wheel `D074` has the same layout as on BDC_G05. Not yet tested on a G30.
+
+## 0.6.3
+
+- IHKA_G11 (G30/G11, index `0F21B0`): `ihka_g11.prg` has the same `D8DB` layout, window-heating values and climate-panel key table as IHKA_G05, and the same key-state positions in the `31 01 A126` reply (only the six trailing reserve bytes are missing). The Diagnostics tab now decodes the IHKA_G11 front seat levels (bytes 19/20) instead of showing *layout unknown*, and rear window / windscreen heating also runs on an IHKA_G11. IHKA_G09 and unknown variants stay skipped. Not yet tested on a G30.
+
+## 0.6.2
+
+- Seat-module heating (experimental SMFA/SMBF switches) now also runs with a **BDC_G11** body controller (G30 and related models, issue #28), not only with BDC_G05. The heating command goes to the FAS_G11/BFS_G11 seat module as before; the BDC only has to show that it is not the seat-heating path, which now accepts NRC 0x22 (BDC_G05) or NRC 0x31 (DID not supported). All other conditions stay: matching module index `0F21F0`, 2-circuit heating coded, live D714 checks before every write. Not yet tested on a G30.
+- When an experimental seat switch is on but the seat is still skipped, the Comfort tab and the `SKIP` log line now name the missing condition (for example `SMFA: BDC variant … not verified`, `SMFA heating 1-circuit, needs 2-circuit`, `BDC E432 no reply, needs NRC 22/31`) instead of only `Seat module SMFA (read-only)`.
+- Window heating safety: before the first button press of a drive the app reads the IHKA identification (`22 F150`) and only continues with IHKA_G05 (`0F2830`), the only variant whose `D8DB` status bytes and button codes are verified. IHKA_G09/G11 and unknown variants are skipped with a `WINDOW SKIP` line; an unreadable identification also blocks all presses. A busy diagnostic channel is retried and no longer counts as a failed read.
+- IHKA_G11 `D8DB` decoding (seat levels in Diagnostics) is unchanged: its layout needs `ihka_g11.prg`.
+
 ## 0.6.0
 
 - New: rear window and windscreen heating as AutoHeat options (default 6 and 3 minutes, both off until enabled). The app presses the climate panel's own buttons through the IHKA (`31 01 A126`, keys `0x02` HHS / `0x1A` HFS, press then release) and reads the state from `22 D8DB` bytes 5/6 (IHKA_G05.prg). The timer runs in the app; OFF is a second press. Presses only follow a fresh read that shows the opposite state, so the physical buttons keep working and an unknown state never toggles a heater. A window that is already ON or switched off by hand is left alone; a windscreen reported as not installed is skipped.

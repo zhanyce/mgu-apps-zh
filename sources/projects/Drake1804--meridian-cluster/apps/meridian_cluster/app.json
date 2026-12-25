@@ -1,0 +1,387 @@
+{
+  "id": "meridian_cluster",
+  "title": "Meridian",
+  "description": "A map-first gauge cluster theme for the X5: the phone's map across the screen, speed and revs on two glass panels, oil and water temperature, the song and the next turn. Needs the cluster renderer and Maps on cluster.",
+  "version": "0.1.15",
+  "vendor": "custom",
+  "license": "GPL-3.0-or-later",
+  "loggingId": "OAMR",
+  "iconGlyph": "M",
+  "mguHmi": [
+    "ID7"
+  ],
+  "autostart": true,
+  "requires": {
+    "cluster-render": "0.10.0",
+    "waze-on-cluster": "0.18.0"
+  },
+  "signals": {
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "_optional": "outside temperature",
+      "ExteriorTemperature": "s"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car's state: the theme comes when somebody gets in, and stays until the driver has left",
+      "VehicleCondition": "s"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "gear, so that the engine standing still at a light is told from the car being parked",
+      "statusGearboxDrive": "s"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "fuel, range, mileage, average consumption, and how far the trip computer has counted",
+      "statusRangeTankStatus": "rs",
+      "statusBordcomputerAverage": "rs",
+      "statusBordcomputerTravelData": "s"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "_optional": "tire pressures, and what they should be: a sign when one is low",
+      "statusTyrePressure": "rs",
+      "statusTargetTyrePressure": "rs"
+    },
+    "de.bmw.body.DoorsWindowsRoofMirrors": {
+      "_optional": "a sign for an open door, tailgate or hood",
+      "CentralLockingSystemAndPanelStatus": "s"
+    },
+    "org.genivi.am.commandinterface.CommandControl": {
+      "_optional": "the volume, while somebody turns it",
+      "_instances": "*",
+      "_broadcasts": [
+        "volumeChanged"
+      ]
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "drive mode, for the setting that keeps the theme to some modes",
+      "statusFESVehicleDynamicSwitchHMI": "rs"
+    },
+    "de.bmw.infotainment.resetlogic.ResetLogic": {
+      "_optional": "values are not shown; another theme found that this subscription keeps a black square away",
+      "averageConsumption": "rs",
+      "currentConsumption": "rs"
+    },
+    "de.bmw.infotainment.fasus.FASuS": {
+      "_optional": "cruise control: the set speed; the next speed limit",
+      "displayDriverAssistenceSystemLongitudinalGuidance": "s",
+      "statusNextSpeedLimitRecognition": "s"
+    },
+    "de.bmw.dass.TrafficSignRecognition": {
+      "_optional": "speed limit",
+      "_instances": "*",
+      "_broadcasts": [
+        "TrafficSignRecognition"
+      ]
+    },
+    "de.bmw.environmentalmodel.SignRecognitionFrontCamera": {
+      "_optional": "speed limit from the front camera",
+      "_broadcasts": [
+        "TrafficSignRecognitionFrontCamera"
+      ]
+    },
+    "de.bmw.infotainment.checkcontrol.CheckControlMaster": {
+      "_optional": "BMW's own messages: the foot line makes room for them",
+      "basicList": "rs"
+    },
+    "de.bmw.infotainment.KombiInterface_2": {
+      "_optional": "BMW's own messages: when a new one comes",
+      "ccList": "rs",
+      "newCCMessage": "rs"
+    },
+    "de.bmw.infotainment.navigation.guiding.Guidance": {
+      "_optional": "turn card: whether a route runs, arrival time",
+      "_instances": "Main_Instance",
+      "guidanceState": "rs",
+      "guidingProvider": "rs",
+      "conclusiveDart": "rs",
+      "currentLaneGuiding": "rs",
+      "finalDestinationInfo": "rs"
+    },
+    "de.bmw.infotainment.navigation.guiding.GuidanceEventList": {
+      "_optional": "turn card: the phone's next turn",
+      "_instances": "Main_Instance",
+      "_methods": [
+        "queryContent"
+      ]
+    },
+    "de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding": {
+      "_optional": "turn card: the phone's lanes",
+      "_instances": "Main_Instance",
+      "currentLaneGuiding": "rs"
+    },
+    "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
+      "_optional": "whether the phone is connected and guiding",
+      "_instances": "CarPlayManagerInst1",
+      "projectedGuidanceActive": "rs",
+      "entryButtonSetup": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+      "_optional": "song or station",
+      "_instances": "*",
+      "mainMenuMetadata": "rs",
+      "playerMetadata": "rs",
+      "trackProgress": "rs"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "the phone's song, its cover, playing or paused",
+      "_instances": "CarPlayMedia",
+      "currentItemMetadata": "rs",
+      "playerState": "rs",
+      "currentItemTime": "rs"
+    },
+    "de.bmw.infotainment.connectivity.telephony.ConnectivityAggregator": {
+      "_optional": "a call rings or runs",
+      "aggregatedCallState": "rs"
+    },
+    "de.bmw.infotainment.connectivity.telephony.VoiceCall": {
+      "_optional": "who calls",
+      "_instances": "*",
+      "name": "rs",
+      "number": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Meridian",
+      "buttons": [
+        [
+          "BTN_TOGGLE",
+          "Start theme"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "autostart",
+      "label": "Start with the car",
+      "type": "choice",
+      "default": "on",
+      "markDefault": true,
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off: press Start theme"
+        ]
+      ]
+    },
+    {
+      "key": "modes",
+      "label": "Show the theme in",
+      "type": "choice",
+      "default": "all",
+      "markDefault": true,
+      "options": [
+        [
+          "all",
+          "Every drive mode"
+        ],
+        [
+          "sport",
+          "Sport only"
+        ],
+        [
+          "calm",
+          "Every mode except Sport"
+        ]
+      ]
+    },
+    {
+      "key": "unit_speed",
+      "label": "Speed in",
+      "type": "choice",
+      "default": "us",
+      "markDefault": true,
+      "options": [
+        [
+          "us",
+          "mph"
+        ],
+        [
+          "metric",
+          "km/h"
+        ]
+      ]
+    },
+    {
+      "key": "unit_distance",
+      "label": "Distance in",
+      "type": "choice",
+      "default": "us",
+      "markDefault": true,
+      "options": [
+        [
+          "us",
+          "Miles"
+        ],
+        [
+          "metric",
+          "Kilometers"
+        ]
+      ]
+    },
+    {
+      "key": "unit_temp",
+      "label": "Temperature in",
+      "type": "choice",
+      "default": "us",
+      "markDefault": true,
+      "options": [
+        [
+          "us",
+          "Fahrenheit"
+        ],
+        [
+          "metric",
+          "Celsius"
+        ]
+      ]
+    },
+    {
+      "key": "unit_fuel",
+      "label": "Fuel use in",
+      "type": "choice",
+      "default": "us",
+      "markDefault": true,
+      "options": [
+        [
+          "us",
+          "mpg"
+        ],
+        [
+          "metric",
+          "l/100 km"
+        ]
+      ]
+    },
+    {
+      "key": "speed",
+      "label": "Speed shown",
+      "type": "choice",
+      "default": "bmw",
+      "markDefault": true,
+      "options": [
+        [
+          "bmw",
+          "As BMW shows it: a little above the true speed"
+        ],
+        [
+          "true",
+          "True speed"
+        ]
+      ]
+    },
+    {
+      "key": "clock",
+      "label": "Clock",
+      "type": "choice",
+      "default": "12h",
+      "markDefault": true,
+      "options": [
+        [
+          "12h",
+          "12-hour (2:35)"
+        ],
+        [
+          "24h",
+          "24-hour (14:35)"
+        ]
+      ]
+    },
+    {
+      "key": "map",
+      "label": "Phone map",
+      "type": "choice",
+      "default": "on",
+      "markDefault": true,
+      "options": [
+        [
+          "on",
+          "On: as soon as the phone is connected"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "turns",
+      "label": "Turn card",
+      "type": "choice",
+      "default": "on",
+      "markDefault": true,
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "cold",
+      "label": "Rev limit while the oil is cold",
+      "type": "choice",
+      "default": "on",
+      "markDefault": true,
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "messages",
+      "label": "Room for BMW's messages",
+      "type": "choice",
+      "default": "on",
+      "markDefault": true,
+      "options": [
+        [
+          "on",
+          "On: the foot line opens for them"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "tank_l",
+      "label": "Fuel tank",
+      "type": "number",
+      "default": 83,
+      "markDefault": true,
+      "unit": "liters",
+      "steps": [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90]
+    }
+  ],
+  "config": {
+    "target": "panel"
+  }
+}

@@ -1,14 +1,15 @@
 {
   "repo": "james10424/idrive7-custom",
-  "commit": "a9433e50f87e59cad11293f6832114c6734c12b3",
-  "files": 308,
-  "size": 5997577,
-  "sha256": "7f4495e27c0a60ef2ba34e4a6fbbbff7c2f335540408d58e09db760cc172e896",
+  "commit": "8e858e9124b52f1774f8f5550a3ff22b46a3c39b",
+  "files": 317,
+  "size": 6183845,
+  "sha256": "147e673fef69c174a92bc4ebef1968f2161282796dbc284fee63e6b1d0b0bc5f",
   "excludedSDK": 0,
   "archivePaths": [
     "LICENSE",
     "scripts",
     "shared",
-    "tools"
+    "tools",
+    "kit/runtime/car.js"
   ]
 }

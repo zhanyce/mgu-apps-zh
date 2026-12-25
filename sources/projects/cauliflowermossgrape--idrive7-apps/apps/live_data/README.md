@@ -1,5 +1,11 @@
 # Live Data
 
+## 中文版数据记录说明
+
+记录页可将仪表数据保存到车机。要导出数据，请在已保存的记录中选择要导出的文件，再按「复制到 U 盘」。请妥善保管含有行车数据的文件。
+
+设置中的「直连发动机读取数据（测试）」默认关闭。开启后，应用会比较两种连接的车辆识别信息和读取速度。只有识别信息一致且直连更快时才使用直连。
+
 Live values from the car and its control units, a trip computer with the fuel cost, and gauge
 screens of your own, one of them as the home-screen widget. It only reads: nothing is written,
 coded, reset or actuated.

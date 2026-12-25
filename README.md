@@ -54,7 +54,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 
 ## 收录范围
 
-当前收录 261 款源码应用，来源于多个公开的 ID7、MGU Store 和 BMW 车机应用项目。应用按驾驶、诊断、座舱、出行、娱乐和系统分类，完整版本和功能说明见 [APPS.md](APPS.md)。下方表格列出每个上游仓库及其收录应用。
+当前收录 262 款源码应用，来源于多个公开的 ID7、MGU Store 和 BMW 车机应用项目。应用按驾驶、诊断、座舱、出行、娱乐和系统分类，完整版本和功能说明见 [APPS.md](APPS.md)。下方表格列出每个上游仓库及其收录应用。
 
 ## 上游仓库与收录应用
 
@@ -63,7 +63,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 
 <!-- upstream-table:start -->
 
-下表列出 126 个上游仓库及本合集收录的 261 款应用。
+下表列出 127 个上游仓库及本合集收录的 262 款应用。
 点击仓库名打开原项目，点击应用名查看本合集的源码和构建配置。括号内为应用清单中的原名。
 应用功能和版本见 [应用目录](APPS.md)。
 
@@ -107,6 +107,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 | [DimonPrograms/dimonprograms-apps](https://github.com/DimonPrograms/dimonprograms-apps) | 15 | [12 V 电池（Battery & Electrical）](sources/projects/DimonPrograms--dimonprograms-apps/apps/dimon_battery/)、[Dimon G 值仪表（G-Force）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_gforce/)、[Dimon ZF 8HP 数据（Transmission Config）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_zf8hp/)、[Dimon 保养信息（Service）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_service/)、[Dimon 制动测试（Brake Test）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_brake_test/)、[Dimon 加速计时（Drag Timer）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_draggy/)、[Dimon 发动机设置（Engine Config）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_live_adjustments/)、[Dimon 实时数据（Live Data）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_live_data/)、[Dimon 换挡提示（Redline）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_redline/)、[Dimon 故障码扫描（Fault Scanner）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_dtc_scanner/)、[Dimon 暖机助手（Warm-Up）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_warmup/)、[Dimon 电驱数据（eDrive）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_edrive/)、[Dimon 虚拟马力机（Virtual Dyno）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_dyno/)、[Dimon 车辆仪表（M Vitals）](sources/projects/DimonPrograms--dimonprograms-apps/revisions/5031c0287c4e/apps/dimon_car_vitals/)、[赛道计圈（Track Mode）](sources/projects/DimonPrograms--dimonprograms-apps/apps/dimon_track_mode/) |
 | [dmyat/smiley](https://github.com/dmyat/smiley) | 1 | [Smiley 性能仪表（PERFORMANCE）](sources/projects/dmyat--smiley/apps/smiley/) |
 | [dorindumitras/mgu-widget-app](https://github.com/dorindumitras/mgu-widget-app) | 1 | [MGU 首页应用入口（MGU widget app）](sources/projects/dorindumitras--mgu-widget-app/apps/dorin_mguhome/) |
+| [Drake1804/meridian-cluster](https://github.com/Drake1804/meridian-cluster) | 1 | [Meridian 地图仪表](sources/projects/Drake1804--meridian-cluster/apps/meridian_cluster/) |
 | [dzooky/bmrmodz](https://github.com/dzooky/bmrmodz) | 1 | [加油记录（Spritmonitor）](sources/projects/dzooky--bmrmodz/apps/spritmonitor/) |
 | [efzer1337-VP/idrive7-cluster](https://github.com/efzer1337-VP/idrive7-cluster) | 1 | [仪表组件编辑器（Cluster）](sources/projects/efzer1337-VP--idrive7-cluster/apps/owner_cluster_control/) |
 | [ENJATZ/idrive7-apps](https://github.com/ENJATZ/idrive7-apps) | 1 | [M Drive 驾驶面板](sources/projects/ENJATZ--idrive7-apps/apps/m_drive/) |
@@ -210,7 +211,7 @@ Cockpit+ 还需要在两个版本中选择一个，并添加对应的专用运�
 
 ## 兼容性说明
 
-[高德抬头显示增强](sources/projects/HXYerror--bmw-amap-hud/apps/xu_amap_hud/) 适用于配有原厂 HUD 的 ID7 车机，按 1920 × 720 的 CarPlay 画面识别高德地图。安装前请刷新运行组件源，安装「高德 CarPlay HUD 引擎」。引擎默认启用超速氛围灯提醒和诊断日志。即使关闭诊断日志，引擎仍可能将车速、加速度和车辆接口信息写入可写 U 盘的 `bmw_captures/` 目录。
+[高德抬头显示增强](sources/projects/HXYerror--bmw-amap-hud/apps/xu_amap_hud/) 适用于配有原厂 HUD 的 ID7 车机，支持全屏和分屏的 CarPlay 高德地图。请先从运行组件源安装「高德 CarPlay HUD 引擎」0.8.3。引擎随车机启动，超速氛围灯提醒默认开启。截图和诊断日志默认关闭，开启任一项均可能将行车数据写入可写 U 盘。旧版 0.8.0 即使关闭诊断日志也可能记录行车数据。
 
 F40 仪表提供手动挡和自动挡两个版本。请根据车辆变速箱选择一个版本安装，停车后再切换仪表样式。
 
