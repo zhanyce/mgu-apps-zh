@@ -12,6 +12,18 @@ Android Auto. The app's **Status** for each tells you.
 
 ![The map on the cluster](../../docs/hud/cluster-map.jpg)
 
+## 中文源 ID7 版的导航徽标
+
+“导航时显示 ///M3”默认关闭。开启后，应用在仪表显示手机地图且 BMW 转向提示被隐藏时补画徽标。普通浏览和结束导航后由原车显示车标。此项设置在车机上保存，所有驾驶员共用。
+
+1. 在百度地图中保持“CarPlay 仪表盘无图导航信息投屏”开启，让换挡提示（Redline）继续接收转向信息。
+2. 在“地图仪表盘显示 → 常规”勾选“隐藏 BMW 转向提示”。
+3. 将“导航时显示 ///M3”设为“仪表顶部”。若右侧媒体卡片消失，改选“地图上沿”。
+
+应用随主机启动，关闭此功能时不连接仪表渲染器。应用只在独立仪表图层上使用顶部位置。该图层被占用、与 HUD 共用场景或不可用时，徽标改在地图内显示。应用不写入 HUD，也不改动手机传来的导航数据。
+
+本功能已在模拟仪表上测试。实车可以停车后依次检查浏览地图、开始导航、结束导航时的车标、HUD 转向提示和右侧媒体卡片。
+
 ## Install
 
 1. In the [mgu Store](https://github.com/robertnisipeanu/mgu-store), install
@@ -283,6 +295,7 @@ node tools/test_control.js           # the socket client against fake sockets
 node tools/test_page.js              # the page against a fake SDK and HMI
 WOC_PAGE_HMI=ID8 node tools/test_page.js   # the same with iDrive 8's page
 node tools/test_profiles.js          # the driver profiles against fake sockets and SessionManager
+node tools/test_m3.js                # 导航徽标、显示位置与渲染器状态
 node tools/test_i18n.js              # every language: its words, placeholders, RHMI text files
 node tools/build.js                  # robertn_waze_cluster@<version>.src.tgz
 node tools/build.js --sdk <donor>    # also robertn_waze_cluster@<version>.tgz
@@ -306,6 +319,8 @@ Enter starts or stops a fake CarPlay stream.
 | `src/waze_cluster_control.js` | the render and patch socket clients and the status logic |
 | `src/logs_control.js` | the logs socket client |
 | `src/profile_sync.js` | the driver profile in use and its own map settings |
+| `src/m3_overlay.js`, `src/m3_badge.js` | 中文源 ID7 导航徽标的显示条件、位置和绘制 |
+| `src/cluster_render_client.js` | [上游仪表渲染客户端](https://github.com/robertnisipeanu/idrive-apps/blob/1c96bd5ed9ee2f55806612e514f4111ed0dfbaf3/native/cluster-render/js/cluster_render_client.js)（MPL-2.0，见 `package/LICENSE-cluster-render.txt`） |
 | `src/qr.js`, `src/qrcodegen.js` | the QR code PNG; Project Nayuki's generator (MIT, `LICENSE-qrcodegen.txt`) |
 | `src/previews.js` | illustrations and captions for settings, choices and Logs |
 | `tools/` | build, fakes, tests, artwork and text measurement |

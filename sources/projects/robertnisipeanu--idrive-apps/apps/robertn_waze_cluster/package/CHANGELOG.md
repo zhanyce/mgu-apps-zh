@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.11.301
+
+中文源的 ID7 版本在“常规”中新增“导航时显示 ///M3”，默认关闭。勾选“隐藏 BMW 转向提示”并保留手机的无图导航投屏，即可选择在仪表顶部或地图上沿补画徽标。仪表顶部模式可能隐藏右侧媒体卡片。应用随主机启动，关闭徽标时不连接仪表渲染器。
+
 ## 0.11.3
 
 On iDrive 8, the two checkboxes that do not work there are gone: **Hide

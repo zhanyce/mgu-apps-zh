@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "robertn_waze_cluster",
-  "version": "0.11.3",
+  "version": "0.11.301",
   "tree": "package",
   "modules": [
     "src/robertn_waze_cluster.js",
@@ -12,10 +12,15 @@
     "src/qr.js",
     "src/qrcodegen.js",
     "src/profile_sync.js",
-    "src/previews.js"
+    "src/previews.js",
+    "src/m3_overlay.js",
+    "src/m3_badge.js",
+    "src/cluster_render_client.js"
   ],
   "onDemand": [
-    "src/qrcodegen.js"
+    "src/qrcodegen.js",
+    "src/m3_badge.js",
+    "src/cluster_render_client.js"
   ],
   "sdk": [
     "oap-sdk/src/core/OnlineApp.js",

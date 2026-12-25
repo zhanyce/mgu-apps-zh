@@ -11,6 +11,7 @@ const someipBuilders = require('oap-sdk/src/someip/someipBuilders');
 const i18n = require('./i18n.js');
 const { WazeClusterControl, SHOWN_ON, SHOWN_ON_ID8, MAP_COLOURS, TURN_CARD_MODES } = require('./waze_cluster_control.js');
 const { LogsControl, ROWS: LOGS_ROWS } = require('./logs_control.js');
+const { M3Overlay, MODES: M3_MODES } = require('./m3_overlay.js');
 const { MAIN, LOGS, HINTS } = require('./previews.js');
 const { ProfileSync, sessionReader } = require('./profile_sync.js');
 
@@ -35,6 +36,7 @@ const AA_DISABLE_NAME = 'wocAaDisable';
 const AA_ZOOM_NAME = 'wocAaZoom';
 const AA_CARD_NAME = 'wocAaCard';
 const GUIDE_NAME = 'wocGuide';
+const M3_NAME = 'wocM3';
 const TURN_CARD_NAME = 'wocTurnCard';
 const CP_TURN_CARD_NAME = 'wocTurnCardCp';
 const TURN_CARD_SIZE_NAME = 'wocTurnCardSize';
@@ -142,6 +144,12 @@ class WazeClusterApp extends OnlineApp {
         const pkg = this._packageJson || this.packageJson || {};
         logger.info(`robertn_waze_cluster ${this.getAppId()} v${pkg.version} starting`);
         this._profiles.start();
+        if (!this._id8()) {
+            this._m3 = new M3Overlay(logger);
+            this._m3.start();
+            // 后台启动时须在 initialized() 前报告运行状态，车机才会保留已启用的徽标。
+            if (this._m3.client) this.registerActive();
+        }
         if (!this.rhmiApplication) {
             logger.info('no RhmiApplication for this start reason; initializing without a screen');
             return this.initialized();
@@ -153,7 +161,7 @@ class WazeClusterApp extends OnlineApp {
             .then(() => {
                 // A foreground start declares itself ACTIVE before initialized()
                 // reports the first app status, so the manager keeps it running.
-                if (foregroundStart) {
+                if (foregroundStart && !(this._m3 && this._m3.client)) {
                     this.registerActive();
                 }
                 return this.initialized();
@@ -190,7 +198,7 @@ class WazeClusterApp extends OnlineApp {
             HEAD_GENERAL_NAME, HEAD_HUD_NAME, SHOW_ON_NAME, PROFILE_NAME, PROFILE_STATUS_NAME, HUD_NAME, HUD_KEEP_NAME, HUD_SIZE_NAME, HUD_POS_NAME]
             .concat(Object.values(HUD_MOVE_NAMES), [HUD_CENTRE_NAME, CAPTURE_NAME, CAPTURE_STATUS,
                 LOGS_NAME, LOGS_SAVE, LOGS_STATUS, LOGS_PREVIEW, LOGS_URL], LOGS_ROW_NAMES);
-        if (!this._id8()) names.push(PREVIEW_NAME, CP_TURN_CARD_NAME, TURN_CARD_SIZE_NAME);
+        if (!this._id8()) names.push(PREVIEW_NAME, CP_TURN_CARD_NAME, TURN_CARD_SIZE_NAME, M3_NAME);
         names.forEach((name) => { this._components[name] = rhmi.getByName(name); });
         const missing = names.filter((name) => !this._components[name]);
         if (missing.length) {
@@ -233,8 +241,9 @@ class WazeClusterApp extends OnlineApp {
         // The SDK selects the item before the control can accept or refuse it.
         [[SHOW_ON_NAME, this._shownOnChoices(), (v) => this._control.showOn(v)], [TURN_CARD_NAME, TURN_CARD_MODES, (v) => this._control.setTurnCard(v)],
             [CP_TURN_CARD_NAME, TURN_CARD_MODES, (v) => this._control.setTurnCard(v)],
+            [M3_NAME, M3_MODES, (v) => this._m3.select(v)],
             [CP_COLOURS_NAME, MAP_COLOURS, (v) => this._control.setMapColours(v)]]
-            .filter(([name]) => name !== CP_TURN_CARD_NAME || !this._id8())
+            .filter(([name]) => !this._id8() || (name !== CP_TURN_CARD_NAME && name !== M3_NAME))
             .forEach(([name, values, set]) => this._components[name].on('action', (ev) => this._press(name, () => {
                 delete this._written[`cell:${name}:SelectedItem`];
                 set(values[ev && ev.row]);
@@ -484,7 +493,7 @@ class WazeClusterApp extends OnlineApp {
         }
         const reports = visible ?
             [this.registerActive(), this.registerHmiVisible()] :
-            [this.unregisterHmiVisible(), this.registerInactive()];
+            [this.unregisterHmiVisible(), this._m3 && this._m3.client ? this.registerActive() : this.registerInactive()];
         reports.forEach((report) => Promise.resolve(report).catch((err) =>
             logger.warn(`app status report failed: ${err && err.message}`)));
     }
@@ -515,6 +524,7 @@ class WazeClusterApp extends OnlineApp {
 
     _selectedRow(name) {
         const c = this._control;
+        if (name === M3_NAME) return M3_MODES.indexOf(this._m3.mode);
         if (name === SHOW_ON_NAME) return this._shownOnChoices().indexOf(c.shownOn());
         if (name === CP_COLOURS_NAME) return MAP_COLOURS.indexOf(c.mapColours());
         return TURN_CARD_MODES.indexOf(c.turnCard());
@@ -655,6 +665,7 @@ class WazeClusterApp extends OnlineApp {
             [GUIDE_NAME, HUD_KEEP_NAME, TURN_CARD_NAME, CP_COLOURS_NAME, CP_SAME_VIEW_NAME, AA_ENABLE_NAME, AA_DISABLE_NAME, AA_ZOOM_NAME, AA_CARD_NAME]
                 .forEach((name) => this._setVisibleComp(name, false));
         } else {
+            this._writeValueList(M3_NAME, t('///M3 during navigation'));
             this._writeTurnCard();
             this._writeCell(TURN_CARD_SIZE_NAME, 'TextDescription', c.turnCardSizeText(), 'Text', 0);
             const sizeStep = c.turnCardSizeStep();
@@ -855,6 +866,7 @@ class WazeClusterApp extends OnlineApp {
         clearTimeout(this._hideTimer);
         this._control.close();
         this._logs.close();
+        if (this._m3) this._m3.stop();
         this._profiles.stop();
         this._shutdownPromise = this._qr.chain
             .then(() => this._qr.file && this._retireQr(this.rhmiApplication.getResourceBundle(), this._qr.file))

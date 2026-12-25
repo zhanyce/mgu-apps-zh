@@ -1,6 +1,6 @@
 {
   "name": "robertn_waze_cluster",
-  "version": "0.11.3",
+  "version": "0.11.301",
   "description": "Shows the CarPlay or Android Auto map on the instrument cluster, and on the HUD if you choose. On supported cars it turns on by itself after you install it and restart the head unit.",
   "private": false,
   "main": "javascript/runner.js",
@@ -27,7 +27,8 @@
     "manifest.json",
     "CHANGELOG.md",
     "LICENSE",
-    "LICENSE-qrcodegen.txt"
+    "LICENSE-qrcodegen.txt",
+    "LICENSE-cluster-render.txt"
   ],
   "dependencies": {
     "oap-sdk": "24.10.2"
@@ -43,5 +44,6 @@
   ],
   "author": "Robert Nisipeanu",
   "license": "GPL-3.0-or-later",
+  "mguAppStartType": "autostart",
   "mguLocalOnly": true
 }

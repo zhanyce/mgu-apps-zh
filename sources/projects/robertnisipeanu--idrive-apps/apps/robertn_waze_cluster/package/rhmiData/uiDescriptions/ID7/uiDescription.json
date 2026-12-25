@@ -221,6 +221,66 @@
             }
           ]
         },
+        "65": {
+          "type": "valueList",
+          "name": "wocM3",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            },
+            "Preview": {
+              "value": 70,
+              "type": "UInt"
+            }
+          },
+          "cells": {
+            "HeaderText": {
+              "value": "///M3 during navigation",
+              "type": "Text"
+            },
+            "SelectedItem": {
+              "value": 0,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "ItemText": {
+                "value": "Off",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Off",
+                "type": "Text"
+              }
+            },
+            {
+              "ItemText": {
+                "value": "Above the map",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Above the map",
+                "type": "Text"
+              }
+            },
+            {
+              "ItemText": {
+                "value": "Top edge of map",
+                "type": "Text"
+              },
+              "ItemSelectionText": {
+                "value": "Top edge of map",
+                "type": "Text"
+              }
+            }
+          ]
+        },
         "40": {
           "type": "valueList",
           "name": "wocTurnCard",

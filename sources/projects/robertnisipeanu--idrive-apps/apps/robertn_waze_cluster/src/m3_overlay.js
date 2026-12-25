@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const MODES = ['off', 'panel', 'map'];
+const CLIENT = 'robertn_waze_cluster_m3';
+const POLL_MS = 500;
+const MAP_VIDEO = /^layer (\d+) video of waze-on-cluster on map, content z 0: shown\b/m;
+const PANEL = { target: 'panel', x: 880, y: 62, w: 160, h: 36 };
+const EDGE = { target: 'map', x: 480, y: 2, w: 128, h: 29 };
+// 上游顶部转向卡片从第 16 行开始。
+const COMPACT = { target: 'map', x: 512, y: 1, w: 64, h: 14 };
+
+function bottomCard() {
+    // 地图控制套接字只能连接一个客户端，留给设置页和驾驶员配置。
+    try {
+        const s = JSON.parse(fs.readFileSync('/run/waze-on-cluster/status.json', 'utf8'));
+        return s.state === 'showing' && s.target === 'map' && s.turn_card === 'bottom';
+    } catch (err) {
+        return false;
+    }
+}
+
+// 只在手机地图可见、渲染器已用空场景隐藏 BMW 转向框时补画。导航结束后
+// 空场景可能保留 3 秒，还要核实同一槽位中仍有被遮住的转向框（map 3）。
+function placement(text, mode, current, isBottom = bottomCard) {
+    if ((mode !== 'panel' && mode !== 'map') || typeof text !== 'string') return null;
+    if (!/^target map: slot 0x100 scene \S+ 1088x480: shown\b/m.test(text) ||
+        !MAP_VIDEO.test(text)) return null;
+    const guide = /^target guide_(?:auto|0x10[35]): slot (0x10[35]) scene \S+ 16x16: shown\b/m.exec(text);
+    if (!guide) return null;
+    const slot = text.split('\n').find((line) => line.indexOf('slot ' + guide[1] + ' status ') === 0);
+    if (!slot || !/ 0x1000310 class \d+ map 3\b/.test(slot) || / 0x1000314 class \d+ map [12]\b/.test(text)) return null;
+
+    // 部分 KOMBI 会把 panel 换成 HUD 的场景 0x1000400。只使用独立场景，
+    // 其他仪表应用、原车内容和 HUD 均优先，绝不申请或改写 HUD 图层。
+    if (mode === 'panel') {
+        const panel = /^target panel: slot 0x203 scene 0x10004f8 1920x720: (\w+)/m.exec(text);
+        const busy = text.split('\n').some((line) => /^layer \d+ \w+ of \S+ on panel,/.test(line) &&
+            !line.includes(' of ' + CLIENT + ' on panel,'));
+        const shared = /^target hud: slot \S+ scene 0x10004f8 /m.test(text);
+        if (panel && !shared && !busy && (panel[1] === 'idle' ||
+            (current === PANEL && ['acquiring', 'shown', 'lingering'].includes(panel[1])))) return PANEL;
+    }
+    return /^layer \d+ image of waze-on-cluster on map, .*: shown\b/m.test(text) && !isBottom() ? COMPACT : EDGE;
+}
+
+class M3Overlay {
+    constructor(log, options) {
+        const o = options || {};
+        this.log = log;
+        this.file = path.join(o.dir || process.cwd(), 'navigation-m3.json');
+        this.createClient = o.createClient || (() => {
+            const { ClusterRender } = require('./cluster_render_client.js');
+            return new ClusterRender(CLIENT);
+        });
+        this.mode = 'off';
+        this.client = null;
+        this.rect = null;
+        this.ref = 0;
+        this.timer = null;
+    }
+
+    start() {
+        try {
+            const mode = JSON.parse(fs.readFileSync(this.file, 'utf8')).mode;
+            if (MODES.indexOf(mode) > 0) this._apply(mode);
+        } catch (err) {
+            if (err.code !== 'ENOENT') this.log.warn('读取导航徽标设置失败：' + err.message);
+        }
+    }
+
+    select(mode) {
+        if (!MODES.includes(mode) || mode === this.mode) return;
+        try {
+            fs.writeFileSync(this.file + '.tmp', JSON.stringify({ mode }), { mode: 0o600 });
+            fs.renameSync(this.file + '.tmp', this.file);
+        } catch (err) {
+            this.log.warn('保存导航徽标设置失败：' + err.message);
+        }
+        this._apply(mode);
+    }
+
+    _apply(mode) {
+        this.stop();
+        if (mode === 'off') return;
+        const cr = this.createClient();
+        this.mode = mode;
+        this.client = cr;
+        // guide_auto 没有独立的 target 通知。仅在地图可见时读取状态。
+        cr.on('target', (name, state) => {
+            if (name === 'panel' && this.rect === PANEL && ['parked', 'waiting', 'unavailable'].includes(state)) {
+                this.panelBlocked = true;
+                this._drop();
+            }
+            if (name !== 'map') return;
+            if (state !== 'shown') this._pause();
+            else if (!this.timer) {
+                this.timer = setInterval(() => this._poll(), POLL_MS);
+                this._poll();
+            }
+        });
+        cr.on('status', (text) => {
+            if (!this.waiting || !this.timer) return;
+            this.waiting = 0;
+            if (cr.quarantine) return;
+            const rect = placement(text, this.panelBlocked ? 'map' : mode, this.rect);
+            if (!rect) this.panelBlocked = false;
+            if (this.rect === PANEL && rect && rect !== PANEL) this.panelBlocked = true;
+            // 同级视频重建后会盖住旧图层，地图内的徽标要跟着重建一次。
+            const video = rect && rect.target === 'map' ? MAP_VIDEO.exec(text)[1] : null;
+            if (rect === this.rect && video === this.video) return;
+            this._drop();
+            if (!rect) return;
+            const badge = require('./m3_badge.js');
+            // 与地图视频同级，后创建的徽标在视频之上，在转向卡片（z 1）之下。
+            this.rect = rect;
+            this.video = video;
+            this.ref = cr.image(Object.assign({ klass: 'content', z: 0, contend: false, exclusive: false,
+                iw: badge.WIDTH, ih: badge.HEIGHT, sampling: 'bilinear' }, rect));
+            if (!this.ref || !cr.pixels(this.ref, null, badge.badgePixels())) this._refused('image');
+        });
+        cr.on('refused', (op, ref, reason) => {
+            if (ref === this.ref || !ref) this._refused(reason || op);
+        });
+        cr.on('layer', (ref, state, reason) => {
+            if (ref === this.ref && state === 'error') this._refused(reason || state);
+        });
+        cr.on('quarantine', () => this._drop());
+        cr.on('disconnected', () => this._pause());
+        cr.connect();
+    }
+
+    _poll() {
+        // 同时只发一个请求。超时后重连，丢弃旧连接的迟到应答。
+        if (this.waiting) {
+            this._drop();
+            if (++this.waiting >= 3) {
+                this._pause();
+                this.client.close();
+                this.client.connect();
+            }
+            return;
+        }
+        this.waiting = 1;
+        this.client.status();
+    }
+
+    _refused(reason) {
+        this.log.warn('仪表渲染器拒绝导航徽标：' + reason);
+        if (this.rect === PANEL) {
+            this.panelBlocked = true;
+            this._drop();
+        } else {
+            this._pause();
+        }
+    }
+
+    _drop() {
+        if (this.ref) this.client.drop(this.ref);
+        this.rect = null;
+        this.video = null;
+        this.ref = 0;
+    }
+
+    _pause() {
+        clearInterval(this.timer);
+        this.timer = null;
+        this.waiting = 0;
+        this.panelBlocked = false;
+        this._drop();
+    }
+
+    stop() {
+        this._pause();
+        if (this.client) {
+            this.client.removeAllListeners();
+            this.client.close();
+            this.client = null;
+        }
+        this.mode = 'off';
+    }
+}
+
+module.exports = { MODES, M3Overlay, placement };
