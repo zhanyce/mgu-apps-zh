@@ -33,7 +33,7 @@ async function main() {
     media.cover(part(0));
     assert(!media.art);
     media.metadata(meta);
-    media.cover(Object.assign({}, part(0), { totalSize: 0 }));
+    media.cover(Object.assign({}, part(0), { totalSize: 0, coverArt: [] }));
     assert(!media.art);
     media.cover(part(0, 18));
     media.cover(part(17));
@@ -75,8 +75,8 @@ async function main() {
         log: { warn: s => { throw Error(s); } },
         onPanic: f => { panic = f; },
         ui: {
-            text: (key, v) => { label = v; return Promise.resolve(); },
-            onClick: (k, f) => { click = f; }
+            text: (key, v) => { if (key === 'STATUS') label = v; return Promise.resolve(); },
+            onClick: (k, f) => { if (k === 'REMEMBER') click = f; }
         },
         settings: {
             get: k => config[k],
@@ -100,7 +100,7 @@ async function main() {
     assert.strictEqual(config.enabled, false);
     assert(!subs && !opens);
     ctx.settings.set('enabled', true);
-    assert.equal(subs, 4);
+    assert.equal(subs, 5);
     const mode = n => api.statusFESVehicleDynamicSwitchHMI({ actualValueModeDrivingExperience: n });
     const page = n => api.statusKombiSelection({ statusActivationInstrumentPackBC: n });
     const play = n => api.trackProgress({ elapsed: n, total: 60 });
@@ -139,7 +139,7 @@ async function main() {
     panic(true);
     assert.equal(subs, 0);
     panic(false);
-    assert.equal(subs, 4);
+    assert.equal(subs, 5);
     const old = api.statusFESVehicleDynamicSwitchHMI;
     ctx.settings.set('enabled', false);
     old({ actualValueModeDrivingExperience: 5 });
@@ -148,5 +148,6 @@ async function main() {
     assert.equal(label, '已关闭');
     assert.equal(sent, 3);
     console.log('PASS 默认关闭、切歌、BC 切换、运动模式、全局停止、重启与停用');
+    await require('./carplay')(root, png, spec);
 }
 main().catch(e => { console.error(e); process.exit(1); });

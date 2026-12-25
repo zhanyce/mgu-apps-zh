@@ -3,7 +3,7 @@
   "title": "音乐封面背景",
   "description": "在 Comfort 模式下为右侧原厂音乐卡片添加当前专辑的淡色背景。",
   "vendor": "zhanyce",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "loggingId": "ZCA1",
   "autostart": true,
   "mguHmi": ["ID7"],
@@ -25,6 +25,12 @@
       "playerMetadata": "rs",
       "trackProgress": "rs",
       "coverArt": "rs"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "从 CarPlay 当前曲目读取本机封面",
+      "_instances": "CarPlayMedia",
+      "currentItemMetadata": "rs",
+      "playerState": "rs"
     }
   },
   "screens": [
@@ -36,12 +42,19 @@
       "items": [
         ["text", "STATUS", "已关闭"],
         ["text", "GUIDE", "请先用 BC 键切到音乐卡片，再启用背景。"],
-        ["button", "REMEMBER", "重新记住当前音乐卡片"]
+        ["button", "REMEMBER", "重新记住当前音乐卡片"],
+        ["button", "EXPORT", "扫码导出日志"]
       ]
+    },
+    {
+      "name": "REPORT",
+      "kind": "canvas",
+      "title": "扫码导出日志",
+      "buttons": [["REFRESH_LOG", "刷新日志"]]
     }
   ],
   "settings": [
-    { "key": "enabled", "label": "在 Comfort 模式显示封面背景", "type": "bool", "default": false },
+    { "key": "enabled", "label": "在舒适模式显示封面背景", "type": "bool", "default": false },
     { "key": "strength", "label": "背景浓度", "type": "choice", "default": "normal",
       "options": [["soft", "柔和"], ["normal", "标准"], ["strong", "浓郁"]] },
     { "key": "bc", "label": "音乐卡片编号", "type": "string", "default": "", "hidden": true }

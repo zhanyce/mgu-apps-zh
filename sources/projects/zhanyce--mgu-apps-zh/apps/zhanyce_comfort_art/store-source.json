@@ -1,7 +1,7 @@
 {
   "id": "zhanyce_comfort_art",
-  "version": "0.1.0",
-  "upstreamVersion": "0.1.0",
+  "version": "0.1.1",
+  "upstreamVersion": "0.1.1",
   "title": "音乐封面背景",
   "description": "在 Comfort 模式下，将当前专辑封面淡化显示在右侧原厂音乐卡片后方。默认关闭，仅适用 ID7，首次安装后请停车重启主机。",
   "translations": {},

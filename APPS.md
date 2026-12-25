@@ -193,7 +193,7 @@
 | [行车温度叠加](https://github.com/metil31/idrive-apps) | 在抬头显示或仪表上查看发动机机油、冷却液和变速箱油温。 | `0.1.6` | [预构建包](sources/projects/metil31--idrive-apps/apps/drive_temps/) |
 | [Kluster 飞行仪表主题](https://github.com/kittu5523/id7-cluster) | 在 iDrive 7 仪表上显示霓虹、飞行座舱和指针仪表主题，可按驾驶模式切换。 | `0.4.2` | [预构建包](sources/projects/kittu5523--id7-cluster/apps/kluster/) |
 | [座舱氛围灯](https://github.com/kazdenleo/mgu-car-expenses) | 按驾驶模式或转速切换氛围灯。可选灯效会写入车身控制模块，请勿与其他控制同一 LIN 总线的灯光应用同时启用。 | `0.2.3` | [预构建包](sources/projects/kazdenleo--mgu-car-expenses/apps/cabin_lights/) |
-| [音乐封面背景](https://github.com/zhanyce/mgu-apps-zh) | 在 Comfort 模式下，将当前专辑封面淡化显示在右侧原厂音乐卡片后方。默认关闭，仅适用 ID7，首次安装后请停车重启主机。 | `0.1.0` | [预构建包](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/) |
+| [音乐封面背景](https://github.com/zhanyce/mgu-apps-zh) | 在 Comfort 模式下，将当前专辑封面淡化显示在右侧原厂音乐卡片后方。默认关闭，仅适用 ID7，首次安装后请停车重启主机。 | `0.1.1` | [预构建包](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/) |
 
 ## 出行
 
