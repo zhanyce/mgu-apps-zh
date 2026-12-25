@@ -4,6 +4,7 @@
 const net = require('net');
 const SOCKET = '/dev/shm/mgu-updater/updater.sock';
 const TOOL = 'cluster-guide-m3';
+const VERSION = '0.1.1';
 const SOURCE = 'zhanyce/mgu-apps-zh';
 const STANDARD = 'robertnisipeanu/idrive-apps';
 
@@ -101,10 +102,10 @@ class GuideInstaller {
             this._set('installing');
             return;
         }
-        if (tool.installed) {
-            if (tool.installed !== '0.1.0') return this.stop('store');
+        if (tool.installed === VERSION) {
             return this.stop(this.state === 'installing' || tool.pendingReboot ? 'restart' : 'installed');
         }
+        if (tool.installed && tool.installed !== '0.1.0') return this.stop('store');
         if (this.state === 'installing') {
             if (tool.error) this.stop('store');
             return;
@@ -115,7 +116,7 @@ class GuideInstaller {
         if (!matches(renderer, 'cluster-render', STANDARD) || renderer.installed !== '0.11.0' ||
             renderer.pendingReboot || renderer.queued) return this.stop('renderer');
         if (s.busy || !s.online || source.error || source.status !== 'ok' ||
-            tool.version !== '0.1.0' || tool.status !== 'available' || tool.compat !== 'yes' ||
+            tool.version !== VERSION || tool.status !== (tool.installed ? 'update' : 'available') || tool.compat !== 'yes' ||
             tool.pendingReboot) return this.stop('store');
         this._set('installing');
         timeout(90000);

@@ -152,7 +152,7 @@ class WazeClusterApp extends OnlineApp {
             this._m3Tool = new GuideInstaller(updatePreview);
             this._m3 = new M3Overlay(logger, {
                 onGuideState: () => {
-                    if (this._m3.guideState === 'waiting' || this._m3.guideState === 'shown') this._m3Tool.stop();
+                    if (this._m3.preparedGuide) this._m3Tool.stop();
                     updatePreview();
                 }
             });
@@ -713,7 +713,7 @@ class WazeClusterApp extends OnlineApp {
         this._m3.select(mode);
         // 升级前已经选过这一项的车主可再次点选。恢复设置和移动光标不会调用这里。
         if (mode !== 'guide') this._m3Tool.stop();
-        else if (['map', 'inactive'].includes(this._m3.guideState)) this._m3Tool.start();
+        else if (!this._m3.preparedGuide) this._m3Tool.start();
     }
 
     _hint(name, choice) {
@@ -721,9 +721,9 @@ class WazeClusterApp extends OnlineApp {
         if (name === M3_NAME && this._m3.mode === 'guide' && choice === MAIN.wocM3.choices[M3_MODES.indexOf('guide')]) {
             const tool = this._m3Tool.state;
             const guide = this._m3.guideState;
-            if (tool && (guide === 'map' || guide === 'inactive')) {
+            if (tool && !this._m3.preparedGuide) {
                 if (tool !== 'installed') return HINTS['m3_' + tool];
-                if (guide === 'inactive') return HINTS.m3_restart;
+                if (['inactive', 'waiting', 'shown', 'pending'].includes(guide)) return HINTS.m3_restart;
             }
             if (c.clusterOn() === false) return HINTS.cluster;
             if (c.hideGuidance() === false || c.guidanceUnavailable()) return HINTS.m3_hide;

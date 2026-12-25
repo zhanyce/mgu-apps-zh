@@ -12,6 +12,7 @@ const GUIDE_CAPABILITY = /^  guide_m3: 1920x720, logo 198x88 at 861,52$/m;
 // 仪表原图按 1:1 放置，中心在地图起点（y=134）上方约 38 像素。
 const PANEL = { target: 'panel', x: 861, y: 52, w: 198, h: 88 };
 const GUIDE = Object.assign({}, PANEL, { target: 'm3_guide' });
+const GUIDE_READY = Object.assign({}, PANEL, { target: 'm3_guide_ready' });
 // 保留原图上方的透明留边，让字标从地图第 26 行附近开始，避开上沿的渐暗区域。
 const EDGE = { target: 'map', x: 454, y: 0, w: 180, h: 80 };
 // 上游顶部转向卡片从第 16 行开始，紧凑模式的字标在第 1 至 14 行。
@@ -27,12 +28,13 @@ function bottomCard() {
     }
 }
 
-// 只在手机地图可见、渲染器已用空场景隐藏 BMW 转向框时补画。导航结束后
-// 空场景可能保留 3 秒，还要核实同一槽位中仍有被遮住的转向框（map 3）。
+// 新渲染器可在地图可见时缓存徽标，跟随转向场景显示和退出。
+// 其他模式和旧渲染器仍须等到 BMW 转向框退到后台。
 function placement(text, mode, current, isBottom = bottomCard) {
     if (MODES.indexOf(mode) <= 0 || typeof text !== 'string') return null;
     if (!/^target map: slot 0x100 scene \S+ 1088x480: shown\b/m.test(text) ||
         !MAP_VIDEO.test(text)) return null;
+    if (mode === 'guide' && GUIDE_CAPABILITY.test(text) && /^  guide_m3_ready: 1$/m.test(text)) return GUIDE_READY;
     const guide = /^target guide_(?:auto|0x10[35]): slot (0x10[35]) scene (\S+) (16x16|1920x720): shown\b/m.exec(text);
     if (!guide) return null;
     const extended = guide[2] === '0x10004f1' && guide[3] === '1920x720' && GUIDE_CAPABILITY.test(text);
@@ -72,6 +74,10 @@ class M3Overlay {
         this.rect = null;
         this.ref = 0;
         this.timer = null;
+    }
+
+    get preparedGuide() {
+        return this.rect === GUIDE_READY;
     }
 
     start() {
@@ -150,6 +156,7 @@ class M3Overlay {
             this.rect = rect;
             this.video = video;
             if (rect === GUIDE && this.guideState !== 'blocked') this._guideState('pending');
+            if (this.preparedGuide) this._guideState('waiting');
             this.ref = cr.image(Object.assign({ klass: 'content', z: 0, contend: false, exclusive: false,
                 iw: badge.WIDTH, ih: badge.HEIGHT, sampling: 'bilinear' }, rect));
             if (!this.ref || !cr.pixels(this.ref, null, pixels)) this._refused('image');
@@ -162,6 +169,7 @@ class M3Overlay {
             if (state === 'error') this._refused(reason || state);
             // shown 是服务端对当前图层的回执。仪表最终如何裁切，仍需实车确认。
             else if (this.rect === GUIDE) this._guideState(state === 'shown' ? 'shown' : 'pending');
+            else if (this.preparedGuide) this._guideState(state === 'shown' ? 'shown' : 'waiting');
         });
         cr.on('quarantine', () => {
             this._drop();
@@ -174,8 +182,11 @@ class M3Overlay {
     _poll() {
         // 同时只发一个请求。超时后重连，丢弃旧连接的迟到应答。
         if (this.waiting) {
-            this._drop();
-            this._guideState('pending');
+            // 缓存图层由渲染器直接控制显隐，单次状态应答延迟无需重传。
+            if (!this.preparedGuide) {
+                this._drop();
+                this._guideState('pending');
+            }
             if (++this.waiting >= 3) {
                 this._pause();
                 this.client.close();
@@ -192,7 +203,7 @@ class M3Overlay {
         if (this.rect === PANEL) {
             this.panelBlocked = true;
             this._drop();
-        } else if (this.rect === GUIDE) {
+        } else if (this.rect === GUIDE || this.preparedGuide) {
             // 状态查询和创建图层之间，转向场景可能因告警或结束导航而退出。
             this._drop();
             this._guideState('blocked');

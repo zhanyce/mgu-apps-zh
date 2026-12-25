@@ -16,7 +16,7 @@ def check(text):
         "全屏层 0x203 空闲": has(r"^target panel: slot 0x203 .*: idle\b"),
         "右侧 0x200 有前台内容": has(r"^slot 0x200 status 2: .*\b0x[1-9a-f][0-9a-f]* class \d+ map 1\b"),
         "导航场景已接收车标": bool(hold and
-            has(r"^slot " + hold[2] + r" status 2: .*0x1000310 class \d+ map 3\b") and
+            has(r"^slot " + hold[2] + r" status 2: .*0x10004f1 class \d+ map 1\b") and
             has(r"^layer \d+ image of robertn_waze_cluster_m3 on " + hold[1] + r", .*: shown\b")),
         "Redline 在 HUD 显示": has(r"^target hud: slot 0x3[27]3 .*: shown\b") and
                                 has(r"^layer \d+ image of redline on hud, .*: shown\b"),

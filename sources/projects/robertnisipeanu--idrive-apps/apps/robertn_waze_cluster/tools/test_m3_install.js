@@ -15,7 +15,7 @@ function snapshot() {
         type: 'state', unit: { hmi: 'ID7' }, online: true, catalog: { checking: false },
         sources: [{ id: 'zh', type: 'github', label: source, channel: 'releases', status: 'ok' }],
         components: [
-            { id: tool, kind: 'tool', version: '0.1.0', installed: null, from: source, source: 'zh',
+            { id: tool, kind: 'tool', version: '0.1.1', installed: null, from: source, source: 'zh',
                 installAs: tool, status: 'available', compat: 'yes' },
             { id: renderer, kind: 'tool', installed: '0.11.0', from: 'robertnisipeanu/idrive-apps' }
         ]
@@ -56,7 +56,7 @@ function start() {
     s.busy = { id: tool, op: 'install' };
     socket.send(s);
     s.busy = null;
-    s.components[0].installed = '0.1.0';
+    s.components[0].installed = '0.1.1';
     socket.send(s);
     socket.emit('close');
     assert.deepStrictEqual(requests, [query, install]);
@@ -65,6 +65,20 @@ function start() {
 }
 console.log('ok   只安装中文源实验工具一次，等待商店确认安装成功');
 
+{
+    const { socket, states, requests } = start();
+    const s = snapshot();
+    Object.assign(s.components[0], { installed: '0.1.0', status: 'update' });
+    socket.send(s);
+    socket.send(s);
+    assert.deepStrictEqual(states, ['checking', 'installing']);
+    Object.assign(s.components[0], { installed: '0.1.1', status: 'installed' });
+    socket.send(s);
+    assert.deepStrictEqual(states, ['checking', 'installing', 'restart']);
+    assert.deepStrictEqual(requests, [query, install]);
+}
+console.log('ok   只升级已知旧版，商店报告新版安装成功后才提示重启');
+
 for (const modify of [
     s => { s.unit.hmi = 'ID8'; }, s => { s.online = false; }, s => { s.safeMode = {}; },
     s => { s.busy = { id: 'other' }; }, s => { s.rebooting = true; },
@@ -72,6 +86,8 @@ for (const modify of [
     s => { s.sources[0].label = 'other/mgu-apps-zh'; }, s => { s.sources[0].channel = 'branch:dev'; },
     (s, c) => { c.from = 'other/mgu-apps-zh'; }, (s, c) => { c.source = 'other'; },
     (s, c) => { c.installAs = 'other'; }, (s, c) => { c.version = '0.2.0'; },
+    (s, c) => { c.version = '0.1.0'; }, (s, c) => { c.installed = '0.1.0'; },
+    (s, c) => { c.installed = '0.1.2'; c.status = 'update'; },
     (s, c) => { c.compat = 'no'; }, (s, c) => { c.blocked = 'busy'; },
     (s, c) => { c.kind = 'app'; }, s => { s.components.shift(); },
     s => { s.components.push({ id: tool + '@other', installAs: tool }); }
@@ -103,7 +119,7 @@ for (const queued of [false, true]) {
         assert.strictEqual(client.state, 'installing');
         s.components[0].queued = false;
     }
-    s.components[0].installed = '0.1.0';
+    s.components[0].installed = '0.1.1';
     socket.send(s);
     assert.strictEqual(client.state, queued ? 'restart' : 'installed');
     assert.deepStrictEqual(requests, [query]);

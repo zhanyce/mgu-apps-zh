@@ -26,6 +26,15 @@ const panel = placement(route, 'panel');
 const edge = placement(route, 'map');
 const trial = route.replace('16x16: shown (us)', '1920x720: shown (us)\n  guide_m3: 1920x720, logo 198x88 at 861,52');
 const guide = placement(trial, 'guide');
+const prepared = trial + '\n  guide_m3_ready: 1';
+const idle = prepared.replace(/^target guide_.*$\n|^slot 0x105.*$\n/gm, '');
+const cache = placement(idle, 'guide');
+assert.deepStrictEqual(cache, Object.assign({}, panel, { target: 'm3_guide_ready' }));
+for (const mode of ['off', 'panel', 'map']) assert.strictEqual(placement(idle, mode), null);
+for (const text of [idle.replace('1088x480: shown', '1088x480: parked'), idle.replace('waze-on-cluster', 'other'),
+    idle.replace('guide_m3_ready: 1', 'guide_m3_ready: 0'), idle.replace('guide_m3:', 'other:')]) {
+    assert.strictEqual(placement(text, 'guide'), null);
+}
 assert.deepStrictEqual(guide, Object.assign({}, panel, { target: 'm3_guide' }));
 assert.strictEqual(placement(trial.replace(/0x105/g, '0x103').replace('guide_auto', 'guide_0x103'), 'guide'), guide);
 assert.strictEqual(placement(trial.replace('0x10004f8', '0x1000400'), 'guide'), guide);
@@ -109,7 +118,7 @@ class Render extends EventEmitter {
     status() { this.requests++; }
     image(opts) {
         assert.strictEqual(this.live, null);
-        assert(['panel', 'map', 'm3_guide'].includes(opts.target));
+        assert(['panel', 'map', 'm3_guide', 'm3_guide_ready'].includes(opts.target));
         assert.strictEqual(opts.contend, false);
         assert.strictEqual(opts.exclusive, false);
         assert.deepStrictEqual([opts.iw, opts.ih], [198, 88]);
@@ -241,6 +250,31 @@ try {
     assert.strictEqual(trialClient.images, 2);
     assert(warnings.pop().includes('guide badge unavailable'));
     console.log('ok   标准版、等待导航、图层回执、拒绝、重试和地图退出的状态提示');
+    trialClient.emit('target', 'map', 'shown');
+    trialClient.emit('status', idle);
+    assert(app.preparedGuide);
+    assert.strictEqual(app.guideState, 'waiting');
+    trialClient.emit('layer', app.ref, 'shown');
+    app._poll();
+    app._poll();
+    assert.strictEqual(app.guideState, 'shown');
+    for (const status of [prepared.replace(', 0x1000310 class 0 map 3', ''), prepared, idle, prepared]) {
+        if (!app.waiting) app._poll();
+        trialClient.emit('status', status);
+        assert.strictEqual(trialClient.live, 'm3_guide_ready');
+        assert.strictEqual(trialClient.images, 3);
+    }
+    trialClient.emit('layer', app.ref, 'waiting');
+    assert.strictEqual(app.guideState, 'waiting');
+    app._poll();
+    trialClient.emit('status', idle.replace('waze-on-cluster', 'other'));
+    assert.strictEqual(trialClient.live, null);
+    app._poll();
+    trialClient.emit('status', idle);
+    assert(app.preparedGuide);
+    trialClient.emit('target', 'map', 'parked');
+    assert.strictEqual(trialClient.live, null);
+    console.log('ok   导航前缓存原图，切换时复用，视频或地图退出时释放');
     app.select('off');
     app.start();
     assert.strictEqual(app.client, null);

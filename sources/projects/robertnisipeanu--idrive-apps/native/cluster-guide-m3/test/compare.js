@@ -57,6 +57,8 @@ async function run(trial, slot, fixed = false) {
     const media = () => /^slot 0x200 status 2: 0x100a200 class 0 map 1/m.test(status);
     const normal = () => media() && /^target panel: .*: idle\b/m.test(status);
     const clear = () => !status.includes(badgeLine);
+    const cached = () => status.includes(badgeLine + target) && !shown(badgeLine) &&
+        !status.includes(badgeLine + 'panel') && !status.includes(badgeLine + 'map');
     const together = () => shown(badgeLine + target) && shown('video of waze-on-cluster on map') &&
         shown('image of redline on hud') && (trial ? normal() : !media());
     async function check(label, ok, ms = 5000) {
@@ -125,7 +127,11 @@ async function run(trial, slot, fixed = false) {
         });
         badge.select(trial ? 'guide' : 'panel');
         await wait(620);
-        await check('浏览地图不补画车标', () => clear() && normal());
+        await check('浏览地图不补画车标', () => normal() && (trial ? cached() : clear()));
+        if (trial) {
+            assert(!status.includes('0x10004f1 class 0 map 1'));
+            assert(!(await snapshot()).includes(' ' + target + '='));
+        }
         if (trial && fixed) await rejectImage({}, 'guide badge unavailable');
         cmd('navigate');
         await check(trial ? '导航时媒体在前台，未申请全屏层' : '原方案申请全屏层，模拟媒体随后被收起', together);
@@ -160,12 +166,13 @@ async function run(trial, slot, fixed = false) {
         if (trial && !fixed) {
             cmd('warning');
             await check('安全带警告优先，车标退出', () =>
-                clear() && normal() && status.includes('0x1000314 class 0 map 1'));
+                cached() && normal() && status.includes('0x1000314 class 0 map 1'));
+            assert(!(await snapshot()).includes(' ' + target + '='));
             cmd('clear');
             cmd('navigate');
             await check('警告解除，转向场景恢复', together, 7500);
             map.set(v, { guide_hold: false });
-            await check('保留 BMW 转向提示时释放徽标', () => normal() && clear());
+            await check('保留 BMW 转向提示时隐藏徽标', () => normal() && cached());
             map.set(v, { guide_hold: true });
             await check('重新隐藏转向提示后恢复徽标', together);
             badge.select('map');
@@ -174,8 +181,10 @@ async function run(trial, slot, fixed = false) {
             await check('返回顶部无全屏层', together);
         }
         cmd('end');
-        await check('结束导航释放车标', () => clear() && normal() && shown('image of redline on hud'), 6500);
+        await check('结束导航释放车标', () => (trial ? cached() && !status.includes('0x10004f1 class 0 map 1') : clear()) &&
+            normal() && shown('image of redline on hud'), 6500);
         if (trial) {
+            assert(!(await snapshot()).includes(' ' + target + '='));
             cmd('navigate');
             await check('再次开始导航', together);
             map.set(v, { visible: false });
@@ -186,6 +195,7 @@ async function run(trial, slot, fixed = false) {
             await check('关闭选项后只保留原来的转向占位场景', () =>
                 normal() && clear() && status.includes('0x1000310 class 0 map 3'));
             if (fixed) await rejectImage({ x: 1244 }, 'unexpected guide badge size or position');
+            if (fixed) await rejectImage({ target: 'm3_guide_ready', y: 32 }, 'unexpected guide badge size or position');
             assert(!(await snapshot()).includes(' ' + target + '='));
         }
         assert.deepEqual(hudLost, []);

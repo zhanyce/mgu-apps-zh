@@ -1232,7 +1232,9 @@ async function main() {
         const requests = [render.received.length, patch.received.length];
         const inactive = inactiveReports;
         app._m3.file = PENDING + '.badge';
-        app._m3.createClient = () => Object.assign(new EventEmitter(), { connect() {}, close() {}, status() {} });
+        app._m3.createClient = () => Object.assign(new EventEmitter(), {
+            connect() {}, close() {}, status() {}, image() { return 1; }, pixels() { return true; }, drop() {}
+        });
         const requestsToStore = [];
         const makeStore = () => Object.assign(new EventEmitter(), {
             setEncoding() {}, destroy() {},
@@ -1269,6 +1271,13 @@ async function main() {
             assert.deepStrictEqual(requestsToStore, [{ op: 'status' }]);
             store.emit('close');
             assert(preview['0:Description'].includes('检查网络'));
+            const oldGuide = '  guide_m3: 1920x720, logo 198x88 at 861,52\n' +
+                'target map: slot 0x100 scene 0x10004f0 1088x480: shown\n' +
+                'layer 1 video of waze-on-cluster on map, content z 0: shown';
+            app._m3._poll();
+            client.emit('status', oldGuide);
+            assert.strictEqual(app._m3.guideState, 'waiting');
+            assert.strictEqual(opens, 1);
             app._lastPress.wocM3 = 0;
             m3.pick(3);
             assert.strictEqual(opens, 2);
@@ -1277,7 +1286,7 @@ async function main() {
                 type: 'state', unit: { hmi: 'ID7' }, online: true,
                 sources: [{ id: 'zh', type: 'github', label: 'zhanyce/mgu-apps-zh', status: 'ok' }],
                 components: [
-                    { id: 'cluster-guide-m3', kind: 'tool', version: '0.1.0', status: 'available',
+                    { id: 'cluster-guide-m3', kind: 'tool', version: '0.1.1', installed: '0.1.0', status: 'update',
                         source: 'zh', from: 'zhanyce/mgu-apps-zh', compat: 'yes' },
                     { id: 'cluster-render', kind: 'tool', installed: '0.11.0', from: 'robertnisipeanu/idrive-apps' }
                 ]
@@ -1286,13 +1295,14 @@ async function main() {
             assert(preview['0:Description'].includes('正在安装 M3'));
             assert.deepStrictEqual(requestsToStore, [{ op: 'status' }, { op: 'status' },
                 { op: 'install', id: 'cluster-guide-m3' }]);
-            state.components[0].installed = '0.1.0';
+            state.components[0].installed = '0.1.1';
             store.emit('data', JSON.stringify(state) + '\n');
             assert(preview['0:Description'].includes('实验工具已安装'));
             m3.emit('focus', { row: 2 });
             assert(preview['0:Description'].includes('地图内'));
-            app._m3._poll();
-            client.emit('status', '  guide_m3: 1920x720, logo 198x88 at 861,52\nlayer 1 video of waze-on-cluster on map, content z 0: shown');
+            client.emit('disconnected');
+            client.emit('target', 'map', 'shown');
+            client.emit('status', oldGuide + '\n  guide_m3_ready: 1');
             assert(preview['0:Description'].includes('地图内'));
             m3.emit('focus', { row: 3 });
             assert(preview['0:Description'].includes('实验工具已生效'));

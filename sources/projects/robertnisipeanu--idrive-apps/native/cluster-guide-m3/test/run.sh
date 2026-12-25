@@ -18,4 +18,5 @@ docker run --rm --network none --cpus 4 -v "$tool:/tool:ro" -v "$app:/tmp/app:ro
     make -s -j4 BUILD=build/linux CXXFLAGS="-std=c++14 -O1 -Wall -Wextra" build/linux/host/guide_host
     node /tool/test/compare.js
     node /tool/test/hud_flow.js
+    node /tool/test/transition.js
     '
