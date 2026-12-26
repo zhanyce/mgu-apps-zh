@@ -1,7 +1,7 @@
 {
   "id": "jap_ridetube",
-  "version": "0.7.5",
-  "upstreamVersion": "0.7.4",
+  "version": "0.7.6",
+  "upstreamVersion": "0.7.5",
   "title": "RideTube",
   "description": "浏览 YouTube 频道和视频，默认在驻车时显示画面。",
   "translations": {
@@ -13,7 +13,8 @@
     "Subtitles": "字幕",
     "Download subtitles": "下载字幕",
     "Show subtitles": "显示字幕",
-    "Hide subtitles": "隐藏字幕"
+    "Hide subtitles": "隐藏字幕",
+    "YouTube is blocking this connection as a bot: try another network (Wi-Fi or another phone)": "YouTube 拒绝当前连接，请改用其他网络（Wi-Fi 或其他手机）"
   },
   "kit": "sources/projects/JustAnotherPU--ridetube",
   "sharedKit": [

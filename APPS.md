@@ -15,7 +15,7 @@
 | [绿灯提醒](https://github.com/alexp50/bmw-apps) | 根据前视摄像头识别的信号灯状态提示起步。 | `0.2.506` | [预构建包](sources/projects/alexp50--bmw-apps/apps/green_light_alert/) |
 | [M-Copilot](https://github.com/hexlay/idrive7-custom-apps) | 在行车界面查看驾驶提示与车辆状态。 | `2.0.3` | [预构建包](sources/projects/hexlay--idrive7-custom-apps/apps/m_copilot/) |
 | [泊车距离](https://github.com/alexp50/bmw-apps) | 显示泊车雷达距离、转向轨迹和车身姿态。 | `0.1.806` | [预构建包](sources/projects/alexp50--bmw-apps/apps/parking_clearance/) |
-| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.2.8` | [预构建包](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
+| [换挡提示](https://github.com/cauliflowermossgrape/idrive7-apps) | 显示当前转速和挡位，在设定转速提示换挡。 | `2.2.9` | [预构建包](sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/) |
 | [行程电脑](https://github.com/alexp50/bmw-apps) | 汇总行程、油耗和燃油费用，显示海拔与续航。 | `1.0.9` | [预构建包](sources/projects/alexp50--bmw-apps/apps/road_trip_computer/) |
 | [加减速计时](https://github.com/giuseppesalatino-boop/mgu-apps) | 使用 DSC 加速度信号补偿坡度影响。 | `1.3.2` | [预构建包](sources/projects/giuseppesalatino-boop--mgu-apps/true-time/app/) |
 | [暖机助手](https://github.com/cauliflowermossgrape/idrive7-apps) | 根据机油和冷却液温度估算暖机时间。 | `1.12.19` | [预构建包](sources/projects/cauliflowermossgrape--idrive7-apps/apps/warmup/) |
@@ -72,6 +72,7 @@
 | [F40 仪表（手动挡）](https://github.com/alexbxl666/f40-cluster-widgets) | 适用于宝马 1 系 F40 手动挡，提供公路和 M 两种仪表样式及换挡提示。请按变速箱类型二选一安装。 | `0.7.5` | [预构建包](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets/) |
 | [F40 仪表（自动挡）](https://github.com/alexbxl666/f40-cluster-widgets) | 适用于宝马 1 系 F40 自动挡，显示车辆实际挡位，缺少信号时不推算。请按变速箱类型二选一安装。 | `0.1.2` | [预构建包](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets_auto/) |
 | [Meridian 地图仪表](https://github.com/Drake1804/meridian-cluster) | 适用于 BMW X5（G05）ID7。以手机地图为背景，显示车速、转速、油温、水温和下一次转向。请先停用其他仪表主题，并将仪表中央区域设为地图视图。 | `0.1.16` | [预构建包](sources/projects/Drake1804--meridian-cluster/apps/meridian_cluster/) |
+| [M550i 午夜双表盘](https://github.com/tkdwns75757272-debug/m550-midnight) | 适用于 G30 的 iDrive 7 仪表（1920 × 720）。显示挡位、转速和油温，默认关闭。仅在 READY、P 挡、车辆静止时启用或预览，请以原厂仪表和警告灯为准。 | `2.0.1` | [预构建包](sources/projects/tkdwns75757272-debug--m550-midnight/apps/m550_midnight/) |
 
 ## 诊断
 
@@ -93,7 +94,7 @@
 | [elDrive 充电仪表](https://github.com/beele/eldrive) | 查看纯电车型的电量、续航、充电记录和低压电池状态。 | `1.1.6` | [预构建包](sources/projects/beele--eldrive/apps/eldrive/) |
 | [F44 交通标志诊断](https://github.com/benspa900/mon-vitals-idrive7) | 检查本车交通标志和信号灯识别接口。 | `0.1.6` | [预构建包](sources/projects/benspa900--mon-vitals-idrive7/apps/f44_traffic_diag/) |
 | [发动机配置](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看和调整兼容的发动机参数。可选的 xDrive 方向盘快捷键默认关闭。 | `0.9.2705` | [预构建包](sources/projects/cauliflowermossgrape--idrive7-apps/apps/live_adjustments/) |
-| [实时数据](https://github.com/cauliflowermossgrape/idrive7-apps) | 从车辆信号中选择需要观察的数据。 | `1.2.27` | [预构建包](sources/projects/cauliflowermossgrape--idrive7-apps/apps/live_data/) |
+| [实时数据](https://github.com/cauliflowermossgrape/idrive7-apps) | 从车辆信号中选择需要观察的数据。 | `1.2.28` | [预构建包](sources/projects/cauliflowermossgrape--idrive7-apps/apps/live_data/) |
 | [保养信息](https://github.com/cauliflowermossgrape/idrive7-apps) | 查看车辆的保养项目和到期状态。 | `1.7.17` | [预构建包](sources/projects/cauliflowermossgrape--idrive7-apps/apps/service/) |
 | [自动启停记录](https://github.com/alexp50/bmw-apps) | 查看自动启停受限原因与近期记录。 | `0.1.307` | [预构建包](sources/projects/alexp50--bmw-apps/apps/start_stop_insight/) |
 | [车辆遥测](https://github.com/alexp50/bmw-apps) | 按系统查看动力、热管理、空调和底盘数据。 | `0.2.6` | [预构建包](sources/projects/alexp50--bmw-apps/apps/telemetry_studio/) |
@@ -128,7 +129,7 @@
 | [仪表主题](https://github.com/bimmer-lab/apps) | 选择仪表布局、配色和换挡提示样式。 | `0.19.13` | [预构建包](sources/projects/bimmer-lab--apps/apps/cluster_themes/) |
 | [HUD 显示设置](https://github.com/alexp50/bmw-apps) | 配置抬头显示中的导航提示、挡位与暖机信息。 | `0.1.606` | [预构建包](sources/projects/alexp50--bmw-apps/apps/drive_hud_full/) |
 | [仪表摄像头](https://github.com/alexp50/bmw-apps) | 在兼容仪表中查看夜视或泊车摄像头画面。 | `0.2.106` | [预构建包](sources/projects/alexp50--bmw-apps/apps/front_camera_cluster/) |
-| [G21 加热控制](https://github.com/NamelsMissing/mgu-apps) | 设置座椅、方向盘和车窗自动加热，可查看控制单元识别结果和工作记录。 | `0.6.7` | [预构建包](sources/projects/NamelsMissing--mgu-apps/apps/g21_wheelheat/) |
+| [G21 加热控制](https://github.com/NamelsMissing/mgu-apps) | 设置座椅、方向盘和车窗自动加热，可查看控制单元识别结果和工作记录。 | `0.6.9` | [预构建包](sources/projects/NamelsMissing--mgu-apps/apps/g21_wheelheat/) |
 | [HUD 小组件](https://github.com/bimmer-lab/apps) | 在兼容的抬头显示器中组合挡位、温度与换挡灯。 | `0.15.807` | [预构建包](sources/projects/bimmer-lab--apps/apps/idrive_hud_widgets/) |
 | [idv7lol 仪表](https://github.com/ALMSTRA/idv7lol) | 预览和切换自定义仪表，支持 U 盘导入主题。在线商店默认关闭，仅限驻车时使用。 | `0.2.3602` | [预构建包](sources/projects/ALMSTRA--idv7lol/apps/idv7lol/) |
 | [后排舒适控制](https://github.com/alexp50/bmw-apps) | 操作兼容 G12 后排座椅、空调与遮阳设备。 | `0.5.702` | [预构建包](sources/projects/alexp50--bmw-apps/apps/rear_comfort/) |
@@ -232,7 +233,7 @@
 | [西洋双陆棋](https://github.com/mistergahan/mgu-backgammon) | 选择长局或短局，进行本地双人或人机对局。 | `0.1.104` | [车机构建](sources/projects/mistergahan--mgu-backgammon/apps/dk_backgammon/) |
 | [Freedoom](https://github.com/cauliflowermossgrape/idrive7-apps) | 使用 iDrive 旋钮操控游戏，支持存档。 | `1.7.2213` | [预构建包](sources/projects/cauliflowermossgrape--idrive7-apps/apps/doom/) |
 | [GIF 首页组件](https://github.com/NamelsMissing/mgu-apps) | 将自选 GIF 动画显示在首页。 | `0.4.102` | [预构建包](sources/projects/NamelsMissing--mgu-apps/apps/gif_home/) |
-| [RideTube](https://github.com/JustAnotherPU/ridetube) | 浏览 YouTube 频道和视频，默认在驻车时显示画面。 | `0.7.5` | [预构建包](sources/projects/JustAnotherPU--ridetube/apps/jap_ridetube/) |
+| [RideTube](https://github.com/JustAnotherPU/ridetube) | 浏览 YouTube 频道和视频，默认在驻车时显示画面。 | `0.7.6` | [预构建包](sources/projects/JustAnotherPU--ridetube/apps/jap_ridetube/) |
 | [Spotify Connect](https://github.com/hexlay/idrive7-custom-apps) | 与手机上的 Spotify 配对，在车机查看曲目和播放设备。 | `2.0.3` | [预构建包](sources/projects/hexlay--idrive7-custom-apps/apps/spotify/) |
 | [Vizualyse 投屏](https://github.com/Vizualyse/idrive-apps) | 将手机选择的流媒体投送到兼容车载屏幕。 | `0.4.104` | [车机构建](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_cast/) |
 | [Moonlight 串流](https://github.com/Vizualyse/idrive-apps) | 驻车时连接运行 Sunshine 的电脑进行串流。 | `0.3.104` | [车机构建](sources/projects/Vizualyse--idrive-apps/apps/vizualyse_moonlight/) |

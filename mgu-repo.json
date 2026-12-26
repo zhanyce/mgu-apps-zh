@@ -2990,7 +2990,7 @@
     },
     {
       "requires": {
-        "jap-ridetube-d": "0.5.15",
+        "jap-ridetube-d": "0.5.16",
         "mgu-render": "0.6.11",
         "mgu-inputgate": "1.0.0",
         "mgu-python": "1.0.2"
@@ -18727,6 +18727,60 @@
           "sources/shared/c95681fd9e61a3f33205"
         ],
         "sdk": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe/oap-sdk"
+      }
+    },
+    {
+      "requires": {
+        "cluster-render": "0.11.0",
+        "mgu-python": "1.0.2"
+      },
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "M550i 午夜双表盘",
+      "description": "适用于 G30 的 iDrive 7 仪表（1920 × 720）。显示挡位、转速和油温，默认关闭。仅在 READY、P 挡、车辆静止时启用或预览，请以原厂仪表和警告灯为准。",
+      "uninstallable": true,
+      "id": "m550_midnight",
+      "kind": "app",
+      "path": "sources/projects/tkdwns75757272-debug--m550-midnight/apps/m550_midnight",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/tkdwns75757272-debug--m550-midnight/LICENSE",
+          "sources/projects/tkdwns75757272-debug--m550-midnight/kit",
+          "sources/projects/tkdwns75757272-debug--m550-midnight/shared/cluster_render_client.js",
+          "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/060a54e388fd945e3e09",
+          "sources/shared/063575fea48c62abbe5d",
+          "sources/shared/14b84b9e4e46b765e8f7",
+          "sources/shared/23ca8a3c290de39ac5cd",
+          "sources/shared/36fd2c46d7eaf06a49b1",
+          "sources/shared/393e0969f933e874c539",
+          "sources/shared/42538cd867d947e78978",
+          "sources/shared/642bdb0447a1e805a65a",
+          "sources/shared/688f480d5bc3a883a67f",
+          "sources/shared/7e5f68533a7211a903f5",
+          "sources/shared/8da9be6a3608cd7380e3",
+          "sources/shared/999c56749083731d8e74",
+          "sources/shared/b652d4a8a3cc911c7eae",
+          "sources/shared/b75120a5459a94e136c2",
+          "sources/shared/bbb4f2d3f942e025d165",
+          "sources/shared/c6a54b46ba2d7243bca2",
+          "sources/shared/d19141a9cd590270140c",
+          "sources/shared/e29f375606943df67939",
+          "sources/shared/e9d4c4a9da62bbdf599f",
+          "sources/shared/ed9043ddb0be78827fc2",
+          "sources/shared/fa162d2d11c09de5757a"
+        ],
+        "sdk": "sources/projects/tkdwns75757272-debug--m550-midnight/oap-sdk"
       }
     }
   ]

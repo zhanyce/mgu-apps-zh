@@ -183,8 +183,16 @@ mgu.run({
         let remote = null;   // the phone remote page (cap remote; below, with the other pages)
         ctl.on('up', () => { model.setConnected(true); changed(); });
         ctl.on('down', () => { model.setConnected(false); if (remote) remote.down(); changed(); });
+        let netAgain = null;   // the refused video played again by itself: once, until it plays
         ctl.on('msg', (m) => {
             model.onMsg(m);
+            if (m.ev === 'state' && m.state === 'playing') netAgain = null;
+            // another connection than the one YouTube refused: that video again, if its error is still on the screen and under
+            // 2 minutes old (later, sound starting by itself would surprise the driver)
+            if (m.ev === 'net_changed' && model.state === 'error' && Date.now() - model.errorBot < 120000 && model.id && netAgain !== model.id && mode === 'player' && ui.isVisible('VIEW') && (!ui.hasFocus || ui.hasFocus('VIEW'))) {
+                netAgain = model.id;
+                again();
+            }
             if (m.ev === 'hello') model.loop(repeatOn());   // Repeat holds per connection on the service: said again on each hello
             if (remote) remote.onMsg(m);
             if (m.ev === 'error') log.warn('jap-ridetube-d: ' + m.msg);

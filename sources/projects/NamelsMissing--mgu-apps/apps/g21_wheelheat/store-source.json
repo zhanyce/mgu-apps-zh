@@ -1,7 +1,7 @@
 {
   "id": "g21_wheelheat",
-  "version": "0.6.7",
-  "upstreamVersion": "0.6.7",
+  "version": "0.6.9",
+  "upstreamVersion": "0.6.9",
   "title": "G21 加热控制",
   "description": "设置座椅、方向盘和车窗自动加热，可查看控制单元识别结果和工作记录。",
   "translations": {
@@ -116,7 +116,20 @@
     "control units not detected": "未检测到控制单元",
     "control units not verified this drive": "本次行程尚未确认控制单元",
     "no BDC seat heating": "车身模块不支持座椅加热",
-    "coding unknown": "编码未知"
+    "coding unknown": "编码未知",
+    "HEATER DISABLED": "已停用加热",
+    "HEATER TIMER ENDED": "加热计时已结束",
+    "ONE-SHOT TEST BLOCKED: switch reset not verified": "未确认开关复位，已停止单次测试",
+    "OWN HEATING": "应用开启的加热",
+    "One-shot test switched off before it was used": "已在执行前取消单次测试",
+    "STORED (BDC not reachable, retrying)": "已保存，正在重试连接 BDC",
+    "SWITCHING OFF, WAITING FOR ECU": "正在关闭，等待控制单元响应",
+    "WINDOW RESUMED": "已恢复车窗计时",
+    "pressed, state unconfirmed": "已按下，状态未确认",
+    "start conditions or settings changed": "启动条件或设置已改变",
+    "switching OFF, waiting for IHKA": "正在关闭，等待空调响应",
+    "turned off in Settings": "已在设置中关闭",
+    "vehicle speed unavailable or stale": "缺少有效车速信号"
   },
   "kit": "sources/projects/NamelsMissing--mgu-apps/revisions/e2e9104c952e",
   "startType": "autostart",
@@ -132,7 +145,11 @@
     "{0}  ECU PROFILE   none stored": "{0}  尚无已保存的控制单元配置",
     "{0}  BACKGROUND    Service running; start reason={1}": "{0}  后台服务运行中 · 启动原因={1}",
     "{0}  VEHICLE SIGNAL ERROR {1}": "{0}  车辆信号错误 {1}",
-    "{0}  CYCLE         WAITING FOR VERIFIED IGNITION STATE; MGU uptime={1}s; last drive-ready={2}; last OFF={3}": "{0}  等待确认点火状态 · 车机运行 {1} 秒 · 上次就绪={2} · 上次关闭={3}"
+    "{0}  CYCLE         WAITING FOR VERIFIED IGNITION STATE; MGU uptime={1}s; last drive-ready={2}; last OFF={3}": "{0}  等待确认点火状态 · 车机运行 {1} 秒 · 上次就绪={2} · 上次关闭={3}",
+    "{0}: OFF not confirmed; use BMW physical button": "{0} 未确认关闭，请使用原车实体按键",
+    "{0}: IHKA not identified; use the button": "{0} 未识别空调控制单元，请使用实体按键",
+    "{0} is OFF: the control unit timer ran out without a renewal": "{0} 已关闭，控制单元计时结束",
+    "Diagnostic guards not ready ({0})": "诊断条件未满足（{0}）"
   },
   "sharedKit": [
     "063575fea48c62abbe5d",

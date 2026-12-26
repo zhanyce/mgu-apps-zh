@@ -32,6 +32,7 @@
  *                         gemini{set}: whether the service holds a Gemini key (after hello, and when it changes)
  *                         library{items:[{id,title,channel,duration_s,ready,pct?,error?,auto?}]}: the downloads, newest
  *                         first, on every change; auto_download{max}; error{msg,offline:true}: a play failed with no network
+ *                         net_changed{}: the car is on another connection than the one YouTube refused
  *                         a tile may carry short:true (a Short: shown only with the Show Shorts setting)
  *          Thumbs are asked lazily (Model.wantThumb, from the screens' draw path): only for the tiles drawn.
  *          The daemon signs in itself (TV device sign-in) and keeps the tokens; none come here.
@@ -158,6 +159,7 @@ class Model {
         this.library = [];           // the downloads (cap download): [{id, title, channel, duration_s, ready, pct?, error?, auto?}]
         this.autoDl = 0;             // the auto-download setting (0: off), told to the daemon on every connect
         this.errorOffline = false;   // the last play error came with no network
+        this.errorBot = 0;           // when YouTube refused the connection, if that was the last error
         this.rev = 0;                // bumped on every change the screens show
     }
     active() { return ACTIVE.indexOf(this.state) >= 0; }
@@ -325,6 +327,7 @@ class Model {
             }
             this.error = String(m.msg || 'error').replace(/^fetch: /, '');   // the service's stage name means nothing to a driver
             this.errorOffline = m.offline === true;
+            this.errorBot = /^fetch: .*blocking this connection/.test(m.msg) ? Date.now() : 0;   // a play YouTube refused (ytfetch.py BOT_MSG)
             if (this.searching) { this.searching = false; this.searchError = this.error; }
         } else if (typeof this['ev_' + m.ev] === 'function') this['ev_' + m.ev](m);   // events of later packages: an ev_<name> method
         else return;

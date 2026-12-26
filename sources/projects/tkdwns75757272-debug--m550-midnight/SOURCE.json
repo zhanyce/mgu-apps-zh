@@ -1,0 +1,116 @@
+{
+  "repo": "tkdwns75757272-debug/m550-midnight",
+  "commit": "a9479d99da1be9a9e8b942758888d2c8ca312b2e",
+  "files": 54,
+  "size": 9238831,
+  "sha256": "9769ce36a5b6e1b56dcdc6d35cba84b38c38455af83b1eb1c016a8973a583168",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "kit",
+    "shared",
+    "apps/m550_midnight"
+  ],
+  "sharedAssets": {
+    "kit/runtime/fonts/label.json": {
+      "source": "sources/shared/8e0f4af92cb16445f535/runtime/fonts/label.json",
+      "sha256": "4dd985232ef36675f30ec855e8c4d5e6db5d44c8a0e04d82d50adc56c9eaf4cf"
+    },
+    "kit/runtime/fonts/bold.json": {
+      "source": "sources/shared/8e0f4af92cb16445f535/runtime/fonts/bold.json",
+      "sha256": "c8185d6874a4ca1f79ffc2b73434d40426381b4bbf395f6f49733bd7020d7e76"
+    },
+    "kit/runtime/gauges.js": {
+      "source": "sources/shared/060a54e388fd945e3e09/runtime/gauges.js",
+      "sha256": "3eb52e936767eae6b881e8a4342e74a09dfb1d5414a31f3bd6a9106dc0556af0"
+    },
+    "kit/runtime/fonts/gear.json": {
+      "source": "sources/shared/063575fea48c62abbe5d/runtime/fonts/gear.json",
+      "sha256": "d449f2afa02529e244a2499d294beb6ce20c887a56cb7ce8c9cf296413c6f592"
+    },
+    "kit/runtime/sim.js": {
+      "source": "sources/shared/14b84b9e4e46b765e8f7/runtime/sim.js",
+      "sha256": "b7d1ee492c017223e1f0726a69af0d8cff1aa44ae10557e2effae1e3249fa2d9"
+    },
+    "kit/runtime/mgu.js": {
+      "source": "sources/shared/23ca8a3c290de39ac5cd/runtime/mgu.js",
+      "sha256": "2797bf3f5ef44ea4d67359efb18e694d1d85991b5e53953bb585dee45b1485ad"
+    },
+    "kit/runtime/hmi-text.js": {
+      "source": "sources/shared/36fd2c46d7eaf06a49b1/runtime/hmi-text.js",
+      "sha256": "74d96fd26ec53f4dc55fd36e079901ed03994794c8b31ae37e93e095092814e0"
+    },
+    "kit/tools/pack_data.py": {
+      "source": "sources/shared/393e0969f933e874c539/tools/pack_data.py",
+      "sha256": "f0795f6170588a11efb2db504bd6cee6fb58a5aefd689d05d926583eff05e0ce"
+    },
+    "kit/runtime/signals.js": {
+      "source": "sources/shared/42538cd867d947e78978/runtime/signals.js",
+      "sha256": "92e3e397aef9cd44fcef989c3802af7980b7f3340028dba3fd4a1741bc940e23"
+    },
+    "kit/runtime/fonts/num.json": {
+      "source": "sources/shared/642bdb0447a1e805a65a/runtime/fonts/num.json",
+      "sha256": "02a02e0c8e8da9c7bed35d66fce8c993998adf93080050e47511b602dbbcf9fc"
+    },
+    "kit/runtime/fonts.js": {
+      "source": "sources/shared/688f480d5bc3a883a67f/runtime/fonts.js",
+      "sha256": "ba9d24d5ddc9146daaa825ba16940f2323464e236bb2b413a78d422d5feda47e"
+    },
+    "kit/runtime/car.js": {
+      "source": "sources/shared/7e5f68533a7211a903f5/runtime/car.js",
+      "sha256": "f98472cfdc0f8f652321b7485fb2c30a8a82c389ee92a678dbce6974c1ae58fb"
+    },
+    "kit/tools/oapgen/gen.js": {
+      "source": "sources/shared/8da9be6a3608cd7380e3/tools/oapgen/gen.js",
+      "sha256": "03353755765fd356df9b22b5042e5cb2227e057bcc933713b2c16147684bae1a"
+    },
+    "kit/runtime/i18n.js": {
+      "source": "sources/shared/999c56749083731d8e74/runtime/i18n.js",
+      "sha256": "daf40d71e774d722af5c1cb1007b5bc6cf496aeeadf35a110bc3b0fca1091fdb"
+    },
+    "kit/runtime/sheet.js": {
+      "source": "sources/shared/b652d4a8a3cc911c7eae/runtime/sheet.js",
+      "sha256": "6ff59bf1a6c12fab1761735b4e2828e88b5563d8668a9e583ff6c8cb74bac1b0"
+    },
+    "kit/tools/make_icon.js": {
+      "source": "sources/shared/b75120a5459a94e136c2/tools/make_icon.js",
+      "sha256": "8fe3c6dfbb267ebd688355ce315e6a1cfecc81e8e4f94d1a6186ea8a3bce484e"
+    },
+    "kit/runtime/display.js": {
+      "source": "sources/shared/bbb4f2d3f942e025d165/runtime/display.js",
+      "sha256": "ab9f171c53b4915a466f82bfd42c55b494793b8b58930dd18bb14a33f083da51"
+    },
+    "kit/runtime/record.js": {
+      "source": "sources/shared/c6a54b46ba2d7243bca2/runtime/record.js",
+      "sha256": "c0764f55676a99e33a614780ffb972c37371331b69e17e9200e6df627d107b31"
+    },
+    "kit/platform/permissions.json": {
+      "source": "sources/shared/d19141a9cd590270140c/platform/permissions.json",
+      "sha256": "a03a2d7be452e89f9ce5361820361dded34ef36aa1e4a5afda95a4a1b1e26b01"
+    },
+    "kit/runtime/themes.js": {
+      "source": "sources/shared/e29f375606943df67939/runtime/themes.js",
+      "sha256": "c24c641a0e82c4b9bc1ba91ebc2916044de9e160e40d0cf888943fc12d80fa58"
+    },
+    "kit/runtime/fonts/light.json": {
+      "source": "sources/shared/e9d4c4a9da62bbdf599f/runtime/fonts/light.json",
+      "sha256": "961ac19e874ed013c4cdfaaf009e85977e47889cbf3d470901f3d33b4bf4e0df"
+    },
+    "kit/runtime/renderd.js": {
+      "source": "sources/shared/ed9043ddb0be78827fc2/runtime/renderd.js",
+      "sha256": "4dbb862afa21b930228dbfd330e736cb425a3c16f96e0d56fc872b3249bfc040"
+    },
+    "kit/runtime/canvas.js": {
+      "source": "sources/shared/fa162d2d11c09de5757a/runtime/canvas.js",
+      "sha256": "9d9deed0097832ae333a7df5e96f7b91398cc91b5f5135e689b7162c7bb35d30"
+    },
+    "kit/runtime/fonts/cjk.json": {
+      "source": "sources/zh/cjk.json",
+      "sha256": "095c9ef63592428bbe48fe11e20cd33dda81533a52f545a2f2c8400093a1fdd5"
+    },
+    "kit/runtime/fonts/OFL-NotoSansSC.txt": {
+      "source": "sources/zh/OFL-NotoSansSC.txt",
+      "sha256": "babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded"
+    }
+  }
+}

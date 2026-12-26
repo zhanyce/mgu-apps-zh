@@ -524,9 +524,9 @@
     "category": "座舱",
     "title": "G21 加热控制",
     "description": "设置座椅、方向盘和车窗自动加热，可查看控制单元识别结果和工作记录。",
-    "version": "0.6.7",
+    "version": "0.6.9",
     "project": "https://github.com/NamelsMissing/mgu-apps",
-    "source": "https://github.com/NamelsMissing/mgu-apps/tree/e76ec0204f55c7cde21478bdd5d5a32bf3d04d93",
+    "source": "https://github.com/NamelsMissing/mgu-apps/tree/88575ba2a8f979b51258e8ef11fed759571c3a66",
     "requires": {
       "idrive7-renderd": "2.1.6",
       "mgu-inputgate": "1.0.0",
@@ -633,11 +633,11 @@
     "category": "娱乐",
     "title": "RideTube",
     "description": "浏览 YouTube 频道和视频，默认在驻车时显示画面。",
-    "version": "0.7.5",
+    "version": "0.7.6",
     "project": "https://github.com/JustAnotherPU/ridetube",
-    "source": "https://github.com/JustAnotherPU/ridetube/tree/f84f2f4ddfc35680cebf9b2ad86dba14eb54b3e6",
+    "source": "https://github.com/JustAnotherPU/ridetube/tree/e6eee283b8567d48e5192b147ee6ad7dfb625084",
     "requires": {
-      "jap-ridetube-d": "0.5.15",
+      "jap-ridetube-d": "0.5.16",
       "mgu-render": "0.6.11",
       "mgu-inputgate": "1.0.0",
       "mgu-python": "1.0.2"
@@ -679,9 +679,9 @@
     "category": "诊断",
     "title": "实时数据",
     "description": "从车辆信号中选择需要观察的数据。",
-    "version": "1.2.27",
+    "version": "1.2.28",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/1afb5499bccd968316d2d3dd4ce611c4bb9fe83b",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/d44cbdc95b8ecc5a90b8367e3384ae2f75c5a799",
     "requires": {
       "mgu-deploy": "0.3.2",
       "idrive7-renderd": "2.1.18",
@@ -759,9 +759,9 @@
     "category": "驾驶",
     "title": "换挡提示",
     "description": "显示当前转速和挡位，在设定转速提示换挡。",
-    "version": "2.2.8",
+    "version": "2.2.9",
     "project": "https://github.com/cauliflowermossgrape/idrive7-apps",
-    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/1afb5499bccd968316d2d3dd4ce611c4bb9fe83b",
+    "source": "https://github.com/cauliflowermossgrape/idrive7-apps/tree/d44cbdc95b8ecc5a90b8367e3384ae2f75c5a799",
     "requires": {
       "idrive7-renderd": "2.1.15",
       "mgu-inputgate": "1.0.0",
@@ -3589,6 +3589,20 @@
     "source": "https://github.com/zhanyce/mgu-apps-zh/tree/main/sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art",
     "requires": {
       "cluster-comfort-art": "0.1.3",
+      "cluster-render": "0.11.0",
+      "mgu-python": "1.0.2"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "m550_midnight",
+    "category": "驾驶",
+    "title": "M550i 午夜双表盘",
+    "description": "适用于 G30 的 iDrive 7 仪表（1920 × 720）。显示挡位、转速和油温，默认关闭。仅在 READY、P 挡、车辆静止时启用或预览，请以原厂仪表和警告灯为准。",
+    "version": "2.0.1",
+    "project": "https://github.com/tkdwns75757272-debug/m550-midnight",
+    "source": "https://github.com/tkdwns75757272-debug/m550-midnight/tree/a9479d99da1be9a9e8b942758888d2c8ca312b2e",
+    "requires": {
       "cluster-render": "0.11.0",
       "mgu-python": "1.0.2"
     },

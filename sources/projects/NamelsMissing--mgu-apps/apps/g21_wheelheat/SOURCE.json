@@ -1,12 +1,12 @@
 {
   "repo": "NamelsMissing/mgu-apps",
-  "commit": "e76ec0204f55c7cde21478bdd5d5a32bf3d04d93",
-  "files": 686,
-  "size": 62141114,
-  "sha256": "2473c8687eef91a5dcf6291adb28ab964e737c0a2f7e0acff4ea8c6cf1a27731",
+  "commit": "88575ba2a8f979b51258e8ef11fed759571c3a66",
+  "files": 687,
+  "size": 62154505,
+  "sha256": "66c554f8810ec419d8fe61113b72a3d2f87bddb62748d04952e00713488dd1a2",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/g21_wheelheat"
   ],
-  "upstreamVersion": "0.6.7"
+  "upstreamVersion": "0.6.9"
 }

@@ -70,8 +70,12 @@ manually tested SMFA level 2, OFF and the renewable timeout on a 2021 G05. See
 [issue #2](https://github.com/NamelsMissing/mgu-apps/issues/2)
 and [the diagnostic definitions](../../docs/sgbd-seat-heating.md).
 
+Turning off **Automatic heating**, **Steering wheel heating** or a seat's heating setting while it heats sends
+OFF for the heaters the app switched on, also when they run through the BDC (0.6.9). They do not start again
+before the next eligible ignition.
+
 The "Test next ignition ON" switch also works while the app is already running, and it applies
-to exactly one ignition.
+to exactly one ignition. It stays on until it is used (0.6.8) and can be switched off again before that.
 
 ## Seat-module heating
 
@@ -96,8 +100,9 @@ Grot's vehicle test confirmed the driver's level-2 command. The passenger's cont
 behavior still need a vehicle test.
 
 The app requests OFF when its configured duration ends, when the user presses STOP or when the
-seat's heating setting is turned off. OFF requires fresh vehicle speed and an active ignition. If the app cannot
-send OFF, shutdown depends on the module. Grot observed an approximately 120-second timeout at
+seat's heating setting is turned off. OFF requires fresh vehicle speed and an active ignition. A renewal
+or OFF that the head unit's diagnostic transport turns away (`APP_REQUEST_TEMPORARILY_NOT_ACCEPTED`) is
+repeated while the last ON is still active (0.6.8). If the app still cannot send OFF, shutdown depends on the module. Grot observed an approximately 120-second timeout at
 the driver's SMFA.
 
 ## Rear window heating and windscreen defrost
@@ -122,7 +127,9 @@ How it works (IHKA_G05.prg / IHKA_G11.prg, address `0x78`):
   A window that is already ON is left alone. If you switch it off with the button, the app
   notices it (status read every 30 s) and does not press again.
 - The timer runs in the app. When it ends, or on **STOP**, the app reads the status and presses
-  once more to switch off. The vehicle may also switch the heaters off by itself earlier.
+  once more to switch off. If the status is unreadable then, it keeps reading for up to 3 minutes
+  (0.6.8). The vehicle may also switch the heaters off by itself earlier.
+- After a short stop the app keeps the timer of a window it switched on itself (0.6.8).
 - If the press reply reports the defrost button as *not installed*, it is skipped for that drive.
 - If the IHKA does not confirm a key release, the release is repeated before any other press.
 - Only IHKA_G05 (index `0F2830`) and IHKA_G11 (`0F21B0`, G30/G11; identical tables, 0.6.3) are used:

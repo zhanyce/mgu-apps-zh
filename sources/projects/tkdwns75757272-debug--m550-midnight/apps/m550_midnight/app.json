@@ -1,0 +1,114 @@
+{
+  "id": "m550_midnight",
+  "title": "M550i Midnight",
+  "description": "M550i twin instruments. Park-only welcome followed by live dials and passive telemetry. Independent panel, no HUD changes.",
+  "vendor": "custom",
+  "loggingId": "M55N",
+  "version": "2.0.0",
+  "autostart": true,
+  "shared": [
+    "cluster_render_client.js"
+  ],
+  "signals": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "VehicleCondition": "s"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs",
+      "_optional": "Engine RPM, oil temperature and coolant temperature"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusSwitchDriveDynamicSport2": "rs",
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "_optional": "Boost and driving mode"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "statusRangeTankStatus": "rs",
+      "_optional": "Fuel in litres and driving range"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "dataDisplayGearbox": "s",
+      "_optional": "Transmission programme when available"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "ExteriorTemperature": "s",
+      "_optional": "Outside air temperature"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "statusNewCurrentUnitsStatusExt": "rs",
+      "_optional": "Units for tyre pressure and temperature"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "statusTyrePressure": "rs",
+      "statusTyreTemperature": "rs",
+      "_optional": "Tyre pressure and temperature"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "menu",
+      "title": "M550i Midnight",
+      "settings": true,
+      "items": [
+        [
+          "text",
+          "STATUS",
+          "Checking signals"
+        ],
+        [
+          "button",
+          "PREVIEW",
+          "Preview in P"
+        ],
+        [
+          "button",
+          "ENABLE",
+          "Enable welcome + dials"
+        ],
+        [
+          "button",
+          "STOP",
+          "Stop and disable"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "look",
+      "label": "Dial colour",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Drive mode"
+        ],
+        [
+          "backdrop",
+          "Sport"
+        ],
+        [
+          "comfort",
+          "Ice"
+        ],
+        [
+          "night",
+          "Amber"
+        ]
+      ]
+    }
+  ],
+  "config": {
+    "target": "panel"
+  }
+}
