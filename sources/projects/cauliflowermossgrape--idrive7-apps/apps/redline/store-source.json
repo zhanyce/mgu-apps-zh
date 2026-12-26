@@ -1,7 +1,7 @@
 {
   "id": "redline",
-  "version": "2.2.9",
-  "upstreamVersion": "2.2.9",
+  "version": "2.2.10",
+  "upstreamVersion": "2.2.10",
   "title": "换挡提示",
   "description": "显示当前转速和挡位，在设定转速提示换挡。",
   "translations": {
@@ -226,7 +226,16 @@
     "the time and the outside temperature": "时间和车外温度",
     "24 h": "24 小时",
     "12 h": "12 小时",
-    "mirror lamps": "后视镜指示灯"
+    "mirror lamps": "后视镜指示灯",
+    "Size: large": "字号：大",
+    "Size: normal": "字号：标准",
+    "Size: small": "字号：小",
+    "Time / °": "时间/温度",
+    "the time, the outside temperature below it": "时间在上，外温在下",
+    "Time, outside temperature below": "时间在上，外温在下",
+    "Indicators: size of the time and temperature": "转向提示：时间与温度字号",
+    "Small": "小",
+    "Large": "大"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/4974da7d4bfe",
   "displayTemplates": {

@@ -26,7 +26,7 @@
       "kind": "tool",
       "title": "仪表盘渲染器",
       "description": "在仪表盘和 HUD 上绘制所有应用的图层，共享显示槽位和同一上传额度",
-      "version": "0.11.0",
+      "version": "0.11.3",
       "mguHmi": [
         "ID7",
         "ID8"
@@ -36,10 +36,10 @@
         "mgu-deploy": "0.4.0"
       },
       "artifact": {
-        "name": "cluster-render@0.11.0.tgz",
-        "size": 1215639,
-        "sha256": "554aae3732b8e0775beb5f0e06e290a68b94b92b9bd121a177992ae1a648a3e6",
-        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.11.0/cluster-render%400.11.0.tgz"
+        "name": "cluster-render@0.11.3.tgz",
+        "size": 1209886,
+        "sha256": "ca1ddbdb29e1e993646ba10222b03fad07c4703ebf0e394a5c122cdc13e4fafb",
+        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.11.3/cluster-render%400.11.3.tgz"
       }
     },
     {
@@ -298,13 +298,13 @@
       "id": "mgu-deploy",
       "kind": "tool",
       "title": "安装部署组件",
-      "version": "0.8.53",
+      "version": "0.8.55",
       "description": "在车机上准备和安装软件包。",
       "artifact": {
-        "name": "mgu-deploy@0.8.53.tgz",
-        "size": 261052,
-        "sha256": "6a6a1df474eaf1bd395aae592dbf499123b40154ca281bbae9e0013ada483af6",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.53/mgu-deploy%400.8.53.tgz"
+        "name": "mgu-deploy@0.8.55.tgz",
+        "size": 262001,
+        "sha256": "bbcfe2b5c4998bae37a50854a11227302597cd1b29adf02d58ff2f2fa17d05f6",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.55/mgu-deploy%400.8.55.tgz"
       },
       "requires": {}
     },
@@ -330,7 +330,7 @@
       "id": "mgu-render",
       "kind": "tool",
       "title": "通用 GPU 渲染器",
-      "version": "0.8.5",
+      "version": "0.8.7",
       "mguHmi": [
         "ID7",
         "ID8"
@@ -342,10 +342,10 @@
       "mguProvides": "renderer",
       "description": "为车机应用提供通用图形渲染。",
       "artifact": {
-        "name": "mgu-render@0.8.5.tgz",
-        "size": 214160,
-        "sha256": "2c0535e053684b374657e209c2e537395333e30f1083484873c38d2affbf747a",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-render%400.8.5/mgu-render%400.8.5.tgz"
+        "name": "mgu-render@0.8.7.tgz",
+        "size": 214253,
+        "sha256": "e64d1c666f2325cfba7b60d44e241b62306eeb31ab3ed25898dede2f1cd845b1",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-render%400.8.7/mgu-render%400.8.7.tgz"
       }
     },
     {
@@ -375,33 +375,33 @@
         "ID7",
         "ID8"
       ],
-      "version": "1.0.0",
+      "version": "1.0.1",
       "requires": {
         "mgu-deploy": "0.8.51",
         "mgu-updater": "0.8.96"
       },
       "artifact": {
-        "name": "mgu-store-guard@1.0.0.tgz",
-        "size": 4691868,
-        "sha256": "e7f98feef17c19798ae4e9652c549e1d6d741ecc52c321dae52d374f5300a691",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-store-guard%401.0.0/mgu-store-guard%401.0.0.tgz"
+        "name": "mgu-store-guard@1.0.1.tgz",
+        "size": 4770044,
+        "sha256": "ff058fe1dcf47c9967a6d09b5cc25017a99c4264f846fb28d5b2dfae8a5c401e",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-store-guard%401.0.1/mgu-store-guard%401.0.1.tgz"
       }
     },
     {
       "id": "mgu-updater",
       "kind": "tool",
       "title": "更新组件",
-      "version": "0.8.97",
+      "version": "0.8.99",
       "requires": {
         "mgu-deploy": "0.8.49",
         "mgu-python": "1.0.2"
       },
       "description": "检查软件源并下载更新。",
       "artifact": {
-        "name": "mgu-updater@0.8.97.tgz",
-        "size": 4512718,
-        "sha256": "d1bb0855ae693697a7713107b43741db24f9c8a9118eaf50a71424812b5fc71d",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.97/mgu-updater%400.8.97.tgz"
+        "name": "mgu-updater@0.8.99.tgz",
+        "size": 4508366,
+        "sha256": "49b918c387772043e45b473034c68aa0b0f9203e59682fc5161bddd10e16c590",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.99/mgu-updater%400.8.99.tgz"
       }
     },
     {
@@ -603,7 +603,7 @@
       "id": "xu-amap-hud",
       "kind": "tool",
       "title": "高德 CarPlay HUD 引擎",
-      "description": "随车机启动，将高德导航信息投射到原厂 HUD。开启截图或诊断日志后，可向 U 盘写入行车数据。",
+      "description": "上游建议暂缓安装 0.8.3。退出倒挡后可能停止识别高德。引擎随车机启动，开启截图或诊断日志可能向 U 盘记录行车数据。",
       "version": "0.8.3",
       "mguHmi": [
         "ID7"

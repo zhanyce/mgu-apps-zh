@@ -1,7 +1,7 @@
 {
   "id": "dtc_scanner",
-  "version": "2.15.16",
-  "upstreamVersion": "2.15.12",
+  "version": "2.15.17",
+  "upstreamVersion": "2.15.13",
   "title": "故障码",
   "description": "读取控制单元故障记录和车辆检查信息，可执行清除操作。",
   "translations": {
@@ -12,7 +12,10 @@
     "Quiet for": "未再出现时长",
     "slowest": "最慢",
     "Waiting": "等待中",
-    "Odd": "异常"
+    "Odd": "异常",
+    "BMW: can be ignored.": "BMW 标注可跳过。",
+    "BMW: can be ignored": "BMW 标注可跳过",
+    "(BMW: can be ignored)": "（BMW 标注可跳过）"
   },
   "kit": "sources/projects/cauliflowermossgrape--idrive7-apps/revisions/17c89f12794d",
   "displayTemplates": {

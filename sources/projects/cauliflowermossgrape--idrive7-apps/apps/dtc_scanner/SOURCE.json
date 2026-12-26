@@ -1,12 +1,12 @@
 {
   "repo": "cauliflowermossgrape/idrive7-apps",
-  "commit": "d7f8b928ddc421ab8d940d7e03277fcf6dfe54e0",
-  "files": 843,
-  "size": 34991486,
-  "sha256": "aa07114175c1304eb689f391c6a8ba23bc3166497128e30adb14161611cbd7c3",
+  "commit": "25e8f92c4acd6666b0fa56e7a179c1416aef732d",
+  "files": 870,
+  "size": 35123785,
+  "sha256": "d8d035284da4574b3709878869325057bb896aa9f19b048224a7ac857168dd1a",
   "excludedSDK": 0,
   "archivePaths": [
     "apps/dtc_scanner"
   ],
-  "upstreamVersion": "2.15.12"
+  "upstreamVersion": "2.15.13"
 }

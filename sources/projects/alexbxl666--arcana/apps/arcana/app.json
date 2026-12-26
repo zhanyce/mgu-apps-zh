@@ -1,0 +1,844 @@
+{
+ "cpuLimit": 40,
+ "description": "Bande de couleur sur les arcs du compteur d'origine F40 (330/8 mesure en voiture, 260/7 de serie a verifier). 8 presets, tes couleurs, style Doux ou Flash, fondu, version douce la nuit. Options de conduite : bande qui suit l'aiguille, passage de rapport, moteur froid, couleurs par mode. Menu de droite au bouton BC : musique ou radio avec image, pneus, temperatures. Cote gauche au choix : route avec la voiture de devant, trajet, souplesse, horloge, couple. Milieu au choix avec Maps on cluster. Reglages bloques en roulant. Lecture seule sur la voiture, aucun VIN, aucune telemetrie, aucun reseau.",
+ "iconGlyph": "gauge",
+ "id": "arcana",
+ "loggingId": "F40C",
+ "memoryKB": 196608,
+ "requires": {
+  "cluster-render": "0.8.0",
+  "idrive7-renderd": "2.1.7",
+  "mgu-inputgate": "1.0.0"
+ },
+ "screens": [
+  {
+   "buttons": [
+    [
+     "BTN_NEXT",
+     "Suivant / Next"
+    ],
+    [
+     "BTN_DIAG",
+     "Diagnostic"
+    ],
+    [
+     "BTN_SETTINGS",
+     "Reglages / Settings"
+    ]
+   ],
+   "kind": "canvas",
+   "name": "MAIN",
+   "title": "ARCANA"
+  }
+ ],
+ "settings": [
+  {
+   "default": "on",
+   "key": "show",
+   "label": "Bande couleurs sur les arceaux",
+   "options": [
+    [
+     "on",
+     "Affichee"
+    ],
+    [
+     "off",
+     "Compteur d'origine (off)"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "a_choisir",
+   "key": "cadran",
+   "label": "Ton compteur (a l'arret)",
+   "options": [
+    [
+     "a_choisir",
+     "A choisir"
+    ],
+    [
+     "m330",
+     "330 / 8, style M ou Alpina"
+    ],
+    [
+     "std260",
+     "260 / 7, F40 de serie (a verifier)"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "zh-CN",
+   "key": "langue",
+   "label": "Langue / Language",
+   "options": [
+    [
+     "fr",
+     "Francais"
+    ],
+    [
+     "en",
+     "English"
+    ],
+    [
+     "zh-CN",
+     "Simplified Chinese"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "preset",
+   "key": "colourMode",
+   "label": "Couleurs : mode (a l'arret)",
+   "options": [
+    [
+     "solid",
+     "Une couleur"
+    ],
+    [
+     "fade",
+     "Degrade"
+    ],
+    [
+     "preset",
+     "Presets"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": 2,
+   "key": "colourFrom",
+   "label": "Couleurs : couleur de depart (roulette 0-23)",
+   "steps": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "type": "number",
+   "unit": ""
+  },
+  {
+   "default": 17,
+   "key": "colourTo",
+   "label": "Couleurs : couleur d'arrivee (roulette 0-23)",
+   "steps": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "type": "number",
+   "unit": ""
+  },
+  {
+   "default": "sunset",
+   "key": "colourPalette",
+   "label": "Couleurs : palette des arceaux (a l'arret)",
+   "options": [
+    [
+     "mfade",
+     "M fade"
+    ],
+    [
+     "m",
+     "M stripes"
+    ],
+    [
+     "ice",
+     "Ice"
+    ],
+    [
+     "sunset",
+     "Sunset"
+    ],
+    [
+     "aurora",
+     "Aurora"
+    ],
+    [
+     "toxic",
+     "Toxic"
+    ],
+    [
+     "mono",
+     "Mono"
+    ],
+    [
+     "nuit",
+     "Nuit"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": 27,
+   "key": "colourThickness",
+   "label": "Couleurs : epaisseur de la bande",
+   "steps": [
+    12,
+    16,
+    20,
+    24,
+    27,
+    30,
+    36,
+    44
+   ],
+   "type": "number",
+   "unit": "px"
+  },
+  {
+   "default": 20,
+   "key": "colourHalo",
+   "label": "Couleurs : halo vers l'interieur",
+   "steps": [
+    0,
+    10,
+    20,
+    26,
+    36,
+    48
+   ],
+   "type": "number",
+   "unit": "px"
+  },
+  {
+   "default": "doux",
+   "key": "colourStyle",
+   "label": "Couleurs : style (a l'arret)",
+   "options": [
+    [
+     "doux",
+     "Doux"
+    ],
+    [
+     "flash",
+     "Flash"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": 75,
+   "key": "colourIntensity",
+   "label": "Couleurs : intensite",
+   "steps": [
+    40,
+    55,
+    65,
+    75,
+    85,
+    100
+   ],
+   "type": "number",
+   "unit": "%"
+  },
+  {
+   "default": 0,
+   "key": "colourOffsetX",
+   "label": "Couleurs : calibration decalage X",
+   "steps": [
+    -12,
+    -10,
+    -8,
+    -6,
+    -4,
+    -2,
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+   ],
+   "type": "number",
+   "unit": "px"
+  },
+  {
+   "default": 0,
+   "key": "colourOffsetY",
+   "label": "Couleurs : calibration decalage Y",
+   "steps": [
+    -12,
+    -10,
+    -8,
+    -6,
+    -4,
+    -2,
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+   ],
+   "type": "number",
+   "unit": "px"
+  },
+  {
+   "default": 100,
+   "key": "colourScale",
+   "label": "Couleurs : calibration echelle",
+   "steps": [
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103
+   ],
+   "type": "number",
+   "unit": "%"
+  },
+  {
+   "default": "on",
+   "key": "bcCycle",
+   "label": "Bouton BC tres long : palette suivante (gare seulement)",
+   "options": [
+    [
+     "on",
+     "On (tres long, gare seulement)"
+    ],
+    [
+     "off",
+     "Off"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "on",
+   "key": "bcPages",
+   "label": "Menu de droite : musique, pneus, temperatures (bouton BC court)",
+   "options": [
+    [
+     "on",
+     "Oui"
+    ],
+    [
+     "off",
+     "Non"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "off",
+   "key": "driveModeAuto",
+   "label": "Couleurs selon le mode de conduite",
+   "options": [
+    [
+     "off",
+     "Non"
+    ],
+    [
+     "on",
+     "Oui"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "sunset",
+   "key": "modeComfort",
+   "label": "Couleurs en Comfort",
+   "options": [
+    [
+     "mfade",
+     "M fade"
+    ],
+    [
+     "m",
+     "M stripes"
+    ],
+    [
+     "ice",
+     "Ice"
+    ],
+    [
+     "sunset",
+     "Sunset"
+    ],
+    [
+     "aurora",
+     "Aurora"
+    ],
+    [
+     "toxic",
+     "Toxic"
+    ],
+    [
+     "mono",
+     "Mono"
+    ],
+    [
+     "nuit",
+     "Nuit"
+    ],
+    [
+     "fav1",
+     "Favori 1"
+    ],
+    [
+     "fav2",
+     "Favori 2"
+    ],
+    [
+     "manuel",
+     "Mes couleurs"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "m",
+   "key": "modeSport",
+   "label": "Couleurs en Sport",
+   "options": [
+    [
+     "mfade",
+     "M fade"
+    ],
+    [
+     "m",
+     "M stripes"
+    ],
+    [
+     "ice",
+     "Ice"
+    ],
+    [
+     "sunset",
+     "Sunset"
+    ],
+    [
+     "aurora",
+     "Aurora"
+    ],
+    [
+     "toxic",
+     "Toxic"
+    ],
+    [
+     "mono",
+     "Mono"
+    ],
+    [
+     "nuit",
+     "Nuit"
+    ],
+    [
+     "fav1",
+     "Favori 1"
+    ],
+    [
+     "fav2",
+     "Favori 2"
+    ],
+    [
+     "manuel",
+     "Mes couleurs"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "ice",
+   "key": "modeEco",
+   "label": "Couleurs en Eco Pro",
+   "options": [
+    [
+     "mfade",
+     "M fade"
+    ],
+    [
+     "m",
+     "M stripes"
+    ],
+    [
+     "ice",
+     "Ice"
+    ],
+    [
+     "sunset",
+     "Sunset"
+    ],
+    [
+     "aurora",
+     "Aurora"
+    ],
+    [
+     "toxic",
+     "Toxic"
+    ],
+    [
+     "mono",
+     "Mono"
+    ],
+    [
+     "nuit",
+     "Nuit"
+    ],
+    [
+     "fav1",
+     "Favori 1"
+    ],
+    [
+     "fav2",
+     "Favori 2"
+    ],
+    [
+     "manuel",
+     "Mes couleurs"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "off",
+   "key": "bandeVivante",
+   "label": "La bande suit l'aiguille",
+   "options": [
+    [
+     "off",
+     "Non"
+    ],
+    [
+     "on",
+     "Oui"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": 0,
+   "key": "passage",
+   "label": "Passage de rapport : tout devient rouge a ce regime (0 = non)",
+   "steps": [
+    0,
+    2000,
+    2500,
+    3000,
+    3500,
+    4000,
+    4500,
+    5000,
+    5250,
+    5500,
+    5750,
+    6000,
+    6250,
+    6500,
+    6750,
+    7000
+   ],
+   "type": "number",
+   "unit": "tr/min"
+  },
+  {
+   "default": "off",
+   "key": "moteurFroid",
+   "label": "Arc de droite bleute tant que le moteur est froid",
+   "options": [
+    [
+     "off",
+     "Non"
+    ],
+    [
+     "on",
+     "Oui"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "on",
+   "key": "nightDim",
+   "label": "Bande plus douce la nuit",
+   "options": [
+    [
+     "on",
+     "Oui"
+    ],
+    [
+     "off",
+     "Non"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "off",
+   "key": "coverAuto",
+   "label": "Bande aux couleurs de la pochette",
+   "options": [
+    [
+     "off",
+     "Non"
+    ],
+    [
+     "on",
+     "Oui"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "non",
+   "key": "gaucheFond",
+   "label": "Cote gauche : fond",
+   "options": [
+    [
+     "non",
+     "Sans"
+    ],
+    [
+     "pochette",
+     "Pochette floue"
+    ],
+    [
+     "couleur",
+     "Couleurs de la bande"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "tel",
+   "key": "centre",
+   "label": "Milieu du compteur : carte (outil Waze on cluster)",
+   "options": [
+    [
+     "tel",
+     "Tel quel (ARCANA ne change rien)"
+    ],
+    [
+     "origine",
+     "BMW d'origine"
+    ],
+    [
+     "carte",
+     "Carte seule"
+    ],
+    [
+     "virages",
+     "Carte + virages"
+    ]
+   ],
+   "type": "choice"
+  },
+  {
+   "default": "rien",
+   "key": "gaucheVue",
+   "label": "Cote gauche : element",
+   "options": [
+    [
+     "rien",
+     "Rien"
+    ],
+    [
+     "route",
+     "Route vue par la camera"
+    ],
+    [
+     "trajet",
+     "Trajet"
+    ],
+    [
+     "souplesse",
+     "Souplesse"
+    ],
+    [
+     "horloge",
+     "Horloge"
+    ],
+    [
+     "couple",
+     "Couple moteur"
+    ]
+   ],
+   "type": "choice"
+  }
+ ],
+ "signals": {
+  "de.bmw.body.Light": {
+   "IndicatorSteeringColumn": "s",
+   "_instances": "1",
+   "_optional": "短按 BC 键切换右侧页面，停车后长按可切换配色"
+  },
+  "de.bmw.dass.driverassistanceapplications.TrafficSignDisplayControl": {
+   "_optional": "BMW 显示的信号灯，仅用于诊断",
+   "displayForesight": "s"
+  },
+  "de.bmw.environmentalmodel.TrafficLightRecognitionFrontCameraLegacy": {
+   "_broadcasts": [
+    "RecognitionTrafficLightCamera"
+   ],
+   "_instances": "1",
+   "_optional": "摄像头识别的信号灯，仅用于诊断"
+  },
+  "de.bmw.infotainment.KombiIF": {
+   "_optional": "BC 键备用信号",
+   "statusKombiSelection": "rs",
+   "timeDateUTC": "rs"
+  },
+  "de.bmw.infotainment.drivingexcitement.FES": {
+   "_optional": "BC 菜单的驾驶模式和增压数据",
+   "statusFESVehicleDynamicSwitchHMI": "rs",
+   "statusSwitchDriveDynamicSport2": "rs",
+   "statusActualValueTorque2": "rs"
+  },
+  "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+   "_instances": "CarPlayMedia",
+   "_optional": "音乐页的 CarPlay 标题、歌手和播放时间",
+   "currentItemMetadata": "rs",
+   "currentItemTime": "rs",
+   "playerState": "rs"
+  },
+  "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+   "_instances": "HMI_CID",
+   "_optional": "音乐页的标题、歌手、封面和播放时间",
+   "playerMetadata": "rs",
+   "coverArt": "rs",
+   "trackProgress": "rs",
+   "menu": "rs"
+  },
+  "de.bmw.infotainment.vehicle.CDS": {
+   "_optional": "BC 菜单和诊断页的转速、机油温度和冷却液温度",
+   "statusEngineSpeed2": "rs",
+   "statusEngineTemperature": "rs"
+  },
+  "de.bmw.infotainment.vehicle.CDS2": {
+   "_optional": "BC 菜单的纵向和横向加速度",
+   "statusLateralAccelerationMassCenter": "rs",
+   "statusLongitudinalAccelerationMassCenter": "rs"
+  },
+  "de.bmw.infotainment.vehicle.TPMS": {
+   "_optional": "BC 菜单的胎压、目标值和轮胎温度",
+   "statusTargetTyrePressure": "rs",
+   "statusTyrePressure": "rs",
+   "statusTyreTemperature": "rs"
+  },
+  "de.bmw.infotainment.vehicle.Vehicle": {
+   "_optional": "日夜状态，夜间降低色带亮度",
+   "statusDayNightChangeOver": "rs"
+  },
+  "de.bmw.infotainment.vehicle.Vehicle2": {
+   "statusCarSpeed2": "rs"
+  },
+  "de.bmw.infrastructure.EnvironmentalInformation": {
+   "ExteriorTemperature": "s",
+   "_optional": "BC 菜单的车外温度"
+  },
+  "de.bmw.infrastructure.VehicleCondition": {
+   "VehicleCondition": "s",
+   "_optional": "车辆状态，锁车后允许车辆休眠"
+  },
+  "de.bmw.dass.GapVehicleAhead": {
+   "DataFrontVehicle": "s",
+   "GapVehicleDrivingAhead": "s",
+   "_instances": "1",
+   "_optional": "道路视图的前车位置"
+  },
+  "de.bmw.environmentalmodel.LaneBoundaries": {
+   "_broadcasts": [
+    "LaneBoundaries"
+   ],
+   "_instances": "1",
+   "_optional": "道路视图的车道线"
+  },
+  "de.bmw.dass.driverassistanceapplications.DisplayDriverAssistanceLateralCoordinated": {
+   "_optional": "显示车道辅助时隐藏左侧内容",
+   "displaySteeringWheel": "s"
+  },
+  "de.bmw.infotainment.tuner.fmamdab.tunerfmamdab.TunerFmAmDab": {
+   "_instances": "*",
+   "_optional": "音乐页的电台名称",
+   "currentStationFmDabAm": "rs",
+   "currentStationFmDab": "rs",
+   "currentStationAm": "rs"
+  },
+  "de.bmw.tuner.fmamdab.tunerfmamdab.TunerFmAmDab": {
+   "_instances": "*",
+   "_optional": "音乐页的电台名称",
+   "currentStationFmDabAm": "rs",
+   "currentStationFmDab": "rs",
+   "currentStationAm": "rs"
+  },
+  "de.bmw.infotainment.tuner.fmamdab.tunerfmamdab.TunerFmAmDabMetadata": {
+   "_instances": "*",
+   "_optional": "音乐页的电台图标",
+   "currentStationFmDabAm": "rs",
+   "currentStationFmDab": "rs",
+   "currentStationAm": "rs"
+  },
+  "de.bmw.tuner.fmamdab.tunerfmamdab.TunerFmAmDabMetadata": {
+   "_instances": "*",
+   "_optional": "音乐页的电台图标",
+   "currentStationFmDabAm": "rs",
+   "currentStationFmDab": "rs",
+   "currentStationAm": "rs"
+  },
+  "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+   "_optional": "诊断页读取仪表设置",
+   "_instances": "SystemFunctionsInternalTasuInst1",
+   "_methods": [
+    "sendTasuRequest"
+   ],
+   "_broadcasts": [
+    "sendTasuResponse"
+   ]
+  }
+ },
+ "startType": "autostart",
+ "title": "ARCANA",
+ "vendor": "Alex",
+ "version": "0.20.0"
+}

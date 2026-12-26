@@ -1,7 +1,7 @@
 {
   "id": "aref_eta",
-  "version": "1.40.0",
-  "upstreamVersion": "1.40.0",
+  "version": "1.41.0",
+  "upstreamVersion": "1.41.0",
   "title": "预计到达时间",
   "description": "在车机组件查看 Apple Maps 的预计到达时间。",
   "translations": {
@@ -100,7 +100,8 @@
     "09e67351948d021a194c",
     "1aae7b2f317ae41423b1",
     "36fd2c46d7eaf06a49b1",
-    "7b28d646acf96c524aa0",
+    "47276a762f735b1c7617",
+    "63671b85deec7558dbfc",
     "4934d2f267c435062a19",
     "4bbed315ae1d755c29d2",
     "4e0d99991128cd2030d0",

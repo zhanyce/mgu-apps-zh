@@ -1,7 +1,7 @@
 {
   "id": "aref_carlyrics",
-  "version": "0.26.0",
-  "upstreamVersion": "0.26.0",
+  "version": "0.27.0",
+  "upstreamVersion": "0.27.0",
   "title": "车载歌词",
   "description": "根据当前播放的曲目获取并显示歌词。",
   "translations": {
@@ -55,7 +55,9 @@
     "Fast (60 a second)": "快速（每秒 60 帧）",
     "Skip animation": "切歌效果",
     "Flip (the cover turns)": "封面翻转",
-    "Fade (lighter on the car)": "渐变（降低负载）"
+    "Fade (lighter on the car)": "渐变（降低负载）",
+    "Tap a line to jump there": "点按歌词行跳转",
+    "Your phone didn't take the jump": "手机未执行跳转"
   },
   "kit": "sources/projects/arefahmad--idrive7-apps",
   "displayTemplates": {
@@ -76,7 +78,8 @@
     "132e27b70353ddd176a6",
     "1aae7b2f317ae41423b1",
     "36fd2c46d7eaf06a49b1",
-    "7b28d646acf96c524aa0",
+    "47276a762f735b1c7617",
+    "957e58ff75440daa1b90",
     "4934d2f267c435062a19",
     "4bbed315ae1d755c29d2",
     "4e0d99991128cd2030d0",
