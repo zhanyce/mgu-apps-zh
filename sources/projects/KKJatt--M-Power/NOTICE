@@ -1,0 +1,52 @@
+M Power
+Copyright (C) 2026 jsktut
+Licensed under the GNU General Public License, version 3 or (at your option) any later version. See LICENSE.
+
+This is not a BMW product. BMW, M and the model names are trademarks of BMW AG and are used only to say which cars
+the app is for. The dials, the icon and the pages are original drawings. The badge on the car's left seat
+(art/seat-badge.png) is cut from a photo of an M3 seat supplied by the owner.
+
+1. JattTube by KKJatt (https://github.com/KKJatt/JattTube), GPL-3.0-or-later.
+   M Power is built on it: the app kit in kit/, the build tools and the way the tests work come from it, changed in 2026.
+
+2. The app kit in kit/ is based on idrive7-apps by cauliflowermossgrape
+   (https://github.com/cauliflowermossgrape/idrive7-apps), used under the MIT License below.
+
+3. The car picture (art/car-source.png and the pictures made from it in apps/m_power) was made in Google Gemini,
+   using the car picture of bdangal/g80-apps (https://github.com/bdangal/g80-apps) for the pose.
+
+4. The layout of the Overview page is inspired by the Overview page of bdangal/g80-apps. No code, logo, font or
+   background picture of that project is used.
+
+5. The letters are baked from the Barlow font family, Copyright 2017 The Barlow Project Authors
+   (https://github.com/jpt/barlow), under the SIL Open Font License 1.1 (https://openfontlicense.org).
+
+6. The model table comes from the public vehicle data of the US National Highway Traffic Safety Administration
+   (vPIC, https://vpic.nhtsa.dot.gov).
+
+MIT License
+
+Copyright (c) 2026 cauliflowermossgrape
+Copyright (c) 2026 小白151 (GitHub: JackieZ123430), Chinese translation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+2026-12-28  中文应用源为设置、绘制文字及信号检查页添加简体中文支持，复用相同版本的构建文件。
+原项目 https://github.com/KKJatt/M-Power
+本版源码 https://github.com/zhanyce/mgu-apps-zh/tree/main/sources/projects/KKJatt--M-Power

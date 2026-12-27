@@ -1,7 +1,7 @@
 {
   "id": "g21_wheelheat",
-  "version": "0.6.9",
-  "upstreamVersion": "0.6.9",
+  "version": "0.6.10",
+  "upstreamVersion": "0.6.10",
   "title": "G21 加热控制",
   "description": "设置座椅、方向盘和车窗自动加热，可查看控制单元识别结果和工作记录。",
   "translations": {
@@ -129,7 +129,15 @@
     "start conditions or settings changed": "启动条件或设置已改变",
     "switching OFF, waiting for IHKA": "正在关闭，等待空调响应",
     "turned off in Settings": "已在设置中关闭",
-    "vehicle speed unavailable or stale": "缺少有效车速信号"
+    "vehicle speed unavailable or stale": "缺少有效车速信号",
+    "SEAT OFF": "座椅加热已关闭",
+    "OFF NOT SENT": "未发送关闭指令",
+    "DIAG TRAFFIC": "诊断通信",
+    "D701 coding: no reply": "D701 编码未响应",
+    "(no reply)": "（未响应）",
+    "no reply": "未响应",
+    "use the button": "请使用实体按键",
+    "unreadable": "无法读取"
   },
   "kit": "sources/projects/NamelsMissing--mgu-apps/revisions/e2e9104c952e",
   "startType": "autostart",
@@ -149,7 +157,11 @@
     "{0}: OFF not confirmed; use BMW physical button": "{0} 未确认关闭，请使用原车实体按键",
     "{0}: IHKA not identified; use the button": "{0} 未识别空调控制单元，请使用实体按键",
     "{0} is OFF: the control unit timer ran out without a renewal": "{0} 已关闭，控制单元计时结束",
-    "Diagnostic guards not ready ({0})": "诊断条件未满足（{0}）"
+    "Diagnostic guards not ready ({0})": "诊断条件未满足（{0}）",
+    "{0} is OFF ({1} D714); switched off by its own timer": "{0} 已由原车定时器关闭（{1} D714）",
+    "{0}: still at level {1}; use the button": "{0} 仍在 {1} 挡，请使用实体按键",
+    "{0}: {1} unreadable; use the button": "{0} 无法读取 {1}，请使用实体按键",
+    "{0}: {1} did not answer in time; it normally switches off by itself about 120 s after the last command, checking": "{0} 未及时收到 {1} 的回复，正在检查。通常会在最后一条指令约 120 秒后自动关闭"
   },
   "sharedKit": [
     "063575fea48c62abbe5d",
