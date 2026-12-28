@@ -6,7 +6,7 @@
 
 1. 新增应用时，在 [mgu-repo.json](../mgu-repo.json) 注册唯一 ID、类型、路径、依赖和所有共享构建输入。按原项目记录固定提交、来源和校验值，维护中文资源。
 2. 更新应用时，保留 ID 和类型，提高本源使用的三段版本号。脚本应用以 `store-source.json` 中的 `version` 作为本源版本，`upstreamVersion` 仍对应上游源码。车机构建的应用同步维护 `mgu-app.json`、包清单和界面版本。不得原地覆盖线上同版本附件。
-3. 更新 [data/apps.json](../data/apps.json)。在 [changes.zh-CN.json](../tools/catalog/changes.zh-CN.json) 为升级的应用添加 `应用ID@新版本` 的中文说明。新增应用默认使用中文简介。
+3. 更新 [data/apps.json](../data/apps.json)。应用原名默认取自 `app.json` 的 `title`。如果该字段缺失或已翻译，请在 `data/apps.json` 的 `originalTitle` 中填写上游清单或车机菜单中的原名。在 [changes.zh-CN.json](../tools/catalog/changes.zh-CN.json) 为升级的应用添加 `应用ID@新版本` 的中文说明。新增应用默认使用中文简介。
 4. 在仓库根目录生成索引并通过检查，检查 Git 差异后再提交。应用来源、工具源及商店中的已安装记录相互独立。工作流只处理已提交的输入，不轮询第三方仓库抓取新版本。
 
 ```sh

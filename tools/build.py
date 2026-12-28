@@ -149,15 +149,30 @@ def project_link(project):
     return f"[{name}]({project})"
 
 
+def original_title(app, path):
+    title = app.get("originalTitle")
+    if title is None:
+        manifest = ROOT / path / "app.json"
+        if manifest.is_file():
+            title = read_json(manifest).get("title")
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError(f"{app['id']} 缺少应用原名，请在 data/apps.json 中填写 originalTitle")
+    return " ".join(title.splitlines()).strip()
+
+
+def table_label(text):
+    return re.sub(r"([\\\[\]|])", r"\\\1", text)
+
+
 def directory(apps, source):
     lines = [
         "# 应用目录", "",
-        "可在页面内搜索 GitHub 用户名、组织名或仓库名。点击仓库名打开原项目，点击发布方式查看本仓库中的源码。"
+        "可在页面内搜索应用原名、GitHub 用户名、组织名或仓库名。点击仓库名打开原项目，点击发布方式查看本仓库中的源码。"
         "版本列显示本应用源提供的版本。", "",
     ]
     for group in ("驾驶", "诊断", "座舱", "出行", "娱乐", "系统"):
-        lines += ["## " + group, "", "| 应用 | 上游 GitHub 仓库 | 功能 | 版本 | 发布方式 |",
-                  "| --- | --- | --- | --- | --- |"]
+        lines += ["## " + group, "", "| 应用 | 应用原名 | 上游 GitHub 仓库 | 功能 | 版本 | 发布方式 |",
+                  "| --- | --- | --- | --- | --- | --- |"]
         for app in apps:
             if app["category"] != group:
                 continue
@@ -167,7 +182,8 @@ def directory(apps, source):
             method = "车机构建" if entry["build"] == "unit" else "预构建包"
             delivery = f"[{method}]({entry['path']}/)"
             project = app["project"]
-            lines.append(f"| [{app['title']}]({project}) | {project_link(project)} | "
+            original = table_label(original_title(app, entry["path"]))
+            lines.append(f"| [{table_label(app['title'])}]({project}) | {original} | {project_link(project)} | "
                          f"{app['description']} | `{version}` | {delivery} |")
         lines.append("")
     return "\n".join(lines).encode()
@@ -178,13 +194,10 @@ def upstream_table(apps, source):
     for app in sorted(apps, key=lambda row: row["title"].casefold()):
         title = app["title"]
         path = source[app["id"]]["path"]
-        manifest = ROOT / path / "app.json"
-        if manifest.is_file():
-            original = read_json(manifest).get("title")
-            original = original.strip() if isinstance(original, str) else ""
-            if original and original.casefold() not in title.casefold():
-                title = f"{title}（{original}）"
-        label = re.sub(r"([\\\\\[\]|])", r"\\\1", title)
+        original = original_title(app, path)
+        if original.casefold() not in title.casefold():
+            title = f"{title}（{original}）"
+        label = table_label(title)
         projects[app["project"]].append(f"[{label}]({quote(path)}/)")
 
     lines = [
