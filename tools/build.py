@@ -144,10 +144,20 @@ def validate(entries):
                 raise ValueError(f"{entry['id']} 依赖 {key} >= {minimum}")
 
 
+def project_link(project):
+    name = urlsplit(project).path.strip("/")
+    return f"[{name}]({project})"
+
+
 def directory(apps, source):
-    lines = ["# 应用目录", "", "应用名称指向原项目。版本列显示源码源中的版本。", ""]
+    lines = [
+        "# 应用目录", "",
+        "可在页面内搜索 GitHub 用户名、组织名或仓库名。点击仓库名打开原项目，点击发布方式查看本仓库中的源码。"
+        "版本列显示本应用源提供的版本。", "",
+    ]
     for group in ("驾驶", "诊断", "座舱", "出行", "娱乐", "系统"):
-        lines += ["## " + group, "", "| 应用 | 功能 | 版本 | 发布方式 |", "| --- | --- | --- | --- |"]
+        lines += ["## " + group, "", "| 应用 | 上游 GitHub 仓库 | 功能 | 版本 | 发布方式 |",
+                  "| --- | --- | --- | --- | --- |"]
         for app in apps:
             if app["category"] != group:
                 continue
@@ -156,8 +166,9 @@ def directory(apps, source):
             version = read_json(ROOT / entry["path"] / manifest)["version"]
             method = "车机构建" if entry["build"] == "unit" else "预构建包"
             delivery = f"[{method}]({entry['path']}/)"
-            lines.append(f"| [{app['title']}]({app['project']}) | {app['description']} | "
-                         f"`{version}` | {delivery} |")
+            project = app["project"]
+            lines.append(f"| [{app['title']}]({project}) | {project_link(project)} | "
+                         f"{app['description']} | `{version}` | {delivery} |")
         lines.append("")
     return "\n".join(lines).encode()
 
@@ -185,8 +196,7 @@ def upstream_table(apps, source):
         "| --- | ---: | --- |",
     ]
     for project, links in sorted(projects.items(), key=lambda item: item[0].casefold()):
-        name = urlsplit(project).path.strip("/")
-        lines.append(f"| [{name}]({project}) | {len(links)} | {'、'.join(links)} |")
+        lines.append(f"| {project_link(project)} | {len(links)} | {'、'.join(links)} |")
     return "\n".join(lines)
 
 
