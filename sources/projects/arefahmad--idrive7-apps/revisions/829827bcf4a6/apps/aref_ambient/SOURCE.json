@@ -1,15 +1,15 @@
 {
   "repo": "arefahmad/idrive7-apps",
-  "commit": "51fc48560f77fe0e51e3030c3ab1a5c69cd0ed4e",
-  "files": 503,
-  "size": 14799964,
-  "sha256": "1818aef3bb7113d76ddf04875d4b71c51f4d9e2e4797a5788633a783faa858d2",
-  "excludedSDK": 0,
+  "commit": "1ef6562d1aff59be3bede7d57e601e773655dda1",
+  "files": 526,
+  "size": 14909640,
+  "sha256": "c7cc0947fcc430dccab96de1846535e6c05db70fd7cfd2d4800e80df571fa739",
+  "excludedSDK": 2,
   "archivePaths": [
     "apps/aref_ambient",
     "apps/aref_carlyrics/art/artwork.js",
     "apps/aref_carlyrics/art/px.js",
     "apps/aref_carlyrics/art/px_wasm.js"
   ],
-  "upstreamVersion": "0.4.17"
+  "upstreamVersion": "0.4.18"
 }
