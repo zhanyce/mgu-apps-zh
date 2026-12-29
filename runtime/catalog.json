@@ -26,7 +26,7 @@
       "kind": "tool",
       "title": "仪表盘渲染器",
       "description": "在仪表盘和 HUD 上绘制所有应用的图层，共享显示槽位和同一上传额度",
-      "version": "0.11.5",
+      "version": "0.11.6",
       "mguHmi": [
         "ID7",
         "ID8"
@@ -36,10 +36,10 @@
         "mgu-deploy": "0.4.0"
       },
       "artifact": {
-        "name": "cluster-render@0.11.5.tgz",
-        "size": 1207615,
-        "sha256": "89d39cda4cdd84a64e5dee0efb7ac789737c8d4752b6374b9080630a0fe33ee2",
-        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.11.5/cluster-render%400.11.5.tgz"
+        "name": "cluster-render@0.11.6.tgz",
+        "size": 1207782,
+        "sha256": "37ef4b9651fac838e453558721e247a7505c53508aff16afdf1125f7bf1f948d",
+        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.11.6/cluster-render%400.11.6.tgz"
       }
     },
     {
@@ -298,13 +298,13 @@
       "id": "mgu-deploy",
       "kind": "tool",
       "title": "安装部署组件",
-      "version": "0.8.57",
+      "version": "0.8.58",
       "description": "在车机上准备和安装软件包。",
       "artifact": {
-        "name": "mgu-deploy@0.8.57.tgz",
-        "size": 262261,
-        "sha256": "3dc30f9631fdbeca39f4865b6a40801bea74544591991389798daf5876ade2d2",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.57/mgu-deploy%400.8.57.tgz"
+        "name": "mgu-deploy@0.8.58.tgz",
+        "size": 262329,
+        "sha256": "018c4684046390dc5fc63e0d2ad4f42a9facd13f381dc978bcf245f4b47da71b",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.58/mgu-deploy%400.8.58.tgz"
       },
       "requires": {}
     },
@@ -391,17 +391,17 @@
       "id": "mgu-updater",
       "kind": "tool",
       "title": "更新组件",
-      "version": "0.8.100",
+      "version": "0.8.101",
       "requires": {
         "mgu-deploy": "0.8.49",
         "mgu-python": "1.0.2"
       },
       "description": "检查软件源并下载更新。",
       "artifact": {
-        "name": "mgu-updater@0.8.100.tgz",
-        "size": 4508647,
-        "sha256": "b3170c57b50c2d5080e8d023e396aca9681cd816f457874e4221f495a170c659",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.100/mgu-updater%400.8.100.tgz"
+        "name": "mgu-updater@0.8.101.tgz",
+        "size": 4509177,
+        "sha256": "57ace658d7b682318b04af77672d243ac6081c3acb0e1627d0eeaa7c42834293",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.101/mgu-updater%400.8.101.tgz"
       }
     },
     {

@@ -1,7 +1,7 @@
 {
   "id": "edrive",
-  "version": "2.11.27",
-  "upstreamVersion": "2.11.26",
+  "version": "2.11.28",
+  "upstreamVersion": "2.11.27",
   "title": "eDrive 仪表",
   "description": "查看电驱系统、动力电池和能量流数据。",
   "translations": {
@@ -48,7 +48,6 @@
     "216fef86fc62bf6a516e",
     "267d9d361d0b2f5092cb",
     "c3c7655e1fe959df2c63",
-    "df6de9c038dc15276288",
     "c7f2523d11a7b464a60d",
     "2b4e63575f6c2c311aa3",
     "34db5b2f8ac7d879e972",
@@ -68,7 +67,7 @@
     "642bdb0447a1e805a65a",
     "653987bd5473b8d446ba",
     "65a65889f78ad36510a7",
-    "67b9f6e1e98a06a1d0af",
+    "07ccddbda4deac58d6e5",
     "e8c78bd2e40a7eca52d3",
     "806cc721eb509ec075a4",
     "8579af223230063af95a",

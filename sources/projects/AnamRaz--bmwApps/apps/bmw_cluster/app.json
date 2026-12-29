@@ -1,0 +1,858 @@
+{
+  "id": "bmw_cluster",
+  "title": "BMW Cluster",
+  "description": "McLaren Artura style looks (supercrossed's Artura Cluster, MIT) plus Rawnaz's M8 and R8 looks, now playing and the Waze map, for BMW iDrive 7",
+  "version": "1.0.0",
+  "vendor": "custom",
+  "loggingId": "OABC",
+  "autostart": true,
+  "iconGlyph": "BMW",
+  "shared": [
+    "hud.js",
+    "hud_text.js",
+    "hud_data.js",
+    "hud_themes.js",
+    "layouts.js",
+    "hud_shaders.js",
+    "hud_icons.js",
+    "shift_score.js",
+    "demo_script.js",
+    "sun.js",
+    "calibration.js",
+    "visible.js",
+    "waze.js",
+    "sensors.js",
+    "badges.js",
+    "screen.js",
+    "runs.js",
+    "holidays.js",
+    "vehicle_state.js",
+    "shift_cue.js",
+    "smart_temps.js",
+    "hud_holiday.js",
+    "garland.js",
+    "car_top.js",
+    "nav.js",
+    "hud_nav.js",
+    "license.js",
+    "bc_button.js"
+  ],
+  "signals": {
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusSwitchDriveDynamicSport2": "rs",
+      "statusActualValueTorque2": "rs",
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "statusVehicleDynamicEngine": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "statusRangeTankStatus": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "statusNewCurrentUnitsStatusExt": "rs",
+      "statusDayNightChangeOver": "rs",
+      "_optional": "the car's own pressure and temperature units, for the tyres; day or night, for the brightness; M8/R8 looks: the car's pressure and temperature units, for the tyre block"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "dataDisplayGearbox": "s",
+      "controlDisplayMSystems": "rs",
+      "_optional": "S or M next to the gear, and an M car's drive mode; M8/R8 looks: S or M next to the gear; controlDisplayMSystems: an M car's drive mode (issue #8)"
+    },
+    "de.bmw.body.Light": {
+      "StatusFunctionsIndicators": "s",
+      "StatusFunctionsIndicators2": "s",
+      "_optional": "the turn signals next to the rev counter; some cars fill only one of the two; M8/R8 looks: the BC button on the left stalk: flips the right side between now playing and the drive setup",
+      "IndicatorSteeringColumn": "s",
+      "IndicatorSteeringColumnComplete": "s"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "statusTyrePressure": "rs",
+      "statusTyreTemperature": "rs",
+      "statusTargetTyrePressure": "rs",
+      "_optional": "tyre pressures, the pressures the car wants, and temperatures; M8/R8 looks: tyre pressures and temperatures in the M theme"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "ExteriorTemperature": "s"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "VehicleCondition": "s",
+      "_optional": "the car switching on and off: no new layer while it does; M8/R8 looks: the car switching off: no new layer while it does (cluster-render's switch-off guard)"
+    },
+    "de.bmw.infrastructure.analytics.BasicDataSet": {
+      "basicDataSet": "s",
+      "_optional": "transmission temperature when the gearbox unit doesn't answer"
+    },
+    "de.bmw.infotainment.displaydata.DisplayDataServer2": {
+      "functionalLibraryData": "rs",
+      "_optional": "cruise control: its state and the set speed"
+    },
+    "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+      "functionalLibraryData": "rs",
+      "_optional": "the same on cars that only fill the older one; M8/R8 looks: the gear in the cluster's display data (a G8x manual's)"
+    },
+    "de.bmw.powertrain.Powertrain": {
+      "_optional": "the gear the cluster shows: a manual gearbox's only one",
+      "dataDisplayGearboxSecure": "s"
+    },
+    "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+      "_instances": "HMI_CID",
+      "playerMetadata": "rs",
+      "trackProgress": "rs",
+      "_optional": "now playing (title, artist, progress) in the Vector theme's music panel"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Artura Cluster",
+      "buttons": [
+        [
+          "BTN_SETTINGS",
+          "All settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "coldGuard",
+      "label": "Lower redline while the oil is cold",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "units",
+      "label": "Units",
+      "type": "choice",
+      "default": "us",
+      "options": [
+        [
+          "us",
+          "US (mph, °F, lb-ft)"
+        ],
+        [
+          "uk",
+          "UK (mph, °C, Nm)"
+        ],
+        [
+          "metric",
+          "Metric (km/h, °C, Nm)"
+        ]
+      ]
+    },
+    {
+      "key": "pressUnit",
+      "label": "Pressures",
+      "type": "choice",
+      "default": "psi",
+      "options": [
+        [
+          "psi",
+          "psi"
+        ],
+        [
+          "bar",
+          "bar"
+        ]
+      ]
+    },
+    {
+      "key": "powerUnit",
+      "label": "Power",
+      "type": "choice",
+      "default": "hp",
+      "options": [
+        [
+          "hp",
+          "hp"
+        ],
+        [
+          "ps",
+          "PS"
+        ],
+        [
+          "kw",
+          "kW"
+        ]
+      ]
+    },
+    {
+      "key": "clock",
+      "label": "Clock",
+      "type": "choice",
+      "default": "12h",
+      "options": [
+        [
+          "12h",
+          "12-hour"
+        ],
+        [
+          "24h",
+          "24-hour"
+        ]
+      ]
+    },
+    {
+      "key": "rate",
+      "label": "Updates a second",
+      "type": "choice",
+      "default": 30,
+      "options": [
+        [
+          30,
+          "30 (fast)"
+        ],
+        [
+          25,
+          "25"
+        ],
+        [
+          20,
+          "20 (least load)"
+        ]
+      ]
+    },
+    {
+      "key": "sweep",
+      "label": "Needle sweep at the start",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "show48",
+      "label": "48 V battery (mild hybrids)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "gFlip",
+      "label": "Swap left and right in G-force",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "cameraNotch",
+      "label": "Leave room for the driver camera",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "keepStrip",
+      "label": "Leave BMW's bottom strip clear",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "hideGear",
+      "label": "Hide BMW's gear letter (may cause a black box)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "autoStart",
+      "label": "Start with the car",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Until the car sends data"
+        ],
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    }
+  ],
+  "config": {
+    "socketPath": "/dev/shm/cluster-render/render.sock",
+    "_units": "Control-unit reads (UDS 22 or OBD 01, read only), made only while something shows the value. name: what feed.js keeps it under; from: candidates tried in order, the first plausible one wins; unless: not asked while that signal is fresh. Sources: boost, baro and intake from cauliflowermossgrape car_vitals (MIT) and cruzen991/Cluster (MIT); trans DID 6000 read on a G22 (ZF 8HP); b48 is MESSWERTE_BATT48 from eDrive (MIT), not yet confirmed on a car; timing, rail, throttle and volts are the OBD-II standard PIDs; bc (the BC button on the stalk, 1 while held) is STAT_BORDCOMPUTER of LENKSTOCK_BLINKER (BDC_G05), LENKSTOCK_BLINKER_TASTER_BC (BDC_G11) and bit 7 of LSS_TASTE (KOMB_G11) in BMW's SGBD files, not yet confirmed on a car.",
+    "units": [
+      {
+        "name": "boostAbs",
+        "unless": "boostFes",
+        "everyMs": 120,
+        "retryMs": 60000,
+        "from": [
+          {
+            "ecu": 18,
+            "did": "F470",
+            "bytes": 2,
+            "at": 3,
+            "factor": 0.03125,
+            "min": 20,
+            "max": 600
+          },
+          {
+            "ecu": 18,
+            "did": "F487",
+            "bytes": 2,
+            "at": 1,
+            "factor": 0.03125,
+            "min": 20,
+            "max": 600
+          },
+          {
+            "ecu": 18,
+            "did": "F40B",
+            "bytes": 1,
+            "at": 0,
+            "min": 20,
+            "max": 255
+          },
+          {
+            "ecu": 18,
+            "obd": "0B",
+            "bytes": 1,
+            "at": 0,
+            "min": 20,
+            "max": 255
+          }
+        ]
+      },
+      {
+        "name": "baro",
+        "everyMs": 60000,
+        "retryMs": 60000,
+        "from": [
+          {
+            "ecu": 18,
+            "did": "F433",
+            "bytes": 1,
+            "at": 0,
+            "min": 50,
+            "max": 115
+          },
+          {
+            "ecu": 18,
+            "obd": "33",
+            "bytes": 1,
+            "at": 0,
+            "min": 50,
+            "max": 115
+          }
+        ]
+      },
+      {
+        "name": "intake",
+        "everyMs": 2000,
+        "retryMs": 60000,
+        "from": [
+          {
+            "ecu": 18,
+            "did": "F40F",
+            "bytes": 1,
+            "at": 0,
+            "offset": -40,
+            "min": -35,
+            "max": 150
+          },
+          {
+            "ecu": 18,
+            "did": "F477",
+            "bytes": 1,
+            "at": 1,
+            "offset": -40,
+            "min": -35,
+            "max": 150
+          },
+          {
+            "ecu": 18,
+            "obd": "0F",
+            "bytes": 1,
+            "at": 0,
+            "offset": -40,
+            "min": -35,
+            "max": 150
+          }
+        ]
+      },
+      {
+        "name": "trans",
+        "everyMs": 5000,
+        "retryMs": 60000,
+        "from": [
+          {
+            "ecu": 24,
+            "did": "6000",
+            "bytes": 1,
+            "at": 0,
+            "offset": -40,
+            "min": -40,
+            "max": 160
+          },
+          {
+            "ecu": 24,
+            "did": "DA12",
+            "bytes": 1,
+            "at": 0,
+            "offset": -48,
+            "min": -40,
+            "max": 160
+          }
+        ]
+      },
+      {
+        "name": "timing",
+        "everyMs": 400,
+        "retryMs": 60000,
+        "from": [
+          {
+            "ecu": 18,
+            "did": "F40E",
+            "bytes": 1,
+            "at": 0,
+            "factor": 0.5,
+            "offset": -64,
+            "min": -64,
+            "max": 64
+          },
+          {
+            "ecu": 18,
+            "obd": "0E",
+            "bytes": 1,
+            "at": 0,
+            "factor": 0.5,
+            "offset": -64,
+            "min": -64,
+            "max": 64
+          }
+        ]
+      },
+      {
+        "name": "rail",
+        "everyMs": 400,
+        "retryMs": 60000,
+        "from": [
+          {
+            "ecu": 18,
+            "did": "F423",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.1,
+            "min": 0,
+            "max": 500
+          },
+          {
+            "ecu": 18,
+            "obd": "23",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.1,
+            "min": 0,
+            "max": 500
+          }
+        ]
+      },
+      {
+        "name": "throttle",
+        "everyMs": 300,
+        "retryMs": 60000,
+        "from": [
+          {
+            "ecu": 18,
+            "did": "F411",
+            "bytes": 1,
+            "at": 0,
+            "factor": 0.392157,
+            "min": 0,
+            "max": 100
+          },
+          {
+            "ecu": 18,
+            "obd": "11",
+            "bytes": 1,
+            "at": 0,
+            "factor": 0.392157,
+            "min": 0,
+            "max": 100
+          }
+        ]
+      },
+      {
+        "name": "volts",
+        "everyMs": 5000,
+        "retryMs": 60000,
+        "from": [
+          {
+            "ecu": 18,
+            "did": "F442",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.001,
+            "min": 8,
+            "max": 18
+          },
+          {
+            "ecu": 18,
+            "obd": "42",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.001,
+            "min": 8,
+            "max": 18
+          }
+        ]
+      },
+      {
+        "name": "b48",
+        "everyMs": 5000,
+        "retryMs": 300000,
+        "from": [
+          {
+            "ecu": 2,
+            "did": "AA56",
+            "bytes": 1,
+            "at": 14,
+            "min": 0,
+            "max": 100,
+            "timeoutMs": 1500
+          }
+        ]
+      },
+      {
+        "name": "b48a",
+        "everyMs": 5000,
+        "retryMs": 300000,
+        "from": [
+          {
+            "ecu": 2,
+            "did": "AA56",
+            "bytes": 2,
+            "at": 2,
+            "factor": 0.1,
+            "signed": true,
+            "min": -1000,
+            "max": 1000,
+            "timeoutMs": 1500
+          }
+        ]
+      },
+      {
+        "name": "bc",
+        "everyMs": 60,
+        "retryMs": 60000,
+        "from": [
+          {
+            "ecu": 64,
+            "did": "E3B8",
+            "bytes": 1,
+            "at": 5,
+            "min": 0,
+            "max": 1,
+            "timeoutMs": 1500
+          },
+          {
+            "ecu": 64,
+            "did": "D581",
+            "bytes": 1,
+            "at": 0,
+            "min": 0,
+            "max": 1,
+            "timeoutMs": 1500
+          },
+          {
+            "ecu": 96,
+            "did": "D10E",
+            "bytes": 1,
+            "at": 0,
+            "bit": 7,
+            "min": 0,
+            "max": 1,
+            "timeoutMs": 1500
+          }
+        ]
+      }
+    ],
+    "target": "panel",
+    "statusName": "Cluster",
+    "utcOffsetMinutes": null,
+    "waze": {
+      "comment": "Show Waze map inside the theme (shared/waze.js): waze-on-cluster's status file (read every second) and its control socket (one short 'start' command, then closed). Paths from waze-on-cluster 0.9.3.",
+      "status": "/run/waze-on-cluster/status.json",
+      "control": "/dev/shm/waze-on-cluster/ctl.sock"
+    },
+    "_comment": "target panel: the whole 1920x720 instrument cluster, drawn over BMW's gauges. socketPath: cluster-render's documented default. utcOffsetMinutes: as in HUD Widgets (the clock box). tankLitres: the fuel gauge's full mark (the car sends litres, not the tank size; a G01 X3 holds 65). engine: the peak crank torque (Nm) and power (kW) the {{torquePct}} and {{powerPct}} tokens count from (an M40i: 500 Nm, 285 kW / 382 hp).",
+    "dme": {
+      "comment": "Boost from the engine unit (DME, ecu 18) over read-only UDS 0x22, only while the sport display sends no boost and a boost readout is shown. Absolute kPa, the outside air pressure (baro) is subtracted. Candidates tried in order, the first plausible one wins. From cauliflowermossgrape's car_vitals (MIT). Intake air temperature the same way (config.dme.intake, every 2 s, only while an intake readout shows); candidates from cruzen991/Cluster's signal table (MIT), unverified on this car. Oil pressure the same way (config.dme.oilP, absolute kPa, the outside air pressure subtracted; twice a second while an oil pressure gauge shows); identifiers from cauliflowermossgrape's Live Data (DME8FF_R), unverified on an S58.",
+      "ecu": 18,
+      "boost": [
+        {
+          "did": "F470",
+          "bytes": 2,
+          "at": 3,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD PID 0x70 boost pressure control: actual boost pressure sensor A (absolute), 1/32 kPa"
+        },
+        {
+          "did": "F487",
+          "bytes": 2,
+          "at": 1,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD PID 0x87 intake manifold absolute pressure sensor A, 1/32 kPa"
+        },
+        {
+          "did": "F40B",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 20,
+          "max": 255,
+          "note": "OBD PID 0x0B intake manifold absolute pressure, kPa (max 255 = 1.5 bar boost)"
+        },
+        {
+          "obd": "0B",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 20,
+          "max": 255,
+          "note": "OBD service 01 PID 0x0B (same as F40B)"
+        }
+      ],
+      "baro": [
+        {
+          "did": "F433",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 50,
+          "max": 115,
+          "note": "OBD PID 0x33 barometric pressure, kPa (101.3 when not available)"
+        },
+        {
+          "obd": "33",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 50,
+          "max": 115,
+          "note": "OBD service 01 PID 0x33 (same as F433)"
+        }
+      ],
+      "intake": [
+        {
+          "did": "F40F",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": -40,
+          "min": -35,
+          "max": 150,
+          "note": "OBD PID 0x0F intake air temperature, C + 40"
+        },
+        {
+          "did": "F477",
+          "bytes": 1,
+          "at": 1,
+          "factor": 1,
+          "offset": -40,
+          "min": -35,
+          "max": 150,
+          "note": "OBD PID 0x77 charge air cooler temperature, bank 1 sensor 1 (byte after the support byte), C + 40"
+        },
+        {
+          "obd": "0F",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": -40,
+          "min": -35,
+          "max": 150,
+          "note": "OBD service 01 PID 0x0F (same as F40F)"
+        }
+      ],
+      "oilP": [
+        {
+          "did": "4436",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.1,
+          "offset": 0,
+          "min": 50,
+          "max": 1500,
+          "note": "BMW I_DRUCK_OEL_IST_ABS, oil pressure actual (absolute), hPa (DME8FF_R: B58 / B48 / B38; unverified on the S58)"
+        },
+        {
+          "did": "586F",
+          "bytes": 2,
+          "at": 0,
+          "signed": true,
+          "factor": 0.1,
+          "offset": 0,
+          "min": 50,
+          "max": 1500,
+          "note": "BMW OELDRUCK, oil pressure, hPa (absolute, as Live Data reads it)"
+        }
+      ],
+      "tune": {
+        "comment": "Vetro's Tuning tiles (setting vetroRight): BMW DME identifiers from cauliflowermossgrape's Live Data (DME8FF_R: B58 / B48 / B38; unverified on the S58; its oil pressure identifiers answer there), the OBD PIDs as fallbacks",
+        "lambda": [
+          {
+            "did": "5889",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.000244140625,
+            "min": 0.5,
+            "max": 1.6,
+            "note": "ILAG1 lambda actual"
+          },
+          {
+            "did": "5640",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.00024414,
+            "min": 0.5,
+            "max": 1.6,
+            "note": "LAMBDA_SONDE_IST lambda from the sensor"
+          },
+          {
+            "obd": "34",
+            "bytes": 2,
+            "at": 0,
+            "factor": 3.0517578125e-05,
+            "min": 0.5,
+            "max": 1.6,
+            "note": "OBD 0x34 O2 sensor 1 equivalence ratio"
+          }
+        ],
+        "lambdaT": [
+          {
+            "did": "5816",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.000244140625,
+            "min": 0.5,
+            "max": 1.6,
+            "note": "S_LAMBDA_SOLLWERT lambda target"
+          },
+          {
+            "obd": "44",
+            "bytes": 2,
+            "at": 0,
+            "factor": 3.0517578125e-05,
+            "min": 0.5,
+            "max": 1.6,
+            "note": "OBD 0x44 commanded equivalence ratio"
+          }
+        ],
+        "rail": [
+          {
+            "did": "58EF",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.0005,
+            "min": 0.2,
+            "max": 40,
+            "note": "I_DRUCK_RAIL_ABS_FILT rail pressure, MPa"
+          },
+          {
+            "did": "5658",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.002,
+            "min": 0.2,
+            "max": 40,
+            "note": "I_DRUCK_RAIL_ABS_FILT_NEU rail pressure, MPa"
+          },
+          {
+            "obd": "23",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.01,
+            "min": 0.2,
+            "max": 40,
+            "note": "OBD 0x23 fuel rail gauge pressure, 10 kPa per bit: MPa"
+          }
+        ],
+        "ign": [
+          {
+            "did": "59FA",
+            "bytes": 1,
+            "at": 0,
+            "signed": true,
+            "factor": 0.75,
+            "min": -40,
+            "max": 60,
+            "note": "I_ZUENDWINKEL ignition angle, deg"
+          },
+          {
+            "obd": "0E",
+            "bytes": 1,
+            "at": 0,
+            "factor": 0.5,
+            "offset": -64,
+            "min": -40,
+            "max": 60,
+            "note": "OBD 0x0E timing advance"
+          }
+        ],
+        "kr": [
+          {
+            "did": "554C",
+            "bytes": 1,
+            "at": 0,
+            "signed": true,
+            "factor": 0.375,
+            "min": -20,
+            "max": 20,
+            "note": "MITTELW_ZYLIND_ZWSPAET_KR knock control retard, mean, deg"
+          }
+        ]
+      }
+    },
+    "tankLitres": 65,
+    "engine": {
+      "torqueNm": 500,
+      "powerKw": 285,
+      "_comment": "peaks for the power / torque % and bars: BMW B58, G20 M340i (382 hp, 369 lb-ft)"
+    },
+    "screenId": "cluster",
+    "_m8": "m8_cluster: screenId 'cluster' so Cluster Themes Pro and HUD Widgets treat this app as Cluster Themes (install it instead of Cluster Themes, never next to it). Defaults for a G20 M340i: 59 L tank, 7000 rpm redline, US Eastern clock, M340i badge text."
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "repo": "AnamRaz/bmwApps",
+  "commit": "f2579cf8541d89c76e74e9e4de43e6137b5dc51e",
+  "files": 241,
+  "size": 6419287,
+  "sha256": "6a0c6dbca0cf3340770ad483cd1c68888849ea0355c3458e5a1623bd28adf231",
+  "excludedSDK": 0,
+  "archivePaths": [
+    "LICENSE",
+    "apps/bmw_cluster",
+    "shared",
+    "kit"
+  ],
+  "sharedAssets": {
+    "kit/platform/permissions.json": {
+      "source": "sources/shared/d19141a9cd590270140c/platform/permissions.json",
+      "sha256": "a03a2d7be452e89f9ce5361820361dded34ef36aa1e4a5afda95a4a1b1e26b01"
+    },
+    "kit/runtime/canvas.js": {
+      "source": "sources/shared/fa162d2d11c09de5757a/runtime/canvas.js",
+      "sha256": "9d9deed0097832ae333a7df5e96f7b91398cc91b5f5135e689b7162c7bb35d30"
+    },
+    "kit/runtime/diag.js": {
+      "source": "sources/shared/4934d2f267c435062a19/runtime/diag.js",
+      "sha256": "337bec1fed75f5216de2a3ef1fbe5cbb1e183b152a8071142a1009441bcd7cba"
+    },
+    "kit/runtime/dids.js": {
+      "source": "sources/shared/b7b697e5184948957163/runtime/dids.js",
+      "sha256": "cf6ae106099e64863a7806ad1db36cdd24f161c03a4d97fba1aa2d5b630c73f4"
+    },
+    "kit/runtime/ecus.js": {
+      "source": "sources/shared/4bbed315ae1d755c29d2/runtime/ecus.js",
+      "sha256": "f5ec3dbdece067f7eaa0080479dfde0d25b8a882f657df8b6f58f46f8622e149"
+    },
+    "kit/runtime/engine.js": {
+      "source": "sources/shared/c1aceee273971f83a98b/runtime/engine.js",
+      "sha256": "58745a5ed7f39204b295e1f7b83b3c42592adb215d29fbfb185e9694ceb6de90"
+    },
+    "kit/runtime/fonts.js": {
+      "source": "sources/shared/688f480d5bc3a883a67f/runtime/fonts.js",
+      "sha256": "ba9d24d5ddc9146daaa825ba16940f2323464e236bb2b413a78d422d5feda47e"
+    },
+    "kit/runtime/fonts/OFL-NotoSansSC.txt": {
+      "source": "sources/zh/OFL-NotoSansSC.txt",
+      "sha256": "babcfe66c8a098b2fa279bc724a3a342f8124f77ce18941fbcc1bbb39823cded"
+    },
+    "kit/runtime/fonts/bold.json": {
+      "source": "sources/shared/8e0f4af92cb16445f535/runtime/fonts/bold.json",
+      "sha256": "c8185d6874a4ca1f79ffc2b73434d40426381b4bbf395f6f49733bd7020d7e76"
+    },
+    "kit/runtime/fonts/cjk.json": {
+      "source": "sources/shared/0bec304ddb872ce07117/runtime/fonts/cjk.json",
+      "sha256": "4e8efcad45e774a918f98fa557a6ede1a681fc16f6e957c60d14c9489f55ce04"
+    },
+    "kit/runtime/fonts/gear.json": {
+      "source": "sources/shared/063575fea48c62abbe5d/runtime/fonts/gear.json",
+      "sha256": "d449f2afa02529e244a2499d294beb6ce20c887a56cb7ce8c9cf296413c6f592"
+    },
+    "kit/runtime/fonts/label.json": {
+      "source": "sources/shared/8e0f4af92cb16445f535/runtime/fonts/label.json",
+      "sha256": "4dd985232ef36675f30ec855e8c4d5e6db5d44c8a0e04d82d50adc56c9eaf4cf"
+    },
+    "kit/runtime/fonts/light.json": {
+      "source": "sources/shared/e9d4c4a9da62bbdf599f/runtime/fonts/light.json",
+      "sha256": "961ac19e874ed013c4cdfaaf009e85977e47889cbf3d470901f3d33b4bf4e0df"
+    },
+    "kit/runtime/fonts/num.json": {
+      "source": "sources/shared/642bdb0447a1e805a65a/runtime/fonts/num.json",
+      "sha256": "02a02e0c8e8da9c7bed35d66fce8c993998adf93080050e47511b602dbbcf9fc"
+    },
+    "kit/runtime/gauges.js": {
+      "source": "sources/shared/060a54e388fd945e3e09/runtime/gauges.js",
+      "sha256": "3eb52e936767eae6b881e8a4342e74a09dfb1d5414a31f3bd6a9106dc0556af0"
+    },
+    "kit/runtime/hmi-text.js": {
+      "source": "sources/shared/36fd2c46d7eaf06a49b1/runtime/hmi-text.js",
+      "sha256": "74d96fd26ec53f4dc55fd36e079901ed03994794c8b31ae37e93e095092814e0"
+    },
+    "kit/runtime/hud_claim.js": {
+      "source": "sources/shared/9c791a57e3430fbf4d8c/runtime/hud_claim.js",
+      "sha256": "02eb68db41e97662c972af90b30fe6d02d8e1d23e29e96250a093c3dcb7b33df"
+    },
+    "kit/runtime/i18n.js": {
+      "source": "sources/shared/999c56749083731d8e74/runtime/i18n.js",
+      "sha256": "daf40d71e774d722af5c1cb1007b5bc6cf496aeeadf35a110bc3b0fca1091fdb"
+    },
+    "kit/runtime/pack.js": {
+      "source": "sources/shared/c54d151be7223d86c7b8/runtime/pack.js",
+      "sha256": "25e8270eb6b67045d8d9bbc225f6877dc54f9078036742e5adca687e1cf040c2"
+    },
+    "kit/runtime/parked.js": {
+      "source": "sources/shared/5a050c080065eb8fbc34/runtime/parked.js",
+      "sha256": "43f5517ad9badb0d23a11bb59a9c4501482891a23443861e3f5bdd10d1dcab57"
+    },
+    "kit/runtime/readonly-diag.js": {
+      "source": "sources/shared/dba20fa5f87887c631ed/runtime/readonly-diag.js",
+      "sha256": "e46d9e54020b7111d38447f8b58dd8af51777f04524d0051893e7e5aa658f733"
+    },
+    "kit/runtime/record.js": {
+      "source": "sources/shared/c6a54b46ba2d7243bca2/runtime/record.js",
+      "sha256": "c0764f55676a99e33a614780ffb972c37371331b69e17e9200e6df627d107b31"
+    },
+    "kit/runtime/renderd.js": {
+      "source": "sources/shared/ed9043ddb0be78827fc2/runtime/renderd.js",
+      "sha256": "4dbb862afa21b930228dbfd330e736cb425a3c16f96e0d56fc872b3249bfc040"
+    },
+    "kit/runtime/sgbd.js": {
+      "source": "sources/shared/2ac50496906b96d658ce/runtime/sgbd.js",
+      "sha256": "799b35e09d558be20fa4fd6bacab0b6fd102fe49aaf34ae81dbadd7fcabfa37e"
+    },
+    "kit/runtime/sheet.js": {
+      "source": "sources/shared/b652d4a8a3cc911c7eae/runtime/sheet.js",
+      "sha256": "6ff59bf1a6c12fab1761735b4e2828e88b5563d8668a9e583ff6c8cb74bac1b0"
+    },
+    "kit/runtime/signals.js": {
+      "source": "sources/shared/42538cd867d947e78978/runtime/signals.js",
+      "sha256": "92e3e397aef9cd44fcef989c3802af7980b7f3340028dba3fd4a1741bc940e23"
+    },
+    "kit/runtime/sim.js": {
+      "source": "sources/shared/14b84b9e4e46b765e8f7/runtime/sim.js",
+      "sha256": "b7d1ee492c017223e1f0726a69af0d8cff1aa44ae10557e2effae1e3249fa2d9"
+    },
+    "kit/runtime/themes.js": {
+      "source": "sources/shared/e29f375606943df67939/runtime/themes.js",
+      "sha256": "c24c641a0e82c4b9bc1ba91ebc2916044de9e160e40d0cf888943fc12d80fa58"
+    },
+    "kit/tools/oapgen/gen.js": {
+      "source": "sources/shared/8da9be6a3608cd7380e3/tools/oapgen/gen.js",
+      "sha256": "03353755765fd356df9b22b5042e5cb2227e057bcc933713b2c16147684bae1a"
+    },
+    "kit/tools/pack_data.py": {
+      "source": "sources/shared/393e0969f933e874c539/tools/pack_data.py",
+      "sha256": "f0795f6170588a11efb2db504bd6cee6fb58a5aefd689d05d926583eff05e0ce"
+    }
+  }
+}

@@ -16,6 +16,21 @@ class Modules(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "missing ./" + name):
                 check_modules(package({"javascript/app.js": f"const shared = require('./{name}');"}), "example")
 
+    def test_hub_child_imports(self):
+        files = {"javascript/app.js": "require('./kit/hub');",
+                 "javascript/kit/hub.js": "", "javascript/kit/hub_mgu.js": "",
+                 "javascript/kit/car.js": "", "javascript/kit/app-spec.json": "{}",
+                 "javascript/eta/app-spec.json": "{}",
+                 "javascript/eta/main.js": "require('./kit/mgu'); require('./kit/car'); require('./artwork');",
+                 "javascript/eta/artwork.js": "require('./px');"}
+        with self.assertRaisesRegex(ValueError, "eta/artwork.js:1 missing ./px"):
+            check_modules(package(files), "hub")
+        files["javascript/eta/px.js"] = ""
+        check_modules(package(files), "hub")
+        del files["javascript/kit/car.js"]
+        with self.assertRaisesRegex(ValueError, "eta/main.js:1 missing ./kit/car"):
+            check_modules(package(files), "hub")
+
     def test_transitive_and_circular(self):
         files = {"javascript/app.js": "require('./art');",
                  "javascript/art.js": "require('./app'); require('./kit/uplink');"}

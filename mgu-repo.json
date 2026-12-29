@@ -291,7 +291,6 @@
           "sources/shared/14b84b9e4e46b765e8f7",
           "sources/shared/267d9d361d0b2f5092cb",
           "sources/shared/a35903c25860d6286547",
-          "sources/shared/df6de9c038dc15276288",
           "sources/shared/c7f2523d11a7b464a60d",
           "sources/shared/34db5b2f8ac7d879e972",
           "sources/shared/36fd2c46d7eaf06a49b1",
@@ -305,7 +304,7 @@
           "sources/shared/62f1e50caf73ddefdd38",
           "sources/shared/642bdb0447a1e805a65a",
           "sources/shared/65a65889f78ad36510a7",
-          "sources/shared/67b9f6e1e98a06a1d0af",
+          "sources/shared/07ccddbda4deac58d6e5",
           "sources/shared/e8c78bd2e40a7eca52d3",
           "sources/shared/8579af223230063af95a",
           "sources/shared/8da9be6a3608cd7380e3",
@@ -527,7 +526,7 @@
       "uninstallable": true,
       "id": "aref_carwatch",
       "kind": "app",
-      "path": "sources/projects/arefahmad--idrive7-apps/apps/aref_carwatch",
+      "path": "sources/projects/arefahmad--idrive7-apps/revisions/829827bcf4a6/apps/aref_carwatch",
       "manifest": "store-source.json",
       "build": {
         "python": "tools/build_source_app.py",
@@ -1069,7 +1068,7 @@
           "sources/shared/642bdb0447a1e805a65a",
           "sources/shared/653987bd5473b8d446ba",
           "sources/shared/65a65889f78ad36510a7",
-          "sources/shared/67b9f6e1e98a06a1d0af",
+          "sources/shared/07ccddbda4deac58d6e5",
           "sources/shared/806cc721eb509ec075a4",
           "sources/shared/8da9be6a3608cd7380e3",
           "sources/shared/8e0f4af92cb16445f535",
@@ -2198,7 +2197,6 @@
           "sources/shared/216fef86fc62bf6a516e",
           "sources/shared/267d9d361d0b2f5092cb",
           "sources/shared/c3c7655e1fe959df2c63",
-          "sources/shared/df6de9c038dc15276288",
           "sources/shared/c7f2523d11a7b464a60d",
           "sources/shared/2b4e63575f6c2c311aa3",
           "sources/shared/34db5b2f8ac7d879e972",
@@ -2218,7 +2216,7 @@
           "sources/shared/642bdb0447a1e805a65a",
           "sources/shared/653987bd5473b8d446ba",
           "sources/shared/65a65889f78ad36510a7",
-          "sources/shared/67b9f6e1e98a06a1d0af",
+          "sources/shared/07ccddbda4deac58d6e5",
           "sources/shared/e8c78bd2e40a7eca52d3",
           "sources/shared/806cc721eb509ec075a4",
           "sources/shared/8579af223230063af95a",
@@ -18913,6 +18911,68 @@
           "sources/shared/f48b967d2f91aabbf139"
         ],
         "sdk": "sources/projects/KKJatt--M-Power/oap-sdk"
+      }
+    },
+    {
+      "requires": {
+        "cluster-render": "0.11.6",
+        "mgu-python": "1.0.2"
+      },
+      "mguHmi": [
+        "ID7"
+      ],
+      "title": "BMW 组合仪表",
+      "description": "适用于 BMW iDrive 7，可按驾驶模式切换 Artura、M8 和 R8 等仪表样式，自选胎压、油温和换挡提示。请先卸载其他仪表主题，首次打开后随车启动。",
+      "uninstallable": true,
+      "id": "bmw_cluster",
+      "kind": "app",
+      "path": "sources/projects/AnamRaz--bmwApps/apps/bmw_cluster",
+      "manifest": "store-source.json",
+      "build": {
+        "python": "tools/build_source_app.py",
+        "args": [
+          "{dir}",
+          "{id}",
+          "{version}"
+        ],
+        "shared": [
+          "tools/build.py",
+          "sources/zh",
+          "sources/projects/AnamRaz--bmwApps/LICENSE",
+          "sources/projects/AnamRaz--bmwApps/kit/LICENSE",
+          "sources/projects/AnamRaz--bmwApps/kit/runtime",
+          "sources/projects/AnamRaz--bmwApps/kit/tools",
+          "sources/projects/AnamRaz--bmwApps/shared",
+          "sources/shared/8e0f4af92cb16445f535",
+          "sources/shared/060a54e388fd945e3e09",
+          "sources/shared/063575fea48c62abbe5d",
+          "sources/shared/14b84b9e4e46b765e8f7",
+          "sources/shared/2ac50496906b96d658ce",
+          "sources/shared/36fd2c46d7eaf06a49b1",
+          "sources/shared/393e0969f933e874c539",
+          "sources/shared/42538cd867d947e78978",
+          "sources/shared/4934d2f267c435062a19",
+          "sources/shared/4bbed315ae1d755c29d2",
+          "sources/shared/5a050c080065eb8fbc34",
+          "sources/shared/642bdb0447a1e805a65a",
+          "sources/shared/688f480d5bc3a883a67f",
+          "sources/shared/8da9be6a3608cd7380e3",
+          "sources/shared/999c56749083731d8e74",
+          "sources/shared/9c791a57e3430fbf4d8c",
+          "sources/shared/b652d4a8a3cc911c7eae",
+          "sources/shared/b7b697e5184948957163",
+          "sources/shared/c1aceee273971f83a98b",
+          "sources/shared/c54d151be7223d86c7b8",
+          "sources/shared/c6a54b46ba2d7243bca2",
+          "sources/shared/d19141a9cd590270140c",
+          "sources/shared/dba20fa5f87887c631ed",
+          "sources/shared/e29f375606943df67939",
+          "sources/shared/e9d4c4a9da62bbdf599f",
+          "sources/shared/ed9043ddb0be78827fc2",
+          "sources/shared/fa162d2d11c09de5757a",
+          "sources/shared/0bec304ddb872ce07117"
+        ],
+        "sdk": "sources/projects/AnamRaz--bmwApps/oap-sdk"
       }
     }
   ]

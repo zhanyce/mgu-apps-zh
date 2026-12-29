@@ -67,6 +67,17 @@ function check({main, files, modules, onDemand = []}) {
     const first = resolve(main || 'index.js');
     if (!first) throw Error('missing entry point ' + main);
     const todo = modules ? modules.slice() : [first];
+    // 行车总览按子应用 ID 动态加载 main.js，静态 require 分析无法找到这些入口。
+    const children = new Set();
+    if (!modules && names.has('javascript/kit/hub.js') && names.has('javascript/kit/hub_mgu.js')) {
+        for (const name of names.keys()) {
+            if (!/^javascript\/[^/]+\/app-spec\.json$/.test(name)) continue;
+            const dir = path.dirname(name);
+            if (dir === 'javascript/kit') continue;
+            children.add(dir);
+            todo.push(path.join(dir, 'main.js'));
+        }
+    }
     while (todo.length) {
         const file = todo.pop();
         if (seen.has(file)) continue;
@@ -82,7 +93,12 @@ function check({main, files, modules, onDemand = []}) {
         try { refs = dependencies(source); }
         catch (e) { throw Error(file + ': ' + e.message); }
         for (const {name, line} of refs) {
-            const target = resolve(path.join(path.dirname(file), name));
+            // 与 kit/hub.js 的 hookRequire 一致，子应用共用 kit，启动时使用 hub_mgu。
+            const dir = path.dirname(file);
+            const shared = children.has(dir) && name.startsWith('./kit/');
+            const target = shared && (name === './kit/mgu' || name === './kit/mgu.js')
+                ? resolve('javascript/kit/hub_mgu.js')
+                : resolve(path.join(shared ? 'javascript' : dir, name));
             if (target) todo.push(target);
             else throw Error(file + ':' + line + ' missing ' + name);
         }

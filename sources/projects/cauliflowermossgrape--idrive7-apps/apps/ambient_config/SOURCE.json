@@ -1,12 +1,29 @@
 {
   "repo": "cauliflowermossgrape/idrive7-apps",
-  "commit": "7db496adfb58f2fcaaa98918a6ee814bfcedddc8",
-  "files": 872,
-  "size": 35136330,
-  "sha256": "55e4529fcf8d51503cd7bae346aa6a0b6b5bc0b6aa1350579f54e29cae4989b0",
+  "commit": "0a5f8bb27199cd17b13198de098e7e539512096f",
+  "files": 901,
+  "size": 57434130,
+  "sha256": "570b9f706e831bb066fbcafecac815a097d43786b63e60a4cc9d3883222bccdf",
   "excludedSDK": 0,
   "archivePaths": [
-    "apps/ambient_config"
+    "apps/ambient_config",
+    "kit/runtime/carclock.js",
+    "kit/runtime/diag.js",
+    "kit/runtime/signals.js"
   ],
-  "upstreamVersion": "2.8.36"
+  "upstreamVersion": "2.8.37",
+  "sharedAssets": {
+    "kit/runtime/carclock.js": {
+      "source": "sources/shared/07ccddbda4deac58d6e5/runtime/carclock.js",
+      "sha256": "69a68cfa639f7c65e5b5451164389c77ec6aa096c0b06d51ec4a20e131b30a6a"
+    },
+    "kit/runtime/diag.js": {
+      "source": "sources/shared/07ccddbda4deac58d6e5/runtime/diag.js",
+      "sha256": "f203547f3c0cdd4b7bab7510c6b0062315711e18c8384932ec0512c4effa6c40"
+    },
+    "kit/runtime/signals.js": {
+      "source": "sources/shared/07ccddbda4deac58d6e5/runtime/signals.js",
+      "sha256": "b316af71a83923af9b3d311f677ee23ccc6d7c853fd458e575b63ea52b2332f1"
+    }
+  }
 }
