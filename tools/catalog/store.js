@@ -4,8 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const [js, op, output] = process.argv.slice(2);
-const S = require(path.join(js, 'sources.js'));
-const C = require(path.join(js, 'catalog.js'));
+const sourceRoot = path.resolve(__dirname, '../../src');
+const S = require(path.resolve(js, 'sources.js'));
+const C = require(path.resolve(js, 'catalog.js'));
 const load = name => fs.readFileSync(name);
 const fields = ['id', 'kind', 'version', 'title', 'description', 'author', 'texts',
     'mguHmi', 'mguProvides', 'mguNeeds', 'optional', 'uninstallable', 'requires'];
@@ -36,7 +37,7 @@ async function main() {
         const apps = parsed.components.filter(r => r.kind === 'app').length;
         assert(apps, '当前目录只有运行组件，缺少主源应用');
         const identities = rows => rows.map(r => r.kind + '/' + r.id).sort();
-        assert.deepStrictEqual(identities(parsed.components), identities(JSON.parse(load('mgu-repo.json')).components));
+        assert.deepStrictEqual(identities(parsed.components), identities(JSON.parse(load(path.join(sourceRoot, 'mgu-repo.json'))).components));
         // 不同版本的商店可能跳过渠道选择。两种入口必须读取同一批组件。
         const automatic = await S.reader({id: source.id, type: source.type, repo: source.repo}, context).catalog();
         assert.strictEqual(automatic.channel, 'releases');
@@ -54,9 +55,9 @@ async function main() {
         console.log('Catalog OK', parsed.components.length, raw.length, 'auto + releases, apps', apps, 'redline', redline.version);
         return;
     }
-    // Only the runner reads this source manifest, independent of the car's tree budget.
+    // 只有构建任务读取内部清单，车机通过 Releases 读取发布目录。
     const {components, skipped} = await S.repoCatalog(async p =>
-        S.readInside('.', p, p === 'mgu-repo.json' ? Number.MAX_SAFE_INTEGER : 1 << 20));
+        S.readInside(sourceRoot, p, p === 'mgu-repo.json' ? Number.MAX_SAFE_INTEGER : 1 << 20));
     if (!components.length || skipped.length) throw new Error(JSON.stringify(skipped));
     if (op === 'list') {
         const entries = components.map(c => {
@@ -72,7 +73,7 @@ async function main() {
     for (const c of components) {
         if (!wanted.has(c.id)) continue;
         if (c.script) throw new Error('Scripted app requires a build');
-        const files = S.walkInside('.', c.path, 200 << 20);
+        const files = S.walkInside(sourceRoot, c.path, 200 << 20);
         const bytes = await S.packComponent(c, files);
         fs.writeFileSync(path.join(output, c.artifact.name), bytes, {flag:'wx'});
         wanted.delete(c.id);

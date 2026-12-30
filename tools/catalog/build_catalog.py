@@ -49,7 +49,7 @@ def store_tools(tmp, local):
 
     def run(op, path, ids=None):
         command = ["node", str(HERE / "store.js"), str(tmp), op, str(path)]
-        subprocess.run(command, cwd=SOURCE, check=True, input=json.dumps(ids).encode())
+        subprocess.run(command, cwd=ROOT, check=True, input=json.dumps(ids).encode())
     return run
 
 
