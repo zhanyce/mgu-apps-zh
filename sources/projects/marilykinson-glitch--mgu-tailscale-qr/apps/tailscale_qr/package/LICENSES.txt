@@ -1,2 +1,0 @@
-tailscale_qr — MIT License, Copyright (c) 2026 marilykinson-glitch
-qrcode-generator 1.4.4 — MIT License, Copyright (c) 2009 Kazuhiko Arase

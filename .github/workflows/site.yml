@@ -34,6 +34,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          submodules: true
+      - name: 核对网站使用的源码提交
+        run: python3 -B tools/workspace.py
       - name: 检查拼音索引工具
         run: |
           if ! command -v uconv; then

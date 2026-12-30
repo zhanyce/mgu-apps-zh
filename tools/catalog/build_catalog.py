@@ -11,6 +11,7 @@ from urllib.parse import quote
 
 from packages import (HERE, ROOT, check_contents, check_modules, digest, icon_path, inputs,
                       pack, read_json, source_build, unpack)
+from workspace import SOURCE, MANIFEST, source_url, verify
 from someip import adapt_package, capabilities
 from release_notes import release_notes
 from release_spec import REPO, CATALOG_URL, check_plan, asset_url, valid_version
@@ -48,7 +49,7 @@ def store_tools(tmp, local):
 
     def run(op, path, ids=None):
         command = ["node", str(HERE / "store.js"), str(tmp), op, str(path)]
-        subprocess.run(command, cwd=ROOT, check=True, input=json.dumps(ids).encode())
+        subprocess.run(command, cwd=SOURCE, check=True, input=json.dumps(ids).encode())
     return run
 
 
@@ -58,7 +59,7 @@ def git(*args):
 
 def index():
     objects = {}
-    for line in git("ls-tree", "-rzt", "HEAD").decode().strip("\0").split("\0"):
+    for line in git("-C", str(SOURCE), "ls-tree", "-rzt", "HEAD").decode().strip("\0").split("\0"):
         meta, path = line.split("\t", 1)
         if meta.split()[0] not in ("100644", "100755", "040000"):
             raise ValueError(f"Unexpected mode {path}")
@@ -107,6 +108,8 @@ def generate(args, tmp):
     if os.environ.get("GITHUB_ACTIONS") and (args.previous or args.fixtures or args.store_js
                                            or commit != os.environ["GITHUB_SHA"]):
         raise RuntimeError("Production builds use the triggering commit and pinned inputs")
+    revision = verify()
+    print(f"已核对构建源码 {revision}", flush=True)
     previous = None
     if args.incremental:
         previous = fetch(CATALOG_URL, tmp / "previous.json", initial=True)
@@ -123,7 +126,7 @@ def generate(args, tmp):
         return False
     run("list", tmp / "metadata.json")
     rows = {row["id"]: row for row in read_json(tmp / "metadata.json")}
-    sources = read_json(ROOT / "mgu-repo.json")["components"]
+    sources = read_json(SOURCE / MANIFEST)["components"]
     entries = {e["id"]: e for e in sources}
     if entries.keys() != rows.keys() or len(entries) != len(sources):
         raise ValueError("Source and updater disagree on the component IDs")
@@ -147,6 +150,8 @@ def generate(args, tmp):
                 row["iconSha256"] = digest((ROOT / icon).read_bytes())
                 if before and before.get("iconSha256") == row["iconSha256"] and before.get("icon"):
                     row["icon"] = before["icon"]
+                elif (ROOT / icon).is_relative_to(SOURCE):
+                    row["icon"] = source_url(revision, (ROOT / icon).relative_to(SOURCE).as_posix(), raw=True)
                 else:
                     row["icon"] = f"https://raw.githubusercontent.com/{REPO}/{commit}/{quote(icon.as_posix())}"
             if before and before["version"] == version and before.get("sourceSha256") == row["sourceSha256"]:
@@ -184,7 +189,7 @@ def generate(args, tmp):
             check_modules(files, ident)
         if row["kind"] == "app" and row.get("mguHmi") != ["ID8"]:
             checked += 1
-            missing = adapt_package(files, row, ROOT / entries[ident]["path"])
+            missing = adapt_package(files, row, SOURCE / entries[ident]["path"])
             if missing:
                 print(f"ID7 SOME/IP {ident} omitted: {json.dumps(sorted(missing))}", flush=True)
                 adjusted.append(ident)

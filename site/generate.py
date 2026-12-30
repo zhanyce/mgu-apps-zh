@@ -11,7 +11,7 @@ import shutil
 from string import Template
 import subprocess
 import sys
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
 
 from symbols import ICONS, app_icon, favorite, symbol
 
@@ -20,6 +20,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/catalog"))
 from build import original_title, read_json
+from workspace import SOURCE, MANIFEST, source_url, verify
 from packages import digest, icon_path
 from release_spec import CATALOG_URL, valid_version
 from requirements import COCKPIT, RUNTIME, SOURCES, plans_for
@@ -105,7 +106,8 @@ def read_catalog(file):
 
 def collect(doc, content):
     rows = by_id(doc["components"])
-    entries = by_id(read_json(ROOT / "mgu-repo.json")["components"])
+    revision = verify()
+    entries = by_id(read_json(SOURCE / MANIFEST)["components"])
     registry = by_id(read_json(ROOT / "data/apps.json"))
     if rows.keys() != entries.keys() or {i for i, row in rows.items() if row["kind"] == "app"} != registry.keys():
         raise ValueError("发布目录和本地应用范围不同，请使用与源码匹配的 catalog.json")
@@ -129,7 +131,7 @@ def collect(doc, content):
             row, name=meta["title"], category=meta["category"],
             original=original_title(meta, entry["path"]), project=meta["project"], source=meta["source"],
             project_name=urlsplit(meta["project"]).path.strip("/"), reading=reading,
-            local_source=f'{GITHUB}/tree/{doc["commit"]}/{quote(entry["path"])}/',
+            local_source=source_url(revision, entry["path"] + "/"),
             icon_path=icon, runtime=entry.get("runtimeCatalog"),
             upgrade=content["upgrades"].get(version_key), warning=content["warnings"].get(version_key),
             note=content["notes"].get(key), keywords=content["keywords"].get(key, ""),

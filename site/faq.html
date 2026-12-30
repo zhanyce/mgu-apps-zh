@@ -24,9 +24,20 @@
             <a href="guide.html#source">查看添加来源的步骤</a>
           </div>
         </details>
+        <details class="lookup" id="releases" data-filter="source install" data-keywords="branch:main tree/main 分支源 源码源 mgu-repo.json 渠道 迁移 找不到">
+          <summary>以前选了 main 分支，怎样继续更新应用？ $down</summary>
+          <div class="answer">
+            <p>打开「来源」，查看 <code>zhanyce/mgu-apps-zh</code> 的渠道。已选「发布版本（Releases）」或由商店自动识别且检查正常的车友，无需操作。</p>
+            <p>如果明确选了 <code>main</code> 分支，请只移除这条旧来源。保留已安装的应用和独立的运行组件源。</p>
+            <p>打开「来源 → 添加来源」，输入下方地址，再执行「设置 → 立即检查」。在「已安装」中核对应用版本。</p>
+            $release_source
+            <p>源码仓库只供构建使用，无需添加到车机。</p>
+          </div>
+        </details>
         <details class="lookup" id="network" data-filter="source install" data-keywords="offline connection reset 0个应用 超时 网络 下载速度很慢 下载失败 手机热点代理 热点共享 共享代理 手机代理 IP地址和端口 IP地址 代理设置 设置代理 QX 圈X 小火箭 proxy">
           <summary><span>刷新后显示 0 个组件，或出现 ECONNRESET<small>手机热点下载慢，或每个应用都显示 64 MB</small></span> $down</summary>
           <div class="answer">
+            <p>如果此前选择了 <code>main</code> 分支，请先<a href="#releases">切换到 Releases</a>。</p>
             <p>先在「来源」查看哪个来源检查失败，再到「设置」确认车机联网。下载很慢或所有应用都显示 64 MB 时，也可以先排查网络。</p>
             <h3>怎样让 MGU Store 使用手机代理？</h3>
             <p>只在手机上开启代理或 VPN，连热点的车机不一定会走代理。需要共享时，请停车后按以下步骤操作。</p>

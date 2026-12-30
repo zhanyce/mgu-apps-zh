@@ -56,7 +56,7 @@ async function main() {
     }
     // Only the runner reads this source manifest, independent of the car's tree budget.
     const {components, skipped} = await S.repoCatalog(async p =>
-        S.readInside('.', p, p === 'mgu-repo.json' ? 8 << 20 : 1 << 20));
+        S.readInside('.', p, p === 'mgu-repo.json' ? Number.MAX_SAFE_INTEGER : 1 << 20));
     if (!components.length || skipped.length) throw new Error(JSON.stringify(skipped));
     if (op === 'list') {
         const entries = components.map(c => {

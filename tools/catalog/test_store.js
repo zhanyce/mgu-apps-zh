@@ -2,7 +2,7 @@
 // 已安装的应用仍记得原仓库名。移除 GitHub 来源后，独立的运行组件源不能代替它。
 const assert = require('assert');
 const path = require('path');
-const root = path.resolve(__dirname, '../..');
+const root = path.resolve(__dirname, '../../src');
 const app = require(path.join(root, 'mgu-repo.json')).components.find(c => c.id === 'robertn_store');
 const src = path.join(root, app.path, 'src');
 const {parseSource, missingRepos} = require(path.join(src, 'store_view'));

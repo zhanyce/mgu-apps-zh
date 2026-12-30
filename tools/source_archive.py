@@ -6,7 +6,7 @@ import tarfile
 from tempfile import TemporaryDirectory
 
 from build import pack
-from build_source_app import BUNDLE, bundle_files
+from src.tools.build_source_app import BUNDLE, bundle_files
 
 
 def directory_files(folder):

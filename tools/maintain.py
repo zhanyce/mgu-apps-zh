@@ -11,25 +11,25 @@ import subprocess
 import sys
 import tarfile
 
-from build import ROOT, read_json, write
+from build import read_json, write
+from workspace import ROOT, SOURCE, MANIFEST, checkout, git, pin
 from catalog.packages import inputs
-from check_source_repo import (FILE_LIMIT, MANIFEST_LIMIT, TREE_LIMIT, download_count,
-                               github_tree_bytes, repository_sizes)
+from check_source_repo import repository_sizes
 
 # 与固定版本的 MGU Store sources.js 和发布前 release_spec.verify_file 的检查保持一致。
 CATALOG_LIMIT = 4 << 20
 PACKAGE_LIMIT = 32 << 20
 EXPANDED_LIMIT = 200 << 20
-MANIFEST = "mgu-repo.json"
 LEVELS = {"ok": "正常", "warning": "预警", "critical": "临界", "exceeded": "超限"}
 
 
 def metric(key, title, used, limit, hint, component=None):
+    warning, critical = (70, 85) if key == "catalog" else (85, 95)
     if used > limit:
         level = "exceeded"
-    elif used * 100 >= limit * 95:
+    elif used * 100 >= limit * critical:
         level = "critical"
-    elif used * 100 >= limit * 85:
+    elif used * 100 >= limit * warning:
         level = "warning"
     else:
         level = "ok"
@@ -56,7 +56,7 @@ def release_metrics(catalog, packages=None):
     data = catalog.read_bytes()
     rows = components(json.loads(data), 2)
     metrics = [metric("catalog", "发布目录 catalog.json", len(data), CATALOG_LIMIT,
-                      "精简目录中的重复说明，将长文保留在应用详情页。")]
+                      "评估按独立来源拆分发布目录，保留已有应用的安装来源。")]
     compressed, expanded = [], []
     for ident, row in rows.items():
         size = row["artifact"]["size"]
@@ -86,22 +86,13 @@ def release_metrics(catalog, packages=None):
 
 def capacity(root, catalog=None, packages=None):
     sizes = repository_sizes(root)
-    manifest = root / MANIFEST
+    source = root / "src"
+    files = repository_sizes(source)
+    manifest = source / MANIFEST
     entries = components(read_json(manifest), 1)
-    metrics = [
-        metric("tree", "递归文件清单（估算）", github_tree_bytes(root, sizes), TREE_LIMIT,
-               "运行 audit 定位大目录，在同一下载范围内合并静态素材。"),
-        metric("manifest", MANIFEST, manifest.stat().st_size, MANIFEST_LIMIT,
-               "运行 compact 检查缩进开销，检查重复的共享输入。"),
-    ]
-    metrics.extend(largest(metric("files", "单组件下载文件数", download_count(entry, root), FILE_LIMIT,
-                                  "检查该组件的共享输入和资源归档。", ident)
-                           for ident, entry in entries.items()))
-    release = None
-    if catalog is not None:
-        more, release = release_metrics(catalog, packages)
-        metrics.extend(more)
+    metrics, release = release_metrics(catalog, packages) if catalog else ([], None)
     return dict(files=len(sizes), bytes=sum(sizes.values()), components=len(entries),
+                source=dict(files=len(files), bytes=sum(files.values()), manifestBytes=manifest.stat().st_size),
                 metrics=metrics, release=release)
 
 
@@ -116,10 +107,13 @@ def amount(value, unit="bytes"):
 
 
 def capacity_text(report, github=False):
-    lines = ["## MGU Store 容量", "",
-             f"工作区 {report['files']:,} 个文件，共 {amount(report['bytes'])}。"
-             f"源码清单包含 {report['components']} 个组件。", "",
-             "| 检查项 | 已用 | 上限 | 占用 | 剩余 | 状态 |", "| --- | ---: | ---: | ---: | ---: | --- |"]
+    source = report["source"]
+    lines = ["## MGU Store Releases 容量", "",
+             f"主仓库 {report['files']:,} 个文件，共 {amount(report['bytes'])}。"
+             f"源码仓库 {source['files']:,} 个文件，共 {amount(source['bytes'])}。",
+             f"内部构建清单 {amount(source['manifestBytes'])}，共 {report['components']} 个组件。", ""]
+    if report["metrics"]:
+        lines += ["| 检查项 | 已用 | 上限 | 占用 | 剩余 | 状态 |", "| --- | ---: | ---: | ---: | ---: | --- |"]
     warnings = []
     for row in report["metrics"]:
         title = row["title"] + (" · " + row["component"] if row["component"] else "")
@@ -141,7 +135,7 @@ def capacity_text(report, github=False):
         lines.append(f"发布目录含 {release['components']} 个组件，安装包共 {amount(release['bytes'])}。"
                      f"已检查 {release['expandedChecked']} 个本地安装包的解压体积。")
     else:
-        lines.append("未提供 catalog.json，跳过发布目录和安装包检查。")
+        lines.append("未提供 catalog.json，跳过发布目录和安装包检查。请用 --catalog 指定发布目录。")
     return "\n".join(lines)
 
 
@@ -152,23 +146,47 @@ def capacity_status(report, strict=False):
     return 2 if strict and levels - {"ok"} else 0
 
 
-def git(root, *args):
-    return subprocess.check_output(["git", *args], cwd=root)
+def tracked(root, *args):
+    """按路径比较 Git 对象和权限，可跨仓库核对迁移前的提交。"""
+    result = {}
+    for line in git(root, *args).decode().split("\0"):
+        if line:
+            meta, name = line.split("\t", 1)
+            mode, _, oid = meta.split()
+            result[Path(name)] = (mode, oid)
+    return result
 
 
 def impact(root, base="HEAD", paths=()):
-    """根据发布器的组件配置和目录输入识别需要复核的组件，包含删除和未跟踪文件。"""
+    """基准是主仓库提交。只比较它记录的源码与当前 src 工作区。"""
     commit = git(root, "rev-parse", "--verify", "--end-of-options", base + "^{commit}").decode().strip()
+    source = root / "src"
+    checkout(root)
+    migrated = bool(git(root, "ls-tree", commit, "--", "src"))
+    repo, revision = (source, pin(root, commit)) if migrated else (root, commit)
     if paths:
-        changed = {Path(p) for p in paths}
-        if any(p.is_absolute() or ".." in p.parts for p in changed):
-            raise ValueError("请使用相对仓库根目录的路径")
+        changed = set()
+        for value in paths:
+            path = Path(value)
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError("请使用相对主仓库根目录的路径")
+            if path.is_relative_to("src"):
+                changed.add(path.relative_to("src"))
+            elif path.is_relative_to("sources") or path in (Path("."), Path(MANIFEST)):
+                changed.add(path)
     else:
-        diff = git(root, "diff", "--name-only", "--no-renames", "-z", commit, "--")
-        other = git(root, "ls-files", "--others", "--exclude-standard", "-z")
-        changed = {Path(p) for p in (diff + other).decode().split("\0") if p}
-    current = components(read_json(root / MANIFEST), 1)
-    previous = components(json.loads(git(root, "show", f"{commit}:{MANIFEST}")), 1)
+        # 兼容拆仓前的提交，按相同的逻辑路径比较，避免把迁移本身算作升级。
+        changed = set()
+        if not migrated:
+            scope = ("sources", MANIFEST, "tools/build.py", "tools/build_source_app.py", "tools/build_with_assets.py")
+            old = tracked(root, "ls-tree", "-rz", commit, "--", *scope)
+            new = tracked(source, "ls-tree", "-rz", "HEAD", "--", *scope)
+            changed.update(p for p in old.keys() | new.keys() if old.get(p) != new.get(p))
+        diff = git(source, "diff", "--name-only", "--no-renames", "-z", revision if migrated else "HEAD", "--")
+        other = git(source, "ls-files", "--others", "--exclude-standard", "-z")
+        changed.update(Path(p) for p in (diff + other).decode().split("\0") if p)
+    current = components(read_json(source / MANIFEST), 1)
+    previous = components(json.loads(git(repo, "show", f"{revision}:{MANIFEST}")), 1)
     changed_dirs = {parent for p in changed for parent in p.parents}
     touched = set()
     manifest_changed = Path(MANIFEST) in changed or Path(".") in changed
@@ -229,14 +247,15 @@ def compact(path, apply=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    cap = commands.add_parser("capacity", help="检查分支源及发布目录的容量")
+    cap = commands.add_parser("capacity", help="统计双仓库检出体积并检查 Releases 容量")
     cap.add_argument("--catalog", type=Path, help="已下载或刚生成的 catalog.json")
     cap.add_argument("--packages", type=Path, help="检查此目录中本次生成的 .tgz 的解压体积")
     cap.add_argument("--strict", action="store_true", help="达到预警线时返回 2")
     changes = commands.add_parser("impact", help="估算变动影响的组件，默认检查当前工作区")
-    changes.add_argument("--base", default="HEAD", help="用于比较的 Git 提交")
-    changes.add_argument("paths", nargs="*", help="只分析这些仓库相对路径")
+    changes.add_argument("--base", default="HEAD", help="用于比较的主仓库提交")
+    changes.add_argument("paths", nargs="*", help="只分析指定路径，例如 src/tools/build.py")
     storage = commands.add_parser("audit", help="列出大文件、重复文件和文件数最多的项目")
+    storage.add_argument("--repo", choices=("src", "main"), default="src", help="默认检查源码仓库")
     storage.add_argument("--top", type=int, default=5, help="每组显示的条数")
     for command in (cap, changes, storage):
         command.add_argument("--json", action="store_true", help="输出 JSON，体积单位为字节")
@@ -244,13 +263,15 @@ def main():
     fmt.add_argument("--write", action="store_true", help="仅在体积减小时写入 mgu-repo.json")
     args = parser.parse_args()
     if args.command == "compact":
-        saved = compact(ROOT / MANIFEST, args.write)
-        print(f"{MANIFEST} {'已' if args.write else '可'}减少 {saved} 字节")
+        saved = compact(SOURCE / MANIFEST, args.write)
+        print(f"src/{MANIFEST} {'已' if args.write else '可'}减少 {saved} 字节")
         return 0
     status = 0
     if args.command == "capacity":
         if args.packages is not None and (not args.catalog or not args.packages.is_dir()):
             parser.error("--packages 需要有效的目录和 --catalog")
+        if args.strict and not args.catalog:
+            parser.error("--strict 需要 --catalog 指定本次检查的发布目录")
         report = capacity(ROOT, args.catalog, args.packages)
         status = capacity_status(report, args.strict)
         if not args.json:
@@ -270,7 +291,7 @@ def main():
     else:
         if args.top < 1:
             parser.error("--top 应为正整数")
-        report = audit(ROOT, args.top)
+        report = audit(SOURCE if args.repo == "src" else ROOT, args.top)
         if not args.json:
             print(f"{report['files']} 个文件，检出后共 {amount(report['bytes'])}")
             for path, count in report["projects"]:

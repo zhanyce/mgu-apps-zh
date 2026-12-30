@@ -34,7 +34,8 @@ class Limits(unittest.TestCase):
         self.assertEqual(m.largest([]), [])
 
     def test_github_annotations(self):
-        report = dict(files=2, bytes=10, components=1, release=None, metrics=[
+        report = dict(files=2, bytes=10, components=1, source=dict(files=1, bytes=7, manifestBytes=5),
+                      release=None, metrics=[
             m.metric("tree", "树", 90, 100, "检查清单"),
             m.metric("files", "文件", 401, 400, "检查文件", "demo"),
             m.metric("package", "安装包", 1, 100, "检查体积", "demo")])
@@ -50,7 +51,8 @@ class Workspace(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
-        self.root = Path(work.name)
+        self.main = Path(work.name).resolve()
+        self.root = self.main / "src"
         self.manifest = self.root / m.MANIFEST
         self.entries = [
             dict(id="one", path="apps/one",
@@ -81,6 +83,15 @@ class Workspace(unittest.TestCase):
         m.git(self.root, "-c", "user.name=Local Test", "-c", "user.email=test@localhost",
               "-c", "commit.gpgsign=false", "commit", "-qm", "创建测试目录")
 
+        m.git(self.main, "init", "-q")
+        self.pin()
+
+    def pin(self):
+        revision = m.git(self.root, "rev-parse", "HEAD").decode().strip()
+        m.git(self.main, "update-index", "--add", "--cacheinfo", f"160000,{revision},src")
+        m.git(self.main, "-c", "user.name=Local Test", "-c", "user.email=test@localhost",
+              "-c", "commit.gpgsign=false", "commit", "-qm", "固定源码提交")
+
     def test_source_paths_and_size(self):
         self.assertEqual(download_count(self.entries[0], self.root), 3)
         self.assertEqual(download_count(self.entries[2], self.root), 1)
@@ -98,25 +109,25 @@ class Workspace(unittest.TestCase):
     def test_working_tree_and_impact(self):
         self.start_git()
         self.put(".cache/new", "忽略")
-        self.assertEqual(m.impact(self.root)["paths"], 0)
+        self.assertEqual(m.impact(self.main)["paths"], 0)
         self.put("apps/two/new", "新文件")
         (self.root / "apps/one/a").unlink()
         paths = repository_sizes(self.root)
         self.assertNotIn(Path(".cache/new"), paths)
         self.assertNotIn(Path("apps/one/a"), paths)
         self.assertIn(Path("apps/two/new"), paths)
-        self.assertEqual(m.impact(self.root)["affected"], ["one", "two"])
+        self.assertEqual(m.impact(self.main)["affected"], ["one", "two"])
         m.git(self.root, "add", "-A")
-        self.assertEqual(m.impact(self.root)["affected"], ["one", "two"])
+        self.assertEqual(m.impact(self.main)["affected"], ["one", "two"])
 
     def test_shared_and_directory_impact(self):
         self.start_git()
         for path in ("shared", "shared/x", "build.py"):
-            self.assertEqual(m.impact(self.root, paths=[path])["affected"], ["one", "two"])
-        self.assertEqual(m.impact(self.root, paths=["apps"])["affected"], ["one", "other", "two"])
-        self.assertEqual(m.impact(self.root, paths=["apps/onekit", "site"])["affected"], [])
+            self.assertEqual(m.impact(self.main, paths=["src/" + path])["affected"], ["one", "two"])
+        self.assertEqual(m.impact(self.main, paths=["src/apps"])["affected"], ["one", "other", "two"])
+        self.assertEqual(m.impact(self.main, paths=["src/apps/onekit", "site"])["affected"], [])
         with self.assertRaises(ValueError):
-            m.impact(self.root, paths=["../other"])
+            m.impact(self.main, paths=["../other"])
 
     def test_compact_and_manifest_impact(self):
         self.start_git()
@@ -127,11 +138,11 @@ class Workspace(unittest.TestCase):
         self.assertEqual(len(before) - self.manifest.stat().st_size, saved)
         self.assertEqual(json.loads(self.manifest.read_bytes()), json.loads(before))
         self.assertEqual(m.compact(self.manifest, True), 0)
-        self.assertEqual(m.impact(self.root)["affected"], [])
+        self.assertEqual(m.impact(self.main)["affected"], [])
         self.entries.pop()
         self.entries[1]["title"] = "新标题"
         self.save()
-        result = m.impact(self.root)
+        result = m.impact(self.main)
         self.assertEqual(result["affected"], ["two"])
         self.assertEqual(result["removed"], ["other"])
 
@@ -158,7 +169,8 @@ class Workspace(unittest.TestCase):
         rows = [dict(id=key, version="1.0.0", artifact=dict(name=f"{key}@1.0.0.tgz", size=size))
                 for key, size in (("one", len(data)), ("two", m.PACKAGE_LIMIT + 1))]
         file = self.put("catalog.json", json.dumps(dict(schema=2, components=rows)))
-        report = m.capacity(self.root, file, self.root)
+        self.start_git()
+        report = m.capacity(self.main, file, self.root)
         self.assertEqual(report["release"]["expandedChecked"], 1)
         self.assertEqual(report["release"]["bytes"], len(data) + m.PACKAGE_LIMIT + 1)
         metrics = {row["key"]: row for row in report["metrics"]}

@@ -1,4 +1,4 @@
-"""检查 MGU Store 源码源及所需的运行组件。"""
+"""检查 Releases 构建输入和独立运行组件源。"""
 
 import hashlib
 import json
@@ -7,14 +7,10 @@ from functools import lru_cache
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
-from build import ROOT, VERSION, read_json, require_build_url, validate
-from build_source_app import BUNDLE, bundle_files, shared_kit_dirs, validate_templates
+from build import VERSION, read_json, require_build_url, validate
+from workspace import ROOT, SOURCE, MANIFEST, checkout
+from src.tools.build_source_app import BUNDLE, bundle_files, shared_kit_dirs, validate_templates
 from catalog.packages import inputs
-
-TREE_LIMIT = 4 << 20
-MANIFEST_LIMIT = 1 << 20
-FILE_LIMIT = 400
-
 
 def repository_sizes(root):
     """纳入尚未提交的新文件，排除已删除的文件和 Git 忽略的本地产物。"""
@@ -49,11 +45,11 @@ def github_tree_bytes(root, sizes=None):
 
 
 def check_bundles(components):
-    # 保持每个组件的下载边界，一个归档不能夹带别的组件的文件。
+    # 保持每个组件的构建范围，一个归档不能夹带别的组件的文件。
     readers = {}
     for entry in components:
         for name in inputs(entry):
-            readers.setdefault(ROOT / name, set()).add(entry["id"])
+            readers.setdefault(SOURCE / name, set()).add(entry["id"])
     supported = {e["id"] for e in components if isinstance(e.get("build"), dict)
                  and e["build"].get("python") == "tools/build_source_app.py"}
 
@@ -62,7 +58,7 @@ def check_bundles(components):
 
     expanded = set()
     directories = set()
-    for archive in (ROOT / "sources/projects").rglob(BUNDLE):
+    for archive in (SOURCE / "sources/projects").rglob(BUNDLE):
         apps = consumers(archive)
         if not apps <= supported:
             raise ValueError(f"组件不支持展开源码归档 {archive}")
@@ -74,13 +70,13 @@ def check_bundles(components):
             if target.match("diagnostic-full.*.json"):
                 raise ValueError(f"诊断词库应保留在共享目录 {target}")
             if consumers(target) != apps:
-                raise ValueError(f"归档改变了按应用下载的文件范围 {target}")
+                raise ValueError(f"归档改变了构建输入的文件范围 {target}")
             expanded.add(target)
             directories.update(target.parents)
     return expanded
 
 
-def repo_path(name, root=ROOT):
+def repo_path(name, root=SOURCE):
     path = PurePosixPath(name)
     if path.is_absolute() or path.as_posix() != name or ".." in path.parts or "\\" in name:
         raise ValueError(f"无效的源码路径 {name}")
@@ -98,7 +94,7 @@ def source_files(path):
                  and f.name != ".DS_Store" and not f.name.startswith("._"))
 
 
-def download_count(entry, root=ROOT):
+def download_count(entry, root=SOURCE):
     paths = [repo_path(p.as_posix(), root) for p in inputs(entry)]
     return len({file for path in paths for file in source_files(path)})
 
@@ -107,12 +103,12 @@ def check_shared_kit(spec, build, expanded):
     folders = list(shared_kit_dirs(spec))
     declared = [name for name in build["shared"] if name.startswith("sources/shared/")]
     if declared != [folder.as_posix() for folder in folders]:
-        raise ValueError(f"{spec['id']} 的共享目录与商店下载清单不一致")
-    kit = ROOT / spec["kit"] / spec.get("kitDirectory", "kit")
+        raise ValueError(f"{spec['id']} 的共享目录与构建清单不一致")
+    kit = SOURCE / spec["kit"] / spec.get("kitDirectory", "kit")
     seen = set()
     for folder in folders:
-        for file in source_files(ROOT / folder):
-            rel = file.relative_to(ROOT / folder)
+        for file in source_files(SOURCE / folder):
+            rel = file.relative_to(SOURCE / folder)
             if rel in seen or (kit / rel).exists() or (kit / rel) in expanded:
                 raise ValueError(f"{spec['id']} 的共享文件会覆盖 {rel}")
             seen.add(rel)
@@ -134,10 +130,10 @@ def shared_kit_key(folder):
 def check_shared_sources(components):
     used = {path for e in components if isinstance(e.get("build"), dict)
             for path in e["build"]["shared"] if path.startswith("sources/shared/")}
-    for folder in (ROOT / "sources/shared").iterdir():
+    for folder in (SOURCE / "sources/shared").iterdir():
         if folder.name == ".DS_Store":
             continue
-        if not folder.is_dir() or folder.relative_to(ROOT).as_posix() not in used:
+        if not folder.is_dir() or folder.relative_to(SOURCE).as_posix() not in used:
             raise ValueError(f"未使用的共享目录 {folder}")
         if shared_kit_key(folder) != folder.name:
             raise ValueError(f"共享目录内容已变化，请为新版本生成独立目录 {folder}")
@@ -161,9 +157,6 @@ def check_app(entry, folder, expanded):
         return spec
     if not build.get("shared") or not repo_path(build["python"]).is_file():
         raise ValueError(f"{app_id} 的构建脚本缺失")
-    count = download_count(entry)
-    if count > FILE_LIMIT:
-        raise ValueError(f"{app_id} 需下载 {count} 个文件，超过 MGU Store 按路径下载的 {FILE_LIMIT} 个文件上限")
     spec = read_json(repo_path(entry["manifest"], folder))
     if entry["manifest"] == "app.json":
         output = build["output"].format(id=app_id, version=spec["version"], dir=entry["path"])
@@ -178,7 +171,7 @@ def check_app(entry, folder, expanded):
         return spec
     if build["args"] != ["{dir}", "{id}", "{version}"]:
         raise ValueError(f"{app_id} 的构建参数无效")
-    if build["sdk"] != spec["kit"] + "/oap-sdk" or (ROOT / build["sdk"]).exists():
+    if build["sdk"] != spec["kit"] + "/oap-sdk" or (SOURCE / build["sdk"]).exists():
         raise ValueError(f"{app_id} 的车机 SDK 路径无效")
     if spec["upstreamVersion"] != read_json(folder / "app.json")["version"]:
         raise ValueError(f"{app_id} 的原项目版本与构建配置不符")
@@ -194,7 +187,7 @@ def check_app(entry, folder, expanded):
 
 
 def runtime_catalog(path):
-    runtime = read_json(repo_path(path))
+    runtime = read_json(repo_path(path, ROOT))
     if runtime["schema"] != 2:
         raise ValueError(f"{path} 的软件源格式版本不符")
     archives = runtime["components"]
@@ -206,15 +199,10 @@ def runtime_catalog(path):
 
 
 def main():
-    tree_size = github_tree_bytes(ROOT)
-    if tree_size > TREE_LIMIT:
-        raise ValueError(f"GitHub 递归文件清单约 {tree_size} 字节，超过 MGU Store 的 4 MiB 上限")
-    print(f"GitHub 递归文件清单预计 {tree_size} 字节，上限 {TREE_LIMIT} 字节")
-    if (ROOT / "mgu-repo.json").stat().st_size > MANIFEST_LIMIT:
-        raise ValueError("mgu-repo.json 超过 MGU Store 的 1 MiB 上限")
-    doc = read_json(ROOT / "mgu-repo.json")
+    checkout()
+    doc = read_json(SOURCE / MANIFEST)
     if doc["schema"] != 1:
-        raise ValueError("源码源格式版本不符")
+        raise ValueError("构建清单格式版本不符")
     expanded = check_bundles(doc["components"])
     runtime = runtime_catalog("runtime/catalog.json")
     validate(list(runtime.values()))
@@ -260,24 +248,24 @@ def main():
     app_data = read_json(ROOT / "data/apps.json")
     apps = {app["id"] for app in app_data}
     if len(apps) != len(app_data) or source_apps != apps:
-        raise ValueError("源码源与登记的应用范围不符")
+        raise ValueError("构建清单与登记的应用范围不符")
     for app in app_data:
         if app["version"] != versions[app["id"]]:
             raise ValueError(f"{app['id']} 的登记版本与应用清单不一致")
         require_build_url(app["source"])
     catalogs = []
-    for file in (ROOT / "sources").rglob("*"):
-        parts = file.relative_to(ROOT).parts
+    for file in (SOURCE / "sources").rglob("*"):
+        parts = file.relative_to(SOURCE).parts
         if file.name.startswith("diagnostic-full.") and file.suffix == ".json":
             catalogs.append(file)
         if (file.is_symlink() or {"oap-sdk", "node_modules", ".font-cache"} & set(parts)
                 or file.suffix in (".tgz", ".mgu") or file.match("diagnostic-*.ru.json")):
-            raise ValueError(f"源码目录包含不应发布的文件 {file.relative_to(ROOT)}")
+            raise ValueError(f"源码目录包含不应发布的文件 {file.relative_to(SOURCE)}")
     if (len(catalogs) != 1 or catalogs[0].name != "diagnostic-full.zh-CN.json"
-            or ROOT / "sources/shared" not in catalogs[0].parents):
-        raise ValueError("源码源应只保留一份共享的简体中文诊断词库")
+            or SOURCE / "sources/shared" not in catalogs[0].parents):
+        raise ValueError("构建清单应只保留一份共享的简体中文诊断词库")
     check_shared_sources(doc["components"])
-    print(f"{len(source_apps)} 款源码应用，{len(versions) - len(source_apps)} 个运行组件")
+    print(f"主源 {len(source_apps)} 款应用，{len(doc['components']) - len(source_apps)} 个工具。独立运行组件源 {len(runtime)} 个组件")
 
 
 def version_tuple(text):

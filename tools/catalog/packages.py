@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from build import pack, unpack, read_json
+from workspace import SOURCE
 
 # Some upstream builders insist on copying these two files. Neither placeholder
 # is distributable. The deploy tool on the head unit provides the actual SDK.
@@ -114,7 +115,7 @@ def source_build(entry, row, fixtures=None):
         output.mkdir()
         stage = root / "repo"
         for rel in inputs(entry):
-            src, dest = ROOT / rel, stage / rel
+            src, dest = SOURCE / rel, stage / rel
             if src.is_dir():
                 shutil.copytree(src, dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns(
                     ".DS_Store", "__pycache__", ".git", "node_modules", "oap-sdk"))
@@ -166,8 +167,8 @@ def icon_path(entry, row):
     folder = relative(entry["path"])
     candidates = [folder / relative(entry.get("icon", "icon.png"))]
     if row.get("build") == "unit":
-        rhmi = folder / relative(read_json(ROOT / folder / "mgu-app.json")["tree"]) / "rhmiData"
-        app = read_json(ROOT / rhmi / "application.json")["application"]
+        rhmi = folder / relative(read_json(SOURCE / folder / "mgu-app.json")["tree"]) / "rhmiData"
+        app = read_json(SOURCE / rhmi / "application.json")["application"]
         points = app.get("entryPoints") or [{}]
         if points[0].get("icon"):
             icon = relative(points[0]["icon"])
@@ -175,6 +176,7 @@ def icon_path(entry, row):
                 if group.get("resourcesPath"):
                     candidates.append(rhmi / relative(group["resourcesPath"].removeprefix("./").rstrip("/")) / icon)
             candidates.append(rhmi / "resources" / icon)
+    candidates = [SOURCE.relative_to(ROOT) / name for name in candidates]
     candidates.append(Path("icons") / (row["id"] + ".png"))
     for file in candidates:
         path = ROOT / file
