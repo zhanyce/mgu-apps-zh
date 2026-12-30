@@ -16,17 +16,18 @@ from workspace import ROOT, SOURCE, MANIFEST, checkout, git, pin
 from catalog.packages import inputs
 from check_source_repo import repository_sizes
 
-# 与固定版本的 MGU Store sources.js 和发布前 release_spec.verify_file 的检查保持一致。
+# 目录和解压体积分别由商店和发布器强制检查。压缩体积仅用于项目预警。
 CATALOG_LIMIT = 4 << 20
-PACKAGE_LIMIT = 32 << 20
 EXPANDED_LIMIT = 200 << 20
-LEVELS = {"ok": "正常", "warning": "预警", "critical": "临界", "exceeded": "超限"}
+PACKAGE_REFERENCE = 32 << 20
+LEVELS = {"ok": "正常", "warning": "预警", "critical": "临界", "exceeded": "超限",
+          "advisory": "超出参考值"}
 
 
 def metric(key, title, used, limit, hint, component=None):
     warning, critical = (70, 85) if key == "catalog" else (85, 95)
     if used > limit:
-        level = "exceeded"
+        level = "advisory" if key == "package" else "exceeded"
     elif used * 100 >= limit * critical:
         level = "critical"
     elif used * 100 >= limit * warning:
@@ -62,7 +63,7 @@ def release_metrics(catalog, packages=None):
         size = row["artifact"]["size"]
         if type(size) is not int or size <= 0:
             raise ValueError(f"{ident} 的安装包大小无效")
-        compressed.append(metric("package", "安装包", size, PACKAGE_LIMIT,
+        compressed.append(metric("package", "单包压缩体积（参考）", size, PACKAGE_REFERENCE,
                                  "检查包内大文件和重复素材，内容变化须升版。", ident))
         if packages is None:
             continue
@@ -113,7 +114,7 @@ def capacity_text(report, github=False):
              f"源码仓库 {source['files']:,} 个文件，共 {amount(source['bytes'])}。",
              f"内部构建清单 {amount(source['manifestBytes'])}，共 {report['components']} 个组件。", ""]
     if report["metrics"]:
-        lines += ["| 检查项 | 已用 | 上限 | 占用 | 剩余 | 状态 |", "| --- | ---: | ---: | ---: | ---: | --- |"]
+        lines += ["| 检查项 | 已用 | 上限或参考值 | 占用 | 剩余 | 状态 |", "| --- | ---: | ---: | ---: | ---: | --- |"]
     warnings = []
     for row in report["metrics"]:
         title = row["title"] + (" · " + row["component"] if row["component"] else "")

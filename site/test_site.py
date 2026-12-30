@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from generate import HERE, ROOT, by_id, collect, generate, read_catalog, read_json, readings
 from install import ADDRESSES
+from workspace import SOURCE, SOURCE_URL, pin
 from history import Batch, batches, fetch_releases, package_changes, read_releases, timeline
 from release_notes import CHANGES
 from requirements import COCKPIT, RUNTIME, Tool, plans_for, resolve
@@ -89,6 +90,29 @@ class Site(unittest.TestCase):
                     self.assertIn(f"<small>{tool} · ", page)
                     self.assertIn(f"应用本身要求 ≥ {version}。", page)
                 self.assertEqual((self.path / "icons" / f"{key}.png").is_file(), bool(row.get("icon")))
+
+    def test_source_links_follow_the_pinned_checkout(self):
+        entries = by_id(read_json(SOURCE / "mgu-repo.json")["components"])
+        revision = pin()
+        readme = (ROOT / "README.md").read_text()
+        directory = (ROOT / "APPS.md").read_text()
+        for key in self.registry:
+            path = entries[key]["path"]
+            self.assertTrue((SOURCE / path).is_dir())
+            link = f"{SOURCE_URL}/tree/{revision}/{path}/"
+            self.assertIn(link, self.page(key))
+            self.assertIn(link, readme)
+            self.assertIn(link, directory)
+
+    def test_releases_migration(self):
+        faq = (self.path / "faq.html").read_text()
+        tip = faq.split('id="releases"', 1)[1].split("</details>", 1)[0]
+        self.assertIn("https://github.com/zhanyce/mgu-apps-zh/releases", tip)
+        self.assertIn("只移除这条旧来源", tip)
+        for key in ("guide.html", "install/redline.html"):
+            page = (self.path / key).read_text()
+            self.assertIn("faq.html#releases", page)
+            self.assertNotIn("mgu-apps-zh-sources", page)
 
     def test_local_links_and_fragments(self):
         for path, page in self.pages.items():

@@ -1,5 +1,6 @@
 """定位主仓库和构建源码，发布时严格使用主仓库记录的源码提交。"""
 
+import argparse
 from pathlib import Path
 import re
 import subprocess
@@ -42,11 +43,23 @@ def verify(root=ROOT):
     if (root / MANIFEST).exists():
         raise ValueError("主仓库仅通过 Releases 提供应用，请移除根目录下的 mgu-repo.json")
     url = git(root, "config", "-f", ".gitmodules", "--get", "submodule.src.url").decode().strip()
-    if url != SOURCE_URL + ".git":
+    path = git(root, "config", "-f", ".gitmodules", "--get", "submodule.src.path").decode().strip()
+    if path != "src" or url != SOURCE_URL + ".git":
         raise ValueError(f"源码仓库地址不符，预期为 {SOURCE_URL}.git")
     if git(root / "src", "status", "--porcelain", "--untracked-files=all"):
         raise ValueError("src 中存在未提交的变更，无法用已记录的提交生成发布目录")
     return actual
+
+
+def verify_published(root, revision):
+    """推送主仓库前，确认固定提交已在公开源码仓库的 main 历史中。"""
+    ref = git(root, "ls-remote", "--exit-code", SOURCE_URL + ".git", "refs/heads/main")
+    tip = ref.decode().split()[0]
+    if tip != revision:
+        result = subprocess.run(["git", "merge-base", "--is-ancestor", revision, tip],
+                                cwd=root / "src", stderr=subprocess.DEVNULL)
+        if result.returncode:
+            raise ValueError("未确认源码提交已进入远端 main。请在 src 获取最新 main 并核对提交，再发布主仓库")
 
 
 def source_url(commit, path, *, raw=False):
@@ -58,7 +71,14 @@ def source_url(commit, path, *, raw=False):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--published", action="store_true", help="额外只读检查公开源码分支是否包含此提交")
+    args = parser.parse_args()
     try:
-        print(f"已核对源码仓库 {SOURCE_REPO}，提交 {verify()}")
+        revision = verify()
+        print(f"已核对源码仓库 {SOURCE_REPO}，提交 {revision}")
+        if args.published:
+            verify_published(ROOT, revision)
+            print("源码提交已包含在公开 main 分支中")
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         raise SystemExit(str(error))

@@ -12,6 +12,7 @@ from workspace import ROOT, SOURCE, MANIFEST, checkout
 from src.tools.build_source_app import BUNDLE, bundle_files, shared_kit_dirs, validate_templates
 from catalog.packages import inputs
 
+
 def repository_sizes(root):
     """纳入尚未提交的新文件，排除已删除的文件和 Git 忽略的本地产物。"""
     if (root / ".git").exists():
@@ -25,7 +26,7 @@ def repository_sizes(root):
 
 
 def github_tree_bytes(root, sizes=None):
-    """按 GitHub recursive=1 的缩进格式估算解压后的响应，目录也占条目。"""
+    """仅供拆仓前后对比。Releases 不读取递归树，估算值不影响发布。"""
     sha = "0" * 40
     api = "https://api.github.com/repos/zhanyce/mgu-apps-zh/git/"
     doc = dict(sha=sha, url=api + "trees/" + sha, tree=[], truncated=False)

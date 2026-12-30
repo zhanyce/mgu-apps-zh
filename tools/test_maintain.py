@@ -14,6 +14,7 @@ from build import pack
 from check_source_repo import download_count, github_tree_bytes, repository_sizes
 import maintain as m
 import source_archive
+import workspace
 
 
 class Limits(unittest.TestCase):
@@ -26,6 +27,11 @@ class Limits(unittest.TestCase):
                 self.assertEqual((row["level"], row["remaining"]), (level, 100 - used))
                 self.assertEqual(m.capacity_status({"metrics": [row]}), normal)
                 self.assertEqual(m.capacity_status({"metrics": [row]}, strict=True), strict)
+
+    def test_releases_catalog_early_warning(self):
+        for n, expected in [(69, "ok"), (70, "warning"), (84, "warning"),
+                            (85, "critical"), (100, "critical"), (101, "exceeded")]:
+            self.assertEqual(m.metric("catalog", "目录", n, 100, "")["level"], expected)
 
     def test_report_all_warnings_and_largest_normal(self):
         rows = [m.metric("files", "文件", n, 400, "", str(n)) for n in (100, 339, 340, 380, 410)]
@@ -84,6 +90,9 @@ class Workspace(unittest.TestCase):
               "-c", "commit.gpgsign=false", "commit", "-qm", "创建测试目录")
 
         m.git(self.main, "init", "-q")
+        (self.main / ".gitmodules").write_text(
+            f'[submodule "src"]\n\tpath = src\n\turl = {workspace.SOURCE_URL}.git\n')
+        m.git(self.main, "add", ".gitmodules")
         self.pin()
 
     def pin(self):
@@ -91,6 +100,60 @@ class Workspace(unittest.TestCase):
         m.git(self.main, "update-index", "--add", "--cacheinfo", f"160000,{revision},src")
         m.git(self.main, "-c", "user.name=Local Test", "-c", "user.email=test@localhost",
               "-c", "commit.gpgsign=false", "commit", "-qm", "固定源码提交")
+
+    def test_empty_or_nested_folder_is_not_a_checkout(self):
+        m.git(self.main, "init", "-q")
+        with self.assertRaisesRegex(ValueError, "缺少独立源码仓库"):
+            workspace.checkout(self.main)
+
+    def test_wrong_source_and_uncommitted_changes(self):
+        self.start_git()
+        first = workspace.verify(self.main)
+        self.put("apps/one/new", "新增资源")
+        with self.assertRaisesRegex(ValueError, "未提交"):
+            workspace.verify(self.main)
+        m.git(self.root, "add", ".")
+        with self.assertRaisesRegex(ValueError, "未提交"):
+            workspace.verify(self.main)
+        m.git(self.root, "-c", "user.name=Local Test", "-c", "user.email=test@localhost",
+              "-c", "commit.gpgsign=false", "commit", "-qm", "更新一个应用")
+        with self.assertRaisesRegex(ValueError, "主仓库要求"):
+            workspace.verify(self.main)
+        self.assertEqual(m.impact(self.main)["affected"], ["one"])
+        self.pin()
+        second = workspace.verify(self.main)
+        self.assertNotEqual(first, second)
+        self.assertEqual(m.impact(self.main)["affected"], [])
+        self.assertEqual(m.impact(self.main, "HEAD^")["affected"], ["one"])
+        with patch.object(workspace, "git", return_value=f"{second}\trefs/heads/main\n".encode()):
+            workspace.verify_published(self.main, first)
+            workspace.verify_published(self.main, second)
+        with patch.object(workspace, "git", return_value=f"{first}\trefs/heads/main\n".encode()):
+            with self.assertRaisesRegex(ValueError, "远端 main"):
+                workspace.verify_published(self.main, second)
+
+    def test_only_releases_from_the_primary_repository(self):
+        self.start_git()
+        (self.main / m.MANIFEST).write_text("{}")
+        with self.assertRaisesRegex(ValueError, "仅通过 Releases"):
+            workspace.verify(self.main)
+        (self.main / m.MANIFEST).unlink()
+        m.git(self.main, "config", "-f", ".gitmodules", "submodule.src.url", "https://example.invalid/other")
+        with self.assertRaisesRegex(ValueError, "地址不符"):
+            workspace.verify(self.main)
+
+    def test_source_growth_does_not_consume_release_limits(self):
+        self.entries[0]["description"] = "a" * (1 << 20)
+        self.save()
+        for n in range(401):
+            self.put(f"apps/one/{n}", "资源")
+        self.start_git()
+        report = m.capacity(self.main)
+        self.assertEqual(report["files"], 1)
+        self.assertGreater(report["source"]["manifestBytes"], 1 << 20)
+        self.assertGreater(download_count(self.entries[0], self.root), 400)
+        self.assertEqual(report["metrics"], [])
+        self.assertEqual(m.capacity_status(report), 0)
 
     def test_source_paths_and_size(self):
         self.assertEqual(download_count(self.entries[0], self.root), 3)
@@ -167,17 +230,19 @@ class Workspace(unittest.TestCase):
         data = pack({"test": (b"a" * 80, 0o644), "test2": (b"b" * 200, 0o755)})
         (self.root / "one@1.0.0.tgz").write_bytes(data)
         rows = [dict(id=key, version="1.0.0", artifact=dict(name=f"{key}@1.0.0.tgz", size=size))
-                for key, size in (("one", len(data)), ("two", m.PACKAGE_LIMIT + 1))]
+                for key, size in (("one", len(data)), ("two", m.PACKAGE_REFERENCE + 1))]
         file = self.put("catalog.json", json.dumps(dict(schema=2, components=rows)))
         self.start_git()
         report = m.capacity(self.main, file, self.root)
         self.assertEqual(report["release"]["expandedChecked"], 1)
-        self.assertEqual(report["release"]["bytes"], len(data) + m.PACKAGE_LIMIT + 1)
+        self.assertEqual(report["release"]["bytes"], len(data) + m.PACKAGE_REFERENCE + 1)
         metrics = {row["key"]: row for row in report["metrics"]}
         self.assertEqual(metrics["expanded"]["used"], 280)
         self.assertEqual(metrics["package"]["component"], "two")
         self.assertEqual(metrics["catalog"]["used"], file.stat().st_size)
-        self.assertEqual(m.capacity_status(report), 1)
+        self.assertEqual(metrics["package"]["level"], "advisory")
+        self.assertEqual(m.capacity_status(report), 0)
+        self.assertEqual(m.capacity_status(report, strict=True), 2)
         self.assertEqual(m.release_metrics(file)[1]["expandedChecked"], 0)
 
     def test_bad_package_metadata(self):

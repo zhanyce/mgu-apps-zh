@@ -1,10 +1,12 @@
 # 本地预览中文应用中心
 
-在完整的 Git 仓库根目录运行命令。需要 Python 3.10 以上、curl 和 ICU 的 `uconv`。如果 macOS 自带的 `python3` 版本过低，可将下文命令中的 `python3` 换成已安装的 `python3.14`。生成脚本会自动查找 Homebrew 安装的 `icu4c`，用于生成中文应用名的拼音索引。运行 JavaScript 语法检查还需 Node.js。
+在包含发布历史的主仓库根目录运行命令。网站使用主仓库固定的源码版本生成源码链接和图标，即使本次没有新发布也可更新文档。需要 Python 3.10 以上、curl 和 ICU 的 `uconv`。如果 macOS 自带的 `python3` 版本过低，可将下文命令中的 `python3` 换成已安装的 `python3.14`。生成脚本会自动查找 Homebrew 安装的 `icu4c`，用于生成中文应用名的拼音索引。运行 JavaScript 语法检查还需 Node.js。
 
 ## 生成并打开网站
 
 ```sh
+git submodule update --init --checkout -- src
+python3 tools/workspace.py
 python3 site/generate.py
 python3 -m http.server 8765 --bind 127.0.0.1 --directory .cache/site
 ```
@@ -56,7 +58,7 @@ node --check .cache/site/choices.js
 
 [网站工作流](../.github/workflows/site.yml) 在 `main` 的 `Publish MGU catalog` 成功结束后运行，也支持在 `main` 上手动运行。首次部署需在仓库的 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。工作流文件本身不会变更仓库的 Pages 设置。
 
-1. 只读构建任务检出完整 Git 历史，读取正式目录和发布记录，运行网站测试与脚本语法检查。
+1. 只读构建任务检出主仓库历史及固定的源码提交，读取正式目录和发布记录，运行网站测试与脚本语法检查。
 2. 生成器输出到独立的空目录。只有生成和检查都通过后才上传静态文件。
 3. 部署任务仅申请 `pages: write` 和 `id-token: write`。构建失败时跳过部署，网站保留上一版。应用发布工作流不依赖网站任务。
 

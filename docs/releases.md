@@ -2,12 +2,33 @@
 
 维护者把新增或更新的应用提交到 `main` 后，[发布工作流](../.github/workflows/catalog.yml)会构建有变化的包，检查车机接口，上传通过检查的包，最后切换[在线目录](https://github.com/zhanyce/mgu-apps-zh/releases/download/catalog/catalog.json)。车机仍由车主在商店中操作更新。日常打包不需要连接 ENET。
 
+## 两个仓库的分工
+
+| 位置 | 维护内容 |
+| --- | --- |
+| [主仓库](https://github.com/zhanyce/mgu-apps-zh) | `data/apps.json`、译文、独立运行组件源、应用目录、网站、发布脚本和工作流。`src` 记录源码的完整提交号。 |
+| [源码仓库](https://github.com/zhanyce/mgu-apps-zh-sources) | `src/mgu-repo.json`、`src/sources/`、`src/tools/` 及项目许可。内部清单的路径相对于 `src/`，不加 `src/` 前缀。 |
+
+车机只添加 `zhanyce/mgu-apps-zh` 的 Releases。明确选择过 `main` 的车友按[切换说明](https://zhanyce.github.io/mgu-apps-zh/faq.html#releases)更新来源。标准运行组件源和 Cockpit+ 专用源继续使用各自的原地址。旧版许可声明引用的三个目录在主仓库保留源码链接。
+
+### 检出固定版本
+
+首次克隆时加 `--recurse-submodules`。已有主仓库时，先确认主仓库和源码工作区没有待保存的变更，再更新主仓库，按主仓库记录的提交检出源码。不要用 `git submodule update --remote` 代替固定版本。
+
+```sh
+git submodule update --init --checkout -- src
+python3 tools/workspace.py
+git submodule status -- src
+```
+
+只浏览主仓库时可使用 `git clone --depth 1 --no-recurse-submodules https://github.com/zhanyce/mgu-apps-zh.git`。构建需要完整的 `src` 工作区，生成网站还需要主仓库历史，供更新中心读取历次应用和组件登记。
+
 ## 维护应用
 
-1. 新增应用时，在 [mgu-repo.json](../mgu-repo.json) 注册唯一 ID、类型、路径、依赖和所有共享构建输入。按原项目记录固定提交、来源和校验值，维护中文资源。
+1. 新增应用时，在 `src/mgu-repo.json` 注册唯一 ID、类型、路径、依赖和所有共享构建输入。按原项目记录固定提交、来源和校验值，维护中文资源。
 2. 更新应用时，保留 ID 和类型，提高本源使用的三段版本号。脚本应用以 `store-source.json` 中的 `version` 作为本源版本，`upstreamVersion` 仍对应上游源码。车机构建的应用同步维护 `mgu-app.json`、包清单和界面版本。不得原地覆盖线上同版本附件。
 3. 更新 [data/apps.json](../data/apps.json)。应用原名默认取自 `app.json` 的 `title`。如果该字段缺失或已翻译，请在 `data/apps.json` 的 `originalTitle` 中填写上游清单或车机菜单中的原名。在 [changes.zh-CN.json](../tools/catalog/changes.zh-CN.json) 为升级的应用添加 `应用ID@新版本` 的中文说明。新增应用默认使用中文简介。
-4. 在仓库根目录生成索引并通过检查，检查 Git 差异后再提交。应用来源、工具源及商店中的已安装记录相互独立。工作流只处理已提交的输入，不轮询第三方仓库抓取新版本。
+4. 先在 `src` 内提交已检查的源码变更，再在主仓库根目录生成索引并通过检查。索引链接使用实际源码提交号。应用来源、工具源及商店中的已安装记录相互独立。工作流只处理已提交的输入，不轮询第三方仓库抓取新版本。
 
 ```sh
 python3 tools/build.py index
@@ -22,6 +43,24 @@ python3 tools/catalog/test_catalog.py
 python3 tools/catalog/test_someip.py
 ```
 
+### 自动维护与发布
+
+1. 每日维护从最新主仓库 `origin/main` 开始，在干净工作区检出固定的源码。更新源码前执行 `git -C src fetch origin main`，核查 `git -C src log --oneline HEAD..origin/main`。远端有新提交时先核实其内容，保留他人的变更，避免覆盖或直接发布未复核的提交。
+2. 有源码变化时，在 `src` 的工作分支完成提交。用 `python3 tools/maintain.py impact` 核对涉及的应用。共享输入变化时复核所有引用者。主仓库生成索引后，将 `src` 指针与应用登记、中文日志及相关文档一起提交。
+3. 在干净的候选提交上执行下方检查。收到 `No catalog changes` 且输出目录为空时，保留原发布批次，网站仍可刷新。
+4. 发布时先将源码提交推送到源码仓库的 `main`，再执行 `python3 tools/workspace.py --published`。它只读查询公开分支，确认主仓库固定的提交可获取。检查失败时停止推送主仓库。两个仓库都只做快进推送，远端有变化时重新核对和验证。
+5. 最后将主仓库提交推送到 `main`。等待目录发布、Pages 构建和部署结束，回读公开目录及本批新包，核对版本、大小、SHA-256、中文日志和网站。只改文档或运行组件源时无需改动源码提交。
+
+```sh
+python3 tools/workspace.py
+python3 tools/build.py check
+python3 tools/check_source_repo.py
+out=$(mktemp -d)
+python3 tools/catalog/build_catalog.py --incremental --output "$out"
+```
+
+`python3 tools/workspace.py` 默认离线。固定提交缺失、工作区未提交、主仓库重新出现分支清单或源码地址不符时，发布构建会停止。带写权限的发布任务只读取主仓库中的发布工具和已校验产物，不检出源码仓库，不运行应用构建脚本。
+
 ## 容量检查与源码归档
 
 在仓库根目录执行 [maintain.py](../tools/maintain.py)。默认读取本地文件，不下载应用，也不改动 Git 暂存区。
@@ -29,16 +68,16 @@ python3 tools/catalog/test_someip.py
 | 要检查的内容 | 命令 |
 | --- | --- |
 | 从 `HEAD` 到当前工作区，哪些组件的构建输入有变化 | `python3 tools/maintain.py impact` |
-| 假设修改某个共享脚本，会涉及哪些组件 | `python3 tools/maintain.py impact tools/build.py` |
+| 假设修改某个共享脚本，会涉及哪些组件 | `python3 tools/maintain.py impact src/tools/build.py` |
 | 比较上次提交与当前工作区，输出组件 ID | `python3 tools/maintain.py impact --base HEAD^ --json` |
 | 查看文件最多的项目、体积最大的文件和内容重复的文件 | `python3 tools/maintain.py audit --top 10` |
-| 查看分支源容量，达到预警线时返回非零状态 | `python3 tools/maintain.py capacity --strict` |
+| 查看发布容量，达到预警线时返回非零状态 | `python3 tools/maintain.py capacity --catalog .cache/catalog.json --strict` |
 
-`impact` 读取发布脚本使用的应用目录、构建脚本和共享输入，并逐项比较 `mgu-repo.json`。它包含未跟踪且未被忽略的文件、已暂存的改动和删除的文件。指定路径时只估算这些路径的影响。最终重建范围由发布脚本按线上目录、版本和 Git 对象确定。三个查询命令都支持 `--json`，体积单位为字节。重复体积按检出后的文件计算，Git 已按内容复用对象。
+`impact` 从主仓库基准提交取得对应的源码提交，再比较应用目录、构建脚本、共享输入和 `src/mgu-repo.json`。比较较早的版本需要源码仓库包含该提交。它包含未跟踪且未被忽略的文件、已暂存的改动和删除的文件。指定路径时只估算这些路径的影响。最终重建范围由发布脚本按线上目录、版本和 Git 对象确定。三个查询命令都支持 `--json`，体积单位为字节。`audit` 默认分析源码仓库，`--repo main` 分析主仓库。重复体积按检出后的文件计算，Git 已按内容复用对象。
 
 ### 查看容量预警
 
-分支源和 Releases 使用不同的清单。检查线上发布目录时只需下载一个 JSON 文件。
+车机读取 Releases 的 `catalog.json` 和独立安装包。源码仓库的递归文件清单、内部清单大小和单个应用的源码文件数量不再影响安装。未提供 `--catalog` 时只统计两个仓库的检出体积。
 
 ```sh
 mkdir -p .cache
@@ -48,25 +87,24 @@ curl --proto '=https' -fsSL --max-time 45 --max-filesize 4194304 \
 python3 tools/maintain.py capacity --catalog .cache/catalog.json
 ```
 
-| 检查项 | 上限 | 接近上限时优先检查 |
+| 检查项 | 上限或参考值 | 接近时优先检查 |
 | --- | ---: | --- |
-| GitHub 递归文件清单，含文件和目录，按响应格式估算 | 4 MiB | 文件数量、目录层级、重复的静态素材。网站生成结果只放在构建目录。 |
-| 分支源 `mgu-repo.json` | 1 MiB | 运行 `python3 tools/maintain.py compact` 预估可节省的字节。加 `--write` 后仅在体积减小时写入，使用制表符缩进，保留字段顺序。 |
-| 单个组件按路径下载的文件 | 400 个 | 检查共享输入范围，同一文件按路径只计一次。 |
 | Releases 的 `catalog.json` | 4 MiB | 精简重复说明，将长文放到应用详情页。 |
-| 目录中单个 `.tgz` 的压缩体积 | 32 MiB | 检查该包内的大文件和重复资源。 |
+| 目录中单个 `.tgz` 的压缩体积 | 32 MiB 预警参考值 | 检查该包内的大文件和重复资源。项目保留这一预警，Releases 解析器按目录里声明的字节数下载。 |
 | 发布校验中单包解压后的文件总量 | 200 MiB | 只统计本次输出的安装包，不下载复用的旧包。 |
 
-达到 85% 时预警，达到 95% 时标为临界，超过上限时返回 1。默认预警和临界均返回 0，`--strict` 将它们改为 2。运行增量构建后，可将 `out` 设为实际输出目录，执行 `python3 tools/maintain.py capacity --catalog "$out/catalog.json" --packages "$out"`。无变化时输出目录为空，直接使用线上目录检查。
+发布目录达到 70% 时预警，达到 85% 时标为临界。安装包压缩及解压体积的预警和临界值分别为 85% 和 95%。发布目录或单包解压体积超过上限时返回 1。预警、临界和压缩体积超出参考值时默认返回 0，`--strict` 将它们改为 2。运行增量构建后，可将 `out` 设为实际输出目录，执行 `python3 tools/maintain.py capacity --catalog "$out/catalog.json" --packages "$out"`。无变化时输出目录为空，直接使用线上目录检查。
 
-现有发布工作流会把容量报告写入 Actions 摘要。优先检查本次生成的目录，没有新目录时读取线上目录。读取失败时仍检查分支源。该步骤单独报告问题，不改变发布条件和原有校验。
+现有发布工作流会把容量报告写入 Actions 摘要。优先检查本次生成的目录，没有新目录时读取线上目录。读取失败时仍报告双仓库检出体积。该步骤单独报告问题，不改变发布条件和原有校验。
+
+如需压缩内部清单的缩进，可执行 `python3 tools/maintain.py compact` 预估可节省的字节。加 `--write` 后仅在体积减小时写入 `src/mgu-repo.json`。
 
 ### 核对静态资源归档
 
-只合并由同一组组件下载的素材。使用现有 `tools/build_source_app.py` 的应用会在临时构建目录里展开 `store-files.tar.gz`。保留应用入口、清单、图标、许可、翻译和来源文件的原路径。检查归档时使用新建的临时目录。
+只合并由同一组组件使用的素材。使用 `src/tools/build_source_app.py` 的应用会在临时构建目录里展开 `store-files.tar.gz`。保留应用入口、清单、图标、许可、翻译和来源文件的原路径。检查归档时使用新建的临时目录。
 
 ```sh
-archive=sources/projects/samagotia--idrive7/apps/samagotia_clusters/cluster/f82/store-files.tar.gz
+archive=src/sources/projects/samagotia--idrive7/apps/samagotia_clusters/cluster/f82/store-files.tar.gz
 work=$(mktemp -d)
 python3 tools/source_archive.py --list "$archive"
 python3 tools/source_archive.py "$archive" "$work/files"
@@ -75,7 +113,7 @@ python3 tools/source_archive.py "$work/files" "$work/store-files.tar.gz"
 python3 tools/source_archive.py --verify "$work/store-files.tar.gz" "$work/files"
 ```
 
-`--verify` 比较相对路径、文件内容和可执行权限。归档和展开命令都要求目标尚不存在。整理后运行 `python3 tools/check_source_repo.py` 检查路径冲突及组件下载范围，再对照原包校验 SHA-256。仅归档导致的源码指纹变化会触发一次重建，安装包相同时复用原附件。
+`--verify` 比较相对路径、文件内容和可执行权限。归档和展开命令都要求目标尚不存在。整理后运行 `python3 tools/check_source_repo.py` 检查路径冲突及组件构建范围，再对照原包校验 SHA-256。仅归档导致的源码指纹变化会触发一次重建，安装包相同时复用原附件。
 
 ## 自动发布顺序
 
@@ -85,9 +123,9 @@ python3 tools/source_archive.py --verify "$work/store-files.tar.gz" "$work/files
 | 只读构建 | [build_catalog.py](../tools/catalog/build_catalog.py) 使用固定版本、校验过摘要的商店解析器。脚本包在临时目录构建，车机构建包保留源码树结构，工具按原清单打包。 | 身份、依赖、路径或 SDK 检查失败就终止。 |
 | ID7 适配 | 对本次构建的 ID7 应用，读取实际包内的 SOME/IP 清单，按下表处理。修改后重新打包，再计算大小和 SHA-256。 | 必需能力不满足时打印应用、接口和成员，整个批次停止。 |
 | 验收 | [release_spec.py](../tools/catalog/release_spec.py) 重读最终压缩包，严格校验。商店解析器核对自动选择和显式 Releases 两个入口、组件 ID、安装状态和 4 MiB 目录限制。 | 校验不通过时保留原在线目录。 |
-| 发布 | 只有 `main` 的发布任务有写权限。它重新核对提交和线上目录基线，独立复查待上传包，校验附件，生成中文日志，最后切换固定的 `catalog/catalog.json`。 | 基线改变时重新构建。中断恢复见[发布与故障恢复](../tools/catalog/README.md)。 |
+| 发布 | 只有 `main` 的发布任务有写权限。它重新核对提交和构建时读取的线上目录，独立复查待上传包，校验附件，生成中文日志，最后切换固定的 `catalog/catalog.json`。 | 线上目录改变时重新构建。中断恢复见[发布与故障恢复](../tools/catalog/README.md)。 |
 
-批次标题按北京时间使用 `vYYYY.MM.DD.N`，[最新版本](https://github.com/zhanyce/mgu-apps-zh/releases/latest) 指向最近发布的应用批次。新附件位于 `packages-vYYYYMMDDHHmmss-<提交号>`，时间取提交的 UTC 时间。保留历史批次供未改动的应用继续下载。分支源 `main` 仍可用，继续遵循分支源的文件清单限制。仅更换兼容性基准不会覆盖历史安装包，需要让已发布应用获得修复时应提高其版本并重新发布。
+批次标题按北京时间使用 `vYYYY.MM.DD.N`，[最新版本](https://github.com/zhanyce/mgu-apps-zh/releases/latest) 指向最近发布的应用批次。新附件位于 `packages-vYYYYMMDDHHmmss-<提交号>`，时间取提交的 UTC 时间。保留历史批次供未改动的应用继续下载。仅更换兼容性基准不会覆盖历史安装包，需要让已发布应用获得修复时应提高其版本并重新发布。
 
 ## 接口适配规则
 
