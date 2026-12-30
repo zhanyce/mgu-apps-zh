@@ -26,7 +26,7 @@
       "kind": "tool",
       "title": "仪表盘渲染器",
       "description": "在仪表盘和 HUD 上绘制所有应用的图层，共享显示槽位和同一上传额度",
-      "version": "0.11.6",
+      "version": "0.11.8",
       "mguHmi": [
         "ID7",
         "ID8"
@@ -36,10 +36,10 @@
         "mgu-deploy": "0.4.0"
       },
       "artifact": {
-        "name": "cluster-render@0.11.6.tgz",
-        "size": 1207782,
-        "sha256": "37ef4b9651fac838e453558721e247a7505c53508aff16afdf1125f7bf1f948d",
-        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.11.6/cluster-render%400.11.6.tgz"
+        "name": "cluster-render@0.11.8.tgz",
+        "size": 1209155,
+        "sha256": "4d95e0bb3ab99484125a48a2a26bc2c3d69b6b5550221427707f3a75bebe5afd",
+        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.11.8/cluster-render%400.11.8.tgz"
       }
     },
     {
@@ -391,17 +391,17 @@
       "id": "mgu-updater",
       "kind": "tool",
       "title": "更新组件",
-      "version": "0.8.101",
+      "version": "0.8.102",
       "requires": {
         "mgu-deploy": "0.8.49",
         "mgu-python": "1.0.2"
       },
       "description": "检查软件源并下载更新。",
       "artifact": {
-        "name": "mgu-updater@0.8.101.tgz",
-        "size": 4509177,
-        "sha256": "57ace658d7b682318b04af77672d243ac6081c3acb0e1627d0eeaa7c42834293",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.101/mgu-updater%400.8.101.tgz"
+        "name": "mgu-updater@0.8.102.tgz",
+        "size": 4509675,
+        "sha256": "51150ec4984cf07a9492ba63abe360099073707d7df3ae3a13959ac7ea088670",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.102/mgu-updater%400.8.102.tgz"
       }
     },
     {

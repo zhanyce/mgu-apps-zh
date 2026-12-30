@@ -113,9 +113,9 @@
     "category": "娱乐",
     "title": "车载歌词",
     "description": "根据当前播放的曲目获取并显示歌词。",
-    "version": "0.28.0",
+    "version": "0.28.2",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/d2634e41e9c670cd795738fd7cc18012f123f896",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/ce2312a305bf816f19b1d7a9cb38e805fdf94ab4",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -144,7 +144,7 @@
     "category": "出行",
     "title": "预计到达时间",
     "description": "在车机组件查看 Apple Maps 的预计到达时间。",
-    "version": "1.41.0",
+    "version": "1.41.1",
     "project": "https://github.com/arefahmad/idrive7-apps",
     "source": "https://github.com/arefahmad/idrive7-apps/tree/dbbb9964f0aeee339b7650ace0666e7aca8379d0",
     "requires": {
@@ -2613,9 +2613,9 @@
     "category": "驾驶",
     "title": "SWC 燃料数据",
     "description": "读取乙醇含量并计算达到目标比例所需的加注量。",
-    "version": "0.15.3",
+    "version": "0.16.1",
     "project": "https://github.com/StepwiseCord804/Idrive_7_new_apps",
-    "source": "https://github.com/StepwiseCord804/Idrive_7_new_apps/tree/c7ce87992c749d5718c28fd3ca0a0aee71198752",
+    "source": "https://github.com/StepwiseCord804/Idrive_7_new_apps/tree/1071d4bce5f233b0f5a0bb6e5cd692bd93d56218",
     "requires": {
       "idrive7-renderd": "2.1.7"
     },
@@ -3356,9 +3356,9 @@
     "category": "座舱",
     "title": "行车温度叠加",
     "description": "在抬头显示或仪表上查看发动机机油、冷却液和变速箱油温。",
-    "version": "0.1.6",
+    "version": "0.3.0",
     "project": "https://github.com/metil31/idrive-apps",
-    "source": "https://github.com/metil31/idrive-apps/tree/d4b85e23404d895b824ff80237d9dc09034633c0",
+    "source": "https://github.com/metil31/idrive-apps/tree/fe9dad48c814905852eb8dd2151d49e0b5b2eb05",
     "requires": {
       "cluster-render": "0.3.7"
     },
@@ -3683,6 +3683,21 @@
     "source": "https://github.com/AnamRaz/bmwApps/tree/f2579cf8541d89c76e74e9e4de43e6137b5dc51e",
     "requires": {
       "cluster-render": "0.11.6",
+      "mgu-python": "1.0.2"
+    },
+    "sourceOnly": true
+  },
+  {
+    "id": "ted_hud",
+    "category": "娱乐",
+    "title": "Ted 抬头显示",
+    "description": "在原厂 HUD 显示 CarPlay 歌词、胎压、油温、水温和行程。音乐应用需开启车载歌词或锁屏歌词，否则只显示歌名。随车启动。",
+    "version": "0.4.1",
+    "project": "https://github.com/chuted/ted-hud",
+    "source": "https://github.com/chuted/ted-hud/tree/2149a1672ca5d17ab2cbd217746d6903b2c1cfe3",
+    "requires": {
+      "cluster-render": "0.11.8",
+      "mgu-render": "0.8.9",
       "mgu-python": "1.0.2"
     },
     "sourceOnly": true

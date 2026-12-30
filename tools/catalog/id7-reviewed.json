@@ -105,6 +105,16 @@
       }
     }
   },
+  "drive_temps@0.3.0": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "attributes": {
+        "VehicleCondition": [
+          "rs",
+          "s"
+        ]
+      }
+    }
+  },
   "owner_cluster_control@0.4.102": {
     "de.bmw.infrastructure.EnvironmentalInformation": {
       "attributes": {
