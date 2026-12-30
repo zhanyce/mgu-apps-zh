@@ -9,25 +9,32 @@ from urllib.parse import urlsplit
 
 from build import ROOT, VERSION, read_json, require_build_url, validate
 from build_source_app import BUNDLE, bundle_files, shared_kit_dirs, validate_templates
+from catalog.packages import inputs
+
+TREE_LIMIT = 4 << 20
+MANIFEST_LIMIT = 1 << 20
+FILE_LIMIT = 400
 
 
-def github_tree_bytes(root):
-    """按 GitHub recursive=1 的缩进格式估算解压后的响应，目录也占条目。"""
+def repository_sizes(root):
+    """纳入尚未提交的新文件，排除已删除的文件和 Git 忽略的本地产物。"""
     if (root / ".git").exists():
         names = subprocess.check_output(
             ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=root)
         files = (root / p for p in names.decode("utf-8").split("\0") if p)
     else:
-        files = (p for p in root.rglob("*") if not {".cache", "__pycache__", ".DS_Store"} & set(p.parts))
+        ignored = {".cache", "__pycache__", ".DS_Store", "node_modules", ".codegraph"}
+        files = (p for p in root.rglob("*") if not ignored.intersection(p.relative_to(root).parts))
+    return {p.relative_to(root): p.stat().st_size for p in files if p.is_file()}
+
+
+def github_tree_bytes(root, sizes=None):
+    """按 GitHub recursive=1 的缩进格式估算解压后的响应，目录也占条目。"""
     sha = "0" * 40
     api = "https://api.github.com/repos/zhanyce/mgu-apps-zh/git/"
     doc = dict(sha=sha, url=api + "trees/" + sha, tree=[], truncated=False)
-    entries = {}
-    for file in files:
-        if not file.is_file():
-            continue
-        rel = file.relative_to(root)
-        entries[rel] = file.stat().st_size
+    entries = repository_sizes(root) if sizes is None else sizes.copy()
+    for rel in list(entries):
         for directory in rel.parents:
             if directory.parts:
                 entries[directory] = None
@@ -45,11 +52,7 @@ def check_bundles(components):
     # 保持每个组件的下载边界，一个归档不能夹带别的组件的文件。
     readers = {}
     for entry in components:
-        build = entry.get("build")
-        paths = [entry["path"]]
-        if isinstance(build, dict):
-            paths.extend([build["python"], *build.get("shared", [])])
-        for name in paths:
+        for name in inputs(entry):
             readers.setdefault(ROOT / name, set()).add(entry["id"])
     supported = {e["id"] for e in components if isinstance(e.get("build"), dict)
                  and e["build"].get("python") == "tools/build_source_app.py"}
@@ -93,6 +96,11 @@ def source_files(path):
         return (path,)
     return tuple(f for f in path.rglob("*") if f.is_file() and "__pycache__" not in f.parts
                  and f.name != ".DS_Store" and not f.name.startswith("._"))
+
+
+def download_count(entry, root=ROOT):
+    paths = [repo_path(p.as_posix(), root) for p in inputs(entry)]
+    return len({file for path in paths for file in source_files(path)})
 
 
 def check_shared_kit(spec, build, expanded):
@@ -153,10 +161,9 @@ def check_app(entry, folder, expanded):
         return spec
     if not build.get("shared") or not repo_path(build["python"]).is_file():
         raise ValueError(f"{app_id} 的构建脚本缺失")
-    inputs = [folder, repo_path(build["python"]), *(repo_path(name) for name in build["shared"])]
-    count = len({file for path in inputs for file in source_files(path)})
-    if count > 400:
-        raise ValueError(f"{app_id} 需下载 {count} 个文件，超过 MGU Store 按路径下载的 400 个文件上限")
+    count = download_count(entry)
+    if count > FILE_LIMIT:
+        raise ValueError(f"{app_id} 需下载 {count} 个文件，超过 MGU Store 按路径下载的 {FILE_LIMIT} 个文件上限")
     spec = read_json(repo_path(entry["manifest"], folder))
     if entry["manifest"] == "app.json":
         output = build["output"].format(id=app_id, version=spec["version"], dir=entry["path"])
@@ -200,10 +207,10 @@ def runtime_catalog(path):
 
 def main():
     tree_size = github_tree_bytes(ROOT)
-    if tree_size > 4 * 1024 * 1024:
+    if tree_size > TREE_LIMIT:
         raise ValueError(f"GitHub 递归文件清单约 {tree_size} 字节，超过 MGU Store 的 4 MiB 上限")
-    print(f"GitHub 递归文件清单预计 {tree_size} 字节，上限 4194304 字节")
-    if (ROOT / "mgu-repo.json").stat().st_size > 1024 * 1024:
+    print(f"GitHub 递归文件清单预计 {tree_size} 字节，上限 {TREE_LIMIT} 字节")
+    if (ROOT / "mgu-repo.json").stat().st_size > MANIFEST_LIMIT:
         raise ValueError("mgu-repo.json 超过 MGU Store 的 1 MiB 上限")
     doc = read_json(ROOT / "mgu-repo.json")
     if doc["schema"] != 1:

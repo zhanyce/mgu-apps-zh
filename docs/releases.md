@@ -13,11 +13,69 @@
 python3 tools/build.py index
 python3 tools/build.py check
 python3 tools/check_source_repo.py
+python3 tools/maintain.py impact
+python3 tools/maintain.py capacity
+python3 tools/test_maintain.py
 npm ci --prefix tools/catalog --ignore-scripts --no-audit --no-fund
 python3 tools/catalog/test_modules.py
 python3 tools/catalog/test_catalog.py
 python3 tools/catalog/test_someip.py
 ```
+
+## 容量检查与源码归档
+
+在仓库根目录执行 [maintain.py](../tools/maintain.py)。默认读取本地文件，不下载应用，也不改动 Git 暂存区。
+
+| 要检查的内容 | 命令 |
+| --- | --- |
+| 从 `HEAD` 到当前工作区，哪些组件的构建输入有变化 | `python3 tools/maintain.py impact` |
+| 假设修改某个共享脚本，会涉及哪些组件 | `python3 tools/maintain.py impact tools/build.py` |
+| 比较上次提交与当前工作区，输出组件 ID | `python3 tools/maintain.py impact --base HEAD^ --json` |
+| 查看文件最多的项目、体积最大的文件和内容重复的文件 | `python3 tools/maintain.py audit --top 10` |
+| 查看分支源容量，达到预警线时返回非零状态 | `python3 tools/maintain.py capacity --strict` |
+
+`impact` 读取发布脚本使用的应用目录、构建脚本和共享输入，并逐项比较 `mgu-repo.json`。它包含未跟踪且未被忽略的文件、已暂存的改动和删除的文件。指定路径时只估算这些路径的影响。最终重建范围由发布脚本按线上目录、版本和 Git 对象确定。三个查询命令都支持 `--json`，体积单位为字节。重复体积按检出后的文件计算，Git 已按内容复用对象。
+
+### 查看容量预警
+
+分支源和 Releases 使用不同的清单。检查线上发布目录时只需下载一个 JSON 文件。
+
+```sh
+mkdir -p .cache
+curl --proto '=https' -fsSL --max-time 45 --max-filesize 4194304 \
+  https://github.com/zhanyce/mgu-apps-zh/releases/download/catalog/catalog.json \
+  -o .cache/catalog.json
+python3 tools/maintain.py capacity --catalog .cache/catalog.json
+```
+
+| 检查项 | 上限 | 接近上限时优先检查 |
+| --- | ---: | --- |
+| GitHub 递归文件清单，含文件和目录，按响应格式估算 | 4 MiB | 文件数量、目录层级、重复的静态素材。网站生成结果只放在构建目录。 |
+| 分支源 `mgu-repo.json` | 1 MiB | 运行 `python3 tools/maintain.py compact` 预估可节省的字节。加 `--write` 后仅在体积减小时写入，使用制表符缩进，保留字段顺序。 |
+| 单个组件按路径下载的文件 | 400 个 | 检查共享输入范围，同一文件按路径只计一次。 |
+| Releases 的 `catalog.json` | 4 MiB | 精简重复说明，将长文放到应用详情页。 |
+| 目录中单个 `.tgz` 的压缩体积 | 32 MiB | 检查该包内的大文件和重复资源。 |
+| 发布校验中单包解压后的文件总量 | 200 MiB | 只统计本次输出的安装包，不下载复用的旧包。 |
+
+达到 85% 时预警，达到 95% 时标为临界，超过上限时返回 1。默认预警和临界均返回 0，`--strict` 将它们改为 2。运行增量构建后，可将 `out` 设为实际输出目录，执行 `python3 tools/maintain.py capacity --catalog "$out/catalog.json" --packages "$out"`。无变化时输出目录为空，直接使用线上目录检查。
+
+现有发布工作流会把容量报告写入 Actions 摘要。优先检查本次生成的目录，没有新目录时读取线上目录。读取失败时仍检查分支源。该步骤单独报告问题，不改变发布条件和原有校验。
+
+### 核对静态资源归档
+
+只合并由同一组组件下载的素材。使用现有 `tools/build_source_app.py` 的应用会在临时构建目录里展开 `store-files.tar.gz`。保留应用入口、清单、图标、许可、翻译和来源文件的原路径。检查归档时使用新建的临时目录。
+
+```sh
+archive=sources/projects/samagotia--idrive7/apps/samagotia_clusters/cluster/f82/store-files.tar.gz
+work=$(mktemp -d)
+python3 tools/source_archive.py --list "$archive"
+python3 tools/source_archive.py "$archive" "$work/files"
+python3 tools/source_archive.py --verify "$archive" "$work/files"
+python3 tools/source_archive.py "$work/files" "$work/store-files.tar.gz"
+python3 tools/source_archive.py --verify "$work/store-files.tar.gz" "$work/files"
+```
+
+`--verify` 比较相对路径、文件内容和可执行权限。归档和展开命令都要求目标尚不存在。整理后运行 `python3 tools/check_source_repo.py` 检查路径冲突及组件下载范围，再对照原包校验 SHA-256。仅归档导致的源码指纹变化会触发一次重建，安装包相同时复用原附件。
 
 ## 自动发布顺序
 

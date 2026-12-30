@@ -1,0 +1,98 @@
+<article class="wrap support guide" data-base="$base" data-systems="$systems">
+  <header class="guide-banner">
+    <h1>安装向导</h1>
+    <p>请在停车后操作。安装和更新都在车机的 MGU Store 中完成。</p>
+  </header>
+  <div class="guide-tools">
+    <nav class="stepper" aria-label="安装步骤">
+      <a href="#prepare"><span>1</span>安装准备</a>
+      <a href="#source"><span>2</span>添加应用源</a>
+      <a href="#runtime"><span>3</span>运行组件</a>
+      <a href="#install"><span>4</span>安装与确认</a>
+    </nav>
+    <button type="button" hidden id="show-all" aria-pressed="false">展开全部步骤</button>
+  </div>
+  <div class="guide-layout">
+    <div class="chosen support-box">
+      <div class="box-line">
+        <h2>$target_heading</h2>
+        <a class="text-link" href="$base/index.html#catalog" data-pick>$pick_text $next</a>
+      </div>
+      $chosen
+    </div>
+    <div class="stages" id="stages">
+      <section id="prepare" class="stage support-box" aria-labelledby="prepare-title">
+        <h2 id="prepare-title" tabindex="-1">确认车机系统</h2>
+        <p>打开 MGU Store，进入「设置 → 主机信息」，查看 iDrive 版本。</p>
+        <fieldset hidden id="system-choice">
+          <legend class="sr-only">选择车机系统</legend>
+          <label><input type="radio" name="unit" value="ID7"><span>iDrive 7</span></label>
+          <label><input type="radio" name="unit" value="ID8"><span>iDrive 8</span></label>
+          <label><input type="radio" name="unit" value="" checked><span>暂不确定</span></label>
+        </fieldset>
+        <div class="result" role="status" id="match">
+          $info<div><p id="match-text">$compat_text</p>
+          <a id="compatible-apps" class="text-link" href="$base/index.html#catalog" hidden></a></div>
+        </div>
+        $notes
+        <details class="subhelp">
+          <summary>还没有安装 MGU Store</summary>
+          <p>添加应用源需要先有 MGU Store。请先查看 <a href="https://github.com/robertnisipeanu/mgu-store">MGU Store 项目说明</a>，确认车机适用并完成商店安装，再回到本页。</p>
+        </details>
+        <div class="step-buttons">
+          <a class="button primary" href="#source" id="continue">下一步，添加应用源 $arrow</a>
+        </div>
+      </section>
+      <section id="source" class="stage support-box" aria-labelledby="source-title">
+        <h2 id="source-title" tabindex="-1">添加中文应用源</h2>
+        <p>确认车机可以访问 GitHub。在 MGU Store 中打开「来源 → 添加来源」，输入仓库名。</p>
+        $main_source
+        <p>需要选择更新渠道时，选「发布版本（Releases）」。如果来源中已有这个仓库，直接进入下一步。</p>
+        <p>车机连接手机热点后，刷新显示 0 个组件、下载很慢或应用都显示 64 MB？请查看<a href="$base/faq.html#network">手机热点与商店代理设置</a>。</p>
+        <details class="subhelp">
+          <summary>商店无法识别仓库名</summary>
+          <p>检查拼写和多余的空格。也可改用以下发布地址，同一个来源只需添加一次。</p>
+          $release_source
+        </details>
+        <div class="step-buttons">
+          <a class="text-link" href="#prepare">$back 上一步</a>
+          <a class="button primary" href="#runtime">下一步，核对组件 $arrow</a>
+        </div>
+      </section>
+      <section id="runtime" class="stage support-box" aria-labelledby="runtime-title">
+        <h2 id="runtime-title" tabindex="-1">核对运行组件</h2>
+        $runtime
+        <a class="text-link" href="$base/components.html">按组件名称或 ID 查找来源 $arrow</a>
+        <div class="step-buttons">
+          <a class="text-link" href="#source">$back 上一步</a>
+          <a class="button primary" href="#install">下一步，安装与确认 $arrow</a>
+        </div>
+      </section>
+      <section id="install" class="stage support-box" aria-labelledby="install-title">
+        <h2 id="install-title" tabindex="-1">$finish_heading</h2>
+        $finish
+        <div class="step-buttons">
+          <a class="text-link" href="#runtime">$back 上一步</a>
+          <a class="button primary" href="$return_url" data-hmi-link>$return_label $arrow</a>
+        </div>
+      </section>
+    </div>
+    <aside class="related support-box">
+      <div class="box-line"><h2>遇到问题</h2><a class="text-link" href="$base/faq.html">查看全部 $next</a></div>
+      $related
+    </aside>
+  </div>
+  <dialog id="picker" aria-labelledby="picker-heading">
+    <div class="dialog-heading">
+      <h2 id="picker-heading">选择应用</h2>
+      <form method="dialog"><button class="icon-btn" aria-label="关闭选择应用">$close</button></form>
+    </div>
+    <label class="lookup-search">$search<input type="search" id="find-app" placeholder="搜索应用名、拼音或 ID" aria-label="搜索要安装的应用" autocomplete="off" autofocus></label>
+    <div class="picker-total">
+      <span role="status" id="found"></span>
+      <label hidden><input type="checkbox" id="match-only" checked>仅看 <span id="unit-name"></span></label>
+      <a href="$base/guide.html" data-hmi-link>通用步骤</a>
+    </div>
+    <div id="picker-items"></div>
+  </dialog>
+</article>

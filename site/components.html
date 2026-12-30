@@ -1,0 +1,29 @@
+<article class="wrap support directory" data-directory="组件">
+  <header class="directory-head">
+    <h1>运行组件</h1>
+    <p>输入名称或 ID，查看版本、来源和关联应用。</p>
+    <label class="lookup-search">$search<input id="lookup" type="search" aria-label="查找运行组件" placeholder="搜索 Python、cluster-render、mgu-deploy…" autocomplete="off" enterkeyhint="search"></label>
+  </header>
+  <div class="filter-row" role="group" aria-label="按来源筛选">
+    <button type="button" data-group="" aria-pressed="true">全部</button>
+    <button type="button" data-group="source" aria-pressed="false">中文应用源</button>
+    <button type="button" data-group="runtime" aria-pressed="false">标准运行组件源</button>
+    <button type="button" data-group="cockpit" aria-pressed="false">Cockpit+ 专用源</button>
+  </div>
+  <div class="directory-layout">
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">组件清单 <span id="result-count" role="status">$count 条</span></h2>
+      <div class="directory-rows">$tools</div>
+      <div class="no-match" hidden><p>没有匹配的组件。请检查 ID 或清除来源筛选。</p><button type="button" class="button" data-reset>查看全部组件</button></div>
+    </section>
+    <aside class="support-box directory-aside">
+      <h2>$layers 如何选择来源</h2>
+      <p>中文应用源同时提供应用和部分配套工具。缺少标准组件时，单独添加标准运行组件源。</p>
+      <p>仅安装 Cockpit+ 时才需要专用源。遇到同名组件，请按应用详情中的来源选择。</p>
+      <a class="related-link" href="guide.html#runtime">添加运行组件源 $next</a>
+      <a class="related-link" href="faq.html#missing">商店仍然提示缺少组件 $next</a>
+      <a class="related-link" href="faq.html#cockpit">区分同名渲染器 $next</a>
+    </aside>
+  </div>
+  <button class="icon-btn" type="button" id="jump-search" hidden aria-label="返回搜索" title="返回搜索">$search</button>
+</article>

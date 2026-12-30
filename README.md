@@ -1,43 +1,80 @@
-# BMW iDrive 7 中文应用源
+# <img src="site/assets/mark.svg" width="40" alt=""> BMW iDrive 7 中文应用源
 
-适用于 [MGU Store](https://github.com/robertnisipeanu/mgu-store) 的免费开源应用合集。可在车机上直接安装和更新中文仪表、导航、车辆诊断和影音应用。
+通过 [MGU Store](https://github.com/robertnisipeanu/mgu-store) 在车机上安装和更新中文应用。所有应用免费开源，保留原作者、项目地址和许可信息。
 
-[应用目录](APPS.md) · [应用来源](#应用来源) · [最新发布](https://github.com/zhanyce/mgu-apps-zh/releases/latest) · [问题反馈](https://github.com/zhanyce/mgu-apps-zh/issues)
+**[打开中文应用中心](https://zhanyce.github.io/mgu-apps-zh/)**　·　[应用清单](APPS.md)　·　[添加应用源](#在车机中添加来源)　·　[兼容性说明](#兼容性说明)　·　[常见问题](#常见问题)　·　[最近更新](https://github.com/zhanyce/mgu-apps-zh/releases/latest)　·　[反馈问题](https://github.com/zhanyce/mgu-apps-zh/issues)
 
 <a name="添加软件源"></a>
 <a name="应用源"></a>
 
 ## 在车机中添加来源
 
-停车后，确认车机能访问 GitHub。在 MGU Store 中打开 **来源 → 添加来源**，输入以下仓库名。
+1. 停车后，打开车机上的 [MGU Store](https://github.com/robertnisipeanu/mgu-store)，确认车机能访问 GitHub。
+2. 在 **设置 → 主机信息** 中核对系统和固件。iDrive 7 对应 ID7，iDrive 8 对应 ID8。
+3. 打开 **来源 → 添加来源**，输入下方仓库名。需要选择渠道时，选 **发布版本（Releases）**。
 
 ```text
 zhanyce/mgu-apps-zh
 ```
 
-如果需要选择渠道，请选 **发布版本（Releases）**。添加后，点击 **设置 → 立即检查**，回到商店即可安装应用。
+选择 **设置 → 立即检查**。回到应用商店，按名称找到应用，核对版本和[兼容性](#兼容性说明)，再按商店提示安装。已有旧版时，在 **已安装** 中打开对应应用单独更新。
 
 <details>
-<summary>安装运行组件或升级 MGU Store</summary>
+<summary>提示缺少 Python、安装部署组件或标准版仪表盘渲染器</summary>
 
-部分应用依赖 Python、仪表渲染器或媒体服务。在「来源 → 添加来源」中另行添加运行组件源。
+在「来源 → 添加来源」中单独添加标准运行组件源，然后刷新商店。
 
 ```text
 https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json
 ```
 
-如果商店里只有工具，请检查是否已单独添加 `zhanyce/mgu-apps-zh`。也可以直接输入发布地址添加应用源。
+使用 Cockpit+ 前，请查看[专用组件和版本选择说明](#兼容性说明)。
+
+</details>
+
+<details>
+<summary>商店里只有工具，或显示 0 个组件</summary>
+
+只添加运行组件源时，商店里只有工具。请确认「来源」中有单独的 `zhanyce/mgu-apps-zh`。如果无法识别仓库名，可以改用发布地址。
 
 ```text
 https://github.com/zhanyce/mgu-apps-zh/releases
 ```
 
-升级本源的 MGU Store 前，请刷新运行组件源。
+如果刷新后仍显示 0 个组件，请检查车机网络能否访问 GitHub 和 `raw.githubusercontent.com`。使用手机热点时，先核对[手机共享和商店代理设置](#手机热点代理)。遇到 `ECONNRESET` 时可参考 [Issue #2](https://github.com/zhanyce/mgu-apps-zh/issues/2)。
+
+</details>
+
+<details>
+<summary>升级 MGU Store 前需要哪些组件</summary>
+
+升级前，请先刷新标准运行组件源。
 
 - **0.9.65 起**，先安装「商店语言字体」，否则商店图形界面会回退到英文。
 - **0.9.66 起**，还需要「商店保护」。如果其他商店替换了更新或部署工具，该组件会在下次启动车机时恢复原版。使用多个商店时，请先确认它们能共用原版工具。
 
 </details>
+
+## 精选应用
+
+<table>
+  <tr>
+    <td width="25%" align="center"><a href="sources/projects/AnamRaz--bmwApps/apps/bmw_cluster/"><img src="sources/projects/AnamRaz--bmwApps/apps/bmw_cluster/icon.png" width="52" alt=""><br>BMW 组合仪表</a></td>
+    <td width="25%" align="center"><a href="sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/README.md"><img src="sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/icon.png" width="52" alt=""><br>音乐封面背景</a></td>
+    <td width="25%" align="center"><a href="sources/projects/robertnisipeanu--idrive-apps/apps/robertn_waze_cluster/README.md"><img src="sources/projects/robertnisipeanu--idrive-apps/apps/robertn_waze_cluster/package/rhmiData/variantGroups/Common/images/robertn_waze_cluster_icon.png" width="52" alt=""><br>地图仪表盘显示</a></td>
+    <td width="25%" align="center"><a href="sources/projects/cauliflowermossgrape--idrive7-apps/apps/ambient_config/"><img src="sources/projects/cauliflowermossgrape--idrive7-apps/apps/ambient_config/icon.png" width="52" alt=""><br>氛围灯设置</a></td>
+  </tr>
+  <tr>
+    <td width="25%" align="center"><a href="sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/README.md"><img src="sources/projects/cauliflowermossgrape--idrive7-apps/apps/redline/icon.png" width="52" alt=""><br>换挡提示</a></td>
+    <td width="25%" align="center"><a href="sources/projects/chyiz--idrive7-picture-frame/apps/picture_frame/"><img src="sources/projects/chyiz--idrive7-picture-frame/apps/picture_frame/icon.png" width="52" alt=""><br>车载相册</a></td>
+    <td width="25%" align="center"><a href="sources/projects/chyiz--mgu-localsend/apps/localsend/"><img src="sources/projects/chyiz--mgu-localsend/apps/localsend/icon.png" width="52" alt=""><br>LocalSend</a></td>
+    <td width="25%" align="center"><a href="sources/projects/hexlay--idrive7-custom-apps/apps/spotify/"><img src="sources/projects/hexlay--idrive7-custom-apps/apps/spotify/icon.png" width="52" alt=""><br>Spotify Connect</a></td>
+  </tr>
+</table>
+
+按类别浏览　[驾驶](APPS.md#驾驶) · [座舱](APPS.md#座舱) · [出行](APPS.md#出行) · [娱乐](APPS.md#娱乐) · [诊断](APPS.md#诊断) · [系统](APPS.md#系统)
+
+在[应用目录](APPS.md)中可以搜索中文名、应用原名、作者或仓库名。中文适配情况见[应用来源](#应用来源)。安装仪表主题、Cockpit+ 或高德抬头显示增强前，请先看[兼容性说明](#兼容性说明)。
 
 <a name="收录范围"></a>
 <a name="应用作者与中文来源"></a>
@@ -216,12 +253,66 @@ https://github.com/zhanyce/mgu-apps-zh/releases
 
 ## 兼容性说明
 
+先核对应用声明的车机系统，再确认所需仪表、HUD 和其他硬件。如果商店提示「不适用于此主机」，请停止安装。发布清单中的系统标注无法覆盖所有车型和固件差异。
+
 - **音乐封面背景与导航徽标**需要标准版 ID7 仪表盘渲染器 `cluster-render` 0.11.0。首次安装配套组件后，请停车重启主机。详见[封面背景设置](sources/projects/zhanyce--mgu-apps-zh/apps/zhanyce_comfort_art/README.md)和[导航徽标设置](sources/projects/robertnisipeanu--idrive-apps/native/cluster-guide-m3/)。
 - **Cockpit+** 使用专用渲染器。请在 [Hyperionism 版](sources/projects/Hyperionism--idrive7-cockpit-plus/)和 [hiawind 版](sources/projects/hiawind--idrive7-cockpit-plus/)中选一个，并添加 [Cockpit+ 专用运行组件源](https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/catalog.json)。
 - **F40 仪表**请按变速箱选择[手动挡](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets/)或[自动挡](sources/projects/alexbxl666--f40-cluster-widgets/apps/f40_widgets_auto/)版本，停车后再切换仪表样式。
 - **[M Power 动力仪表](https://github.com/KKJatt/M-Power)** 适用于 ID7 和 ID8。应用在车机本地读取 VIN 识别车型，也可手动选择。演示模式显示模拟数据，关闭后才显示实车读数。
 - **[ARCANA 仪表配色](sources/projects/alexbxl666--arcana/apps/arcana/README.md)** 适用于 ID7 全液晶仪表。首次使用请停车后按仪表刻度选择布局。F40 的 260/7 布局仍在试验中。
 - **高德抬头显示增强**需要原厂 HUD。[上游已标记 0.8.3](https://github.com/HXYerror/bmw-amap-hud/releases/tag/v0.8.3) 和 [0.8.4](https://github.com/HXYerror/bmw-amap-hud/releases/tag/v0.8.4) 存在已知问题，建议暂缓安装。部分车型退出倒挡后可能停止识别高德地图，使用上游 U 盘离线包再次升级也可能失败。本源保留 0.8.3，不自动降级。引擎随车机启动，默认开启超速氛围灯提醒。截图和诊断日志默认关闭，开启任一项都可能将行车数据写入 U 盘。旧版 0.8.0 即使关闭诊断日志也可能记录行车数据。
+
+## 常见问题
+
+<details>
+<summary>车机连接手机热点后显示 0 个组件、下载很慢，或每个应用都显示 64 MB</summary>
+
+<a name="手机热点代理"></a>
+
+手机开启代理或 VPN 后，车机通过热点上网时不一定会使用手机上的代理。如果 MGU Store 需要通过代理访问 GitHub，请停车后按以下步骤设置。
+
+1. **连接热点。** 打开手机个人热点，让车机通过 Wi-Fi 连接。在手机上启动代理或 VPN。
+2. **开启共享。** 按所用软件开启 HTTP 代理共享。若有「允许局域网访问」开关，请一并打开。记下手机当前显示的热点 IP 和 HTTP 端口。
+   - **Quantumult X** 在设置的 VPN 区域打开「HTTP 代理服务器」，查看弹窗中的 `IP:端口`。
+   - **Shadowrocket** 打开「设置 → 代理共享 → 启用共享」，查看「IP」和「端口」。无需开启 HTTPS 解密。
+3. **设置车机代理。** 在 MGU Store 中打开「设置 → 网络选项 → 代理」，在「地址」中输入 `http://手机IP:端口`，确认「代理」已开启。例如手机显示 `172.20.10.1:8899`，车机就填 `http://172.20.10.1:8899`。请使用手机上实际显示的值。
+4. **验证下载。** 选择「设置 → 立即检查」，确认来源能刷新，再试下载一个应用。重连热点后重新核对 IP 和端口。换回直连网络时，关闭商店代理和手机上的代理共享。
+
+如果仍然失败，请关闭商店代理，换一个能直连 GitHub 的 Wi-Fi 重试，记录「来源」中检查失败的来源名称和完整报错。
+
+</details>
+
+<details>
+<summary>提示缺少组件，或已装版本低于要求</summary>
+
+记下组件 ID 和最低版本，在「已安装」中查看实际版本，再按来源核对「主机工具」。如果应用和配套工具对同一组件的版本要求不同，请按较高的要求检查。
+
+| 商店提示的组件 ID | 来源 |
+| --- | --- |
+| `mgu-python`、`mgu-deploy`、`mgu-updater`、`mgu-render` | [标准运行组件源](https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/catalog.json) |
+| `idrive7-renderd`、`mgu-inputgate`、`cluster-comfort-art` | [中文应用源](#在车机中添加来源) |
+| 普通应用的 `cluster-render`、`waze-on-cluster` | 前者来自标准运行组件源，后者来自中文应用源 |
+| Cockpit+ 的 `cluster-render`、`waze-on-cluster` | [Cockpit+ 专用源](https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/runtime/cockpit-plus/catalog.json) |
+
+同名组件请按应用选择来源。如果提示缺少 `renderer` 能力，请检查 `mgu-render` 或 `idrive7-renderd`。仪表盘渲染器 `cluster-render` 用于仪表显示。
+
+</details>
+
+<details>
+<summary>仓库发布了新版本，商店却没有更新提示</summary>
+
+先在[最近更新](https://github.com/zhanyce/mgu-apps-zh/releases/latest)中确认目标应用的版本。每个发布批次只包含发生变化的应用或组件。在「已安装」中检查应用的原来源和版本，刷新来源后再打开该应用。切换来源不会自动降级。
+
+</details>
+
+<details>
+<summary>安装失败、提示等待重启，或找不到应用图标</summary>
+
+主机工具通常没有独立应用入口。请在「已安装」中核对应用和组件版本。商店提示重启时，停车后按提示重启主机。若显示安装失败，请记录失败步骤和完整报错，先保留现有数据和基础组件。
+
+向 [Issues](https://github.com/zhanyce/mgu-apps-zh/issues) 反馈时，附上车型、系统和固件、商店版本、应用名、版本、来源及报错中的组件 ID。分享截图和日志前，请遮住 VIN、车牌、账户及令牌。
+
+</details>
 
 <a name="上游仓库与收录应用"></a>
 
@@ -382,12 +473,17 @@ https://github.com/zhanyce/mgu-apps-zh/releases
 <details>
 <summary>本地检查与发布</summary>
 
-构建环境和发布流程见[维护指南](docs/releases.md)和[目录构建说明](tools/catalog/README.md)。应用目录和源码索引由脚本生成，中文来源清单随应用变更手动更新。
+构建环境和发布流程见[维护指南](docs/releases.md)和[目录构建说明](tools/catalog/README.md)。应用目录和源码索引由脚本生成，中文来源清单随应用变更手动更新。浏览网站的生成和检查步骤见[本地预览指南](site/README.md)。
+
+提交前用 `impact` 确认影响哪些组件，用 `capacity` 检查分支源还剩多少空间。查看安装包大小、定位重复文件和核对归档的方法见[容量检查与源码归档](docs/releases.md#容量检查与源码归档)。
 
 ```sh
 python3 tools/build.py index
 python3 tools/build.py check
 python3 tools/check_source_repo.py
+python3 tools/maintain.py impact
+python3 tools/maintain.py capacity
+python3 tools/test_maintain.py
 npm ci --prefix tools/catalog --ignore-scripts --no-audit --no-fund
 python3 tools/catalog/test_modules.py
 python3 tools/catalog/test_catalog.py

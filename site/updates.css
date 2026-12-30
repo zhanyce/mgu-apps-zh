@@ -1,0 +1,186 @@
+/* 更新中心 */
+.update-hero {
+  position: relative; isolation: isolate; background: #050811;
+  overflow: hidden; padding: clamp(36px, 4.3vw, 72px) 0 clamp(39px, 4.6vw, 78px);
+}
+.update-hero::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: url("assets/lights.webp") center 53% / cover no-repeat;
+  max-width: 1920px; margin-inline: auto;
+  mask-image: linear-gradient(90deg, transparent, #0006 30%, black 55%, black 96%, transparent);
+}
+.update-hero::after {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: linear-gradient(0deg, var(--bg) 0%, transparent 29%);
+}
+.update-hero h1 {font-weight: 680; letter-spacing: -.035em}
+.update-hero p {margin-top: 12px; font-size: 15px; color: #a6b6cd}
+.update-stats, .update-stats span, .update-controls, .periods, .periods button,
+.kinds, .kinds button, .date-line, .change-row, .change-line, .reminders summary,
+.reminders a strong, .update-help h2, .day-more, .day-batches summary {display: flex; align-items: center}
+.update-stats {margin-top: 4px}
+.update-stats span {gap: 7px; color: #d6e0f0; font-size: 16px; line-height: 1.2}
+.update-stats span + span::before {content: ""; height: 14px; width: 1px; background: #465264; margin: 0 12px 0 20px}
+.update-stats b {font-size: 23px; font-weight: 620; color: white; font-variant-numeric: tabular-nums}
+.update-controls, .kinds, .date-line {justify-content: space-between; gap: 14px}
+.update-controls {margin: 18px auto 26px}
+.periods {background: #111721; border: 1px solid var(--line); border-radius: 12px; padding: 4px}
+.periods button, #saved-only, .day-more {
+  gap: 6px; font-size: 15px; min-height: 42px; color: #b4c2d5; padding: 0 19px;
+  border-radius: 8px; white-space: nowrap; font-weight: 520; justify-content: center;
+}
+.periods button:hover, #saved-only:hover, .day-more:hover {color: white; background: var(--raised)}
+.periods button[aria-pressed="true"] {color: white; background: #264a79; box-shadow: 0 1px 3px #0002}
+#unseen:not(:empty) {
+  padding: 0 6px; border-radius: 20px; min-width: 20px; line-height: 21px;
+  font-size: 12px; font-weight: 650; background: #89c4ff; color: #0b213d;
+}
+#since-hint {font-size: 14px; color: var(--muted); margin: 16px 0}
+.update-controls .lookup-search {width: clamp(315px, 30%, 420px); border-radius: 12px}
+.update-controls .lookup-search input {height: 50px; font-size: 15px}
+.update-layout {display: grid; grid-template-columns: minmax(0, 1fr) minmax(302px, 30%); gap: 4%; align-items: start}
+.kinds {border-bottom: 1px solid var(--line); padding-bottom: 14px}
+.kinds .filter-row {margin: 0; gap: 4px}
+.kinds button {gap: 7px; padding-inline: 13px; white-space: nowrap}
+.kinds button:disabled {opacity: .55; cursor: default}
+.kinds button span {font-size: 13px; font-variant-numeric: tabular-nums; opacity: .86}
+#saved-only {padding: 0 12px; border: 1px solid #344052; border-radius: 9px}
+#saved-only .icon {width: 17px; height: 17px}
+#saved-only[aria-pressed="true"] {color: #ffd786; background: #382b16; border-color: #826432}
+#saved-only[aria-pressed="true"] .icon {fill: currentColor}
+.update-day {margin-top: 23px; scroll-margin-top: 12px}
+.update-day + .update-day {margin-top: 32px}
+.date-line {min-height: 36px; margin-bottom: 13px}
+.date-line h2 {font-weight: 620; font-size: 22px}
+.date-line h2 span {margin-left: 12px; color: var(--soft); font-size: 14px; font-weight: 450}
+.day-batches {position: relative}
+.day-batches summary {cursor: pointer; min-height: 38px; gap: 5px; font-size: 14px; list-style: none; color: var(--blue)}
+.day-batches summary .icon {width: 15px}
+.day-batches div {
+  position: absolute; right: 0; z-index: 1; width: max-content; background: var(--raised);
+  border: 1px solid #30415d; box-shadow: 0 6px 20px #0007; border-radius: 12px;
+  padding: 8px 18px; max-height: 280px; overflow: auto;
+}
+.update-day ul {list-style: none; padding: 0 21px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius)}
+.change-row {align-items: flex-start; gap: 16px; padding: 20px 0}
+.change-row:not([hidden]) ~ .change-row {border-top: 1px solid var(--line)}
+.change-row .app-icon {width: 48px; height: 48px; border-radius: 12px; margin-top: 3px}
+.tool-icon {display: grid; place-items: center; background: #242640; color: #b8b2ff}
+.tool-icon .icon {width: 25px; height: 25px; stroke-width: 1.6}
+.change-body {flex: 1; min-width: 0; overflow-wrap: anywhere}
+.change-row .favorite {margin: -8px -10px 0 -8px}
+.change-line {gap: 7px 11px; flex-wrap: wrap; min-height: 28px}
+.change-line h3 {font-size: 18px; font-weight: 600}
+.change-line h3 a {padding-block: 6px}
+.change-line a:hover, .batch:hover, .reminders a:hover strong {color: var(--blue); text-decoration: underline; text-underline-offset: 4px}
+.change-line small {
+  font-weight: 550; padding: 2px 7px; border-radius: 5px; font-size: 12px; color: #8dc4ff;
+  background: #1a3457; line-height: 1.55;
+}
+[data-kind="new"] .change-line small {background: #133a33; color: #7de6c3}
+[data-kind="tool"] .change-line small {background: #302b50; color: #c7bcff}
+.change-version {margin-left: auto; font-size: 14px; color: #b7c5d8; font-variant-numeric: tabular-nums}
+.change-body p {font-size: 15px; margin-top: 6px; color: #b7c4d5; line-height: 1.72}
+.change-body .change-notice {color: #ffce88; font-size: 14px; margin-top: 9px}
+.change-body .change-notice.danger {color: #ffaaaa}
+.day-more {margin: 8px auto; color: var(--blue); min-height: 44px}
+.day-more[aria-expanded="true"] .icon, .reminders[open] summary .icon:last-child,
+.day-batches[open] summary .icon {transform: rotate(180deg)}
+.release-source {margin-top: 24px; font-size: 15px}
+.feed .no-match {margin-top: 20px; padding-block: 54px}
+.feed .no-match h2 {font-size: 21px; margin-bottom: 10px}
+.feed .no-match p {font-size: 15px; color: var(--muted)}
+.feed .no-match .button {margin: 4px}
+.reminders, .update-help {padding: 0 22px}
+.reminders summary, .update-help h2 {min-height: 66px; gap: 9px; list-style: none; font-size: 19px; font-weight: 600}
+.reminders summary::-webkit-details-marker, .day-batches summary::-webkit-details-marker {display: none}
+.reminders summary .icon:first-child {color: #ffbd71}
+.reminders summary span {color: var(--muted); margin-left: auto; font-size: 14px; font-weight: 450}
+.reminders summary .icon:last-child {width: 16px; color: var(--muted)}
+.reminders a {display: block; border-top: 1px solid var(--line); padding: 16px 0}
+.reminders a strong {gap: 6px; font-size: 16px; font-weight: 560; overflow-wrap: anywhere}
+.reminders a em {font-size: 12px; color: #ffabab; font-style: normal; background: #45242d; border-radius: 5px; padding: 2px 6px; flex-shrink: 0}
+.reminders a strong .icon {margin-left: auto; width: 16px; color: #8da1ba}
+.reminders a span, .update-help p {display: block; color: #b3bfd0; font-size: 14px; margin-top: 5px; line-height: 1.74}
+.update-help {padding-bottom: 14px; margin-top: 20px}
+.update-help p {margin: -4px 0 12px}
+.update-help h2 .icon {color: var(--blue)}
+@media (max-width: 1140px) {
+  .update-layout {gap: 24px; grid-template-columns: minmax(0,1fr) 284px}
+  .reminders, .update-help {padding-inline: 17px}
+  .kinds button {padding-inline: 8px; font-size: 14px; gap: 5px}
+  .change-body p {font-size: 14px}
+  .change-row {gap: 13px}
+  .update-day ul {padding-inline: 16px}
+}
+@media (max-width: 965px) {
+  .update-layout {gap: 19px; grid-template-columns: minmax(0,1fr) 248px}
+  .kinds button span {display: none}
+  .periods button {padding-inline: 12px; font-size: 14px}
+  .update-controls .lookup-search {width: 40%; padding-inline: 12px}
+  .update-controls .lookup-search input {font-size: 14px}
+  .update-stats span {font-size: 14px; gap: 4px}
+  .update-stats span + span::before {margin: 0 9px 0 13px}
+  .change-version {font-size: 13px}
+  .change-line h3 {font-size: 16px}
+  .change-line {gap: 5px 8px}
+  .change-row .app-icon {width: 40px; height: 40px}
+  .reminders a strong {font-size: 15px}
+}
+@media (max-width: 830px) {
+  .update-layout {grid-template-columns: minmax(0, 1fr); gap: 0}
+  .update-layout aside {display: contents}
+  .reminders {order: -1; margin: 0 0 14px}
+  .reminders summary {font-size: 16px; min-height: 48px}
+  .update-hero::before {mask-image: linear-gradient(90deg,transparent 10%, #0002 43%, black 77%)}
+  .update-hero {padding: 26px 0 31px}
+  .update-hero p {margin: 7px 0 0; font-size: 14px}
+  .update-stats b {font-size: 18px}
+  .update-controls {gap: 12px; margin: 14px auto}
+  .update-controls .lookup-search input {height: 44px}
+  .update-day {margin-top: 16px}
+  .date-line h2 {font-size: 19px}
+  .date-line {margin-bottom: 8px}
+  .kinds {padding-bottom: 8px}
+  .kinds button {padding-inline: 10px}
+}
+@media (max-width: 730px) {
+  .update-controls {flex-direction: column-reverse; gap: 12px}
+  .update-controls .lookup-search, .periods {width: 100%}
+  .periods button {flex: 1; padding-inline: 6px}
+  .update-hero::before {background-position: 76% 52%}
+}
+@media (max-width: 540px) {
+  .update-hero {padding: 22px 0}
+  .update-hero::before {
+    background-position: right 33%; background-size: 117% auto; left: 4%;
+    mask-image: linear-gradient(180deg, #000 25%, transparent 78%), linear-gradient(90deg, transparent 29%, #000 60%);
+    mask-composite: intersect;
+  }
+  .update-hero h1 {font-size: 28px}
+  .update-hero p {font-size: 13px; margin: 10px 0 4px}
+  .update-stats span {font-size: 13px}
+  .update-stats span + span::before {margin: 0 7px 0 11px}
+  .periods button {padding-inline: 3px; min-height: 38px; font-size: 13px; gap: 3px}
+  .periods {padding: 3px}
+  .periods button:last-child {flex: 1.5}
+  .kinds {gap: 4px}
+  .kinds .filter-row {gap: 1px}
+  .kinds button, #saved-only {font-size: 13px; padding-inline: 7px; min-height: 40px; gap: 4px}
+  #saved-only {border: 0; padding-inline: 3px}
+  .change-row {gap: 10px; padding-block: 16px; position: relative}
+  .change-row .favorite {position: absolute; right: -8px; top: 5px; margin: 0}
+  .change-line {min-height: 45px; padding-right: 29px}
+  .change-line .change-version {width: 100%; margin: 0}
+  .change-line small {font-size: 11px; padding-inline: 5px}
+  .change-row .app-icon {width: 38px; height: 38px; border-radius: 10px}
+  .update-day ul {padding-inline: 12px}
+  .date-line h2 span {font-size: 13px; margin-left: 8px}
+}
+@media (max-width: 380px) {
+  .kinds button, #saved-only {padding-inline: 4px; font-size: 12px}
+  #saved-only .icon {width: 15px}
+  .change-line h3 {font-size: 15px}
+  .update-stats span {font-size: 12px}
+  .update-stats span + span::before {margin: 0 4px 0 8px}
+}

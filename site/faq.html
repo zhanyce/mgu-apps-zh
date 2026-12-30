@@ -1,0 +1,188 @@
+<article class="wrap support directory" data-directory="问题">
+  <header class="directory-head">
+    <h1>常见问题</h1>
+    <p>按车机提示搜索，支持中英文报错。</p>
+    <label class="lookup-search">$search<input id="lookup" type="search" aria-label="搜索常见问题" placeholder="搜索缺少组件、手机热点、64 MB、ECONNRESET…" autocomplete="off" enterkeyhint="search"></label>
+  </header>
+  <div class="filter-row" role="group" aria-label="按问题分类">
+    <button type="button" data-group="" aria-pressed="true">全部</button>
+    <button type="button" data-group="source" aria-pressed="false">来源</button>
+    <button type="button" data-group="install" aria-pressed="false">安装更新</button>
+    <button type="button" data-group="compat" aria-pressed="false">兼容性</button>
+    <button type="button" data-group="usage" aria-pressed="false">使用</button>
+  </div>
+  <div class="directory-layout">
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">排查问题 <span id="result-count" role="status"></span></h2>
+      <div class="directory-rows">
+        <details class="lookup" id="tools-only" data-filter="source">
+          <summary>商店里只有工具，找不到中文应用 $down</summary>
+          <div class="answer">
+            <p>标准运行组件源只提供工具。请在「来源」中确认还有单独的中文应用源。</p>
+            $main_source
+            <p>缺少时在「来源 → 添加来源」中输入上方仓库名。选择「发布版本（Releases）」，回到「设置 → 立即检查」。在商店中检查是否只选了「工具」或某一个来源。</p>
+            <a href="guide.html#source">查看添加来源的步骤</a>
+          </div>
+        </details>
+        <details class="lookup" id="network" data-filter="source install" data-keywords="offline connection reset 0个应用 超时 网络 下载速度很慢 下载失败 手机热点代理 热点共享 共享代理 手机代理 IP地址和端口 IP地址 代理设置 设置代理 QX 圈X 小火箭 proxy">
+          <summary><span>刷新后显示 0 个组件，或出现 ECONNRESET<small>手机热点下载慢，或每个应用都显示 64 MB</small></span> $down</summary>
+          <div class="answer">
+            <p>先在「来源」查看哪个来源检查失败，再到「设置」确认车机联网。下载很慢或所有应用都显示 64 MB 时，也可以先排查网络。</p>
+            <h3>怎样让 MGU Store 使用手机代理？</h3>
+            <p>只在手机上开启代理或 VPN，连热点的车机不一定会走代理。需要共享时，请停车后按以下步骤操作。</p>
+            <ol class="hotspot-steps">
+              <li>
+                <strong>手机上开启代理共享</strong>
+                <p>让车机通过 Wi-Fi 连接手机热点。手机连接代理或 VPN，按所用软件开启共享。若有「允许局域网访问」开关，请一并打开。</p>
+                <div class="proxy-apps">
+                  <div>
+                    <strong>Quantumult X</strong>
+                    <p>在「设置」的 VPN 区域打开「HTTP 代理服务器」，记下弹窗中的 <code>IP:端口</code>。</p>
+                  </div>
+                  <div>
+                    <strong>Shadowrocket</strong>
+                    <p>进入「设置 → 代理共享」，打开「启用共享」，记下「IP」和「端口」。无需开启 HTTPS 解密。</p>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <strong>在车机上填写完整地址</strong>
+                <p>进入商店的「设置 → 网络选项 → 代理」，在「地址」中填写 <code>http://手机IP:端口</code>，确认「代理」已开启。请使用手机当前显示的热点 IP 和 HTTP 端口。</p>
+                <dl class="proxy-example" aria-label="HTTP 代理地址示例">
+                  <dt>手机显示（示例）</dt><dd><code>172.20.10.1:8899</code></dd>
+                  <dt>车机填写（示例）</dt><dd><code>http://172.20.10.1:8899</code></dd>
+                </dl>
+              </li>
+              <li>
+                <strong>刷新来源，再试下载一个应用</strong>
+                <p>选择「设置 → 立即检查」，确认组件数量和下载大小是否恢复正常。重连热点后重新核对 IP 和端口。换回直连网络时，关闭商店代理和手机上的代理共享。</p>
+              </li>
+            </ol>
+            <p>仍然失败时，关闭商店代理，换一个能直连 GitHub 的 Wi-Fi 重试。中文应用源需要访问 <code>github.com</code> 及其下载地址，组件源还需要访问 <code>raw.githubusercontent.com</code>。反馈时请附上失败的来源和完整报错。</p>
+            <a href="$repo/issues/2">查看同类网络问题 $external</a>
+          </div>
+        </details>
+        <details class="lookup" id="missing" data-filter="install" data-keywords="needs or newer which no source has minimum version python mgu-deploy 主机工具 组件版本过低">
+          <summary>提示缺少运行组件，或组件版本太低 $down</summary>
+          <div class="answer">
+            <p>记下报错里的组件 ID 和版本，打开<a href="components.html">运行组件</a>查询来源。同一 ID 有多个版本时，按应用详情中标出的来源选择。</p>
+            <p>若缺少 Python 或安装部署组件，在「来源 → 添加来源」单独添加标准运行组件源。</p>
+            $runtime_source
+            <p>刷新后，在「已安装」核对版本。若版本仍低于要求，请先查看该组件来自哪个源。不要为了重新安装而移除商店、更新组件或安装部署组件。</p>
+          </div>
+        </details>
+        <details class="lookup" id="system" data-filter="compat" data-keywords="Not for this head unit ID7 ID8 iDrive 不兼容 找不到应用">
+          <summary>怎样确认 ID7 或 ID8？提示「不适用于此主机」怎么办？ $down</summary>
+          <div class="answer">
+            <p>打开 MGU Store 的「设置 → 主机信息」。iDrive 7 对应 ID7，iDrive 8 对应 ID8。若未显示系统，请先查车辆说明或向原项目确认，避免只按车型年份推断。</p>
+            <p>按系统筛选 <a href="index.html?hmi=ID7#catalog">ID7 应用</a> 或 <a href="index.html?hmi=ID8#catalog">ID8 应用</a>。应用和组件的系统标注只代表发布清单的声明，仪表、HUD、车型和固件仍会影响实际功能。商店提示不适用时请停止安装。</p>
+          </div>
+        </details>
+        <details class="lookup" id="cockpit" data-filter="compat" data-keywords="Cockpit+ cluster-render waze-on-cluster 冲突 同名 专用 地图 仪表">
+          <summary>Cockpit+ 和普通仪表应用的渲染器怎么选？ $down</summary>
+          <div class="answer">
+            <p>普通仪表应用通常使用标准运行组件源中的 <code>cluster-render</code>。普通版 <code>waze-on-cluster</code> 来自中文应用源。Cockpit+ 的两个同名组件都来自专用源，不能只按版本号大小选择。</p>
+            <p>先核对仪表和 HUD。Cockpit+ 的 <a href="apps/id7_cockpit_plus.html">Hyperionism 版</a>与 <a href="apps/id7_cockpit_plus_fork.html">hiawind 版</a>只选一个。已有其他仪表应用时，先检查它们依赖的渲染器，再决定是否切换。添加来源不会自动把较新版本降级。</p>
+            <a href="guide.html#cockpit">查看专用源</a> · <a href="components.html?q=cluster-render">比较两种渲染器</a>
+          </div>
+        </details>
+        <details class="lookup" id="store-update" data-filter="install" data-keywords="mgu-store-fonts mgu-store-guard 更新服务 字体 英文">
+          <summary>升级 MGU Store 后变成英文，或提示缺少商店保护 $down</summary>
+          <div class="answer">
+            <p>先刷新标准运行组件源。MGU Store 从 0.9.65 起需要<a href="components.html#runtime-mgu-store-fonts">商店语言字体</a>，缺少时图形界面会回退到英文。英文菜单中的 Settings → Check now 对应「设置 → 立即检查」。</p>
+            <p>从 0.9.66 起还需要<a href="components.html#runtime-mgu-store-guard">商店保护</a>。它会在下次启动车机时恢复被替换的原版更新和部署工具。使用多个商店时，先确认其他商店能共用这些工具。</p>
+            <a href="apps/robertn_store.html#requirements">核对当前商店的全部依赖</a>
+          </div>
+        </details>
+        <details class="lookup" id="no-store" data-filter="source" data-keywords="首次安装 新手 手机 安装包 下载">
+          <summary>车机没有 MGU Store，可以直接从网页安装吗？ $down</summary>
+          <div class="answer">
+            <p>本网站提供应用目录、组件来源和操作说明。请先阅读 <a href="https://github.com/robertnisipeanu/mgu-store">MGU Store 的安装说明</a>，确认车机适用并装好商店，再按<a href="guide.html">安装向导</a>操作。</p>
+            <p>网页上的复制按钮只复制到当前设备。请在车机上核对并输入来源，网站不会连接车机或替你安装应用。</p>
+          </div>
+        </details>
+        <details class="lookup" id="address" data-filter="source" data-keywords="owner/repo not found or private 仓库名 渠道 releases URL 自动 识别">
+          <summary>无法识别仓库名，更新渠道该选哪一个？ $down</summary>
+          <div class="answer">
+            <p>先检查仓库名是否为 <code>zhanyce/mgu-apps-zh</code>，前后不要留空格。如果出现更新渠道选项，选「发布版本（Releases）」。商店自动识别时无需再手动选择。</p>
+            <p>仍无法识别时可改用发布地址。已有同一来源时无需重复添加。</p>
+            $release_source
+          </div>
+        </details>
+        <details class="lookup" id="rate-limit" data-filter="source" data-keywords="GitHub limit reached rate limit 请求上限">
+          <summary>商店提示「已达到 GitHub 请求上限」 $down</summary>
+          <div class="answer">
+            <p>暂停连续刷新，稍后再检查。也可以按商店提示在车机上登录自己的 GitHub 账户。反馈时请隐藏登录码、令牌和账户信息。</p>
+          </div>
+        </details>
+        <details class="lookup" id="renderer" data-filter="install" data-keywords="needs a renderer mgu-render idrive7-renderd mgu-inputgate GPU">
+          <summary>已经有仪表盘渲染器，为什么还提示缺少 renderer？ $down</summary>
+          <div class="answer">
+            <p>仪表盘渲染器 <code>cluster-render</code> 与应用所需的图形渲染能力不同。当前清单中，<a href="components.html#runtime-mgu-render">通用 GPU 渲染器</a>和<a href="components.html#source-idrive7-renderd">应用 GPU 渲染器</a>都提供 <code>renderer</code> 能力。</p>
+            <p>先查看应用详情中的具体依赖和最低版本。若只提示缺少这项能力，请先确认其中一种可用，再重试安装。</p>
+          </div>
+        </details>
+        <details class="lookup" id="build" data-filter="install" data-keywords="Building 预构建包 车机构建 SDK 下载">
+          <summary>为什么有的应用会显示「构建中」？ $down</summary>
+          <div class="answer">
+            <p>标有「车机构建」的应用需要车机下载源码包并在本机构建。请等待商店处理完成。若显示「失败」，记录完整报错，核对更新组件和安装部署组件版本，再单独重试该应用。</p>
+          </div>
+        </details>
+        <details class="lookup" id="failed" data-filter="install" data-keywords="Not installable Failed updater not running 更新服务未运行 无法安装 检查失败 未找到">
+          <summary>安装或更新失败，应该先检查什么？ $down</summary>
+          <div class="answer">
+            <p>先记录失败步骤和完整报错。查看「来源」上次检查的结果，再核对「设置 → 主机信息」中的系统、固件和更新服务版本。若商店提示更新服务未运行，先处理商店本身的故障。</p>
+            <p>核对<a href="#missing">运行组件及版本</a>后，单独重试失败的应用。请保留现有设置，不要先卸载或清除数据。仍然失败时，按本页的反馈模板记录信息。</p>
+          </div>
+        </details>
+        <details class="lookup" id="versions" data-filter="install" data-keywords="已是最新 版本号 更新日志 降级 旧版 自动更新">
+          <summary>仓库已发布新版，为什么商店没有提示更新？ $down</summary>
+          <div class="answer">
+            <p>仓库发布的是一批应用。请从<a href="$repo/releases/latest">更新日志</a>核对目标应用的版本，再到「已安装」确认当前版本和原来源。添加中文应用源后，已装应用可能仍由原来源更新。</p>
+            <p>在「设置 → 立即检查」刷新后，打开该应用单独更新。已装版本相同或更高时，不会因发布其他应用而自动更新或降级。</p>
+          </div>
+        </details>
+        <details class="lookup" id="f40" data-filter="compat" data-keywords="变速箱 手动档 自动档">
+          <summary>宝马 1 系 F40 仪表应该装哪一版？ $down</summary>
+          <div class="answer">
+            <p>按实际变速箱选择<a href="apps/f40_widgets.html">手动挡</a>或<a href="apps/f40_widgets_auto.html">自动挡</a>版本，只装一个。停车后再切换仪表样式。若使用 ARCANA 仪表配色，请核对实际刻度，F40 的 260/7 布局仍在试验中。</p>
+          </div>
+        </details>
+        <details class="lookup" id="warning" data-filter="compat" data-keywords="高德 抬显 倒挡 HUD 暂缓安装">
+          <summary>高德抬头显示增强为什么标注过「暂缓安装」？ $down</summary>
+          <div class="answer">
+            <p>上游标记 <a href="https://github.com/HXYerror/bmw-amap-hud/releases/tag/v0.8.3">0.8.3</a> 和 <a href="https://github.com/HXYerror/bmw-amap-hud/releases/tag/v0.8.4">0.8.4</a> 存在问题。部分车辆退出倒挡后，原厂 HUD 可能停止显示高德导航。建议暂缓安装这两个版本。</p>
+            <p>已安装时先核对版本，查看<a href="apps/xu_amap_hud.html">当前应用说明</a>。开启截图或诊断日志可能把行车数据写入 U 盘，分享前请检查内容。</p>
+          </div>
+        </details>
+        <details class="lookup" id="restart" data-filter="usage" data-keywords="Restart pending 重启主机 已安装 找不到图标">
+          <summary>已安装却没有图标，或一直显示「等待重启」 $down</summary>
+          <div class="answer">
+            <p>先在「已安装」确认名称和版本。主机工具通常供其他应用调用，没有独立应用入口。商店若提示重启，请停车后按提示重启主机，再检查应用和依赖状态。</p>
+          </div>
+        </details>
+        <details class="lookup" id="cover" data-filter="usage" data-keywords="音乐封面背景 图层 CarPlay BC Comfort">
+          <summary>音乐封面背景装好了，仪表上没有大封面 $down</summary>
+          <div class="answer">
+            <p>先核对<a href="apps/zhanyce_comfort_art.html#requirements">渲染组件和标准版仪表盘渲染器</a>。安装或更新组件后，请停车重启主机。切换到 Comfort，用 BC 键选中原厂音乐卡片，播放有封面和进度的歌曲。</p>
+            <p>确认已勾选「在舒适模式显示封面背景」。若提示「等待图层」，可在关闭地图投影后试用「纯听歌时试用图层 104」。仍无显示时，记录应用首页状态与布局检查结果。</p>
+          </div>
+        </details>
+      </div>
+      <div class="no-match" hidden><p>没有匹配的问题。可以只输入报错中的一个关键词。</p><button type="button" class="button" data-reset>查看全部问题</button></div>
+    </section>
+    <aside id="feedback" class="support-box directory-aside">
+      <h2>$help 仍未解决</h2>
+      <p>复制模板，补充车机和应用信息。发到 GitHub 前，请遮住 VIN、车牌、账户和令牌。</p>
+      <pre id="report">车型及年份
+车机系统和固件
+MGU Store 版本
+应用名称、版本和来源
+组件 ID 和已装版本
+操作步骤和完整报错</pre>
+      <button type="button" class="button" data-copy>$copy 复制反馈模板</button>
+      <a href="$repo/issues" class="related-link">在 GitHub 反馈 $external</a>
+    </aside>
+  </div>
+  <button class="icon-btn" type="button" id="jump-search" hidden aria-label="返回搜索" title="返回搜索">$search</button>
+</article>

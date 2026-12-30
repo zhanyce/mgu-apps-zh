@@ -1,0 +1,54 @@
+<article class="wrap detail" data-systems="$system_keys">
+  <div class="crumbs">
+    <a href="../index.html#catalog" data-back>$back 返回应用目录</a>
+    <div class="detail-actions">
+      $favorite
+      <button type="button" id="share">$share 复制链接</button>
+    </div>
+  </div>
+  <header class="app-title $art">
+    $icon
+    <div>
+      <h1>$name</h1>
+      $original
+      <div class="meta"><span>$category</span><span>$systems</span><span>v$version</span><span>$method</span></div>
+    </div>
+  </header>
+  $warning
+  <div class="columns">
+    <div class="app-info">
+      <section class="overview">
+        <h2>应用介绍</h2>
+        <p>$intro</p>
+      </section>
+      <section class="compatibility">
+        <h2>安装前确认</h2>
+        <p>发布清单标注的车机系统为 $systems。请在 MGU Store 的「设置 → 主机信息」中核对。</p>
+        $notes
+      </section>
+      $versions
+      <section id="requirements">
+        <h2>运行组件</h2>
+        $dependencies
+        <a class="text-link" href="../components.html">查询组件和来源 $arrow</a>
+      </section>
+    </div>
+    <aside>
+      <section class="panel install">
+        <h2>$install_heading</h2>
+        $steps
+      </section>
+      <section class="panel origin">
+        <h2>安装帮助</h2>
+        $related
+      </section>
+      <section class="panel origin">
+        <h2>项目与反馈</h2>
+        <a href="$project">$project_name $external</a>
+        <a href="$source">收录的上游版本 $external</a>
+        <a href="$local_source">本应用源中的源码 $external</a>
+        <a href="$repo/issues">反馈问题 $external</a>
+      </section>
+    </aside>
+  </div>
+</article>

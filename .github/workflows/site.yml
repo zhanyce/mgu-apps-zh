@@ -1,0 +1,76 @@
+name: Publish MGU site
+
+on:
+  workflow_run:
+    workflows: ["Publish MGU catalog"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mgu-site-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # 仅从本仓库 main 的成功发布或手动执行生成网站。忽略已被更新提交替代的运行。
+    if: >-
+      github.repository == 'zhanyce/mgu-apps-zh' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_sha == github.sha))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: 检查拼音索引工具
+        run: |
+          if ! command -v uconv; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends icu-devtools
+          fi
+      - name: 读取车机实际使用的目录和各批次发布记录
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --proto '=https' -fsSL --retry 3 --connect-timeout 10 --max-time 60 --max-filesize 4194304 \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/catalog/catalog.json" -o "$RUNNER_TEMP/catalog.json"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -s 'add' > "$RUNNER_TEMP/releases.json"
+      - name: 测试发布历史、网站和安装向导
+        run: |
+          for script in site/*.js; do node --check "$script"; done
+          python3 -B site/test_site.py --catalog "$RUNNER_TEMP/catalog.json" --releases "$RUNNER_TEMP/releases.json"
+      - name: 生成静态网站
+        run: |
+          python3 -B site/generate.py --catalog "$RUNNER_TEMP/catalog.json" \
+            --releases "$RUNNER_TEMP/releases.json" --output "$RUNNER_TEMP/website"
+          node --check "$RUNNER_TEMP/website/choices.js"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/website
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署已通过检查的网站
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

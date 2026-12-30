@@ -1,0 +1,51 @@
+<article data-published="$stamp" class="updates-page">
+  <header class="update-hero">
+    <div class="wrap">
+      <h1>更新中心</h1>
+      <p>${date}发布</p>
+      <div class="update-stats">
+        <span>新收录 <b>$added</b> 款</span><span>应用更新 <b>$changed</b> 款</span><span>运行组件 <b>$components</b> 项</span>
+      </div>
+    </div>
+  </header>
+  <div class="wrap">
+    <noscript>按北京时间展示所有已发布的变化。启用 JavaScript 可按时间、类型和收藏筛选。</noscript>
+    <div class="update-controls" hidden>
+      <div class="periods" role="group" aria-label="按时间筛选">
+        <button type="button" data-period="7">近 7 天</button>
+        <button type="button" data-period="30">近 30 天</button>
+        <button type="button" data-period="all">全部时间</button>
+        <button type="button" data-period="since">上次访问后<span id="unseen"></span></button>
+      </div>
+      <label class="lookup-search">$search<input type="search" id="lookup" aria-label="搜索更新记录" placeholder="搜索应用、组件、版本或更新内容" autocomplete="off" enterkeyhint="search"></label>
+    </div>
+    <div class="update-layout">
+      <div class="feed">
+        <div class="kinds" hidden>
+          <div class="filter-row" role="group" aria-label="按更新类型筛选">$filters</div>
+          <button type="button" id="saved-only" aria-pressed="false">$star 只看收藏</button>
+        </div>
+        <p id="since-hint" hidden></p>
+        <p class="sr-only" role="status" id="result-count"></p>
+        <div class="no-match" hidden>
+          <h2>没有匹配的更新</h2>
+          <p></p>
+          <button class="button" type="button" data-reset>查看全部更新</button>
+          <a class="button primary" href="index.html#catalog">去收藏应用</a>
+        </div>
+        $days
+        <a class="text-link release-source" href="$repo/releases">在 GitHub 查看原始发布记录 $external</a>
+      </div>
+      <aside>
+        $reminders
+        <div class="support-box update-help">
+          <h2>$help 如何更新</h2>
+          <p>停车后，在 MGU Store 打开「设置 → 立即检查」，再到「已安装」选择要更新的应用。</p>
+          <a class="related-link" href="guide.html#runtime">检查运行组件 $next</a>
+          <a class="related-link" href="faq.html#store-update">升级 MGU Store $next</a>
+        </div>
+      </aside>
+    </div>
+    <button class="icon-btn" type="button" id="jump-search" hidden aria-label="返回搜索" title="返回搜索">$search</button>
+  </div>
+</article>

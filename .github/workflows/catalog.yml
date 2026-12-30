@@ -45,6 +45,24 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
+      - name: 检查分支源和发布目录容量
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          args=()
+          out="$RUNNER_TEMP/catalog-out"
+          if [[ -f "$out/catalog.json" ]]; then
+            args=(--catalog "$out/catalog.json" --packages "$out")
+          elif curl --proto '=https' -fsSL --max-time 20 --max-filesize 4194304 \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/catalog/catalog.json" \
+            -o "$RUNNER_TEMP/capacity-catalog.json"; then
+            args=(--catalog "$RUNNER_TEMP/capacity-catalog.json")
+          else
+            echo "::warning::无法读取发布目录，本次只检查分支源容量。"
+          fi
+          python3 -B tools/maintain.py capacity "${args[@]}"
+          python3 -B tools/test_maintain.py
 
   publish:
     needs: build
