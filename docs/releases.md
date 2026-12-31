@@ -37,6 +37,7 @@ python3 tools/check_source_repo.py
 python3 tools/maintain.py impact
 python3 tools/maintain.py capacity
 python3 tools/test_maintain.py
+python3 tools/test_daily.py
 npm ci --prefix tools/catalog --ignore-scripts --no-audit --no-fund
 python3 tools/catalog/test_modules.py
 python3 tools/catalog/test_catalog.py
@@ -44,6 +45,8 @@ python3 tools/catalog/test_someip.py
 ```
 
 ### 自动维护与发布
+
+使用[每日维护工具](daily.md)扫描上游、复用清单、试构建受影响的组件、并行执行检查和复核公开附件。
 
 1. 每日维护从最新主仓库 `origin/main` 开始，在干净工作区检出固定的源码。更新源码前执行 `git -C src fetch origin main`，核查 `git -C src log --oneline HEAD..origin/main`。远端有新提交时先核实其内容，保留他人的变更，避免覆盖或直接发布未复核的提交。
 2. 有源码变化时，在 `src` 的工作分支完成提交。用 `python3 tools/maintain.py impact` 核对涉及的应用。共享输入变化时复核所有引用者。主仓库生成索引后，将 `src` 指针与应用登记、中文日志及相关文档一起提交。

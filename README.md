@@ -476,7 +476,7 @@ https://github.com/zhanyce/mgu-apps-zh/releases
 <details>
 <summary>本地检查与发布</summary>
 
-构建环境和发布流程见[维护指南](docs/releases.md)和[目录构建说明](tools/catalog/README.md)。应用目录和源码索引由脚本生成，中文来源清单随应用变更手动更新。浏览网站的生成和检查步骤见[本地预览指南](site/README.md)。
+日常更新可按[每日维护工具](docs/daily.md)的步骤执行。构建环境和发布流程见[维护指南](docs/releases.md)和[目录构建说明](tools/catalog/README.md)。应用目录和源码索引由脚本生成，中文来源清单随应用变更手动更新。浏览网站的生成和检查步骤见[本地预览指南](site/README.md)。
 
 [独立源码仓库](https://github.com/zhanyce/mgu-apps-zh-sources)保存应用、工具及构建脚本，主仓库通过 `src` 子模块固定源码提交。首次检出或更新主仓库后，在干净工作区执行 `git submodule update --init --checkout -- src`。提交源码变更后，再生成索引并提交主仓库的 `src` 指针。
 
@@ -489,6 +489,7 @@ python3 tools/check_source_repo.py
 python3 tools/maintain.py impact
 python3 tools/maintain.py capacity
 python3 tools/test_maintain.py
+python3 tools/test_daily.py
 node tools/catalog/test_store.js
 npm ci --prefix tools/catalog --ignore-scripts --no-audit --no-fund
 python3 tools/catalog/test_modules.py

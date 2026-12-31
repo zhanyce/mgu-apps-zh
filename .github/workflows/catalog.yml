@@ -32,6 +32,7 @@ jobs:
           python3 -B tools/build.py check
           python3 -B tools/check_source_repo.py
           python3 -B tools/test_maintain.py
+          python3 -B tools/test_daily.py
       - name: Install pinned JavaScript parser and check startup imports
         run: |
           npm ci --prefix tools/catalog --ignore-scripts --no-audit --no-fund
