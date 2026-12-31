@@ -15,6 +15,12 @@ BASE = f"https://github.com/{REPO}/releases/download"
 CATALOG_URL = f"{BASE}/catalog/catalog.json"
 HEX = re.compile(r"[0-9a-f]{64}")
 
+# 已发布附件按原标签下载，构建网站时使用对应的源码快照。
+BATCH_SNAPSHOTS = {
+    "packages-v20261230232619-ba0131803277ad0117801525f6fddeebd51242a9":
+        "8dc9af320cc5bf1074ff28183ef8389aa079bc42",
+}
+
 
 @cache
 def batch_tag(commit):

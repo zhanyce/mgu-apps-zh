@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from build_catalog import fingerprint
+from build_catalog import fingerprint, reusable_icon
 from packages import digest, pack, check_contents, unpack
 import publish_catalog as publish
 from release_notes import release_notes
@@ -57,6 +57,17 @@ class Publication(unittest.TestCase):
             self.assertLess(batch_tag(first), batch_tag(second))
             self.assertTrue(batch_tag(first).endswith(first))
             self.assertIn(batch_tag(second), asset_url(second, "example.tgz"))
+
+    def test_icon_after_relinking_release(self):
+        commit = "b" * 40
+        source = "https://raw.githubusercontent.com/zhanyce/mgu-apps-zh-sources/"
+        row = dict(icon=source + "old/icon.png", iconSha256="a" * 64)
+        with patch("build_catalog.BATCH_SNAPSHOTS", {"packages-" + commit: "c" * 40}):
+            self.assertFalse(reusable_icon(row, row["iconSha256"], commit))
+            self.assertTrue(reusable_icon(row, row["iconSha256"], "d" * 40))
+            row["icon"] = "https://raw.githubusercontent.com/zhanyce/mgu-apps-zh/main/icon.png"
+            self.assertTrue(reusable_icon(row, row["iconSha256"], commit))
+            self.assertFalse(reusable_icon(row, "e" * 64, commit))
 
     def test_incremental(self):
         old = self.catalog([self.first, self.package("second", "1.0.0")])

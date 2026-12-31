@@ -367,6 +367,20 @@ class History(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "缺少正式目录"):
             batches(candidates, "a" * 40)
 
+    def test_relinked_release_uses_verified_snapshot(self):
+        original, current = "a" * 40, "b" * 40
+        tag = "packages-" + original
+        release = dict(name="v2026.12.25.1", tag_name=tag, target_commitish=original,
+                       published_at="2026-12-25T01:00:01Z", draft=False, prerelease=False, assets=[])
+        with patch("history.BATCH_SNAPSHOTS", {tag: current}):
+            for target in (original, current):
+                release["target_commitish"] = target
+                batch = batches([release], original)[0][0]
+                self.assertEqual((batch.commit, batch.tag), (current, tag))
+            release["target_commitish"] = "c" * 40
+            with self.assertRaises(ValueError):
+                batches([release], original)
+
     def test_intermediate_changes_and_verification(self):
         def batch(version):
             return Batch("a" * 40, 1, "测试"), [

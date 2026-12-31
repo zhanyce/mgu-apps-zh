@@ -10,7 +10,7 @@ import subprocess
 
 from build import write
 from release_notes import app_summary
-from release_spec import REPO, valid_version
+from release_spec import BATCH_SNAPSHOTS, REPO, valid_version
 from requirements import COCKPIT, RUNTIME
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,16 +89,17 @@ def batches(releases, live):
         match = TAG.fullmatch(release["tag_name"])
         if not match or release["draft"] or release["prerelease"]:
             continue
-        commit = match[1]
+        snapshot_id = BATCH_SNAPSHOTS.get(release["tag_name"], match[1])
         name = release["name"]
-        if commit != release["target_commitish"] or not re.fullmatch(r"v\d{4}\.\d{2}\.\d{2}\.\d+", name):
-            raise ValueError(f"发布批次的名称或目标提交无效 {commit}")
+        if (release["target_commitish"] not in (match[1], snapshot_id)
+                or not re.fullmatch(r"v\d{4}\.\d{2}\.\d{2}\.\d+", name)):
+            raise ValueError(f"发布批次的名称或目标提交无效 {snapshot_id}")
         stamp = datetime.fromisoformat(release["published_at"].replace("Z", "+00:00"))
-        batch = Batch(commit, int(stamp.timestamp()), name, release["tag_name"])
+        batch = Batch(snapshot_id, int(stamp.timestamp()), name, release["tag_name"])
         result.append((batch, release["assets"]))
     result.sort(key=lambda pair: (pair[0].stamp, int(pair[0].name.split(".")[-1])))
     for i, (batch, _) in enumerate(result):
-        if batch.commit == live:
+        if batch.commit == live or batch.tag.rsplit("-", 1)[-1] == live:
             return result[:i + 1]
     raise ValueError("发布列表中缺少正式目录对应的批次，请重新获取发布记录")
 

@@ -11,10 +11,10 @@ from urllib.parse import quote
 
 from packages import (HERE, ROOT, check_contents, check_modules, digest, icon_path, inputs,
                       pack, read_json, source_build, unpack)
-from workspace import SOURCE, MANIFEST, source_url, verify
+from workspace import SOURCE, SOURCE_REPO, MANIFEST, source_url, verify
 from someip import adapt_package, capabilities
 from release_notes import release_notes
-from release_spec import REPO, CATALOG_URL, check_plan, asset_url, valid_version
+from release_spec import BATCH_SNAPSHOTS, REPO, CATALOG_URL, check_plan, asset_url, valid_version
 
 STORE = "b744890f90ada37226336b132d726242be85c177"
 JS = {
@@ -99,6 +99,14 @@ def dependencies(entries, rows):
                 raise ValueError(f"{key} needs {tool} >= {ver}")
 
 
+def reusable_icon(before, checksum, previous_commit):
+    if not before or before.get("iconSha256") != checksum or not before.get("icon"):
+        return False
+    # 标签重新关联后，仅重新生成该批次指向独立源码仓库的图标地址。
+    return not (before["icon"].startswith(f"https://raw.githubusercontent.com/{SOURCE_REPO}/")
+                and any(tag.rsplit("-", 1)[-1] == previous_commit for tag in BATCH_SNAPSHOTS))
+
+
 def generate(args, tmp):
     out = args.output.resolve()
     if out.is_relative_to(ROOT) or out.exists() and any(out.iterdir()):
@@ -148,7 +156,7 @@ def generate(args, tmp):
             icon = icon_path(entry, row)
             if icon:
                 row["iconSha256"] = digest((ROOT / icon).read_bytes())
-                if before and before.get("iconSha256") == row["iconSha256"] and before.get("icon"):
+                if reusable_icon(before, row["iconSha256"], old.get("commit", "")):
                     row["icon"] = before["icon"]
                 elif (ROOT / icon).is_relative_to(SOURCE):
                     row["icon"] = source_url(revision, (ROOT / icon).relative_to(SOURCE).as_posix(), raw=True)
