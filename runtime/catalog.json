@@ -4,9 +4,9 @@
     {
       "id": "app-privacy",
       "kind": "tool",
-      "version": "1.8.4",
+      "version": "1.8.5",
       "requires": {
-        "mgu-deploy": "0.6.3"
+        "mgu-deploy": "0.8.52"
       },
       "title": "应用隐私",
       "description": "让我们的应用不被主机上报给后台，并在崩溃后重新启动它们",
@@ -15,10 +15,10 @@
         "ID8"
       ],
       "artifact": {
-        "name": "app-privacy@1.8.4.tgz",
-        "size": 31945,
-        "sha256": "4e598b4caa29c68734df29d1bc1c53524f72d190b440cf21cd6c8b5e72e849fe",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/app-privacy%401.8.4/app-privacy%401.8.4.tgz"
+        "name": "app-privacy@1.8.5.tgz",
+        "size": 31944,
+        "sha256": "4c0ded347e348a2aed0d037e944168796140b018f1c6e73b9d69262553b333d5",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/app-privacy%401.8.5/app-privacy%401.8.5.tgz"
       }
     },
     {
@@ -26,7 +26,7 @@
       "kind": "tool",
       "title": "仪表盘渲染器",
       "description": "在仪表盘和 HUD 上绘制所有应用的图层，共享显示槽位和同一上传额度",
-      "version": "0.11.8",
+      "version": "0.11.13",
       "mguHmi": [
         "ID7",
         "ID8"
@@ -36,10 +36,10 @@
         "mgu-deploy": "0.4.0"
       },
       "artifact": {
-        "name": "cluster-render@0.11.8.tgz",
-        "size": 1209155,
-        "sha256": "4d95e0bb3ab99484125a48a2a26bc2c3d69b6b5550221427707f3a75bebe5afd",
-        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.11.8/cluster-render%400.11.8.tgz"
+        "name": "cluster-render@0.11.13.tgz",
+        "size": 1300349,
+        "sha256": "3f54f886935489e1f96cf485a2304fc693aaddbe4b6f5d373dbc559d0a15e503",
+        "url": "https://github.com/robertnisipeanu/idrive-apps/releases/download/cluster-render%400.11.13/cluster-render%400.11.13.tgz"
       }
     },
     {
@@ -298,13 +298,13 @@
       "id": "mgu-deploy",
       "kind": "tool",
       "title": "安装部署组件",
-      "version": "0.8.58",
+      "version": "0.8.62",
       "description": "在车机上准备和安装软件包。",
       "artifact": {
-        "name": "mgu-deploy@0.8.58.tgz",
-        "size": 262329,
-        "sha256": "018c4684046390dc5fc63e0d2ad4f42a9facd13f381dc978bcf245f4b47da71b",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.58/mgu-deploy%400.8.58.tgz"
+        "name": "mgu-deploy@0.8.62.tgz",
+        "size": 263113,
+        "sha256": "592089b2c0bab2e45ed027b048699f38d13539edf4cc85f8d356fc7ff28f900f",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-deploy%400.8.62/mgu-deploy%400.8.62.tgz"
       },
       "requires": {}
     },
@@ -391,17 +391,17 @@
       "id": "mgu-updater",
       "kind": "tool",
       "title": "更新组件",
-      "version": "0.8.102",
+      "version": "0.8.103",
       "requires": {
         "mgu-deploy": "0.8.49",
         "mgu-python": "1.0.2"
       },
       "description": "检查软件源并下载更新。",
       "artifact": {
-        "name": "mgu-updater@0.8.102.tgz",
-        "size": 4509675,
-        "sha256": "51150ec4984cf07a9492ba63abe360099073707d7df3ae3a13959ac7ea088670",
-        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.102/mgu-updater%400.8.102.tgz"
+        "name": "mgu-updater@0.8.103.tgz",
+        "size": 4510029,
+        "sha256": "cf66f3273a5070f515c5cafc64c03f0d5ee15a419001d03eb2b0151e2f69f8c0",
+        "url": "https://github.com/robertnisipeanu/mgu-store/releases/download/mgu-updater%400.8.103/mgu-updater%400.8.103.tgz"
       }
     },
     {

@@ -113,9 +113,9 @@
     "category": "娱乐",
     "title": "车载歌词",
     "description": "根据当前播放的曲目获取并显示歌词。",
-    "version": "0.28.2",
+    "version": "0.28.4",
     "project": "https://github.com/arefahmad/idrive7-apps",
-    "source": "https://github.com/arefahmad/idrive7-apps/tree/ce2312a305bf816f19b1d7a9cb38e805fdf94ab4",
+    "source": "https://github.com/arefahmad/idrive7-apps/tree/6716d91865e5539d408550381ef1e4d0cd71a913",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -144,7 +144,7 @@
     "category": "出行",
     "title": "预计到达时间",
     "description": "在车机组件查看 Apple Maps 的预计到达时间。",
-    "version": "1.41.1",
+    "version": "1.41.2",
     "project": "https://github.com/arefahmad/idrive7-apps",
     "source": "https://github.com/arefahmad/idrive7-apps/tree/dbbb9964f0aeee339b7650ace0666e7aca8379d0",
     "requires": {
@@ -206,9 +206,9 @@
     "category": "诊断",
     "title": "增压仪表",
     "description": "查看 ECU 的增压和发动机实时参数。",
-    "version": "1.4.5",
+    "version": "1.4.6",
     "project": "https://github.com/giuseppesalatino-boop/mgu-apps",
-    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/540a150fc0a9eb401e8c545ee6c18e931dd61033",
+    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/ebd6d33193bd7434c86c9298b5c085f0acb17aa0",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -372,9 +372,9 @@
     "category": "诊断",
     "title": "DPF 仪表",
     "description": "查看颗粒捕集器和发动机读数。实验性再生请求默认关闭，启用并确认后会写入发动机控制单元。",
-    "version": "1.6.5",
+    "version": "1.6.6",
     "project": "https://github.com/giuseppesalatino-boop/mgu-apps",
-    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/540a150fc0a9eb401e8c545ee6c18e931dd61033",
+    "source": "https://github.com/giuseppesalatino-boop/mgu-apps/tree/ebd6d33193bd7434c86c9298b5c085f0acb17aa0",
     "requires": {
       "idrive7-renderd": "2.1.7",
       "mgu-inputgate": "1.0.0",
@@ -3362,6 +3362,17 @@
     "requires": {
       "cluster-render": "0.3.7"
     },
+    "sourceOnly": true
+  },
+  {
+    "id": "nav_probe",
+    "category": "诊断",
+    "title": "导航数据检测",
+    "description": "检测 CarPlay 是否向车机发送转向提示。随车启动，在本地记录导航状态和转向距离。停车后可扫码导出，分享前请核对日志内容。测试结束后建议卸载。",
+    "version": "0.2.1",
+    "project": "https://github.com/metil31/idrive-apps",
+    "source": "https://github.com/metil31/idrive-apps/tree/fe9dad48c814905852eb8dd2151d49e0b5b2eb05",
+    "requires": {},
     "sourceOnly": true
   },
   {
